@@ -16,7 +16,7 @@
 [NTE:EL0511] Nb leaf instances: 0.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                              50
+constant                                              52
 cont_assign                                            4
 design                                                 1
 hier_path                                              2
@@ -30,12 +30,12 @@ logic_var                                              5
 modport                                                8
 module_inst                                            6
 operation                                              1
-param_assign                                          10
-parameter                                             10
+param_assign                                          13
+parameter                                             13
 port                                                  29
 range                                                 20
 ref_module                                             3
-ref_obj                                               47
+ref_obj                                               48
 ref_typespec                                          65
 struct_typespec                                        2
 struct_var                                             1
@@ -45,7 +45,7 @@ typespec_member                                        4
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                              50
+constant                                              52
 cont_assign                                            6
 design                                                 1
 hier_path                                              2
@@ -59,12 +59,12 @@ logic_var                                              5
 modport                                                6
 module_inst                                            6
 operation                                              1
-param_assign                                          10
-parameter                                             10
+param_assign                                          13
+parameter                                             13
 port                                                  29
 range                                                 20
 ref_module                                             3
-ref_obj                                               49
+ref_obj                                               50
 ref_typespec                                          63
 struct_typespec                                        2
 struct_var                                             1
@@ -377,6 +377,44 @@ design: (work@dut)
         |vpiFullName:work@dut.b.clk.clk
         |vpiActual:
         \_logic_net: (work@dut.clk), line:19:25, endln:19:28
+    |vpiParamAssign:
+    \_param_assign: , line:21:9, endln:21:15
+      |vpiParent:
+      \_ref_module: work@bif (b), line:21:32, endln:21:33
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:21:12, endln:21:14
+        |vpiParent:
+        \_param_assign: , line:21:9, endln:21:15
+        |vpiDecompile:16
+        |vpiSize:64
+        |UINT:16
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@dut.b.W), line:21:9, endln:21:15
+        |vpiParent:
+        \_param_assign: , line:21:9, endln:21:15
+        |vpiName:W
+        |vpiFullName:work@dut.b.W
+    |vpiParamAssign:
+    \_param_assign: , line:21:17, endln:21:30
+      |vpiParent:
+      \_ref_module: work@bif (b), line:21:32, endln:21:33
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@dut.b.tu_t), line:21:25, endln:21:29
+        |vpiParent:
+        \_param_assign: , line:21:17, endln:21:30
+        |vpiName:tu_t
+        |vpiFullName:work@dut.b.tu_t
+      |vpiLhs:
+      \_parameter: (work@dut.b.user_t), line:21:17, endln:21:30
+        |vpiParent:
+        \_param_assign: , line:21:17, endln:21:30
+        |vpiName:user_t
+        |vpiFullName:work@dut.b.user_t
   |vpiRefModule:
   \_ref_module: work@mid (u_mid), line:22:7, endln:22:12
     |vpiParent:
@@ -805,6 +843,26 @@ design: (work@dut)
         |vpiFullName:work@mid.u_fifo.dw.dw
         |vpiActual:
         \_logic_net: (work@mid.dw), line:16:48, endln:16:50
+    |vpiParamAssign:
+    \_param_assign: , line:17:10, endln:17:19
+      |vpiParent:
+      \_ref_module: work@fifo (u_fifo), line:17:21, endln:17:27
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:17:17, endln:17:18
+        |vpiParent:
+        \_param_assign: , line:17:10, endln:17:19
+        |vpiDecompile:8
+        |vpiSize:64
+        |UINT:8
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@mid.u_fifo.DEPTH), line:17:10, endln:17:19
+        |vpiParent:
+        \_param_assign: , line:17:10, endln:17:19
+        |vpiName:DEPTH
+        |vpiFullName:work@mid.u_fifo.DEPTH
 |uhdmtopModules:
 \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:19:1, endln:23:10
   |vpiParent:
@@ -994,7 +1052,7 @@ design: (work@dut)
       \_interface_inst: work@bif (work@dut.b), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:21:3, endln:21:46
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:5:35, endln:5:36
+      \_constant: , line:21:12, endln:21:14
         |vpiParent:
         \_param_assign: , line:5:31, endln:5:36
         |vpiDecompile:16
@@ -1003,7 +1061,7 @@ design: (work@dut)
         |vpiTypespec:
         \_ref_typespec: (work@dut.b)
           |vpiParent:
-          \_constant: , line:5:35, endln:5:36
+          \_constant: , line:21:12, endln:21:14
           |vpiFullName:work@dut.b
           |vpiActual:
           \_int_typespec: , line:5:27, endln:5:30
@@ -1267,7 +1325,7 @@ design: (work@dut)
         \_interface_inst: work@bif (work@dut.u_mid.inp), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:22:0
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:5:35, endln:5:36
+        \_constant: , line:21:12, endln:21:14
           |vpiParent:
           \_param_assign: , line:5:31, endln:5:36
           |vpiDecompile:16
@@ -1276,7 +1334,7 @@ design: (work@dut)
           |vpiTypespec:
           \_ref_typespec: (work@dut.u_mid.inp)
             |vpiParent:
-            \_constant: , line:5:35, endln:5:36
+            \_constant: , line:21:12, endln:21:14
             |vpiFullName:work@dut.u_mid.inp
             |vpiActual:
             \_int_typespec: , line:5:27, endln:5:30
@@ -1398,7 +1456,7 @@ design: (work@dut)
         \_module_inst: work@fifo (work@dut.u_mid.u_fifo), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:17:3, endln:17:61
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:10:37, endln:10:38
+        \_constant: , line:17:17, endln:17:18
           |vpiParent:
           \_param_assign: , line:10:29, endln:10:38
           |vpiDecompile:8
@@ -1407,7 +1465,7 @@ design: (work@dut)
           |vpiTypespec:
           \_ref_typespec: (work@dut.u_mid.u_fifo)
             |vpiParent:
-            \_constant: , line:10:37, endln:10:38
+            \_constant: , line:17:17, endln:17:18
             |vpiFullName:work@dut.u_mid.u_fifo
             |vpiActual:
             \_int_typespec: , line:10:25, endln:10:28
@@ -1621,7 +1679,7 @@ design: (work@dut)
           \_interface_inst: work@bif (work@dut.u_mid.u_fifo.s_axis), file:${SURELOG_DIR}/tests/BitsIfaceTypeParamMember/dut.sv, line:17:0
           |vpiOverriden:1
           |vpiRhs:
-          \_constant: , line:5:35, endln:5:36
+          \_constant: , line:21:12, endln:21:14
             |vpiParent:
             \_param_assign: , line:5:31, endln:5:36
             |vpiDecompile:16
@@ -1630,7 +1688,7 @@ design: (work@dut)
             |vpiTypespec:
             \_ref_typespec: (work@dut.u_mid.u_fifo.s_axis)
               |vpiParent:
-              \_constant: , line:5:35, endln:5:36
+              \_constant: , line:21:12, endln:21:14
               |vpiFullName:work@dut.u_mid.u_fifo.s_axis
               |vpiActual:
               \_int_typespec: , line:5:27, endln:5:30

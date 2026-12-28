@@ -632,7 +632,7 @@ there are 2 more instances of this message.
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 always                                                 1
 assignment                                             1
-constant                                              80
+constant                                              82
 cont_assign                                            1
 design                                                 1
 event_control                                          1
@@ -641,8 +641,8 @@ logic_net                                             33
 logic_typespec                                        45
 module_inst                                            5
 operation                                             18
-param_assign                                           3
-parameter                                              3
+param_assign                                           5
+parameter                                              5
 part_select                                           13
 port                                                  47
 range                                                 25
@@ -654,7 +654,7 @@ ref_typespec                                          59
 === UHDM Object Stats Begin (Elaborated Model) ===
 always                                                 3
 assignment                                             3
-constant                                              80
+constant                                              82
 cont_assign                                            3
 design                                                 1
 event_control                                          3
@@ -663,8 +663,8 @@ logic_net                                             33
 logic_typespec                                        45
 module_inst                                            5
 operation                                             38
-param_assign                                           3
-parameter                                              3
+param_assign                                           5
+parameter                                              5
 part_select                                           23
 port                                                  47
 range                                                 25
@@ -1429,6 +1429,25 @@ design: (work@test)
       |vpiParent:
       \_ref_module: work@dffr (park_reg), line:39:11, endln:39:19
       |vpiName:so
+    |vpiParamAssign:
+    \_param_assign: , line:39:7, endln:39:9
+      |vpiParent:
+      \_ref_module: work@dffr (park_reg), line:39:11, endln:39:19
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:39:7, endln:39:9
+        |vpiParent:
+        \_param_assign: , line:39:7, endln:39:9
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@test.park_reg.SIZE), line:39:7, endln:39:9
+        |vpiParent:
+        \_param_assign: , line:39:7, endln:39:9
+        |vpiName:SIZE
+        |vpiFullName:work@test.park_reg.SIZE
   |vpiRefModule:
   \_ref_module: work@dffr (logic), line:45:10, endln:45:15
     |vpiParent:
@@ -1536,6 +1555,25 @@ design: (work@test)
       |vpiParent:
       \_ref_module: work@dffr (logic), line:45:10, endln:45:15
       |vpiName:so
+    |vpiParamAssign:
+    \_param_assign: , line:45:7, endln:45:9
+      |vpiParent:
+      \_ref_module: work@dffr (logic), line:45:10, endln:45:15
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:45:7, endln:45:9
+        |vpiParent:
+        \_param_assign: , line:45:7, endln:45:9
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@test.logic.SIZE), line:45:7, endln:45:9
+        |vpiParent:
+        \_param_assign: , line:45:7, endln:45:9
+        |vpiName:SIZE
+        |vpiFullName:work@test.logic.SIZE
 |uhdmtopModules:
 \_module_inst: work@test (work@test), file:${SURELOG_DIR}/tests/PoundParam/dut.v, line:35:1, endln:51:10
   |vpiParent:
@@ -1786,7 +1824,7 @@ design: (work@test)
       \_module_inst: work@dffr (work@test.park_reg), file:${SURELOG_DIR}/tests/PoundParam/dut.v, line:39:2, endln:43:47
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:5:18, endln:5:19
+      \_constant: , line:39:7, endln:39:9
         |vpiParent:
         \_param_assign: , line:5:11, endln:5:19
         |vpiDecompile:4
@@ -1795,7 +1833,7 @@ design: (work@test)
         |vpiTypespec:
         \_ref_typespec: (work@test.park_reg)
           |vpiParent:
-          \_constant: , line:5:18, endln:5:19
+          \_constant: , line:39:7, endln:39:9
           |vpiFullName:work@test.park_reg
           |vpiActual:
           \_int_typespec: , line:5:1, endln:5:19
@@ -2331,7 +2369,7 @@ design: (work@test)
       \_module_inst: work@dffr (work@test.logic), file:${SURELOG_DIR}/tests/PoundParam/dut.v, line:45:2, endln:49:47
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:5:18, endln:5:19
+      \_constant: , line:45:7, endln:45:9
         |vpiParent:
         \_param_assign: , line:5:11, endln:5:19
         |vpiDecompile:4
@@ -2340,7 +2378,7 @@ design: (work@test)
         |vpiTypespec:
         \_ref_typespec: (work@test.logic)
           |vpiParent:
-          \_constant: , line:5:18, endln:5:19
+          \_constant: , line:45:7, endln:45:9
           |vpiFullName:work@test.logic
           |vpiActual:
           \_int_typespec: , line:5:1, endln:5:19

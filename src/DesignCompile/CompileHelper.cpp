@@ -2959,6 +2959,95 @@ CompileHelper::compileInstantiation(ModuleDefinition* mod,
   const std::string_view mname = fC->SymName(moduleName);
   std::string modName = StrCat(libName, "@", mname);
 
+  // The parameter overrides as written (`#(.A(3), .T(logic [1:0]))`,
+  // `#(4, bit)`, `#4`), one list for each instance of the statement.  A
+  // positional one has no name here: UhdmWriter names it from the
+  // definition's parameter order.
+  NodeId pva;
+  for (NodeId c = fC->Child(id); c; c = fC->Sibling(c)) {
+    const VObjectType t = fC->Type(c);
+    if (t == VObjectType::paParameter_value_assignment ||
+        t == VObjectType::paDelay2 ||
+        (t == VObjectType::slIntConst &&
+         (!fC->SymName(c).empty() && fC->SymName(c).front() == '#'))) {
+      pva = c;
+      break;
+    }
+    if (t == VObjectType::paHierarchical_instance) break;
+  }
+  auto paramOverrides = [&](UHDM::any* parent) -> UHDM::VectorOfparam_assign* {
+    if (!pva) return nullptr;
+    UHDM::VectorOfparam_assign* pas = s.MakeParam_assignVec();
+    auto add = [&](std::string_view name, NodeId value, NodeId loc) {
+      UHDM::param_assign* pa = s.MakeParam_assign();
+      fC->populateCoreMembers(loc, loc, pa);
+      pa->VpiParent(parent);
+      pa->VpiOverriden(true);
+      pa->VpiConnByName(!name.empty());
+      UHDM::parameter* p = s.MakeParameter();
+      p->VpiName(name);
+      fC->populateCoreMembers(loc, loc, p);
+      p->VpiParent(pa);
+      pa->Lhs(p);
+      UHDM::any* rhs = nullptr;
+      if (value && fC->Type(value) == VObjectType::paParam_expression &&
+          fC->Type(fC->Child(value)) == VObjectType::paData_type) {
+        rhs = compileTypespec(mod, fC, fC->Child(value), compileDesign,
+                              Reduce::No, pa, nullptr, false);
+      } else if (value) {
+        checkForLoops(true);
+        rhs = compileExpression(mod, fC, value, compileDesign, Reduce::No, pa,
+                                nullptr, true);
+        checkForLoops(false);
+      }
+      if (rhs != nullptr) {
+        rhs->VpiParent(pa);
+        pa->Rhs(rhs);
+      }
+      pas->push_back(pa);
+    };
+    if (fC->Type(pva) == VObjectType::slIntConst) {
+      // `m #4 u (...)`: one positional value, the digits after the `#`.
+      UHDM::constant* c = s.MakeConstant();
+      const std::string_view v = fC->SymName(pva).substr(1);
+      c->VpiValue(StrCat("UINT:", v));
+      c->VpiDecompile(v);
+      c->VpiConstType(vpiUIntConst);
+      c->VpiSize(64);
+      fC->populateCoreMembers(pva, pva, c);
+      add("", NodeId(), pva);
+      c->VpiParent(pas->back());
+      pas->back()->Rhs(c);
+      return pas;
+    }
+    if (fC->Type(pva) == VObjectType::paDelay2) {
+      // `m #(4, 5) u (a, b)` of a module the parser did not know yet: the
+      // values parse as a delay's.
+      NodeId v = fC->Child(pva);
+      if (v && fC->Type(v) == VObjectType::paMintypmax_expression) {
+        // The expression of a `min:typ:max` of one value.
+        for (; v; v = fC->Sibling(v))
+          add("", fC->Sibling(fC->Child(v)) ? v : fC->Child(v), v);
+      } else if (v) {
+        add("", v, pva);
+      }
+      if (pas->empty()) return nullptr;
+      return pas;
+    }
+    NodeId list = fC->Child(pva);
+    for (NodeId a = list ? fC->Child(list) : NodeId(); a; a = fC->Sibling(a)) {
+      if (fC->Type(a) == VObjectType::paNamed_parameter_assignment) {
+        NodeId formal = fC->Child(a);
+        if (!formal) continue;
+        add(fC->SymName(formal), fC->Sibling(formal), a);
+      } else if (fC->Type(a) == VObjectType::paOrdered_parameter_assignment) {
+        add("", fC->Child(a), a);
+      }
+    }
+    if (pas->empty()) return nullptr;
+    return pas;
+  };
+
   NodeId typespecId = fC->Child(id);
   NodeId hierInstId = fC->sl_collect(id, VObjectType::paHierarchical_instance);
   while (hierInstId) {
@@ -2997,6 +3086,7 @@ CompileHelper::compileInstantiation(ModuleDefinition* mod,
         mod_array->Ports(ports);
         compileHighConn(mod, fC, compileDesign, instId, ports);
         for (auto p : *ports) p->VpiParent(mod_array);
+        mod_array->Param_assigns(paramOverrides(mod_array));
         results.first.push_back(mod_array);
       }
     } else {
@@ -3007,6 +3097,7 @@ CompileHelper::compileInstantiation(ModuleDefinition* mod,
       fC->populateCoreMembers(identifierId, identifierId, m);
       VectorOfport* ports = s.MakePortVec();
       m->Ports(ports);
+      m->Param_assigns(paramOverrides(m));
       results.second.push_back(m);
       compileHighConn(mod, fC, compileDesign, instId, ports);
       for (auto p : *ports) p->VpiParent(m);
@@ -3042,6 +3133,12 @@ CompileHelper::compileInstantiation(ModuleDefinition* mod,
       }
       checkForLoops(false);
     }
+    // A user-defined primitive's `#(...)` is a delay, not an override.
+    const DesignComponent* def =
+        compileDesign->getCompiler()->getDesign()->getComponentDefinition(
+            modName);
+    if (def == nullptr || def->getType() != VObjectType::paUdp_declaration)
+      m->Param_assigns(paramOverrides(m));
     results.second.push_back(m);
   }
   return results;

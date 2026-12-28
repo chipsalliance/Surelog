@@ -561,7 +561,7 @@ always                                                 3
 assignment                                             5
 begin                                                  2
 bit_select                                             4
-constant                                              58
+constant                                              61
 cont_assign                                            1
 design                                                 1
 enum_const                                             6
@@ -581,8 +581,8 @@ logic_var                                              2
 module_inst                                            8
 named_begin                                            2
 operation                                              7
-param_assign                                          10
-parameter                                              6
+param_assign                                          13
+parameter                                              9
 port                                                  31
 range                                                 20
 ref_module                                             5
@@ -599,7 +599,7 @@ always                                                 5
 assignment                                             9
 begin                                                  4
 bit_select                                             6
-constant                                              58
+constant                                              61
 cont_assign                                            1
 design                                                 1
 enum_const                                             6
@@ -619,8 +619,8 @@ logic_var                                              2
 module_inst                                            8
 named_begin                                            2
 operation                                             11
-param_assign                                          10
-parameter                                              6
+param_assign                                          13
+parameter                                              9
 port                                                  33
 range                                                 20
 ref_module                                             5
@@ -1148,6 +1148,25 @@ design: (work@top)
         |vpiFullName:work@mid.u.o.o
         |vpiActual:
         \_logic_net: (work@mid.o), line:22:58, endln:22:59
+    |vpiParamAssign:
+    \_param_assign: , line:23:9, endln:23:10
+      |vpiParent:
+      \_ref_module: work@des (u), line:23:12, endln:23:13
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:23:9, endln:23:10
+        |vpiParent:
+        \_param_assign: , line:23:9, endln:23:10
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@mid.u.H), line:23:9, endln:23:10
+        |vpiParent:
+        \_param_assign: , line:23:9, endln:23:10
+        |vpiName:H
+        |vpiFullName:work@mid.u.H
 |uhdmallModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/InterfaceTypedefAlias/dut.sv, line:25:1, endln:30:10
   |vpiParent:
@@ -1232,6 +1251,25 @@ design: (work@top)
     |vpiDefName:work@typ
     |vpiActual:
     \_interface_inst: work@typ (work@typ), file:${SURELOG_DIR}/tests/InterfaceTypedefAlias/dut.sv, line:4:1, endln:8:13
+    |vpiParamAssign:
+    \_param_assign: , line:26:9, endln:26:10
+      |vpiParent:
+      \_ref_module: work@typ (types), line:26:12, endln:26:17
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:26:9, endln:26:10
+        |vpiParent:
+        \_param_assign: , line:26:9, endln:26:10
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.types.W), line:26:9, endln:26:10
+        |vpiParent:
+        \_param_assign: , line:26:9, endln:26:10
+        |vpiName:W
+        |vpiFullName:work@top.types.W
   |vpiRefModule:
   \_ref_module: work@typ (types2), line:27:12, endln:27:18
     |vpiParent:
@@ -1240,6 +1278,25 @@ design: (work@top)
     |vpiDefName:work@typ
     |vpiActual:
     \_interface_inst: work@typ (work@typ), file:${SURELOG_DIR}/tests/InterfaceTypedefAlias/dut.sv, line:4:1, endln:8:13
+    |vpiParamAssign:
+    \_param_assign: , line:27:9, endln:27:10
+      |vpiParent:
+      \_ref_module: work@typ (types2), line:27:12, endln:27:18
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:27:9, endln:27:10
+        |vpiParent:
+        \_param_assign: , line:27:9, endln:27:10
+        |vpiDecompile:6
+        |vpiSize:64
+        |UINT:6
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.types2.W), line:27:9, endln:27:10
+        |vpiParent:
+        \_param_assign: , line:27:9, endln:27:10
+        |vpiName:W
+        |vpiFullName:work@top.types2.W
   |vpiRefModule:
   \_ref_module: work@mid (m0), line:28:7, endln:28:9
     |vpiParent:
@@ -1455,7 +1512,7 @@ design: (work@top)
       \_interface_inst: work@typ (work@top.types), file:${SURELOG_DIR}/tests/InterfaceTypedefAlias/dut.sv, line:26:3, endln:26:20
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:4:35, endln:4:36
+      \_constant: , line:26:9, endln:26:10
         |vpiParent:
         \_param_assign: , line:4:31, endln:4:36
         |vpiDecompile:4
@@ -1464,7 +1521,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.types)
           |vpiParent:
-          \_constant: , line:4:35, endln:4:36
+          \_constant: , line:26:9, endln:26:10
           |vpiFullName:work@top.types
           |vpiActual:
           \_int_typespec: , line:4:27, endln:4:30
@@ -1509,7 +1566,7 @@ design: (work@top)
       \_interface_inst: work@typ (work@top.types2), file:${SURELOG_DIR}/tests/InterfaceTypedefAlias/dut.sv, line:27:3, endln:27:21
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:4:35, endln:4:36
+      \_constant: , line:27:9, endln:27:10
         |vpiParent:
         \_param_assign: , line:4:31, endln:4:36
         |vpiDecompile:6
@@ -1518,7 +1575,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.types2)
           |vpiParent:
-          \_constant: , line:4:35, endln:4:36
+          \_constant: , line:27:9, endln:27:10
           |vpiFullName:work@top.types2
           |vpiActual:
           \_int_typespec: , line:4:27, endln:4:30
@@ -1732,7 +1789,7 @@ design: (work@top)
         \_module_inst: work@des (work@top.m0.u), file:${SURELOG_DIR}/tests/InterfaceTypedefAlias/dut.sv, line:23:3, endln:23:43
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:9:32, endln:9:33
+        \_constant: , line:23:9, endln:23:10
           |vpiParent:
           \_param_assign: , line:9:28, endln:9:33
           |vpiDecompile:2
@@ -1741,7 +1798,7 @@ design: (work@top)
           |vpiTypespec:
           \_ref_typespec: (work@top.m0.u)
             |vpiParent:
-            \_constant: , line:9:32, endln:9:33
+            \_constant: , line:23:9, endln:23:10
             |vpiFullName:work@top.m0.u
             |vpiActual:
             \_int_typespec: , line:9:24, endln:9:27
@@ -2262,7 +2319,7 @@ design: (work@top)
         \_module_inst: work@des (work@top.m1.u), file:${SURELOG_DIR}/tests/InterfaceTypedefAlias/dut.sv, line:23:3, endln:23:43
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:9:32, endln:9:33
+        \_constant: , line:23:9, endln:23:10
           |vpiParent:
           \_param_assign: , line:9:28, endln:9:33
           |vpiDecompile:2
@@ -2271,7 +2328,7 @@ design: (work@top)
           |vpiTypespec:
           \_ref_typespec: (work@top.m1.u)
             |vpiParent:
-            \_constant: , line:9:32, endln:9:33
+            \_constant: , line:23:9, endln:23:10
             |vpiFullName:work@top.m1.u
             |vpiActual:
             \_int_typespec: , line:9:24, endln:9:27
@@ -2645,7 +2702,7 @@ design: (work@top)
         |vpiName:W
         |vpiFullName:work@des.hdr_t.dest.W
         |vpiActual:
-        \_constant: , line:4:35, endln:4:36
+        \_constant: , line:26:9, endln:26:10
       |vpiOperand:
       \_constant: , line:6:54, endln:6:55
         |vpiParent:
@@ -2739,7 +2796,7 @@ design: (work@top)
         |vpiName:W
         |vpiFullName:work@typ.hdr_t.dest.W
         |vpiActual:
-        \_constant: , line:4:35, endln:4:36
+        \_constant: , line:26:9, endln:26:10
       |vpiOperand:
       \_constant: , line:6:54, endln:6:55
         |vpiParent:

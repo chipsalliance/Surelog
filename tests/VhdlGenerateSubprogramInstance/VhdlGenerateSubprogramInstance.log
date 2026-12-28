@@ -23,7 +23,7 @@ bit_select                                            12
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              52
+constant                                              53
 cont_assign                                           12
 design                                                 1
 enum_const                                             5
@@ -42,14 +42,14 @@ logic_net                                              4
 logic_var                                              1
 module_inst                                            5
 named_begin                                            1
-operation                                             26
+operation                                             27
 package                                                2
-param_assign                                          39
-parameter                                             41
+param_assign                                          40
+parameter                                             42
 port                                                   6
 range                                                  3
 ref_module                                             1
-ref_obj                                               70
+ref_obj                                               71
 ref_typespec                                          97
 return_stmt                                           12
 task                                                   8
@@ -64,7 +64,7 @@ bit_select                                            20
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              52
+constant                                              53
 cont_assign                                           20
 design                                                 1
 enum_const                                            10
@@ -83,14 +83,14 @@ logic_net                                              4
 logic_var                                              1
 module_inst                                            7
 named_begin                                            1
-operation                                             42
+operation                                             43
 package                                                2
-param_assign                                          65
-parameter                                             73
+param_assign                                          66
+parameter                                             74
 port                                                   8
 range                                                  3
 ref_module                                             1
-ref_obj                                              114
+ref_obj                                              115
 ref_typespec                                         142
 return_stmt                                           20
 task                                                   8
@@ -705,6 +705,37 @@ design: (work@top)
             \_port: (x), line:3:32, endln:3:37
             |vpiName:x
             |vpiFullName:work@top.g.u.x.x
+        |vpiParamAssign:
+        \_param_assign: , line:3:13, endln:3:27
+          |vpiParent:
+          \_ref_module: work@lanes (u), line:3:29, endln:3:30
+          |vpiConnByName:1
+          |vpiOverriden:1
+          |vpiRhs:
+          \_operation: , line:3:19, endln:3:26
+            |vpiParent:
+            \_param_assign: , line:3:13, endln:3:27
+            |vpiOpType:25
+            |vpiOperand:
+            \_constant: , line:3:19, endln:3:22
+              |vpiParent:
+              \_operation: , line:3:19, endln:3:26
+              |vpiDecompile:100
+              |vpiSize:64
+              |UINT:100
+              |vpiConstType:9
+            |vpiOperand:
+            \_ref_obj: (work@top.g.u.k), line:3:25, endln:3:26
+              |vpiParent:
+              \_operation: , line:3:19, endln:3:26
+              |vpiName:k
+              |vpiFullName:work@top.g.u.k
+          |vpiLhs:
+          \_parameter: (work@top.g.u.BASE), line:3:13, endln:3:27
+            |vpiParent:
+            \_param_assign: , line:3:13, endln:3:27
+            |vpiName:BASE
+            |vpiFullName:work@top.g.u.BASE
 |uhdmallModules:
 \_module_inst: work@lanes (work@lanes), file:${SURELOG_DIR}/tests/VhdlGenerateSubprogramInstance/lanes.vhd, line:4:1, endln:7:12
   |vpiParent:

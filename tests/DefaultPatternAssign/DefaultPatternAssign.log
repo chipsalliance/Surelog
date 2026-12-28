@@ -226,10 +226,10 @@ int_typespec                                          17
 module_inst                                            8
 operation                                              5
 package                                                2
-param_assign                                          12
-parameter                                             13
+param_assign                                          13
+parameter                                             14
 ref_module                                             3
-ref_obj                                                2
+ref_obj                                                3
 ref_typespec                                          25
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
@@ -241,10 +241,10 @@ int_typespec                                          17
 module_inst                                            8
 operation                                              5
 package                                                2
-param_assign                                          12
-parameter                                             13
+param_assign                                          13
+parameter                                             14
 ref_module                                             3
-ref_obj                                                2
+ref_obj                                                3
 ref_typespec                                          25
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/DefaultPatternAssign/slpp_all/surelog.uhdm ...
@@ -513,6 +513,24 @@ design: (work@top)
     |vpiDefName:work@bottom
     |vpiActual:
     \_module_inst: work@bottom (work@bottom), file:${SURELOG_DIR}/tests/DefaultPatternAssign/dut.sv, line:5:1, endln:7:10
+    |vpiParamAssign:
+    \_param_assign: , line:13:5, endln:13:18
+      |vpiParent:
+      \_ref_module: work@bottom (bottom_u), line:14:5, endln:14:13
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@lower.bottom_u.VALUE), line:13:12, endln:13:17
+        |vpiParent:
+        \_param_assign: , line:13:5, endln:13:18
+        |vpiName:VALUE
+        |vpiFullName:work@lower.bottom_u.VALUE
+      |vpiLhs:
+      \_parameter: (work@lower.bottom_u.VALUE), line:13:5, endln:13:18
+        |vpiParent:
+        \_param_assign: , line:13:5, endln:13:18
+        |vpiName:VALUE
+        |vpiFullName:work@lower.bottom_u.VALUE
 |uhdmallModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DefaultPatternAssign/dut.sv, line:22:1, endln:25:10
   |vpiParent:
@@ -831,7 +849,7 @@ design: (work@top)
           \_module_inst: work@bottom (work@top.upper_u.lower_u.bottom_u), file:${SURELOG_DIR}/tests/DefaultPatternAssign/dut.sv, line:12:3, endln:14:16
           |vpiOverriden:1
           |vpiRhs:
-          \_constant: , line:6:25, endln:6:26
+          \_constant: , line:13:12, endln:13:17
             |vpiParent:
             \_param_assign: , line:6:17, endln:6:26
             |vpiDecompile:1
@@ -840,7 +858,7 @@ design: (work@top)
             |vpiTypespec:
             \_ref_typespec: (work@top.upper_u.lower_u.bottom_u)
               |vpiParent:
-              \_constant: , line:6:25, endln:6:26
+              \_constant: , line:13:12, endln:13:17
               |vpiFullName:work@top.upper_u.lower_u.bottom_u
               |vpiActual:
               \_int_typespec: , line:6:13, endln:6:16

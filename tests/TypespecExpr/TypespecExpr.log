@@ -201,12 +201,12 @@ logic_typespec                                        10
 logic_var                                              1
 module_inst                                            4
 operation                                              2
-param_assign                                           4
-parameter                                              4
+param_assign                                           5
+parameter                                              5
 port                                                   3
 range                                                 10
 ref_module                                             1
-ref_obj                                                6
+ref_obj                                                7
 ref_typespec                                          15
 string_typespec                                        1
 struct_typespec                                        3
@@ -223,12 +223,12 @@ logic_typespec                                        10
 logic_var                                              1
 module_inst                                            4
 operation                                              2
-param_assign                                           4
-parameter                                              4
+param_assign                                           5
+parameter                                              5
 port                                                   3
 range                                                 10
 ref_module                                             1
-ref_obj                                                8
+ref_obj                                                9
 ref_typespec                                          15
 string_typespec                                        1
 struct_typespec                                        3
@@ -437,6 +437,24 @@ design: (work@Mod2)
         |vpiFullName:work@Mod2.mod1.x.x
         |vpiActual:
         \_logic_net: (work@Mod2.x), line:8:16, endln:8:17
+    |vpiParamAssign:
+    \_param_assign: , line:9:11, endln:9:25
+      |vpiParent:
+      \_ref_module: work@Mod1 (mod1), line:9:27, endln:9:31
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@Mod2.mod1.STRUCT), line:9:18, endln:9:24
+        |vpiParent:
+        \_param_assign: , line:9:11, endln:9:25
+        |vpiName:STRUCT
+        |vpiFullName:work@Mod2.mod1.STRUCT
+      |vpiLhs:
+      \_parameter: (work@Mod2.mod1.PARAM), line:9:11, endln:9:25
+        |vpiParent:
+        \_param_assign: , line:9:11, endln:9:25
+        |vpiName:PARAM
+        |vpiFullName:work@Mod2.mod1.PARAM
 |uhdmtopModules:
 \_module_inst: work@Mod2 (work@Mod2), file:${SURELOG_DIR}/tests/TypespecExpr/dut.sv, line:5:1, endln:10:10
   |vpiParent:

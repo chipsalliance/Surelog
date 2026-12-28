@@ -215,10 +215,11 @@ logic_typespec                                        10
 module_inst                                            6
 operation                                              4
 package                                                2
-param_assign                                           8
-parameter                                             10
+param_assign                                          10
+parameter                                             12
 range                                                 10
 ref_module                                             2
+ref_obj                                                2
 ref_typespec                                          25
 string_typespec                                        3
 struct_net                                             1
@@ -236,10 +237,11 @@ logic_typespec                                        10
 module_inst                                            6
 operation                                              4
 package                                                2
-param_assign                                           8
-parameter                                             10
+param_assign                                          10
+parameter                                             12
 range                                                 10
 ref_module                                             2
+ref_obj                                                2
 ref_typespec                                          25
 string_typespec                                        3
 struct_net                                             1
@@ -489,6 +491,24 @@ design: (work@aes_core)
     |vpiDefName:work@shadow
     |vpiActual:
     \_module_inst: work@shadow (work@shadow), file:${SURELOG_DIR}/tests/PAssignType/dut.sv, line:16:1, endln:20:10
+    |vpiParamAssign:
+    \_param_assign: , line:25:12, endln:25:31
+      |vpiParent:
+      \_ref_module: work@shadow (shadow_reg), line:25:33, endln:25:43
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@aes_core.shadow_reg.CTRL_RESET), line:25:20, endln:25:30
+        |vpiParent:
+        \_param_assign: , line:25:12, endln:25:31
+        |vpiName:CTRL_RESET
+        |vpiFullName:work@aes_core.shadow_reg.CTRL_RESET
+      |vpiLhs:
+      \_parameter: (work@aes_core.shadow_reg.RESVAL), line:25:12, endln:25:31
+        |vpiParent:
+        \_param_assign: , line:25:12, endln:25:31
+        |vpiName:RESVAL
+        |vpiFullName:work@aes_core.shadow_reg.RESVAL
 |uhdmallModules:
 \_module_inst: work@shadow (work@shadow), file:${SURELOG_DIR}/tests/PAssignType/dut.sv, line:16:1, endln:20:10
   |vpiParent:
@@ -538,6 +558,24 @@ design: (work@aes_core)
     |vpiDefName:work@subreg
     |vpiActual:
     \_module_inst: work@subreg (work@subreg), file:${SURELOG_DIR}/tests/PAssignType/dut.sv, line:11:1, endln:14:10
+    |vpiParamAssign:
+    \_param_assign: , line:19:12, endln:19:27
+      |vpiParent:
+      \_ref_module: work@subreg (commit_reg), line:19:29, endln:19:39
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@shadow.commit_reg.RESVAL), line:19:20, endln:19:26
+        |vpiParent:
+        \_param_assign: , line:19:12, endln:19:27
+        |vpiName:RESVAL
+        |vpiFullName:work@shadow.commit_reg.RESVAL
+      |vpiLhs:
+      \_parameter: (work@shadow.commit_reg.RESVAL), line:19:12, endln:19:27
+        |vpiParent:
+        \_param_assign: , line:19:12, endln:19:27
+        |vpiName:RESVAL
+        |vpiFullName:work@shadow.commit_reg.RESVAL
 |uhdmallModules:
 \_module_inst: work@subreg (work@subreg), file:${SURELOG_DIR}/tests/PAssignType/dut.sv, line:11:1, endln:14:10
   |vpiParent:
@@ -704,7 +742,7 @@ design: (work@aes_core)
         \_module_inst: work@subreg (work@aes_core.shadow_reg.commit_reg), file:${SURELOG_DIR}/tests/PAssignType/dut.sv, line:19:3, endln:19:42
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:12:35, endln:12:37
+        \_constant: , line:19:20, endln:19:26
           |vpiParent:
           \_param_assign: , line:12:26, endln:12:37
           |vpiDecompile:0
@@ -713,7 +751,7 @@ design: (work@aes_core)
           |vpiTypespec:
           \_ref_typespec: (work@aes_core.shadow_reg.commit_reg)
             |vpiParent:
-            \_constant: , line:12:35, endln:12:37
+            \_constant: , line:19:20, endln:19:26
             |vpiFullName:work@aes_core.shadow_reg.commit_reg
             |vpiActual:
             \_logic_typespec: , line:12:13, endln:12:25

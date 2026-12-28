@@ -19,7 +19,7 @@ bit_typespec                                           4
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              84
+constant                                              85
 cont_assign                                           35
 design                                                 1
 enum_const                                             5
@@ -35,8 +35,8 @@ logic_var                                              1
 module_inst                                            5
 operation                                             54
 package                                                2
-param_assign                                          17
-parameter                                             17
+param_assign                                          18
+parameter                                             18
 port                                                  45
 range                                                 14
 ref_module                                             2
@@ -51,7 +51,7 @@ bit_typespec                                           4
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              84
+constant                                              85
 cont_assign                                           51
 design                                                 1
 enum_const                                            10
@@ -67,8 +67,8 @@ logic_var                                              1
 module_inst                                            5
 operation                                             68
 package                                                2
-param_assign                                          17
-parameter                                             17
+param_assign                                          18
+parameter                                             18
 port                                                  45
 range                                                 14
 ref_module                                             2
@@ -2241,6 +2241,26 @@ design: (work@top)
         |vpiFullName:work@top.u2.s.s2
         |vpiActual:
         \_logic_net: (work@top.s2), line:20:47, endln:20:49
+    |vpiParamAssign:
+    \_param_assign: , line:22:7, endln:22:12
+      |vpiParent:
+      \_ref_module: work@m (u2), line:22:14, endln:22:16
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:22:10, endln:22:11
+        |vpiParent:
+        \_param_assign: , line:22:7, endln:22:12
+        |vpiDecompile:9
+        |vpiSize:64
+        |UINT:9
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.u2.N), line:22:7, endln:22:12
+        |vpiParent:
+        \_param_assign: , line:22:7, endln:22:12
+        |vpiName:N
+        |vpiFullName:work@top.u2.N
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/BoundOfType/dut.sv, line:16:1, endln:39:10
   |vpiParent:

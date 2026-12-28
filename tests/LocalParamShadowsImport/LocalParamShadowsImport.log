@@ -835,12 +835,12 @@ logic_typespec                                        80
 module_inst                                            4
 operation                                             86
 package                                                2
-param_assign                                          23
-parameter                                             23
+param_assign                                          26
+parameter                                             26
 port                                                  20
 range                                                 87
 ref_module                                             1
-ref_obj                                               57
+ref_obj                                               60
 ref_typespec                                         269
 string_typespec                                      108
 struct_typespec                                       26
@@ -863,12 +863,12 @@ logic_typespec                                        80
 module_inst                                            4
 operation                                             91
 package                                                2
-param_assign                                          23
-parameter                                             23
+param_assign                                          26
+parameter                                             26
 port                                                  20
 range                                                 87
 ref_module                                             1
-ref_obj                                               66
+ref_obj                                               69
 ref_typespec                                         269
 string_typespec                                      108
 struct_typespec                                       26
@@ -3564,6 +3564,60 @@ design: (work@dut)
         |vpiFullName:work@dut.u.i1.i1
         |vpiActual:
         \_logic_net: (work@dut.i1), line:31:78, endln:31:80
+    |vpiParamAssign:
+    \_param_assign: , line:32:9, endln:32:26
+      |vpiParent:
+      \_ref_module: work@dec (u), line:32:72, endln:32:73
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@dut.u.copro_t), line:32:18, endln:32:25
+        |vpiParent:
+        \_param_assign: , line:32:9, endln:32:26
+        |vpiName:copro_t
+        |vpiFullName:work@dut.u.copro_t
+      |vpiLhs:
+      \_parameter: (work@dut.u.copro_t), line:32:9, endln:32:26
+        |vpiParent:
+        \_param_assign: , line:32:9, endln:32:26
+        |vpiName:copro_t
+        |vpiFullName:work@dut.u.copro_t
+    |vpiParamAssign:
+    \_param_assign: , line:32:28, endln:32:45
+      |vpiParent:
+      \_ref_module: work@dec (u), line:32:72, endln:32:73
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@dut.u.NbInstr), line:32:37, endln:32:44
+        |vpiParent:
+        \_param_assign: , line:32:28, endln:32:45
+        |vpiName:NbInstr
+        |vpiFullName:work@dut.u.NbInstr
+      |vpiLhs:
+      \_parameter: (work@dut.u.NbInstr), line:32:28, endln:32:45
+        |vpiParent:
+        \_param_assign: , line:32:28, endln:32:45
+        |vpiName:NbInstr
+        |vpiFullName:work@dut.u.NbInstr
+    |vpiParamAssign:
+    \_param_assign: , line:32:47, endln:32:70
+      |vpiParent:
+      \_ref_module: work@dec (u), line:32:72, endln:32:73
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@dut.u.CoproInstr), line:32:59, endln:32:69
+        |vpiParent:
+        \_param_assign: , line:32:47, endln:32:70
+        |vpiName:CoproInstr
+        |vpiFullName:work@dut.u.CoproInstr
+      |vpiLhs:
+      \_parameter: (work@dut.u.CoproInstr), line:32:47, endln:32:70
+        |vpiParent:
+        \_param_assign: , line:32:47, endln:32:70
+        |vpiName:CoproInstr
+        |vpiFullName:work@dut.u.CoproInstr
 |uhdmtopModules:
 \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/LocalParamShadowsImport/dut.sv, line:27:1, endln:33:10
   |vpiParent:
@@ -4644,7 +4698,7 @@ design: (work@dut)
       \_module_inst: work@dec (work@dut.u), file:${SURELOG_DIR}/tests/LocalParamShadowsImport/dut.sv, line:32:3, endln:32:111
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:20:70, endln:20:71
+      \_constant: , line:32:37, endln:32:44
         |vpiParent:
         \_param_assign: , line:20:60, endln:20:71
         |vpiDecompile:2
@@ -4653,7 +4707,7 @@ design: (work@dut)
         |vpiTypespec:
         \_ref_typespec: (work@dut.u)
           |vpiParent:
-          \_constant: , line:20:70, endln:20:71
+          \_constant: , line:32:37, endln:32:44
           |vpiFullName:work@dut.u
           |vpiActual:
           \_int_typespec: , line:20:56, endln:20:59

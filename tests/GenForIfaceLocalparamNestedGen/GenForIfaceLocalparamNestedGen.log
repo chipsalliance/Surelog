@@ -25,7 +25,7 @@
 begin                                                  1
 bit_select                                             8
 bit_typespec                                           2
-constant                                              40
+constant                                              41
 cont_assign                                            5
 design                                                 1
 gen_if                                                 1
@@ -44,12 +44,12 @@ module_inst                                            4
 named_begin                                            1
 operation                                             23
 package                                                2
-param_assign                                          12
-parameter                                             17
+param_assign                                          14
+parameter                                             19
 port                                                  10
 range                                                 12
 ref_module                                             2
-ref_obj                                               32
+ref_obj                                               33
 ref_typespec                                          72
 string_typespec                                        8
 struct_typespec                                       19
@@ -61,7 +61,7 @@ typespec_member                                       19
 begin                                                  1
 bit_select                                             8
 bit_typespec                                           2
-constant                                              40
+constant                                              41
 cont_assign                                            6
 design                                                 1
 gen_if                                                 1
@@ -80,12 +80,12 @@ module_inst                                            4
 named_begin                                            1
 operation                                             23
 package                                                2
-param_assign                                          12
-parameter                                             17
+param_assign                                          14
+parameter                                             19
 port                                                  10
 range                                                 12
 ref_module                                             2
-ref_obj                                               35
+ref_obj                                               36
 ref_typespec                                          72
 string_typespec                                        8
 struct_typespec                                       19
@@ -781,6 +781,23 @@ design: (work@top)
     |vpiDefName:work@bus_if
     |vpiActual:
     \_interface_inst: work@bus_if (work@bus_if), file:${SURELOG_DIR}/tests/GenForIfaceLocalparamNestedGen/dut.sv, line:14:1, endln:17:13
+    |vpiParamAssign:
+    \_param_assign: , line:29:12, endln:29:19
+      |vpiParent:
+      \_ref_module: work@bus_if (sub), line:29:21, endln:29:24
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@top.sub.CFG_DEF), line:29:12, endln:29:19
+        |vpiParent:
+        \_param_assign: , line:29:12, endln:29:19
+        |vpiName:CFG_DEF
+        |vpiFullName:work@top.sub.CFG_DEF
+      |vpiLhs:
+      \_parameter: (work@top.sub.CFG), line:29:12, endln:29:19
+        |vpiParent:
+        \_param_assign: , line:29:12, endln:29:19
+        |vpiName:CFG
+        |vpiFullName:work@top.sub.CFG
   |vpiRefModule:
   \_ref_module: work@child (c), line:31:24, endln:31:25
     |vpiParent:
@@ -815,6 +832,26 @@ design: (work@top)
         |vpiFullName:work@top.c.o.o
         |vpiActual:
         \_logic_net: (work@top.o), line:27:57, endln:27:58
+    |vpiParamAssign:
+    \_param_assign: , line:31:11, endln:31:22
+      |vpiParent:
+      \_ref_module: work@child (c), line:31:24, endln:31:25
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:31:20, endln:31:21
+        |vpiParent:
+        \_param_assign: , line:31:11, endln:31:22
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.c.ALIGNED), line:31:11, endln:31:22
+        |vpiParent:
+        \_param_assign: , line:31:11, endln:31:22
+        |vpiName:ALIGNED
+        |vpiFullName:work@top.c.ALIGNED
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/GenForIfaceLocalparamNestedGen/dut.sv, line:27:1, endln:32:10
   |vpiParent:
@@ -1091,7 +1128,7 @@ design: (work@top)
       \_module_inst: work@child (work@top.c), file:${SURELOG_DIR}/tests/GenForIfaceLocalparamNestedGen/dut.sv, line:31:3, endln:31:45
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:18:40, endln:18:41
+      \_constant: , line:31:20, endln:31:21
         |vpiParent:
         \_param_assign: , line:18:30, endln:18:41
         |vpiDecompile:1
@@ -1100,7 +1137,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.c)
           |vpiParent:
-          \_constant: , line:18:40, endln:18:41
+          \_constant: , line:31:20, endln:31:21
           |vpiFullName:work@top.c
           |vpiActual:
           \_bit_typespec: , line:18:26, endln:18:29

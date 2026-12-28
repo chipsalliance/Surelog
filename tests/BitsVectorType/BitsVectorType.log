@@ -25,7 +25,7 @@ bit_typespec                                           1
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              76
+constant                                              79
 cont_assign                                           38
 design                                                 1
 enum_const                                             5
@@ -41,8 +41,8 @@ logic_var                                              2
 module_inst                                           10
 operation                                             28
 package                                                2
-param_assign                                          26
-parameter                                             26
+param_assign                                          29
+parameter                                             29
 port                                                  47
 range                                                  9
 ref_module                                             5
@@ -57,7 +57,7 @@ bit_typespec                                           1
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              76
+constant                                              79
 cont_assign                                           56
 design                                                 1
 enum_const                                            10
@@ -73,8 +73,8 @@ logic_var                                              2
 module_inst                                           10
 operation                                             37
 package                                                2
-param_assign                                          26
-parameter                                             26
+param_assign                                          29
+parameter                                             29
 port                                                  47
 range                                                  9
 ref_module                                             5
@@ -2135,6 +2135,25 @@ design: (work@top)
         |vpiFullName:work@top.u4.b2.w4
         |vpiActual:
         \_logic_net: (work@top.w4), line:32:15, endln:32:17
+    |vpiParamAssign:
+    \_param_assign: , line:33:7, endln:33:8
+      |vpiParent:
+      \_ref_module: work@m (u4), line:33:10, endln:33:12
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:33:7, endln:33:8
+        |vpiParent:
+        \_param_assign: , line:33:7, endln:33:8
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.u4.N), line:33:7, endln:33:8
+        |vpiParent:
+        \_param_assign: , line:33:7, endln:33:8
+        |vpiName:N
+        |vpiFullName:work@top.u4.N
   |vpiRefModule:
   \_ref_module: work@m (u9), line:34:10, endln:34:12
     |vpiParent:
@@ -2182,6 +2201,25 @@ design: (work@top)
         |vpiFullName:work@top.u9.b2.w9
         |vpiActual:
         \_logic_net: (work@top.w9), line:32:27, endln:32:29
+    |vpiParamAssign:
+    \_param_assign: , line:34:7, endln:34:8
+      |vpiParent:
+      \_ref_module: work@m (u9), line:34:10, endln:34:12
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:34:7, endln:34:8
+        |vpiParent:
+        \_param_assign: , line:34:7, endln:34:8
+        |vpiDecompile:9
+        |vpiSize:64
+        |UINT:9
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.u9.N), line:34:7, endln:34:8
+        |vpiParent:
+        \_param_assign: , line:34:7, endln:34:8
+        |vpiName:N
+        |vpiFullName:work@top.u9.N
   |vpiRefModule:
   \_ref_module: work@cell_b (a), line:35:10, endln:35:11
     |vpiParent:
@@ -2224,6 +2262,26 @@ design: (work@top)
         |vpiFullName:work@top.b.o.cb
         |vpiActual:
         \_logic_net: (work@top.cb), line:32:35, endln:32:37
+    |vpiParamAssign:
+    \_param_assign: , line:36:12, endln:36:17
+      |vpiParent:
+      \_ref_module: work@cell_b (b), line:36:19, endln:36:20
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:36:15, endln:36:16
+        |vpiParent:
+        \_param_assign: , line:36:12, endln:36:17
+        |vpiDecompile:9
+        |vpiSize:64
+        |UINT:9
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.b.W), line:36:12, endln:36:17
+        |vpiParent:
+        \_param_assign: , line:36:12, endln:36:17
+        |vpiName:W
+        |vpiFullName:work@top.b.W
   |vpiRefModule:
   \_ref_module: work@clog (k), line:37:8, endln:37:9
     |vpiParent:

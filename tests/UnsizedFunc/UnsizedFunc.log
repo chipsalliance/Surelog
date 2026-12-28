@@ -196,7 +196,7 @@ AST_DEBUG_END
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 assignment                                             2
 begin                                                  2
-constant                                               7
+constant                                               8
 design                                                 1
 func_call                                              1
 function                                               1
@@ -208,8 +208,8 @@ logic_typespec                                         2
 logic_var                                              2
 module_inst                                            4
 operation                                              3
-param_assign                                           2
-parameter                                              2
+param_assign                                           3
+parameter                                              3
 port                                                   5
 range                                                  2
 ref_module                                             1
@@ -221,7 +221,7 @@ return_stmt                                            1
 === UHDM Object Stats Begin (Elaborated Model) ===
 assignment                                             4
 begin                                                  4
-constant                                               8
+constant                                               9
 design                                                 1
 func_call                                              2
 function                                               2
@@ -233,8 +233,8 @@ logic_typespec                                         2
 logic_var                                              5
 module_inst                                            4
 operation                                              4
-param_assign                                           2
-parameter                                              2
+param_assign                                           3
+parameter                                              3
 port                                                   5
 range                                                  2
 ref_module                                             1
@@ -485,6 +485,26 @@ design: (work@top)
         |vpiFullName:work@top.u_lfsr.o.o
         |vpiActual:
         \_logic_net: (work@top.o), line:15:23, endln:15:24
+    |vpiParamAssign:
+    \_param_assign: , line:17:7, endln:17:18
+      |vpiParent:
+      \_ref_module: work@prim_lfsr (u_lfsr), line:18:6, endln:18:12
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:17:15, endln:17:17
+        |vpiParent:
+        \_param_assign: , line:17:7, endln:17:18
+        |vpiDecompile:16
+        |vpiSize:64
+        |UINT:16
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.u_lfsr.LfsrDw), line:17:7, endln:17:18
+        |vpiParent:
+        \_param_assign: , line:17:7, endln:17:18
+        |vpiName:LfsrDw
+        |vpiFullName:work@top.u_lfsr.LfsrDw
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/UnsizedFunc/dut.sv, line:15:1, endln:19:10
   |vpiParent:

@@ -466,7 +466,7 @@ always                                                 4
 array_typespec                                         1
 assignment                                             5
 bit_select                                             9
-constant                                              58
+constant                                              60
 cont_assign                                            5
 design                                                 1
 function                                               1
@@ -490,8 +490,8 @@ module_inst                                            6
 module_typespec                                        1
 named_begin                                            1
 operation                                             15
-param_assign                                           7
-parameter                                              7
+param_assign                                           9
+parameter                                              9
 port                                                  16
 range                                                 20
 ref_module                                             3
@@ -505,7 +505,7 @@ always                                                 5
 array_typespec                                         1
 assignment                                             6
 bit_select                                             9
-constant                                              59
+constant                                              61
 cont_assign                                            6
 design                                                 1
 function                                               1
@@ -529,8 +529,8 @@ module_inst                                            6
 module_typespec                                        1
 named_begin                                            1
 operation                                             16
-param_assign                                           7
-parameter                                              7
+param_assign                                           9
+parameter                                              9
 port                                                  16
 range                                                 20
 ref_module                                             3
@@ -1200,6 +1200,25 @@ design: (work@top)
       |vpiFullName:work@top.b
       |vpiActual:
       \_module_typespec: (fif), line:26:3, endln:26:6
+    |vpiParamAssign:
+    \_param_assign: , line:26:9, endln:26:10
+      |vpiParent:
+      \_module_array: (work@fif), line:26:12, endln:26:13
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:26:9, endln:26:10
+        |vpiParent:
+        \_param_assign: , line:26:9, endln:26:10
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.b.C), line:26:9, endln:26:10
+        |vpiParent:
+        \_param_assign: , line:26:9, endln:26:10
+        |vpiName:C
+        |vpiFullName:work@top.b.C
   |vpiRefModule:
   \_ref_module: work@fif (a), line:25:12, endln:25:13
     |vpiParent:
@@ -1208,6 +1227,25 @@ design: (work@top)
     |vpiDefName:work@fif
     |vpiActual:
     \_interface_inst: work@fif (work@fif), file:${SURELOG_DIR}/tests/InterfacePortMethodCall/dut.sv, line:3:1, endln:10:13
+    |vpiParamAssign:
+    \_param_assign: , line:25:9, endln:25:10
+      |vpiParent:
+      \_ref_module: work@fif (a), line:25:12, endln:25:13
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:25:9, endln:25:10
+        |vpiParent:
+        \_param_assign: , line:25:9, endln:25:10
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.a.C), line:25:9, endln:25:10
+        |vpiParent:
+        \_param_assign: , line:25:9, endln:25:10
+        |vpiName:C
+        |vpiFullName:work@top.a.C
   |vpiRefModule:
   \_ref_module: work@fifo (u), line:27:8, endln:27:9
     |vpiParent:
@@ -1413,7 +1451,7 @@ design: (work@top)
       \_interface_inst: work@fif (work@top.a), file:${SURELOG_DIR}/tests/InterfacePortMethodCall/dut.sv, line:25:3, endln:25:16
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:3:35, endln:3:36
+      \_constant: , line:25:9, endln:25:10
         |vpiParent:
         \_param_assign: , line:3:31, endln:3:36
         |vpiDecompile:2
@@ -1422,7 +1460,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.a)
           |vpiParent:
-          \_constant: , line:3:35, endln:3:36
+          \_constant: , line:25:9, endln:25:10
           |vpiFullName:work@top.a
           |vpiActual:
           \_int_typespec: , line:3:27, endln:3:30
@@ -1529,7 +1567,7 @@ design: (work@top)
       \_interface_inst: work@fif (work@top.b[0]), file:${SURELOG_DIR}/tests/InterfacePortMethodCall/dut.sv, line:26:3, endln:26:19
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:3:35, endln:3:36
+      \_constant: , line:26:9, endln:26:10
         |vpiParent:
         \_param_assign: , line:3:31, endln:3:36
         |vpiDecompile:2
@@ -1538,7 +1576,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.b[0])
           |vpiParent:
-          \_constant: , line:3:35, endln:3:36
+          \_constant: , line:26:9, endln:26:10
           |vpiFullName:work@top.b[0]
           |vpiActual:
           \_int_typespec: , line:3:27, endln:3:30
@@ -1645,7 +1683,7 @@ design: (work@top)
       \_interface_inst: work@fif (work@top.b[1]), file:${SURELOG_DIR}/tests/InterfacePortMethodCall/dut.sv, line:26:3, endln:26:19
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:3:35, endln:3:36
+      \_constant: , line:26:9, endln:26:10
         |vpiParent:
         \_param_assign: , line:3:31, endln:3:36
         |vpiDecompile:2
@@ -1654,7 +1692,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.b[1])
           |vpiParent:
-          \_constant: , line:3:35, endln:3:36
+          \_constant: , line:26:9, endln:26:10
           |vpiFullName:work@top.b[1]
           |vpiActual:
           \_int_typespec: , line:3:27, endln:3:30
@@ -1994,7 +2032,7 @@ design: (work@top)
         \_interface_inst: work@fif (work@top.u.sender_if), file:${SURELOG_DIR}/tests/InterfacePortMethodCall/dut.sv, line:27:0
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:3:35, endln:3:36
+        \_constant: , line:25:9, endln:25:10
           |vpiParent:
           \_param_assign: , line:3:31, endln:3:36
           |vpiDecompile:2
@@ -2003,7 +2041,7 @@ design: (work@top)
           |vpiTypespec:
           \_ref_typespec: (work@top.u.sender_if)
             |vpiParent:
-            \_constant: , line:3:35, endln:3:36
+            \_constant: , line:25:9, endln:25:10
             |vpiFullName:work@top.u.sender_if
             |vpiActual:
             \_int_typespec: , line:3:27, endln:3:30
@@ -2673,7 +2711,7 @@ design: (work@top)
         \_operation: , line:5:29, endln:5:32
         |vpiName:C
         |vpiActual:
-        \_constant: , line:3:35, endln:3:36
+        \_constant: , line:25:9, endln:25:10
       |vpiOperand:
       \_constant: , line:5:31, endln:5:32
         |vpiParent:

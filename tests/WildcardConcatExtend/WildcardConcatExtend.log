@@ -17,7 +17,7 @@
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 assignment                                             1
 bit_select                                             8
-constant                                              54
+constant                                              61
 cont_assign                                            4
 design                                                 1
 gen_for                                                1
@@ -29,9 +29,9 @@ logic_net                                             12
 logic_typespec                                        19
 module_inst                                            5
 named_begin                                            1
-operation                                             14
-param_assign                                           9
-parameter                                             12
+operation                                             16
+param_assign                                          15
+parameter                                             18
 port                                                  16
 range                                                 22
 ref_module                                             2
@@ -42,7 +42,7 @@ ref_typespec                                          41
 === UHDM Object Stats Begin (Elaborated Model) ===
 assignment                                             1
 bit_select                                             8
-constant                                              54
+constant                                              61
 cont_assign                                            4
 design                                                 1
 gen_for                                                1
@@ -54,9 +54,9 @@ logic_net                                             12
 logic_typespec                                        19
 module_inst                                            5
 named_begin                                            1
-operation                                             14
-param_assign                                           9
-parameter                                             12
+operation                                             16
+param_assign                                          15
+parameter                                             18
 port                                                  16
 range                                                 22
 ref_module                                             2
@@ -467,6 +467,69 @@ design: (work@top)
         |vpiFullName:work@top.r1.m.m1
         |vpiActual:
         \_logic_net: (work@top.m1), line:12:51, endln:12:53
+    |vpiParamAssign:
+    \_param_assign: , line:13:13, endln:13:22
+      |vpiParent:
+      \_ref_module: work@reg_dec (r1), line:13:85, endln:13:87
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:13:20, endln:13:21
+        |vpiParent:
+        \_param_assign: , line:13:13, endln:13:22
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.r1.els_p), line:13:13, endln:13:22
+        |vpiParent:
+        \_param_assign: , line:13:13, endln:13:22
+        |vpiName:els_p
+        |vpiFullName:work@top.r1.els_p
+    |vpiParamAssign:
+    \_param_assign: , line:13:24, endln:13:45
+      |vpiParent:
+      \_ref_module: work@reg_dec (r1), line:13:85, endln:13:87
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:13:42, endln:13:44
+        |vpiParent:
+        \_param_assign: , line:13:24, endln:13:45
+        |vpiDecompile:40
+        |vpiSize:64
+        |UINT:40
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.r1.reg_addr_width_p), line:13:24, endln:13:45
+        |vpiParent:
+        \_param_assign: , line:13:24, endln:13:45
+        |vpiName:reg_addr_width_p
+        |vpiFullName:work@top.r1.reg_addr_width_p
+    |vpiParamAssign:
+    \_param_assign: , line:13:47, endln:13:83
+      |vpiParent:
+      \_ref_module: work@reg_dec (r1), line:13:85, endln:13:87
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_operation: , line:13:60, endln:13:82
+        |vpiParent:
+        \_param_assign: , line:13:47, endln:13:83
+        |vpiOpType:33
+        |vpiOperand:
+        \_constant: , line:13:61, endln:13:81
+          |vpiDecompile:64'b????????????????
+          |vpiSize:64
+          |BIN:????????????????
+          |vpiConstType:3
+      |vpiLhs:
+      \_parameter: (work@top.r1.base_addr_p), line:13:47, endln:13:83
+        |vpiParent:
+        \_param_assign: , line:13:47, endln:13:83
+        |vpiName:base_addr_p
+        |vpiFullName:work@top.r1.base_addr_p
   |vpiRefModule:
   \_ref_module: work@reg_dec (r2), line:14:83, endln:14:85
     |vpiParent:
@@ -501,6 +564,75 @@ design: (work@top)
         |vpiFullName:work@top.r2.m.m2
         |vpiActual:
         \_logic_net: (work@top.m2), line:12:74, endln:12:76
+    |vpiParamAssign:
+    \_param_assign: , line:14:13, endln:14:22
+      |vpiParent:
+      \_ref_module: work@reg_dec (r2), line:14:83, endln:14:85
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:14:20, endln:14:21
+        |vpiParent:
+        \_param_assign: , line:14:13, endln:14:22
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.r2.els_p), line:14:13, endln:14:22
+        |vpiParent:
+        \_param_assign: , line:14:13, endln:14:22
+        |vpiName:els_p
+        |vpiFullName:work@top.r2.els_p
+    |vpiParamAssign:
+    \_param_assign: , line:14:24, endln:14:45
+      |vpiParent:
+      \_ref_module: work@reg_dec (r2), line:14:83, endln:14:85
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:14:42, endln:14:44
+        |vpiParent:
+        \_param_assign: , line:14:24, endln:14:45
+        |vpiDecompile:40
+        |vpiSize:64
+        |UINT:40
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.r2.reg_addr_width_p), line:14:24, endln:14:45
+        |vpiParent:
+        \_param_assign: , line:14:24, endln:14:45
+        |vpiName:reg_addr_width_p
+        |vpiFullName:work@top.r2.reg_addr_width_p
+    |vpiParamAssign:
+    \_param_assign: , line:14:47, endln:14:81
+      |vpiParent:
+      \_ref_module: work@reg_dec (r2), line:14:83, endln:14:85
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_operation: , line:14:60, endln:14:80
+        |vpiParent:
+        \_param_assign: , line:14:47, endln:14:81
+        |vpiOpType:33
+        |vpiOperand:
+        \_constant: , line:14:61, endln:14:69
+          |vpiDecompile:40'h8???
+          |vpiSize:40
+          |HEX:8???
+          |vpiConstType:5
+        |vpiOperand:
+        \_constant: , line:14:71, endln:14:79
+          |vpiDecompile:40'b1???
+          |vpiSize:40
+          |BIN:1???
+          |vpiConstType:3
+      |vpiLhs:
+      \_parameter: (work@top.r2.base_addr_p), line:14:47, endln:14:81
+        |vpiParent:
+        \_param_assign: , line:14:47, endln:14:81
+        |vpiName:base_addr_p
+        |vpiFullName:work@top.r2.base_addr_p
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/WildcardConcatExtend/dut.sv, line:12:1, endln:15:10
   |vpiParent:
@@ -674,7 +806,7 @@ design: (work@top)
       \_module_inst: work@reg_dec (work@top.r1), file:${SURELOG_DIR}/tests/WildcardConcatExtend/dut.sv, line:13:3, endln:13:110
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:5:36, endln:5:37
+      \_constant: , line:13:20, endln:13:21
         |vpiParent:
         \_param_assign: , line:5:28, endln:5:37
         |vpiDecompile:1
@@ -683,7 +815,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.r1)
           |vpiParent:
-          \_constant: , line:5:36, endln:5:37
+          \_constant: , line:13:20, endln:13:21
           |vpiFullName:work@top.r1
           |vpiActual:
           \_int_typespec: , line:5:18, endln:5:37
@@ -696,7 +828,7 @@ design: (work@top)
       \_module_inst: work@reg_dec (work@top.r1), file:${SURELOG_DIR}/tests/WildcardConcatExtend/dut.sv, line:13:3, endln:13:110
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:5:68, endln:5:70
+      \_constant: , line:13:42, endln:13:44
         |vpiParent:
         \_param_assign: , line:5:49, endln:5:70
         |vpiDecompile:40
@@ -705,7 +837,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.r1)
           |vpiParent:
-          \_constant: , line:5:68, endln:5:70
+          \_constant: , line:13:42, endln:13:44
           |vpiFullName:work@top.r1
           |vpiActual:
           \_int_typespec: , line:5:39, endln:5:70
@@ -718,7 +850,7 @@ design: (work@top)
       \_module_inst: work@reg_dec (work@top.r1), file:${SURELOG_DIR}/tests/WildcardConcatExtend/dut.sv, line:13:3, endln:13:110
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:6:76, endln:6:78
+      \_constant: , line:13:60, endln:13:82
         |vpiParent:
         \_param_assign: , line:6:62, endln:6:78
         |vpiDecompile:64'b????????????????????????????????????????????????????????????????
@@ -727,7 +859,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.r1)
           |vpiParent:
-          \_constant: , line:6:76, endln:6:78
+          \_constant: , line:13:60, endln:13:82
           |vpiFullName:work@top.r1
           |vpiActual:
           \_int_typespec: , line:6:28, endln:6:39
@@ -958,7 +1090,7 @@ design: (work@top)
       \_module_inst: work@reg_dec (work@top.r2), file:${SURELOG_DIR}/tests/WildcardConcatExtend/dut.sv, line:14:3, endln:14:108
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:5:36, endln:5:37
+      \_constant: , line:14:20, endln:14:21
         |vpiParent:
         \_param_assign: , line:5:28, endln:5:37
         |vpiDecompile:2
@@ -967,7 +1099,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.r2)
           |vpiParent:
-          \_constant: , line:5:36, endln:5:37
+          \_constant: , line:14:20, endln:14:21
           |vpiFullName:work@top.r2
           |vpiActual:
           \_int_typespec: , line:5:18, endln:5:37
@@ -980,7 +1112,7 @@ design: (work@top)
       \_module_inst: work@reg_dec (work@top.r2), file:${SURELOG_DIR}/tests/WildcardConcatExtend/dut.sv, line:14:3, endln:14:108
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:5:68, endln:5:70
+      \_constant: , line:14:42, endln:14:44
         |vpiParent:
         \_param_assign: , line:5:49, endln:5:70
         |vpiDecompile:40
@@ -989,7 +1121,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.r2)
           |vpiParent:
-          \_constant: , line:5:68, endln:5:70
+          \_constant: , line:14:42, endln:14:44
           |vpiFullName:work@top.r2
           |vpiActual:
           \_int_typespec: , line:5:39, endln:5:70
@@ -1002,7 +1134,7 @@ design: (work@top)
       \_module_inst: work@reg_dec (work@top.r2), file:${SURELOG_DIR}/tests/WildcardConcatExtend/dut.sv, line:14:3, endln:14:108
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:6:76, endln:6:78
+      \_constant: , line:14:60, endln:14:80
         |vpiParent:
         \_param_assign: , line:6:62, endln:6:78
         |vpiDecompile:80'b0000000000000000000000001000????????????0000000000000000000000000000000000001???
@@ -1011,7 +1143,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.r2)
           |vpiParent:
-          \_constant: , line:6:76, endln:6:78
+          \_constant: , line:14:60, endln:14:80
           |vpiFullName:work@top.r2
           |vpiActual:
           \_int_typespec: , line:6:28, endln:6:39

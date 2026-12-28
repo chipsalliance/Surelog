@@ -1109,7 +1109,7 @@ always                                                 7
 assignment                                            10
 begin                                                  6
 bit_select                                            12
-constant                                             103
+constant                                             105
 cont_assign                                           11
 design                                                 1
 event_control                                          7
@@ -1127,13 +1127,13 @@ logic_var                                              1
 module_inst                                           16
 named_begin                                            5
 operation                                             40
-param_assign                                          26
-parameter                                             33
+param_assign                                          31
+parameter                                             38
 part_select                                            8
 port                                                   9
 range                                                 19
 ref_module                                             2
-ref_obj                                               65
+ref_obj                                               68
 ref_typespec                                          77
 string_typespec                                        4
 sys_func_call                                          1
@@ -1144,7 +1144,7 @@ always                                                12
 assignment                                            16
 begin                                                  6
 bit_select                                            21
-constant                                             103
+constant                                             105
 cont_assign                                           17
 design                                                 1
 event_control                                         12
@@ -1162,13 +1162,13 @@ logic_var                                              1
 module_inst                                           16
 named_begin                                            5
 operation                                             60
-param_assign                                          26
-parameter                                             33
+param_assign                                          31
+parameter                                             38
 part_select                                           12
 port                                                   9
 range                                                 19
 ref_module                                             2
-ref_obj                                               89
+ref_obj                                               92
 ref_typespec                                          77
 string_typespec                                        4
 sys_func_call                                          1
@@ -1197,6 +1197,46 @@ design: (work@oh_delay)
     |vpiDefName:work@test
     |vpiActual:
     \_module_inst: work@test (work@test), file:${SURELOG_DIR}/tests/GenerateRegion/dut.sv, line:76:1, endln:88:10
+    |vpiParamAssign:
+    \_param_assign: , line:71:17, endln:71:27
+      |vpiParent:
+      \_ref_module: work@test (t), line:73:11, endln:73:12
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:71:24, endln:71:26
+        |vpiParent:
+        \_param_assign: , line:71:17, endln:71:27
+        |vpiDecompile:32
+        |vpiSize:64
+        |UINT:32
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@dut.t.Width), line:71:17, endln:71:27
+        |vpiParent:
+        \_param_assign: , line:71:17, endln:71:27
+        |vpiName:Width
+        |vpiFullName:work@dut.t.Width
+    |vpiParamAssign:
+    \_param_assign: , line:72:17, endln:72:36
+      |vpiParent:
+      \_ref_module: work@test (t), line:73:11, endln:73:12
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:72:34, endln:72:35
+        |vpiParent:
+        \_param_assign: , line:72:17, endln:72:36
+        |vpiDecompile:8
+        |vpiSize:64
+        |UINT:8
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@dut.t.DataBitsPerMask), line:72:17, endln:72:36
+        |vpiParent:
+        \_param_assign: , line:72:17, endln:72:36
+        |vpiName:DataBitsPerMask
+        |vpiFullName:work@dut.t.DataBitsPerMask
 |uhdmallModules:
 \_module_inst: work@gen_test9 (work@gen_test9), file:${SURELOG_DIR}/tests/GenerateRegion/dut.sv, line:46:1, endln:64:10
   |vpiParent:
@@ -2015,6 +2055,60 @@ design: (work@oh_delay)
                 \_port: (nrst_out), line:120:10, endln:120:29
                 |vpiName:nrst_out
                 |vpiFullName:work@oh_rsync.asic_rsync.nrst_out.nrst_out
+            |vpiParamAssign:
+            \_param_assign: , line:115:18, endln:115:29
+              |vpiParent:
+              \_ref_module: work@asic_rsync (asic_rsync), line:118:5, endln:118:15
+              |vpiConnByName:1
+              |vpiOverriden:1
+              |vpiRhs:
+              \_ref_obj: (work@oh_rsync.asic_rsync.TYPE), line:115:24, endln:115:28
+                |vpiParent:
+                \_param_assign: , line:115:18, endln:115:29
+                |vpiName:TYPE
+                |vpiFullName:work@oh_rsync.asic_rsync.TYPE
+              |vpiLhs:
+              \_parameter: (work@oh_rsync.asic_rsync.TYPE), line:115:18, endln:115:29
+                |vpiParent:
+                \_param_assign: , line:115:18, endln:115:29
+                |vpiName:TYPE
+                |vpiFullName:work@oh_rsync.asic_rsync.TYPE
+            |vpiParamAssign:
+            \_param_assign: , line:116:4, endln:116:13
+              |vpiParent:
+              \_ref_module: work@asic_rsync (asic_rsync), line:118:5, endln:118:15
+              |vpiConnByName:1
+              |vpiOverriden:1
+              |vpiRhs:
+              \_ref_obj: (work@oh_rsync.asic_rsync.SYN), line:116:9, endln:116:12
+                |vpiParent:
+                \_param_assign: , line:116:4, endln:116:13
+                |vpiName:SYN
+                |vpiFullName:work@oh_rsync.asic_rsync.SYN
+              |vpiLhs:
+              \_parameter: (work@oh_rsync.asic_rsync.SYN), line:116:4, endln:116:13
+                |vpiParent:
+                \_param_assign: , line:116:4, endln:116:13
+                |vpiName:SYN
+                |vpiFullName:work@oh_rsync.asic_rsync.SYN
+            |vpiParamAssign:
+            \_param_assign: , line:117:4, endln:117:23
+              |vpiParent:
+              \_ref_module: work@asic_rsync (asic_rsync), line:118:5, endln:118:15
+              |vpiConnByName:1
+              |vpiOverriden:1
+              |vpiRhs:
+              \_ref_obj: (work@oh_rsync.asic_rsync.SYNCPIPE), line:117:14, endln:117:22
+                |vpiParent:
+                \_param_assign: , line:117:4, endln:117:23
+                |vpiName:SYNCPIPE
+                |vpiFullName:work@oh_rsync.asic_rsync.SYNCPIPE
+              |vpiLhs:
+              \_parameter: (work@oh_rsync.asic_rsync.SYNCPIPE), line:117:4, endln:117:23
+                |vpiParent:
+                \_param_assign: , line:117:4, endln:117:23
+                |vpiName:SYNCPIPE
+                |vpiFullName:work@oh_rsync.asic_rsync.SYNCPIPE
 |uhdmallModules:
 \_module_inst: work@shift (work@shift), file:${SURELOG_DIR}/tests/GenerateRegion/dut.sv, line:24:1, endln:43:10
   |vpiParent:

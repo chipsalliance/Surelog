@@ -212,5 +212,63 @@ endmodule
     EXPECT_THAT(got, ::testing::UnorderedElementsAreArray(expected));
   }
 }
+// The definition holds each instance's parameter overrides as written:
+// named, positional (named by the definition's order), a type, `#4`, the
+// values of a module the parser did not know yet, and an instance array's.
+TEST(Uhdm, DefinitionParameterOverrides) {
+  ElaboratorHarness eharness;
+  Design* design;
+  FileContent* fC;
+  CompileDesign* compileDesign;
+  std::tie(design, fC, compileDesign) = eharness.elaborate(R"(
+module m #(parameter int A = 1, parameter type T = logic,
+           parameter int B = 2) (input a, output b);
+  assign b = a;
+endmodule
+module top(input a, output b, c, d, e, output [1:0] f);
+  m #(.A(3), .T(logic [1:0])) u1(.a(a), .b(b));
+  m #(4, bit, 5) u2(.a(a), .b(c));
+  m #6 u3(.a(a), .b(d));
+  late #(7) u4(a, e);
+  m #(.B(8)) u5[1:0] (.a(a), .b(f));
+  m u6(.a(a), .b());
+endmodule
+module late #(parameter int L = 0) (input a, output b);
+  assign b = a;
+endmodule
+)");
+  Compiler* compiler = compileDesign->getCompiler();
+  UHDM::design* udesign = UhdmDesignFromVpiHandle(compiler->getUhdmDesign());
+  ASSERT_NE(udesign->AllModules(), nullptr);
+  auto summary = [](std::string_view inst,
+                    const UHDM::VectorOfparam_assign* pas) {
+    std::string out(inst);
+    out += ":";
+    if (pas == nullptr) return out;
+    for (const UHDM::param_assign* pa : *pas) {
+      EXPECT_TRUE(pa->VpiOverriden());
+      out += StrCat(" ", pa->Lhs() ? pa->Lhs()->VpiName() : "?", "=");
+      if (const UHDM::constant* c = any_cast<const UHDM::constant*>(pa->Rhs()))
+        out += c->VpiDecompile();
+      else if (pa->Rhs() != nullptr &&
+               any_cast<const UHDM::typespec*>(pa->Rhs()) != nullptr)
+        out += "type";
+    }
+    return out;
+  };
+  std::vector<std::string> got;
+  for (const UHDM::module_inst* m : *udesign->AllModules()) {
+    if (m->VpiDefName() != "UnitTest@top") continue;
+    if (m->Ref_modules())
+      for (const UHDM::ref_module* r : *m->Ref_modules())
+        got.push_back(summary(r->VpiName(), r->Param_assigns()));
+    if (m->Module_arrays())
+      for (const UHDM::module_array* r : *m->Module_arrays())
+        got.push_back(summary(r->VpiName(), r->Param_assigns()));
+  }
+  EXPECT_THAT(got, ::testing::UnorderedElementsAre(
+                       "u1: A=3 T=type", "u2: A=4 T=type B=5", "u3: A=6",
+                       "u4: L=7", "u5: B=8", "u6:"));
+}
 }  // namespace
 }  // namespace SURELOG

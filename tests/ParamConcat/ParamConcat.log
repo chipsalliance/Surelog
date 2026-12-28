@@ -421,12 +421,13 @@ io_decl                                               11
 logic_typespec                                         8
 logic_var                                              1
 module_inst                                            4
-operation                                              4
+operation                                              5
 package                                                2
-param_assign                                           4
-parameter                                              4
+param_assign                                           5
+parameter                                              5
 range                                                  2
 ref_module                                             1
+ref_obj                                                1
 ref_typespec                                          30
 string_typespec                                        2
 struct_typespec                                        4
@@ -452,12 +453,13 @@ io_decl                                               17
 logic_typespec                                         8
 logic_var                                              1
 module_inst                                            4
-operation                                              4
+operation                                              5
 package                                                2
-param_assign                                           4
-parameter                                              4
+param_assign                                           5
+parameter                                              5
 range                                                  2
 ref_module                                             1
+ref_obj                                                1
 ref_typespec                                          33
 string_typespec                                        2
 struct_typespec                                        4
@@ -1112,6 +1114,29 @@ design: (work@top)
     |vpiDefName:work@ibex_csr
     |vpiActual:
     \_module_inst: work@ibex_csr (work@ibex_csr), file:${SURELOG_DIR}/tests/ParamConcat/dut.sv, line:1:1, endln:4:10
+    |vpiParamAssign:
+    \_param_assign: , line:17:5, endln:17:36
+      |vpiParent:
+      \_ref_module: work@ibex_csr (u_mstatus_csr), line:18:5, endln:18:18
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_operation: , line:17:18, endln:17:35
+        |vpiParent:
+        \_param_assign: , line:17:5, endln:17:36
+        |vpiOpType:33
+        |vpiOperand:
+        \_ref_obj: (work@top.u_mstatus_csr.MSTATUS_RST_VAL), line:17:19, endln:17:34
+          |vpiParent:
+          \_operation: , line:17:18, endln:17:35
+          |vpiName:MSTATUS_RST_VAL
+          |vpiFullName:work@top.u_mstatus_csr.MSTATUS_RST_VAL
+      |vpiLhs:
+      \_parameter: (work@top.u_mstatus_csr.ResetValue), line:17:5, endln:17:36
+        |vpiParent:
+        \_param_assign: , line:17:5, endln:17:36
+        |vpiName:ResetValue
+        |vpiFullName:work@top.u_mstatus_csr.ResetValue
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/ParamConcat/dut.sv, line:6:1, endln:19:10
   |vpiParent:

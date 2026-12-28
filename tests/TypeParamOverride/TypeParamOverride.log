@@ -145,8 +145,10 @@ logic_typespec                                         7
 module_inst                                            4
 named_begin                                            1
 package                                                2
+param_assign                                           1
+parameter                                              1
 ref_module                                             1
-ref_obj                                                2
+ref_obj                                                3
 ref_typespec                                          10
 struct_net                                             1
 struct_typespec                                        3
@@ -165,8 +167,10 @@ logic_typespec                                         7
 module_inst                                            4
 named_begin                                            2
 package                                                2
+param_assign                                           1
+parameter                                              1
 ref_module                                             1
-ref_obj                                                4
+ref_obj                                                5
 ref_typespec                                          10
 struct_net                                             1
 struct_typespec                                        3
@@ -294,6 +298,24 @@ design: (work@ariane_testharness)
     |vpiDefName:work@axi_err_slv
     |vpiActual:
     \_module_inst: work@axi_err_slv (work@axi_err_slv), file:${SURELOG_DIR}/tests/TypeParamOverride/dut.sv, line:10:1, endln:20:10
+    |vpiParamAssign:
+    \_param_assign: , line:26:3, endln:26:45
+      |vpiParent:
+      \_ref_module: work@axi_err_slv (i_gpio_err_slv), line:27:3, endln:27:17
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@ariane_testharness.i_gpio_err_slv.ariane_axi_soc::resp_slv_t), line:26:17, endln:26:33
+        |vpiParent:
+        \_param_assign: , line:26:3, endln:26:45
+        |vpiName:ariane_axi_soc::resp_slv_t
+        |vpiFullName:work@ariane_testharness.i_gpio_err_slv.ariane_axi_soc::resp_slv_t
+      |vpiLhs:
+      \_parameter: (work@ariane_testharness.i_gpio_err_slv.resp_t), line:26:3, endln:26:45
+        |vpiParent:
+        \_param_assign: , line:26:3, endln:26:45
+        |vpiName:resp_t
+        |vpiFullName:work@ariane_testharness.i_gpio_err_slv.resp_t
 |uhdmallModules:
 \_module_inst: work@axi_err_slv (work@axi_err_slv), file:${SURELOG_DIR}/tests/TypeParamOverride/dut.sv, line:10:1, endln:20:10
   |vpiParent:

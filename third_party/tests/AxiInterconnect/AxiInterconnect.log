@@ -105,7 +105,7 @@ case_stmt                                              1
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                            4088
+constant                                            4108
 cont_assign                                          719
 design                                                 1
 enum_const                                             5
@@ -133,15 +133,15 @@ logic_typespec                                      2520
 logic_var                                              7
 module_inst                                            9
 named_begin                                            1
-operation                                           1294
+operation                                           1295
 package                                                2
-param_assign                                          95
-parameter                                            143
+param_assign                                         119
+parameter                                            167
 part_select                                           36
 port                                                1013
 range                                               1625
 ref_module                                             4
-ref_obj                                             4052
+ref_obj                                             4057
 ref_typespec                                        2831
 ref_var                                                3
 sys_func_call                                          9
@@ -162,7 +162,7 @@ case_stmt                                              2
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                            4086
+constant                                            4106
 cont_assign                                         1257
 design                                                 1
 enum_const                                            10
@@ -190,15 +190,15 @@ logic_typespec                                      2519
 logic_var                                             14
 module_inst                                            9
 named_begin                                            1
-operation                                           1839
+operation                                           1840
 package                                                2
-param_assign                                          95
-parameter                                            143
+param_assign                                         119
+parameter                                            167
 part_select                                           70
 port                                                1013
 range                                               1624
 ref_module                                             4
-ref_obj                                             5692
+ref_obj                                             5697
 ref_typespec                                        2844
 ref_var                                                6
 sys_func_call                                          9
@@ -2522,6 +2522,42 @@ design: (work@axi_interconnect_wrapper)
         |vpiFullName:work@arbiter.priority_encoder_inst.output_unencoded.request_mask
         |vpiActual:
         \_logic_net: (work@arbiter.request_mask), line:68:18, endln:68:30
+    |vpiParamAssign:
+    \_param_assign: , line:71:5, endln:71:18
+      |vpiParent:
+      \_ref_module: work@priority_encoder (priority_encoder_inst), line:74:1, endln:74:22
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@arbiter.priority_encoder_inst.PORTS), line:71:12, endln:71:17
+        |vpiParent:
+        \_param_assign: , line:71:5, endln:71:18
+        |vpiName:PORTS
+        |vpiFullName:work@arbiter.priority_encoder_inst.PORTS
+      |vpiLhs:
+      \_parameter: (work@arbiter.priority_encoder_inst.WIDTH), line:71:5, endln:71:18
+        |vpiParent:
+        \_param_assign: , line:71:5, endln:71:18
+        |vpiName:WIDTH
+        |vpiFullName:work@arbiter.priority_encoder_inst.WIDTH
+    |vpiParamAssign:
+    \_param_assign: , line:72:5, endln:72:46
+      |vpiParent:
+      \_ref_module: work@priority_encoder (priority_encoder_inst), line:74:1, endln:74:22
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@arbiter.priority_encoder_inst.ARB_LSB_HIGH_PRIORITY), line:72:24, endln:72:45
+        |vpiParent:
+        \_param_assign: , line:72:5, endln:72:46
+        |vpiName:ARB_LSB_HIGH_PRIORITY
+        |vpiFullName:work@arbiter.priority_encoder_inst.ARB_LSB_HIGH_PRIORITY
+      |vpiLhs:
+      \_parameter: (work@arbiter.priority_encoder_inst.LSB_HIGH_PRIORITY), line:72:5, endln:72:46
+        |vpiParent:
+        \_param_assign: , line:72:5, endln:72:46
+        |vpiName:LSB_HIGH_PRIORITY
+        |vpiFullName:work@arbiter.priority_encoder_inst.LSB_HIGH_PRIORITY
   |vpiRefModule:
   \_ref_module: work@priority_encoder (priority_encoder_masked), line:91:1, endln:91:24
     |vpiParent:
@@ -2595,6 +2631,42 @@ design: (work@axi_interconnect_wrapper)
         |vpiFullName:work@arbiter.priority_encoder_masked.output_unencoded.masked_request_mask
         |vpiActual:
         \_logic_net: (work@arbiter.masked_request_mask), line:85:18, endln:85:37
+    |vpiParamAssign:
+    \_param_assign: , line:88:5, endln:88:18
+      |vpiParent:
+      \_ref_module: work@priority_encoder (priority_encoder_masked), line:91:1, endln:91:24
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@arbiter.priority_encoder_masked.PORTS), line:88:12, endln:88:17
+        |vpiParent:
+        \_param_assign: , line:88:5, endln:88:18
+        |vpiName:PORTS
+        |vpiFullName:work@arbiter.priority_encoder_masked.PORTS
+      |vpiLhs:
+      \_parameter: (work@arbiter.priority_encoder_masked.WIDTH), line:88:5, endln:88:18
+        |vpiParent:
+        \_param_assign: , line:88:5, endln:88:18
+        |vpiName:WIDTH
+        |vpiFullName:work@arbiter.priority_encoder_masked.WIDTH
+    |vpiParamAssign:
+    \_param_assign: , line:89:5, endln:89:46
+      |vpiParent:
+      \_ref_module: work@priority_encoder (priority_encoder_masked), line:91:1, endln:91:24
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@arbiter.priority_encoder_masked.ARB_LSB_HIGH_PRIORITY), line:89:24, endln:89:45
+        |vpiParent:
+        \_param_assign: , line:89:5, endln:89:46
+        |vpiName:ARB_LSB_HIGH_PRIORITY
+        |vpiFullName:work@arbiter.priority_encoder_masked.ARB_LSB_HIGH_PRIORITY
+      |vpiLhs:
+      \_parameter: (work@arbiter.priority_encoder_masked.LSB_HIGH_PRIORITY), line:89:5, endln:89:46
+        |vpiParent:
+        \_param_assign: , line:89:5, endln:89:46
+        |vpiName:LSB_HIGH_PRIORITY
+        |vpiFullName:work@arbiter.priority_encoder_masked.LSB_HIGH_PRIORITY
 |uhdmallModules:
 \_module_inst: work@axi_interconnect (work@axi_interconnect), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect.v, line:34:1, endln:989:10
   |vpiParent:
@@ -22264,6 +22336,117 @@ design: (work@axi_interconnect_wrapper)
         |vpiFullName:work@axi_interconnect.arb_inst.grant_encoded.grant_encoded
         |vpiActual:
         \_logic_net: (work@axi_interconnect.grant_encoded), line:485:21, endln:485:34
+    |vpiParamAssign:
+    \_param_assign: , line:491:5, endln:491:22
+      |vpiParent:
+      \_ref_module: work@arbiter (arb_inst), line:497:1, endln:497:9
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_operation: , line:491:12, endln:491:21
+        |vpiParent:
+        \_param_assign: , line:491:5, endln:491:22
+        |vpiOpType:25
+        |vpiOperand:
+        \_ref_obj: (work@axi_interconnect.arb_inst.S_COUNT), line:491:12, endln:491:19
+          |vpiParent:
+          \_operation: , line:491:12, endln:491:21
+          |vpiName:S_COUNT
+          |vpiFullName:work@axi_interconnect.arb_inst.S_COUNT
+        |vpiOperand:
+        \_constant: , line:491:20, endln:491:21
+          |vpiParent:
+          \_operation: , line:491:12, endln:491:21
+          |vpiDecompile:2
+          |vpiSize:64
+          |UINT:2
+          |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@axi_interconnect.arb_inst.PORTS), line:491:5, endln:491:22
+        |vpiParent:
+        \_param_assign: , line:491:5, endln:491:22
+        |vpiName:PORTS
+        |vpiFullName:work@axi_interconnect.arb_inst.PORTS
+    |vpiParamAssign:
+    \_param_assign: , line:492:5, endln:492:29
+      |vpiParent:
+      \_ref_module: work@arbiter (arb_inst), line:497:1, endln:497:9
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:492:27, endln:492:28
+        |vpiParent:
+        \_param_assign: , line:492:5, endln:492:29
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@axi_interconnect.arb_inst.ARB_TYPE_ROUND_ROBIN), line:492:5, endln:492:29
+        |vpiParent:
+        \_param_assign: , line:492:5, endln:492:29
+        |vpiName:ARB_TYPE_ROUND_ROBIN
+        |vpiFullName:work@axi_interconnect.arb_inst.ARB_TYPE_ROUND_ROBIN
+    |vpiParamAssign:
+    \_param_assign: , line:493:5, endln:493:18
+      |vpiParent:
+      \_ref_module: work@arbiter (arb_inst), line:497:1, endln:497:9
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:493:16, endln:493:17
+        |vpiParent:
+        \_param_assign: , line:493:5, endln:493:18
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@axi_interconnect.arb_inst.ARB_BLOCK), line:493:5, endln:493:18
+        |vpiParent:
+        \_param_assign: , line:493:5, endln:493:18
+        |vpiName:ARB_BLOCK
+        |vpiFullName:work@axi_interconnect.arb_inst.ARB_BLOCK
+    |vpiParamAssign:
+    \_param_assign: , line:494:5, endln:494:22
+      |vpiParent:
+      \_ref_module: work@arbiter (arb_inst), line:497:1, endln:497:9
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:494:20, endln:494:21
+        |vpiParent:
+        \_param_assign: , line:494:5, endln:494:22
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@axi_interconnect.arb_inst.ARB_BLOCK_ACK), line:494:5, endln:494:22
+        |vpiParent:
+        \_param_assign: , line:494:5, endln:494:22
+        |vpiName:ARB_BLOCK_ACK
+        |vpiFullName:work@axi_interconnect.arb_inst.ARB_BLOCK_ACK
+    |vpiParamAssign:
+    \_param_assign: , line:495:5, endln:495:30
+      |vpiParent:
+      \_ref_module: work@arbiter (arb_inst), line:497:1, endln:497:9
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:495:28, endln:495:29
+        |vpiParent:
+        \_param_assign: , line:495:5, endln:495:30
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@axi_interconnect.arb_inst.ARB_LSB_HIGH_PRIORITY), line:495:5, endln:495:30
+        |vpiParent:
+        \_param_assign: , line:495:5, endln:495:30
+        |vpiName:ARB_LSB_HIGH_PRIORITY
+        |vpiFullName:work@axi_interconnect.arb_inst.ARB_LSB_HIGH_PRIORITY
   |vpiGenStmt:
   \_gen_if: , line:224:5, endln:224:7
     |vpiParent:
@@ -48709,6 +48892,306 @@ design: (work@axi_interconnect_wrapper)
           |vpiFullName:work@axi_interconnect_wrapper.axi_interconnect.s_axi_wready.axiinterface0_w_ready0
           |vpiActual:
           \_logic_net: (work@axi_interconnect_wrapper.axiinterface0_w_ready0), line:400:15, endln:400:37
+    |vpiParamAssign:
+    \_param_assign: , line:1109:2, endln:1109:17
+      |vpiParent:
+      \_ref_module: work@axi_interconnect (axi_interconnect), line:1124:3, endln:1124:19
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:1109:14, endln:1109:16
+        |vpiParent:
+        \_param_assign: , line:1109:2, endln:1109:17
+        |vpiDecompile:32
+        |vpiSize:64
+        |UINT:32
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@axi_interconnect_wrapper.axi_interconnect.ADDR_WIDTH), line:1109:2, endln:1109:17
+        |vpiParent:
+        \_param_assign: , line:1109:2, endln:1109:17
+        |vpiName:ADDR_WIDTH
+        |vpiFullName:work@axi_interconnect_wrapper.axi_interconnect.ADDR_WIDTH
+    |vpiParamAssign:
+    \_param_assign: , line:1110:2, endln:1110:22
+      |vpiParent:
+      \_ref_module: work@axi_interconnect (axi_interconnect), line:1124:3, endln:1124:19
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:1110:17, endln:1110:21
+        |vpiParent:
+        \_param_assign: , line:1110:2, endln:1110:22
+        |vpiDecompile:1'd1
+        |vpiSize:1
+        |DEC:1
+        |vpiConstType:1
+      |vpiLhs:
+      \_parameter: (work@axi_interconnect_wrapper.axi_interconnect.ARUSER_ENABLE), line:1110:2, endln:1110:22
+        |vpiParent:
+        \_param_assign: , line:1110:2, endln:1110:22
+        |vpiName:ARUSER_ENABLE
+        |vpiFullName:work@axi_interconnect_wrapper.axi_interconnect.ARUSER_ENABLE
+    |vpiParamAssign:
+    \_param_assign: , line:1111:2, endln:1111:18
+      |vpiParent:
+      \_ref_module: work@axi_interconnect (axi_interconnect), line:1124:3, endln:1124:19
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:1111:16, endln:1111:17
+        |vpiParent:
+        \_param_assign: , line:1111:2, endln:1111:18
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@axi_interconnect_wrapper.axi_interconnect.ARUSER_WIDTH), line:1111:2, endln:1111:18
+        |vpiParent:
+        \_param_assign: , line:1111:2, endln:1111:18
+        |vpiName:ARUSER_WIDTH
+        |vpiFullName:work@axi_interconnect_wrapper.axi_interconnect.ARUSER_WIDTH
+    |vpiParamAssign:
+    \_param_assign: , line:1112:2, endln:1112:22
+      |vpiParent:
+      \_ref_module: work@axi_interconnect (axi_interconnect), line:1124:3, endln:1124:19
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:1112:17, endln:1112:21
+        |vpiParent:
+        \_param_assign: , line:1112:2, endln:1112:22
+        |vpiDecompile:1'd1
+        |vpiSize:1
+        |DEC:1
+        |vpiConstType:1
+      |vpiLhs:
+      \_parameter: (work@axi_interconnect_wrapper.axi_interconnect.AWUSER_ENABLE), line:1112:2, endln:1112:22
+        |vpiParent:
+        \_param_assign: , line:1112:2, endln:1112:22
+        |vpiName:AWUSER_ENABLE
+        |vpiFullName:work@axi_interconnect_wrapper.axi_interconnect.AWUSER_ENABLE
+    |vpiParamAssign:
+    \_param_assign: , line:1113:2, endln:1113:18
+      |vpiParent:
+      \_ref_module: work@axi_interconnect (axi_interconnect), line:1124:3, endln:1124:19
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:1113:16, endln:1113:17
+        |vpiParent:
+        \_param_assign: , line:1113:2, endln:1113:18
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@axi_interconnect_wrapper.axi_interconnect.AWUSER_WIDTH), line:1113:2, endln:1113:18
+        |vpiParent:
+        \_param_assign: , line:1113:2, endln:1113:18
+        |vpiName:AWUSER_WIDTH
+        |vpiFullName:work@axi_interconnect_wrapper.axi_interconnect.AWUSER_WIDTH
+    |vpiParamAssign:
+    \_param_assign: , line:1114:2, endln:1114:21
+      |vpiParent:
+      \_ref_module: work@axi_interconnect (axi_interconnect), line:1124:3, endln:1124:19
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:1114:16, endln:1114:20
+        |vpiParent:
+        \_param_assign: , line:1114:2, endln:1114:21
+        |vpiDecompile:1'd1
+        |vpiSize:1
+        |DEC:1
+        |vpiConstType:1
+      |vpiLhs:
+      \_parameter: (work@axi_interconnect_wrapper.axi_interconnect.BUSER_ENABLE), line:1114:2, endln:1114:21
+        |vpiParent:
+        \_param_assign: , line:1114:2, endln:1114:21
+        |vpiName:BUSER_ENABLE
+        |vpiFullName:work@axi_interconnect_wrapper.axi_interconnect.BUSER_ENABLE
+    |vpiParamAssign:
+    \_param_assign: , line:1115:2, endln:1115:17
+      |vpiParent:
+      \_ref_module: work@axi_interconnect (axi_interconnect), line:1124:3, endln:1124:19
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:1115:15, endln:1115:16
+        |vpiParent:
+        \_param_assign: , line:1115:2, endln:1115:17
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@axi_interconnect_wrapper.axi_interconnect.BUSER_WIDTH), line:1115:2, endln:1115:17
+        |vpiParent:
+        \_param_assign: , line:1115:2, endln:1115:17
+        |vpiName:BUSER_WIDTH
+        |vpiFullName:work@axi_interconnect_wrapper.axi_interconnect.BUSER_WIDTH
+    |vpiParamAssign:
+    \_param_assign: , line:1116:2, endln:1116:17
+      |vpiParent:
+      \_ref_module: work@axi_interconnect (axi_interconnect), line:1124:3, endln:1124:19
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:1116:14, endln:1116:16
+        |vpiParent:
+        \_param_assign: , line:1116:2, endln:1116:17
+        |vpiDecompile:32
+        |vpiSize:64
+        |UINT:32
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@axi_interconnect_wrapper.axi_interconnect.DATA_WIDTH), line:1116:2, endln:1116:17
+        |vpiParent:
+        \_param_assign: , line:1116:2, endln:1116:17
+        |vpiName:DATA_WIDTH
+        |vpiFullName:work@axi_interconnect_wrapper.axi_interconnect.DATA_WIDTH
+    |vpiParamAssign:
+    \_param_assign: , line:1117:2, endln:1117:14
+      |vpiParent:
+      \_ref_module: work@axi_interconnect (axi_interconnect), line:1124:3, endln:1124:19
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:1117:12, endln:1117:13
+        |vpiParent:
+        \_param_assign: , line:1117:2, endln:1117:14
+        |vpiDecompile:8
+        |vpiSize:64
+        |UINT:8
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@axi_interconnect_wrapper.axi_interconnect.ID_WIDTH), line:1117:2, endln:1117:14
+        |vpiParent:
+        \_param_assign: , line:1117:2, endln:1117:14
+        |vpiName:ID_WIDTH
+        |vpiFullName:work@axi_interconnect_wrapper.axi_interconnect.ID_WIDTH
+    |vpiParamAssign:
+    \_param_assign: , line:1118:2, endln:1118:13
+      |vpiParent:
+      \_ref_module: work@axi_interconnect (axi_interconnect), line:1124:3, endln:1124:19
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:1118:11, endln:1118:12
+        |vpiParent:
+        \_param_assign: , line:1118:2, endln:1118:13
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@axi_interconnect_wrapper.axi_interconnect.M_COUNT), line:1118:2, endln:1118:13
+        |vpiParent:
+        \_param_assign: , line:1118:2, endln:1118:13
+        |vpiName:M_COUNT
+        |vpiFullName:work@axi_interconnect_wrapper.axi_interconnect.M_COUNT
+    |vpiParamAssign:
+    \_param_assign: , line:1119:2, endln:1119:21
+      |vpiParent:
+      \_ref_module: work@axi_interconnect (axi_interconnect), line:1124:3, endln:1124:19
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:1119:16, endln:1119:20
+        |vpiParent:
+        \_param_assign: , line:1119:2, endln:1119:21
+        |vpiDecompile:1'd1
+        |vpiSize:1
+        |DEC:1
+        |vpiConstType:1
+      |vpiLhs:
+      \_parameter: (work@axi_interconnect_wrapper.axi_interconnect.RUSER_ENABLE), line:1119:2, endln:1119:21
+        |vpiParent:
+        \_param_assign: , line:1119:2, endln:1119:21
+        |vpiName:RUSER_ENABLE
+        |vpiFullName:work@axi_interconnect_wrapper.axi_interconnect.RUSER_ENABLE
+    |vpiParamAssign:
+    \_param_assign: , line:1120:2, endln:1120:17
+      |vpiParent:
+      \_ref_module: work@axi_interconnect (axi_interconnect), line:1124:3, endln:1124:19
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:1120:15, endln:1120:16
+        |vpiParent:
+        \_param_assign: , line:1120:2, endln:1120:17
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@axi_interconnect_wrapper.axi_interconnect.RUSER_WIDTH), line:1120:2, endln:1120:17
+        |vpiParent:
+        \_param_assign: , line:1120:2, endln:1120:17
+        |vpiName:RUSER_WIDTH
+        |vpiFullName:work@axi_interconnect_wrapper.axi_interconnect.RUSER_WIDTH
+    |vpiParamAssign:
+    \_param_assign: , line:1121:2, endln:1121:13
+      |vpiParent:
+      \_ref_module: work@axi_interconnect (axi_interconnect), line:1124:3, endln:1124:19
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:1121:11, endln:1121:12
+        |vpiParent:
+        \_param_assign: , line:1121:2, endln:1121:13
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@axi_interconnect_wrapper.axi_interconnect.S_COUNT), line:1121:2, endln:1121:13
+        |vpiParent:
+        \_param_assign: , line:1121:2, endln:1121:13
+        |vpiName:S_COUNT
+        |vpiFullName:work@axi_interconnect_wrapper.axi_interconnect.S_COUNT
+    |vpiParamAssign:
+    \_param_assign: , line:1122:2, endln:1122:21
+      |vpiParent:
+      \_ref_module: work@axi_interconnect (axi_interconnect), line:1124:3, endln:1124:19
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:1122:16, endln:1122:20
+        |vpiParent:
+        \_param_assign: , line:1122:2, endln:1122:21
+        |vpiDecompile:1'd1
+        |vpiSize:1
+        |DEC:1
+        |vpiConstType:1
+      |vpiLhs:
+      \_parameter: (work@axi_interconnect_wrapper.axi_interconnect.WUSER_ENABLE), line:1122:2, endln:1122:21
+        |vpiParent:
+        \_param_assign: , line:1122:2, endln:1122:21
+        |vpiName:WUSER_ENABLE
+        |vpiFullName:work@axi_interconnect_wrapper.axi_interconnect.WUSER_ENABLE
+    |vpiParamAssign:
+    \_param_assign: , line:1123:2, endln:1123:17
+      |vpiParent:
+      \_ref_module: work@axi_interconnect (axi_interconnect), line:1124:3, endln:1124:19
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:1123:15, endln:1123:16
+        |vpiParent:
+        \_param_assign: , line:1123:2, endln:1123:17
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@axi_interconnect_wrapper.axi_interconnect.WUSER_WIDTH), line:1123:2, endln:1123:17
+        |vpiParent:
+        \_param_assign: , line:1123:2, endln:1123:17
+        |vpiName:WUSER_WIDTH
+        |vpiFullName:work@axi_interconnect_wrapper.axi_interconnect.WUSER_WIDTH
 |uhdmallModules:
 \_module_inst: work@priority_encoder (work@priority_encoder), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/priority_encoder.v, line:34:1, endln:90:10
   |vpiParent:

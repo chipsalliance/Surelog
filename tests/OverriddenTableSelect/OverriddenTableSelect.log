@@ -28,7 +28,7 @@
 assignment                                             1
 bit_select                                            30
 bit_typespec                                          57
-constant                                             773
+constant                                             776
 cont_assign                                           30
 design                                                 1
 gen_for                                                1
@@ -43,12 +43,12 @@ module_inst                                           10
 named_begin                                            1
 operation                                            100
 package                                                2
-param_assign                                          50
-parameter                                             65
+param_assign                                          57
+parameter                                             72
 port                                                  54
 range                                                281
 ref_module                                             4
-ref_obj                                              119
+ref_obj                                              123
 ref_typespec                                         164
 var_select                                             5
 === UHDM Object Stats End ===
@@ -57,7 +57,7 @@ var_select                                             5
 assignment                                             1
 bit_select                                            57
 bit_typespec                                          57
-constant                                             773
+constant                                             776
 cont_assign                                           57
 design                                                 1
 gen_for                                                1
@@ -72,12 +72,12 @@ module_inst                                           10
 named_begin                                            1
 operation                                            105
 package                                                2
-param_assign                                          59
-parameter                                             65
+param_assign                                          66
+parameter                                             72
 port                                                  54
 range                                                281
 ref_module                                             4
-ref_obj                                              149
+ref_obj                                              153
 ref_typespec                                         170
 var_select                                             5
 === UHDM Object Stats End ===
@@ -811,6 +811,42 @@ design: (work@top)
         |vpiFullName:work@mid.r.cnt.cnt
         |vpiActual:
         \_logic_net: (work@mid.cnt), line:20:88, endln:20:91
+    |vpiParamAssign:
+    \_param_assign: , line:21:9, endln:21:22
+      |vpiParent:
+      \_ref_module: work@rtr (r), line:21:39, endln:21:40
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@mid.r.sel_p), line:21:16, endln:21:21
+        |vpiParent:
+        \_param_assign: , line:21:9, endln:21:22
+        |vpiName:sel_p
+        |vpiFullName:work@mid.r.sel_p
+      |vpiLhs:
+      \_parameter: (work@mid.r.sel_p), line:21:9, endln:21:22
+        |vpiParent:
+        \_param_assign: , line:21:9, endln:21:22
+        |vpiName:sel_p
+        |vpiFullName:work@mid.r.sel_p
+    |vpiParamAssign:
+    \_param_assign: , line:21:24, endln:21:37
+      |vpiParent:
+      \_ref_module: work@rtr (r), line:21:39, endln:21:40
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@mid.r.mat_p), line:21:31, endln:21:36
+        |vpiParent:
+        \_param_assign: , line:21:24, endln:21:37
+        |vpiName:mat_p
+        |vpiFullName:work@mid.r.mat_p
+      |vpiLhs:
+      \_parameter: (work@mid.r.mat_p), line:21:24, endln:21:37
+        |vpiParent:
+        \_param_assign: , line:21:24, endln:21:37
+        |vpiName:mat_p
+        |vpiFullName:work@mid.r.mat_p
 |uhdmallModules:
 \_module_inst: work@rtr (work@rtr), file:${SURELOG_DIR}/tests/OverriddenTableSelect/dut.sv, line:10:1, endln:18:10
   |vpiParent:
@@ -1955,6 +1991,26 @@ design: (work@top)
         |vpiFullName:work@top.m_default.cnt.ca
         |vpiActual:
         \_logic_net: (work@top.ca), line:23:99, endln:23:101
+    |vpiParamAssign:
+    \_param_assign: , line:24:9, endln:24:18
+      |vpiParent:
+      \_ref_module: work@mid (m_default), line:24:20, endln:24:29
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:24:16, endln:24:17
+        |vpiParent:
+        \_param_assign: , line:24:9, endln:24:18
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.m_default.sel_p), line:24:9, endln:24:18
+        |vpiParent:
+        \_param_assign: , line:24:9, endln:24:18
+        |vpiName:sel_p
+        |vpiFullName:work@top.m_default.sel_p
   |vpiRefModule:
   \_ref_module: work@mid (m_override), line:25:32, endln:25:42
     |vpiParent:
@@ -2002,6 +2058,44 @@ design: (work@top)
         |vpiFullName:work@top.m_override.cnt.cb
         |vpiActual:
         \_logic_net: (work@top.cb), line:23:103, endln:23:105
+    |vpiParamAssign:
+    \_param_assign: , line:25:9, endln:25:18
+      |vpiParent:
+      \_ref_module: work@mid (m_override), line:25:32, endln:25:42
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:25:16, endln:25:17
+        |vpiParent:
+        \_param_assign: , line:25:9, endln:25:18
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.m_override.sel_p), line:25:9, endln:25:18
+        |vpiParent:
+        \_param_assign: , line:25:9, endln:25:18
+        |vpiName:sel_p
+        |vpiFullName:work@top.m_override.sel_p
+    |vpiParamAssign:
+    \_param_assign: , line:25:20, endln:25:30
+      |vpiParent:
+      \_ref_module: work@mid (m_override), line:25:32, endln:25:42
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@top.m_override.TB), line:25:27, endln:25:29
+        |vpiParent:
+        \_param_assign: , line:25:20, endln:25:30
+        |vpiName:TB
+        |vpiFullName:work@top.m_override.TB
+      |vpiLhs:
+      \_parameter: (work@top.m_override.mat_p), line:25:20, endln:25:30
+        |vpiParent:
+        \_param_assign: , line:25:20, endln:25:30
+        |vpiName:mat_p
+        |vpiFullName:work@top.m_override.mat_p
   |vpiRefModule:
   \_ref_module: work@mid (m_override2), line:26:32, endln:26:43
     |vpiParent:
@@ -2049,6 +2143,44 @@ design: (work@top)
         |vpiFullName:work@top.m_override2.cnt.cc
         |vpiActual:
         \_logic_net: (work@top.cc), line:23:107, endln:23:109
+    |vpiParamAssign:
+    \_param_assign: , line:26:9, endln:26:18
+      |vpiParent:
+      \_ref_module: work@mid (m_override2), line:26:32, endln:26:43
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:26:16, endln:26:17
+        |vpiParent:
+        \_param_assign: , line:26:9, endln:26:18
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.m_override2.sel_p), line:26:9, endln:26:18
+        |vpiParent:
+        \_param_assign: , line:26:9, endln:26:18
+        |vpiName:sel_p
+        |vpiFullName:work@top.m_override2.sel_p
+    |vpiParamAssign:
+    \_param_assign: , line:26:20, endln:26:30
+      |vpiParent:
+      \_ref_module: work@mid (m_override2), line:26:32, endln:26:43
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@top.m_override2.TA), line:26:27, endln:26:29
+        |vpiParent:
+        \_param_assign: , line:26:20, endln:26:30
+        |vpiName:TA
+        |vpiFullName:work@top.m_override2.TA
+      |vpiLhs:
+      \_parameter: (work@top.m_override2.mat_p), line:26:20, endln:26:30
+        |vpiParent:
+        \_param_assign: , line:26:20, endln:26:30
+        |vpiName:mat_p
+        |vpiFullName:work@top.m_override2.mat_p
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/OverriddenTableSelect/dut.sv, line:23:1, endln:27:10
   |vpiParent:
@@ -2643,7 +2775,7 @@ design: (work@top)
       \_module_inst: work@mid (work@top.m_default), file:${SURELOG_DIR}/tests/OverriddenTableSelect/dut.sv, line:24:3, endln:24:63
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:19:46, endln:19:47
+      \_constant: , line:24:16, endln:24:17
         |vpiParent:
         \_param_assign: , line:19:38, endln:19:47
         |vpiDecompile:1
@@ -2652,7 +2784,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.m_default)
           |vpiParent:
-          \_constant: , line:19:46, endln:19:47
+          \_constant: , line:24:16, endln:24:17
           |vpiFullName:work@top.m_default
           |vpiActual:
           \_int_typespec: , line:19:28, endln:19:47
@@ -3033,7 +3165,7 @@ design: (work@top)
         \_module_inst: work@rtr (work@top.m_default.r), file:${SURELOG_DIR}/tests/OverriddenTableSelect/dut.sv, line:21:3, endln:21:79
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:10:46, endln:10:47
+        \_constant: , line:21:16, endln:21:21
           |vpiParent:
           \_param_assign: , line:10:38, endln:10:47
           |vpiDecompile:1
@@ -3042,7 +3174,7 @@ design: (work@top)
           |vpiTypespec:
           \_ref_typespec: (work@top.m_default.r)
             |vpiParent:
-            \_constant: , line:10:46, endln:10:47
+            \_constant: , line:21:16, endln:21:21
             |vpiFullName:work@top.m_default.r
             |vpiActual:
             \_int_typespec: , line:10:28, endln:10:47
@@ -3876,7 +4008,7 @@ design: (work@top)
       \_module_inst: work@mid (work@top.m_override), file:${SURELOG_DIR}/tests/OverriddenTableSelect/dut.sv, line:25:3, endln:25:76
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:19:46, endln:19:47
+      \_constant: , line:25:16, endln:25:17
         |vpiParent:
         \_param_assign: , line:19:38, endln:19:47
         |vpiDecompile:0
@@ -3885,7 +4017,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.m_override)
           |vpiParent:
-          \_constant: , line:19:46, endln:19:47
+          \_constant: , line:25:16, endln:25:17
           |vpiFullName:work@top.m_override
           |vpiActual:
           \_int_typespec: , line:19:28, endln:19:47
@@ -4332,7 +4464,7 @@ design: (work@top)
         \_module_inst: work@rtr (work@top.m_override.r), file:${SURELOG_DIR}/tests/OverriddenTableSelect/dut.sv, line:21:3, endln:21:79
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:10:46, endln:10:47
+        \_constant: , line:21:16, endln:21:21
           |vpiParent:
           \_param_assign: , line:10:38, endln:10:47
           |vpiDecompile:0
@@ -4341,7 +4473,7 @@ design: (work@top)
           |vpiTypespec:
           \_ref_typespec: (work@top.m_override.r)
             |vpiParent:
-            \_constant: , line:10:46, endln:10:47
+            \_constant: , line:21:16, endln:21:21
             |vpiFullName:work@top.m_override.r
             |vpiActual:
             \_int_typespec: , line:10:28, endln:10:47
@@ -5172,7 +5304,7 @@ design: (work@top)
       \_module_inst: work@mid (work@top.m_override2), file:${SURELOG_DIR}/tests/OverriddenTableSelect/dut.sv, line:26:3, endln:26:77
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:19:46, endln:19:47
+      \_constant: , line:26:16, endln:26:17
         |vpiParent:
         \_param_assign: , line:19:38, endln:19:47
         |vpiDecompile:0
@@ -5181,7 +5313,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.m_override2)
           |vpiParent:
-          \_constant: , line:19:46, endln:19:47
+          \_constant: , line:26:16, endln:26:17
           |vpiFullName:work@top.m_override2
           |vpiActual:
           \_int_typespec: , line:19:28, endln:19:47
@@ -5628,7 +5760,7 @@ design: (work@top)
         \_module_inst: work@rtr (work@top.m_override2.r), file:${SURELOG_DIR}/tests/OverriddenTableSelect/dut.sv, line:21:3, endln:21:79
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:10:46, endln:10:47
+        \_constant: , line:21:16, endln:21:21
           |vpiParent:
           \_param_assign: , line:10:38, endln:10:47
           |vpiDecompile:0
@@ -5637,7 +5769,7 @@ design: (work@top)
           |vpiTypespec:
           \_ref_typespec: (work@top.m_override2.r)
             |vpiParent:
-            \_constant: , line:10:46, endln:10:47
+            \_constant: , line:21:16, endln:21:21
             |vpiFullName:work@top.m_override2.r
             |vpiActual:
             \_int_typespec: , line:10:28, endln:10:47

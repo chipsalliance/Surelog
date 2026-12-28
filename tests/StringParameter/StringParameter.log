@@ -13,22 +13,22 @@
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                               4
+constant                                               6
 design                                                 1
 module_inst                                            4
-param_assign                                           4
-parameter                                              4
+param_assign                                           6
+parameter                                              6
 ref_module                                             1
 ref_typespec                                           8
 string_typespec                                        4
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                               4
+constant                                               6
 design                                                 1
 module_inst                                            4
-param_assign                                           4
-parameter                                              4
+param_assign                                           6
+parameter                                              6
 ref_module                                             1
 ref_typespec                                           8
 string_typespec                                        4
@@ -131,6 +131,46 @@ design: (work@top)
     |vpiDefName:work@parameter_module
     |vpiActual:
     \_module_inst: work@parameter_module (work@parameter_module), file:${SURELOG_DIR}/tests/StringParameter/dut.sv, line:8:1, endln:11:10
+    |vpiParamAssign:
+    \_param_assign: , line:3:17, endln:3:49
+      |vpiParent:
+      \_ref_module: work@parameter_module (test_module), line:5:11, endln:5:22
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:3:33, endln:3:48
+        |vpiParent:
+        \_param_assign: , line:3:17, endln:3:49
+        |vpiDecompile:"TOPFIRSTVALUE"
+        |vpiSize:104
+        |STRING:TOPFIRSTVALUE
+        |vpiConstType:6
+      |vpiLhs:
+      \_parameter: (work@top.test_module.FIRSTPARAMETER), line:3:17, endln:3:49
+        |vpiParent:
+        \_param_assign: , line:3:17, endln:3:49
+        |vpiName:FIRSTPARAMETER
+        |vpiFullName:work@top.test_module.FIRSTPARAMETER
+    |vpiParamAssign:
+    \_param_assign: , line:4:17, endln:4:51
+      |vpiParent:
+      \_ref_module: work@parameter_module (test_module), line:5:11, endln:5:22
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:4:34, endln:4:50
+        |vpiParent:
+        \_param_assign: , line:4:17, endln:4:51
+        |vpiDecompile:"TOPSECONDVALUE"
+        |vpiSize:112
+        |STRING:TOPSECONDVALUE
+        |vpiConstType:6
+      |vpiLhs:
+      \_parameter: (work@top.test_module.SECONDPARAMETER), line:4:17, endln:4:51
+        |vpiParent:
+        \_param_assign: , line:4:17, endln:4:51
+        |vpiName:SECONDPARAMETER
+        |vpiFullName:work@top.test_module.SECONDPARAMETER
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/StringParameter/dut.sv, line:1:1, endln:6:10
   |vpiParent:
@@ -179,7 +219,7 @@ design: (work@top)
       \_module_inst: work@parameter_module (work@top.test_module), file:${SURELOG_DIR}/tests/StringParameter/dut.sv, line:2:9, endln:5:26
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:9:28, endln:9:40
+      \_constant: , line:3:33, endln:3:48
         |vpiParent:
         \_param_assign: , line:9:11, endln:9:40
         |vpiDecompile:TOPFIRSTVALUE
@@ -188,7 +228,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.test_module)
           |vpiParent:
-          \_constant: , line:9:28, endln:9:40
+          \_constant: , line:3:33, endln:3:48
           |vpiFullName:work@top.test_module
           |vpiActual:
           \_string_typespec: 
@@ -201,7 +241,7 @@ design: (work@top)
       \_module_inst: work@parameter_module (work@top.test_module), file:${SURELOG_DIR}/tests/StringParameter/dut.sv, line:2:9, endln:5:26
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:10:29, endln:10:42
+      \_constant: , line:4:34, endln:4:50
         |vpiParent:
         \_param_assign: , line:10:11, endln:10:42
         |vpiDecompile:TOPSECONDVALUE
@@ -210,7 +250,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.test_module)
           |vpiParent:
-          \_constant: , line:10:29, endln:10:42
+          \_constant: , line:4:34, endln:4:50
           |vpiFullName:work@top.test_module
           |vpiActual:
           \_string_typespec: 

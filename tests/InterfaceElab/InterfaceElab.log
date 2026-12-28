@@ -173,7 +173,7 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 0.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                               9
+constant                                              10
 design                                                 1
 int_typespec                                           4
 interface_inst                                         4
@@ -185,8 +185,8 @@ logic_var                                              2
 modport                                                4
 module_inst                                            6
 operation                                              2
-param_assign                                           3
-parameter                                              3
+param_assign                                           4
+parameter                                              4
 port                                                   7
 range                                                  3
 ref_module                                             3
@@ -195,7 +195,7 @@ ref_typespec                                          14
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                               9
+constant                                              10
 design                                                 1
 int_typespec                                           4
 interface_inst                                         3
@@ -207,8 +207,8 @@ logic_var                                              2
 modport                                                3
 module_inst                                            6
 operation                                              2
-param_assign                                           3
-parameter                                              3
+param_assign                                           4
+parameter                                              4
 port                                                   7
 range                                                  3
 ref_module                                             3
@@ -379,6 +379,26 @@ design: (work@testharness)
         |vpiFullName:work@peripherals.reg_bus.clk_i
         |vpiActual:
         \_logic_net: (work@peripherals.clk_i), line:25:16, endln:25:21
+    |vpiParamAssign:
+    \_param_assign: , line:24:9, endln:24:27
+      |vpiParent:
+      \_ref_module: work@REG_BUS (reg_bus), line:25:7, endln:25:14
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:24:23, endln:24:25
+        |vpiParent:
+        \_param_assign: , line:24:9, endln:24:27
+        |vpiDecompile:32
+        |vpiSize:64
+        |UINT:32
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@peripherals.reg_bus.ADDR_WIDTH), line:24:9, endln:24:27
+        |vpiParent:
+        \_param_assign: , line:24:9, endln:24:27
+        |vpiName:ADDR_WIDTH
+        |vpiFullName:work@peripherals.reg_bus.ADDR_WIDTH
   |vpiRefModule:
   \_ref_module: work@apb_to_reg (i_apb_to_reg), line:27:12, endln:27:24
     |vpiParent:
@@ -480,7 +500,7 @@ design: (work@testharness)
         \_interface_inst: work@REG_BUS (work@testharness.i_peripherals.reg_bus), file:${SURELOG_DIR}/tests/InterfaceElab/dut.sv, line:23:4, endln:25:23
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:4:30, endln:4:32
+        \_constant: , line:24:23, endln:24:25
           |vpiParent:
           \_param_assign: , line:4:17, endln:4:32
           |vpiDecompile:32
@@ -489,7 +509,7 @@ design: (work@testharness)
           |vpiTypespec:
           \_ref_typespec: (work@testharness.i_peripherals.reg_bus)
             |vpiParent:
-            \_constant: , line:4:30, endln:4:32
+            \_constant: , line:24:23, endln:24:25
             |vpiFullName:work@testharness.i_peripherals.reg_bus
             |vpiActual:
             \_int_typespec: , line:4:13, endln:4:16
@@ -624,7 +644,7 @@ design: (work@testharness)
           \_interface_inst: work@REG_BUS (work@testharness.i_peripherals.i_apb_to_reg.reg_o), file:${SURELOG_DIR}/tests/InterfaceElab/dut.sv, line:27:0
           |vpiOverriden:1
           |vpiRhs:
-          \_constant: , line:4:30, endln:4:32
+          \_constant: , line:24:23, endln:24:25
             |vpiParent:
             \_param_assign: , line:4:17, endln:4:32
             |vpiDecompile:32
@@ -633,7 +653,7 @@ design: (work@testharness)
             |vpiTypespec:
             \_ref_typespec: (work@testharness.i_peripherals.i_apb_to_reg.reg_o)
               |vpiParent:
-              \_constant: , line:4:30, endln:4:32
+              \_constant: , line:24:23, endln:24:25
               |vpiFullName:work@testharness.i_peripherals.i_apb_to_reg.reg_o
               |vpiActual:
               \_int_typespec: , line:4:13, endln:4:16

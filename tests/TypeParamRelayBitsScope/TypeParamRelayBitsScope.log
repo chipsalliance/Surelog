@@ -378,12 +378,12 @@ logic_net                                              5
 logic_typespec                                        12
 module_inst                                           10
 operation                                              4
-param_assign                                          10
-parameter                                             10
+param_assign                                          14
+parameter                                             14
 port                                                  16
 range                                                  4
 ref_module                                             4
-ref_obj                                               30
+ref_obj                                               34
 ref_typespec                                          54
 struct_typespec                                        3
 sys_func_call                                          1
@@ -401,12 +401,12 @@ logic_net                                              5
 logic_typespec                                        12
 module_inst                                           10
 operation                                              4
-param_assign                                          10
-parameter                                             10
+param_assign                                          14
+parameter                                             14
 port                                                  16
 range                                                  4
 ref_module                                             4
-ref_obj                                               32
+ref_obj                                               36
 ref_typespec                                          54
 struct_typespec                                        3
 sys_func_call                                          1
@@ -566,6 +566,24 @@ design: (work@dut)
         |vpiFullName:work@cache.m.w.w
         |vpiActual:
         \_logic_net: (work@cache.w), line:10:89, endln:10:90
+    |vpiParamAssign:
+    \_param_assign: , line:12:13, endln:12:38
+      |vpiParent:
+      \_ref_module: work@memctrl (m), line:12:40, endln:12:41
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@cache.m.dir_entry_t), line:12:26, endln:12:37
+        |vpiParent:
+        \_param_assign: , line:12:13, endln:12:38
+        |vpiName:dir_entry_t
+        |vpiFullName:work@cache.m.dir_entry_t
+      |vpiLhs:
+      \_parameter: (work@cache.m.dir_entry_t), line:12:13, endln:12:38
+        |vpiParent:
+        \_param_assign: , line:12:13, endln:12:38
+        |vpiName:dir_entry_t
+        |vpiFullName:work@cache.m.dir_entry_t
 |uhdmallModules:
 \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/TypeParamRelayBitsScope/dut.sv, line:17:1, endln:22:10
   |vpiParent:
@@ -724,6 +742,24 @@ design: (work@dut)
         |vpiFullName:work@dut.c.w.w
         |vpiActual:
         \_logic_net: (work@dut.w), line:17:33, endln:17:34
+    |vpiParamAssign:
+    \_param_assign: , line:20:11, endln:20:24
+      |vpiParent:
+      \_ref_module: work@cache (c), line:20:26, endln:20:27
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@dut.c.tag_t), line:20:18, endln:20:23
+        |vpiParent:
+        \_param_assign: , line:20:11, endln:20:24
+        |vpiName:tag_t
+        |vpiFullName:work@dut.c.tag_t
+      |vpiLhs:
+      \_parameter: (work@dut.c.tag_t), line:20:11, endln:20:24
+        |vpiParent:
+        \_param_assign: , line:20:11, endln:20:24
+        |vpiName:tag_t
+        |vpiFullName:work@dut.c.tag_t
   |vpiRefModule:
   \_ref_module: work@relay (r), line:21:26, endln:21:27
     |vpiParent:
@@ -745,6 +781,24 @@ design: (work@dut)
         |vpiFullName:work@dut.r.w.w2
         |vpiActual:
         \_logic_net: (work@dut.w2), line:17:56, endln:17:58
+    |vpiParamAssign:
+    \_param_assign: , line:21:11, endln:21:24
+      |vpiParent:
+      \_ref_module: work@relay (r), line:21:26, endln:21:27
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@dut.r.tag_t), line:21:18, endln:21:23
+        |vpiParent:
+        \_param_assign: , line:21:11, endln:21:24
+        |vpiName:tag_t
+        |vpiFullName:work@dut.r.tag_t
+      |vpiLhs:
+      \_parameter: (work@dut.r.tag_t), line:21:11, endln:21:24
+        |vpiParent:
+        \_param_assign: , line:21:11, endln:21:24
+        |vpiName:tag_t
+        |vpiFullName:work@dut.r.tag_t
 |uhdmallModules:
 \_module_inst: work@memctrl (work@memctrl), file:${SURELOG_DIR}/tests/TypeParamRelayBitsScope/dut.sv, line:6:1, endln:9:10
   |vpiParent:
@@ -943,6 +997,24 @@ design: (work@dut)
         |vpiFullName:work@relay.c.w.w
         |vpiActual:
         \_logic_net: (work@relay.w), line:14:89, endln:14:90
+    |vpiParamAssign:
+    \_param_assign: , line:15:11, endln:15:24
+      |vpiParent:
+      \_ref_module: work@cache (c), line:15:26, endln:15:27
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@relay.c.tag_t), line:15:18, endln:15:23
+        |vpiParent:
+        \_param_assign: , line:15:11, endln:15:24
+        |vpiName:tag_t
+        |vpiFullName:work@relay.c.tag_t
+      |vpiLhs:
+      \_parameter: (work@relay.c.tag_t), line:15:11, endln:15:24
+        |vpiParent:
+        \_param_assign: , line:15:11, endln:15:24
+        |vpiName:tag_t
+        |vpiFullName:work@relay.c.tag_t
 |uhdmtopModules:
 \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/TypeParamRelayBitsScope/dut.sv, line:17:1, endln:22:10
   |vpiParent:

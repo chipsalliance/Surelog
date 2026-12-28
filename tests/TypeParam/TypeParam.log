@@ -15,37 +15,37 @@
 [NTE:EL0511] Nb leaf instances: 2.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                               8
+constant                                               9
 design                                                 1
-int_typespec                                           8
+int_typespec                                           9
 int_var                                                6
 logic_net                                              5
 logic_typespec                                         5
 logic_var                                              2
 module_inst                                            7
-param_assign                                           3
-parameter                                              3
+param_assign                                           7
+parameter                                              7
 range                                                  3
 ref_module                                             3
-ref_obj                                                1
+ref_obj                                                3
 ref_typespec                                          24
 type_parameter                                         7
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                               8
+constant                                               9
 design                                                 1
-int_typespec                                           8
+int_typespec                                           9
 int_var                                                6
 logic_net                                              5
 logic_typespec                                         5
 logic_var                                              2
 module_inst                                            7
-param_assign                                           3
-parameter                                              3
+param_assign                                           7
+parameter                                              7
 range                                                  3
 ref_module                                             3
-ref_obj                                                1
+ref_obj                                                3
 ref_typespec                                          24
 type_parameter                                         7
 === UHDM Object Stats End ===
@@ -197,6 +197,24 @@ design: (work@top)
     |vpiDefName:work@bottom
     |vpiActual:
     \_module_inst: work@bottom (work@bottom), file:${SURELOG_DIR}/tests/TypeParam/dut.sv, line:17:1, endln:21:10
+    |vpiParamAssign:
+    \_param_assign: , line:12:11, endln:12:20
+      |vpiParent:
+      \_ref_module: work@bottom (u1), line:12:22, endln:12:24
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@mid.u1.TP0), line:12:16, endln:12:19
+        |vpiParent:
+        \_param_assign: , line:12:11, endln:12:20
+        |vpiName:TP0
+        |vpiFullName:work@mid.u1.TP0
+      |vpiLhs:
+      \_parameter: (work@mid.u1.TP1), line:12:11, endln:12:20
+        |vpiParent:
+        \_param_assign: , line:12:11, endln:12:20
+        |vpiName:TP1
+        |vpiFullName:work@mid.u1.TP1
   |vpiRefModule:
   \_ref_module: work@bottom (u2), line:13:33, endln:13:35
     |vpiParent:
@@ -205,6 +223,43 @@ design: (work@top)
     |vpiDefName:work@bottom
     |vpiActual:
     \_module_inst: work@bottom (work@bottom), file:${SURELOG_DIR}/tests/TypeParam/dut.sv, line:17:1, endln:21:10
+    |vpiParamAssign:
+    \_param_assign: , line:13:11, endln:13:20
+      |vpiParent:
+      \_ref_module: work@bottom (u2), line:13:33, endln:13:35
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_int_typespec: , line:13:16, endln:13:19
+        |vpiParent:
+        \_param_assign: , line:13:11, endln:13:20
+        |vpiSigned:1
+      |vpiLhs:
+      \_parameter: (work@mid.u2.TP1), line:13:11, endln:13:20
+        |vpiParent:
+        \_param_assign: , line:13:11, endln:13:20
+        |vpiName:TP1
+        |vpiFullName:work@mid.u2.TP1
+    |vpiParamAssign:
+    \_param_assign: , line:13:22, endln:13:31
+      |vpiParent:
+      \_ref_module: work@bottom (u2), line:13:33, endln:13:35
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:13:28, endln:13:30
+        |vpiParent:
+        \_param_assign: , line:13:22, endln:13:31
+        |vpiDecompile:20
+        |vpiSize:64
+        |UINT:20
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@mid.u2.SIZE), line:13:22, endln:13:31
+        |vpiParent:
+        \_param_assign: , line:13:22, endln:13:31
+        |vpiName:SIZE
+        |vpiFullName:work@mid.u2.SIZE
 |uhdmallModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/TypeParam/dut.sv, line:1:1, endln:8:10
   |vpiParent:
@@ -238,6 +293,24 @@ design: (work@top)
     |vpiDefName:work@mid
     |vpiActual:
     \_module_inst: work@mid (work@mid), file:${SURELOG_DIR}/tests/TypeParam/dut.sv, line:10:1, endln:15:10
+    |vpiParamAssign:
+    \_param_assign: , line:6:9, endln:6:20
+      |vpiParent:
+      \_ref_module: work@mid (u0), line:6:22, endln:6:24
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@top.u0.TPTOP), line:6:14, endln:6:19
+        |vpiParent:
+        \_param_assign: , line:6:9, endln:6:20
+        |vpiName:TPTOP
+        |vpiFullName:work@top.u0.TPTOP
+      |vpiLhs:
+      \_parameter: (work@top.u0.TP0), line:6:9, endln:6:20
+        |vpiParent:
+        \_param_assign: , line:6:9, endln:6:20
+        |vpiName:TP0
+        |vpiFullName:work@top.u0.TP0
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/TypeParam/dut.sv, line:1:1, endln:8:10
   |vpiParent:
@@ -486,7 +559,7 @@ design: (work@top)
         \_module_inst: work@bottom (work@top.u0.u2), file:${SURELOG_DIR}/tests/TypeParam/dut.sv, line:13:2, endln:13:38
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:17:60, endln:17:62
+        \_constant: , line:13:28, endln:13:30
           |vpiParent:
           \_param_assign: , line:17:55, endln:17:62
           |vpiDecompile:20
@@ -495,7 +568,7 @@ design: (work@top)
           |vpiTypespec:
           \_ref_typespec: (work@top.u0.u2)
             |vpiParent:
-            \_constant: , line:17:60, endln:17:62
+            \_constant: , line:13:28, endln:13:30
             |vpiFullName:work@top.u0.u2
             |vpiActual:
             \_int_typespec: , line:17:45, endln:17:62

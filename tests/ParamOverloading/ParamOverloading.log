@@ -319,11 +319,11 @@ logic_net                                              1
 logic_typespec                                        15
 module_inst                                            6
 operation                                              6
-param_assign                                          10
-parameter                                             11
+param_assign                                          12
+parameter                                             13
 range                                                 15
 ref_module                                             2
-ref_obj                                                3
+ref_obj                                                5
 ref_typespec                                          37
 string_typespec                                        2
 struct_typespec                                        6
@@ -340,11 +340,11 @@ logic_net                                              1
 logic_typespec                                        15
 module_inst                                            6
 operation                                              6
-param_assign                                          10
-parameter                                             11
+param_assign                                          12
+parameter                                             13
 range                                                 15
 ref_module                                             2
-ref_obj                                                3
+ref_obj                                                5
 ref_typespec                                          37
 string_typespec                                        2
 struct_typespec                                        6
@@ -546,6 +546,24 @@ design: (work@top)
     |vpiDefName:work@prim_subreg
     |vpiActual:
     \_module_inst: work@prim_subreg (work@prim_subreg), file:${SURELOG_DIR}/tests/ParamOverloading/dut.sv, line:2:1, endln:5:10
+    |vpiParamAssign:
+    \_param_assign: , line:19:7, endln:19:22
+      |vpiParent:
+      \_ref_module: work@prim_subreg (staged_reg), line:20:6, endln:20:16
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@prim_subreg_shadow.staged_reg.RESVAL), line:19:15, endln:19:21
+        |vpiParent:
+        \_param_assign: , line:19:7, endln:19:22
+        |vpiName:RESVAL
+        |vpiFullName:work@prim_subreg_shadow.staged_reg.RESVAL
+      |vpiLhs:
+      \_parameter: (work@prim_subreg_shadow.staged_reg.RESVAL), line:19:7, endln:19:22
+        |vpiParent:
+        \_param_assign: , line:19:7, endln:19:22
+        |vpiName:RESVAL
+        |vpiFullName:work@prim_subreg_shadow.staged_reg.RESVAL
 |uhdmallModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/ParamOverloading/dut.sv, line:24:1, endln:41:10
   |vpiParent:
@@ -708,6 +726,24 @@ design: (work@top)
     |vpiDefName:work@prim_subreg_shadow
     |vpiActual:
     \_module_inst: work@prim_subreg_shadow (work@prim_subreg_shadow), file:${SURELOG_DIR}/tests/ParamOverloading/dut.sv, line:7:1, endln:22:10
+    |vpiParamAssign:
+    \_param_assign: , line:39:7, endln:39:26
+      |vpiParent:
+      \_ref_module: work@prim_subreg_shadow (u_ctrl_reg_shadowed), line:40:6, endln:40:25
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@top.u_ctrl_reg_shadowed.CTRL_RESET), line:39:15, endln:39:25
+        |vpiParent:
+        \_param_assign: , line:39:7, endln:39:26
+        |vpiName:CTRL_RESET
+        |vpiFullName:work@top.u_ctrl_reg_shadowed.CTRL_RESET
+      |vpiLhs:
+      \_parameter: (work@top.u_ctrl_reg_shadowed.RESVAL), line:39:7, endln:39:26
+        |vpiParent:
+        \_param_assign: , line:39:7, endln:39:26
+        |vpiName:RESVAL
+        |vpiFullName:work@top.u_ctrl_reg_shadowed.RESVAL
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/ParamOverloading/dut.sv, line:24:1, endln:41:10
   |vpiParent:

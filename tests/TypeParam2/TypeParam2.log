@@ -27,9 +27,11 @@ logic_net                                              2
 logic_typespec                                         7
 module_inst                                            4
 operation                                              1
+param_assign                                           1
+parameter                                              1
 range                                                  3
 ref_module                                             1
-ref_obj                                                1
+ref_obj                                                2
 ref_typespec                                           9
 struct_typespec                                        2
 struct_var                                             1
@@ -149,6 +151,24 @@ design: (work@top)
     |vpiDefName:work@rr_arb_tree
     |vpiActual:
     \_module_inst: work@rr_arb_tree (work@rr_arb_tree), file:${SURELOG_DIR}/tests/TypeParam2/dut.sv, line:1:1, endln:5:10
+    |vpiParamAssign:
+    \_param_assign: , line:16:5, endln:16:32
+      |vpiParent:
+      \_ref_module: work@rr_arb_tree (i_arbiter), line:17:5, endln:17:14
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@top.i_arbiter.output_t), line:16:18, endln:16:26
+        |vpiParent:
+        \_param_assign: , line:16:5, endln:16:32
+        |vpiName:output_t
+        |vpiFullName:work@top.i_arbiter.output_t
+      |vpiLhs:
+      \_parameter: (work@top.i_arbiter.DataType), line:16:5, endln:16:32
+        |vpiParent:
+        \_param_assign: , line:16:5, endln:16:32
+        |vpiName:DataType
+        |vpiFullName:work@top.i_arbiter.DataType
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/TypeParam2/dut.sv, line:8:1, endln:20:10
   |vpiParent:

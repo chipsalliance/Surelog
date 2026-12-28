@@ -208,11 +208,11 @@ int_var                                                2
 logic_net                                              2
 module_inst                                            4
 operation                                              2
-param_assign                                           8
-parameter                                              8
+param_assign                                           9
+parameter                                              9
 port                                                   5
 ref_module                                             1
-ref_obj                                               15
+ref_obj                                               16
 ref_typespec                                          20
 struct_typespec                                        2
 sys_func_call                                          2
@@ -229,11 +229,11 @@ int_var                                                2
 logic_net                                              2
 module_inst                                            4
 operation                                              2
-param_assign                                           8
-parameter                                              8
+param_assign                                           9
+parameter                                              9
 port                                                   5
 ref_module                                             1
-ref_obj                                               17
+ref_obj                                               18
 ref_typespec                                          20
 struct_typespec                                        2
 sys_func_call                                          2
@@ -523,6 +523,24 @@ design: (work@top)
         |vpiFullName:work@top.u_otp_ctrl_ecc_reg.a.o
         |vpiActual:
         \_logic_net: (work@top.o), line:7:23, endln:7:24
+    |vpiParamAssign:
+    \_param_assign: , line:16:7, endln:16:31
+      |vpiParent:
+      \_ref_module: work@otp_ctrl_ecc_reg (u_otp_ctrl_ecc_reg), line:17:6, endln:17:24
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@top.u_otp_ctrl_ecc_reg.NumScrmblBlocks), line:16:15, endln:16:30
+        |vpiParent:
+        \_param_assign: , line:16:7, endln:16:31
+        |vpiName:NumScrmblBlocks
+        |vpiFullName:work@top.u_otp_ctrl_ecc_reg.NumScrmblBlocks
+      |vpiLhs:
+      \_parameter: (work@top.u_otp_ctrl_ecc_reg.Depth), line:16:7, endln:16:31
+        |vpiParent:
+        \_param_assign: , line:16:7, endln:16:31
+        |vpiName:Depth
+        |vpiFullName:work@top.u_otp_ctrl_ecc_reg.Depth
   |vpiEndLabel:top
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/ClogParam/dut.sv, line:7:1, endln:19:16

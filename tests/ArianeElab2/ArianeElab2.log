@@ -20792,12 +20792,12 @@ AST_DEBUG_END
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 assignment                                           118
 begin                                                 83
-bit_select                                           108
+bit_select                                           111
 bit_typespec                                         271
 byte_typespec                                          8
 case_item                                            126
 case_stmt                                             30
-constant                                            4509
+constant                                            4512
 cont_assign                                            7
 design                                                 1
 enum_const                                           901
@@ -20811,31 +20811,31 @@ gen_if                                                 3
 gen_region                                             1
 gen_scope                                             30
 gen_scope_array                                       30
-hier_path                                             57
+hier_path                                             63
 if_else                                               14
 if_stmt                                               18
 immediate_assert                                      14
 import_typespec                                        3
-int_typespec                                        1047
+int_typespec                                        1048
 int_var                                               72
 io_decl                                              224
 logic_net                                             13
-logic_typespec                                      1231
+logic_typespec                                      1232
 logic_var                                            103
 long_int_typespec                                      4
 module_inst                                           19
 named_begin                                            5
-operation                                            798
+operation                                            801
 package                                                6
 packed_array_typespec                                 55
-param_assign                                        1031
-parameter                                           1253
+param_assign                                        1053
+parameter                                           1275
 part_select                                           92
 port                                                  28
-range                                               1253
+range                                               1254
 ref_module                                             6
-ref_obj                                             1123
-ref_typespec                                        4006
+ref_obj                                             1150
+ref_typespec                                        4009
 ref_var                                                1
 return_stmt                                          212
 string_typespec                                      311
@@ -20853,12 +20853,12 @@ unsupported_typespec                                  12
 === UHDM Object Stats Begin (Elaborated Model) ===
 assignment                                           289
 begin                                                225
-bit_select                                           259
+bit_select                                           262
 bit_typespec                                         271
 byte_typespec                                          8
 case_item                                            399
 case_stmt                                             96
-constant                                            4531
+constant                                            4534
 cont_assign                                           12
 design                                                 1
 enum_const                                           901
@@ -20872,31 +20872,31 @@ gen_if                                                 3
 gen_region                                             1
 gen_scope                                             60
 gen_scope_array                                       60
-hier_path                                            165
+hier_path                                            171
 if_else                                               40
 if_stmt                                               36
 immediate_assert                                      49
 import_typespec                                        3
-int_typespec                                        1047
+int_typespec                                        1048
 int_var                                              139
 io_decl                                              526
 logic_net                                             13
-logic_typespec                                      1231
+logic_typespec                                      1232
 logic_var                                            191
 long_int_typespec                                      4
 module_inst                                           29
 named_begin                                            5
-operation                                           1538
+operation                                           1541
 package                                                6
 packed_array_typespec                                 55
-param_assign                                        1276
-parameter                                           1253
+param_assign                                        1298
+parameter                                           1275
 part_select                                          274
 port                                                  42
-range                                               1253
+range                                               1254
 ref_module                                             6
-ref_obj                                             2472
-ref_typespec                                        4698
+ref_obj                                             2499
+ref_typespec                                        4701
 ref_var                                                1
 return_stmt                                          581
 string_typespec                                      311
@@ -89946,6 +89946,51 @@ design: (work@top)
     |vpiDefName:work@ex_stage
     |vpiActual:
     \_module_inst: work@ex_stage (work@ex_stage), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2081:1, endln:2111:10
+    |vpiParamAssign:
+    \_param_assign: , line:2118:5, endln:2118:31
+      |vpiParent:
+      \_ref_module: work@ex_stage (ex_stage_i), line:2120:9, endln:2120:19
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:2118:19, endln:2118:29
+        |vpiParent:
+        \_param_assign: , line:2118:5, endln:2118:31
+        |vpiDecompile:16
+        |vpiSize:32
+        |UINT:16
+        |vpiTypespec:
+        \_ref_typespec: (work@ariane.ex_stage_i)
+          |vpiParent:
+          \_constant: , line:2118:19, endln:2118:29
+          |vpiFullName:work@ariane.ex_stage_i
+          |vpiActual:
+          \_int_typespec: , line:782:5, endln:782:60
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@ariane.ex_stage_i.ASID_WIDTH), line:2118:5, endln:2118:31
+        |vpiParent:
+        \_param_assign: , line:2118:5, endln:2118:31
+        |vpiName:ASID_WIDTH
+        |vpiFullName:work@ariane.ex_stage_i.ASID_WIDTH
+    |vpiParamAssign:
+    \_param_assign: , line:2119:5, endln:2119:31
+      |vpiParent:
+      \_ref_module: work@ex_stage (ex_stage_i), line:2120:9, endln:2120:19
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@ariane.ex_stage_i.ArianeCfg), line:2119:19, endln:2119:28
+        |vpiParent:
+        \_param_assign: , line:2119:5, endln:2119:31
+        |vpiName:ArianeCfg
+        |vpiFullName:work@ariane.ex_stage_i.ArianeCfg
+      |vpiLhs:
+      \_parameter: (work@ariane.ex_stage_i.ArianeCfg), line:2119:5, endln:2119:31
+        |vpiParent:
+        \_param_assign: , line:2119:5, endln:2119:31
+        |vpiName:ArianeCfg
+        |vpiFullName:work@ariane.ex_stage_i.ArianeCfg
 |uhdmallModules:
 \_module_inst: work@ex_stage (work@ex_stage), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2081:1, endln:2111:10
   |vpiParent:
@@ -94930,6 +94975,150 @@ design: (work@top)
             \_named_begin: (work@fpnew_opgroup_block.gen_parallel_slices.active_format)
             |vpiName:i_fmt_slice
             |vpiDefName:work@fpnew_opgroup_fmt_slice
+            |vpiParamAssign:
+            \_param_assign: , line:1990:9, endln:1990:56
+              |vpiParent:
+              \_ref_module: work@fpnew_opgroup_fmt_slice (i_fmt_slice), line:1997:9, endln:1997:20
+              |vpiConnByName:1
+              |vpiOverriden:1
+              |vpiRhs:
+              \_ref_obj: (work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice.OpGroup), line:1990:26, endln:1990:33
+                |vpiParent:
+                \_param_assign: , line:1990:9, endln:1990:56
+                |vpiName:OpGroup
+                |vpiFullName:work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice.OpGroup
+              |vpiLhs:
+              \_parameter: (work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice.OpGroup), line:1990:9, endln:1990:56
+                |vpiParent:
+                \_param_assign: , line:1990:9, endln:1990:56
+                |vpiName:OpGroup
+                |vpiFullName:work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice.OpGroup
+            |vpiParamAssign:
+            \_param_assign: , line:1991:9, endln:1991:56
+              |vpiParent:
+              \_ref_module: work@fpnew_opgroup_fmt_slice (i_fmt_slice), line:1997:9, endln:1997:20
+              |vpiConnByName:1
+              |vpiOverriden:1
+              |vpiRhs:
+              \_operation: , line:1991:26, endln:1991:54
+                |vpiParent:
+                \_param_assign: , line:1991:9, endln:1991:56
+                |vpiTypespec:
+                \_ref_typespec: (work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice)
+                  |vpiParent:
+                  \_operation: , line:1991:26, endln:1991:54
+                  |vpiFullName:work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice
+                  |vpiActual:
+                  \_enum_typespec: (fpnew_pkg::fp_format_e), line:1927:51, endln:1927:62
+                |vpiOpType:67
+                |vpiOperand:
+                \_ref_obj: (work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice.fmt), line:1991:50, endln:1991:53
+                  |vpiParent:
+                  \_operation: , line:1991:26, endln:1991:54
+                  |vpiName:fmt
+                  |vpiFullName:work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice.fmt
+              |vpiLhs:
+              \_parameter: (work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice.FpFormat), line:1991:9, endln:1991:56
+                |vpiParent:
+                \_param_assign: , line:1991:9, endln:1991:56
+                |vpiName:FpFormat
+                |vpiFullName:work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice.FpFormat
+            |vpiParamAssign:
+            \_param_assign: , line:1992:9, endln:1992:56
+              |vpiParent:
+              \_ref_module: work@fpnew_opgroup_fmt_slice (i_fmt_slice), line:1997:9, endln:1997:20
+              |vpiConnByName:1
+              |vpiOverriden:1
+              |vpiRhs:
+              \_ref_obj: (work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice.Width), line:1992:26, endln:1992:31
+                |vpiParent:
+                \_param_assign: , line:1992:9, endln:1992:56
+                |vpiName:Width
+                |vpiFullName:work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice.Width
+              |vpiLhs:
+              \_parameter: (work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice.Width), line:1992:9, endln:1992:56
+                |vpiParent:
+                \_param_assign: , line:1992:9, endln:1992:56
+                |vpiName:Width
+                |vpiFullName:work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice.Width
+            |vpiParamAssign:
+            \_param_assign: , line:1993:9, endln:1993:56
+              |vpiParent:
+              \_ref_module: work@fpnew_opgroup_fmt_slice (i_fmt_slice), line:1997:9, endln:1997:20
+              |vpiConnByName:1
+              |vpiOverriden:1
+              |vpiRhs:
+              \_ref_obj: (work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice.EnableVectors), line:1993:26, endln:1993:39
+                |vpiParent:
+                \_param_assign: , line:1993:9, endln:1993:56
+                |vpiName:EnableVectors
+                |vpiFullName:work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice.EnableVectors
+              |vpiLhs:
+              \_parameter: (work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice.EnableVectors), line:1993:9, endln:1993:56
+                |vpiParent:
+                \_param_assign: , line:1993:9, endln:1993:56
+                |vpiName:EnableVectors
+                |vpiFullName:work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice.EnableVectors
+            |vpiParamAssign:
+            \_param_assign: , line:1994:9, endln:1994:56
+              |vpiParent:
+              \_ref_module: work@fpnew_opgroup_fmt_slice (i_fmt_slice), line:1997:9, endln:1997:20
+              |vpiConnByName:1
+              |vpiOverriden:1
+              |vpiRhs:
+              \_bit_select: (work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice.FmtPipeRegs), line:1994:38, endln:1994:41
+                |vpiParent:
+                \_param_assign: , line:1994:9, endln:1994:56
+                |vpiName:FmtPipeRegs
+                |vpiFullName:work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice.FmtPipeRegs
+                |vpiIndex:
+                \_ref_obj: (work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice.fmt), line:1994:38, endln:1994:41
+                  |vpiParent:
+                  \_bit_select: (work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice.FmtPipeRegs), line:1994:38, endln:1994:41
+                  |vpiName:fmt
+                  |vpiFullName:work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice.fmt
+              |vpiLhs:
+              \_parameter: (work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice.NumPipeRegs), line:1994:9, endln:1994:56
+                |vpiParent:
+                \_param_assign: , line:1994:9, endln:1994:56
+                |vpiName:NumPipeRegs
+                |vpiFullName:work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice.NumPipeRegs
+            |vpiParamAssign:
+            \_param_assign: , line:1995:9, endln:1995:56
+              |vpiParent:
+              \_ref_module: work@fpnew_opgroup_fmt_slice (i_fmt_slice), line:1997:9, endln:1997:20
+              |vpiConnByName:1
+              |vpiOverriden:1
+              |vpiRhs:
+              \_ref_obj: (work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice.PipeConfig), line:1995:26, endln:1995:36
+                |vpiParent:
+                \_param_assign: , line:1995:9, endln:1995:56
+                |vpiName:PipeConfig
+                |vpiFullName:work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice.PipeConfig
+              |vpiLhs:
+              \_parameter: (work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice.PipeConfig), line:1995:9, endln:1995:56
+                |vpiParent:
+                \_param_assign: , line:1995:9, endln:1995:56
+                |vpiName:PipeConfig
+                |vpiFullName:work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice.PipeConfig
+            |vpiParamAssign:
+            \_param_assign: , line:1996:9, endln:1996:56
+              |vpiParent:
+              \_ref_module: work@fpnew_opgroup_fmt_slice (i_fmt_slice), line:1997:9, endln:1997:20
+              |vpiConnByName:1
+              |vpiOverriden:1
+              |vpiRhs:
+              \_ref_obj: (work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice.TagType), line:1996:26, endln:1996:33
+                |vpiParent:
+                \_param_assign: , line:1996:9, endln:1996:56
+                |vpiName:TagType
+                |vpiFullName:work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice.TagType
+              |vpiLhs:
+              \_parameter: (work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice.TagType), line:1996:9, endln:1996:56
+                |vpiParent:
+                \_param_assign: , line:1996:9, endln:1996:56
+                |vpiName:TagType
+                |vpiFullName:work@fpnew_opgroup_block.gen_parallel_slices.active_format.i_fmt_slice.TagType
 |uhdmallModules:
 \_module_inst: work@fpnew_top (work@fpnew_top), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2006:1, endln:2039:10
   |vpiParent:
@@ -95596,6 +95785,252 @@ design: (work@top)
         \_named_begin: (work@fpnew_top.gen_operation_groups)
         |vpiName:i_opgroup_block
         |vpiDefName:work@fpnew_opgroup_block
+        |vpiParamAssign:
+        \_param_assign: , line:2024:7, endln:2024:57
+          |vpiParent:
+          \_ref_module: work@fpnew_opgroup_block (i_opgroup_block), line:2033:7, endln:2033:22
+          |vpiConnByName:1
+          |vpiOverriden:1
+          |vpiRhs:
+          \_operation: , line:2024:24, endln:2024:52
+            |vpiParent:
+            \_param_assign: , line:2024:7, endln:2024:57
+            |vpiTypespec:
+            \_ref_typespec: (work@fpnew_top.gen_operation_groups.i_opgroup_block)
+              |vpiParent:
+              \_operation: , line:2024:24, endln:2024:52
+              |vpiFullName:work@fpnew_top.gen_operation_groups.i_opgroup_block
+              |vpiActual:
+              \_enum_typespec: (fpnew_pkg::opgroup_e), line:1839:48, endln:1839:57
+            |vpiOpType:67
+            |vpiOperand:
+            \_ref_obj: (work@fpnew_top.gen_operation_groups.i_opgroup_block.opgrp), line:2024:46, endln:2024:51
+              |vpiParent:
+              \_operation: , line:2024:24, endln:2024:52
+              |vpiName:opgrp
+              |vpiFullName:work@fpnew_top.gen_operation_groups.i_opgroup_block.opgrp
+          |vpiLhs:
+          \_parameter: (work@fpnew_top.gen_operation_groups.i_opgroup_block.OpGroup), line:2024:7, endln:2024:57
+            |vpiParent:
+            \_param_assign: , line:2024:7, endln:2024:57
+            |vpiName:OpGroup
+            |vpiFullName:work@fpnew_top.gen_operation_groups.i_opgroup_block.OpGroup
+        |vpiParamAssign:
+        \_param_assign: , line:2025:7, endln:2025:57
+          |vpiParent:
+          \_ref_module: work@fpnew_opgroup_block (i_opgroup_block), line:2033:7, endln:2033:22
+          |vpiConnByName:1
+          |vpiOverriden:1
+          |vpiRhs:
+          \_ref_obj: (work@fpnew_top.gen_operation_groups.i_opgroup_block.WIDTH), line:2025:24, endln:2025:29
+            |vpiParent:
+            \_param_assign: , line:2025:7, endln:2025:57
+            |vpiName:WIDTH
+            |vpiFullName:work@fpnew_top.gen_operation_groups.i_opgroup_block.WIDTH
+          |vpiLhs:
+          \_parameter: (work@fpnew_top.gen_operation_groups.i_opgroup_block.Width), line:2025:7, endln:2025:57
+            |vpiParent:
+            \_param_assign: , line:2025:7, endln:2025:57
+            |vpiName:Width
+            |vpiFullName:work@fpnew_top.gen_operation_groups.i_opgroup_block.Width
+        |vpiParamAssign:
+        \_param_assign: , line:2026:7, endln:2026:57
+          |vpiParent:
+          \_ref_module: work@fpnew_opgroup_block (i_opgroup_block), line:2033:7, endln:2033:22
+          |vpiConnByName:1
+          |vpiOverriden:1
+          |vpiRhs:
+          \_hier_path: (Features.EnableVectors), line:2026:24, endln:2026:46
+            |vpiParent:
+            \_param_assign: , line:2026:7, endln:2026:57
+            |vpiActual:
+            \_ref_obj: (Features), line:2026:24, endln:2026:32
+              |vpiParent:
+              \_hier_path: (Features.EnableVectors), line:2026:24, endln:2026:46
+              |vpiName:Features
+            |vpiActual:
+            \_ref_obj: (work@fpnew_top.gen_operation_groups.i_opgroup_block.EnableVectors), line:2026:33, endln:2026:46
+              |vpiParent:
+              \_hier_path: (Features.EnableVectors), line:2026:24, endln:2026:46
+              |vpiName:EnableVectors
+              |vpiFullName:work@fpnew_top.gen_operation_groups.i_opgroup_block.EnableVectors
+            |vpiName:Features.EnableVectors
+          |vpiLhs:
+          \_parameter: (work@fpnew_top.gen_operation_groups.i_opgroup_block.EnableVectors), line:2026:7, endln:2026:57
+            |vpiParent:
+            \_param_assign: , line:2026:7, endln:2026:57
+            |vpiName:EnableVectors
+            |vpiFullName:work@fpnew_top.gen_operation_groups.i_opgroup_block.EnableVectors
+        |vpiParamAssign:
+        \_param_assign: , line:2027:7, endln:2027:57
+          |vpiParent:
+          \_ref_module: work@fpnew_opgroup_block (i_opgroup_block), line:2033:7, endln:2033:22
+          |vpiConnByName:1
+          |vpiOverriden:1
+          |vpiRhs:
+          \_hier_path: (Features.FpFmtMask), line:2027:24, endln:2027:42
+            |vpiParent:
+            \_param_assign: , line:2027:7, endln:2027:57
+            |vpiActual:
+            \_ref_obj: (Features), line:2027:24, endln:2027:32
+              |vpiParent:
+              \_hier_path: (Features.FpFmtMask), line:2027:24, endln:2027:42
+              |vpiName:Features
+            |vpiActual:
+            \_ref_obj: (work@fpnew_top.gen_operation_groups.i_opgroup_block.FpFmtMask), line:2027:33, endln:2027:42
+              |vpiParent:
+              \_hier_path: (Features.FpFmtMask), line:2027:24, endln:2027:42
+              |vpiName:FpFmtMask
+              |vpiFullName:work@fpnew_top.gen_operation_groups.i_opgroup_block.FpFmtMask
+            |vpiName:Features.FpFmtMask
+          |vpiLhs:
+          \_parameter: (work@fpnew_top.gen_operation_groups.i_opgroup_block.FpFmtMask), line:2027:7, endln:2027:57
+            |vpiParent:
+            \_param_assign: , line:2027:7, endln:2027:57
+            |vpiName:FpFmtMask
+            |vpiFullName:work@fpnew_top.gen_operation_groups.i_opgroup_block.FpFmtMask
+        |vpiParamAssign:
+        \_param_assign: , line:2028:7, endln:2028:57
+          |vpiParent:
+          \_ref_module: work@fpnew_opgroup_block (i_opgroup_block), line:2033:7, endln:2033:22
+          |vpiConnByName:1
+          |vpiOverriden:1
+          |vpiRhs:
+          \_hier_path: (Features.IntFmtMask), line:2028:24, endln:2028:43
+            |vpiParent:
+            \_param_assign: , line:2028:7, endln:2028:57
+            |vpiActual:
+            \_ref_obj: (Features), line:2028:24, endln:2028:32
+              |vpiParent:
+              \_hier_path: (Features.IntFmtMask), line:2028:24, endln:2028:43
+              |vpiName:Features
+            |vpiActual:
+            \_ref_obj: (work@fpnew_top.gen_operation_groups.i_opgroup_block.IntFmtMask), line:2028:33, endln:2028:43
+              |vpiParent:
+              \_hier_path: (Features.IntFmtMask), line:2028:24, endln:2028:43
+              |vpiName:IntFmtMask
+              |vpiFullName:work@fpnew_top.gen_operation_groups.i_opgroup_block.IntFmtMask
+            |vpiName:Features.IntFmtMask
+          |vpiLhs:
+          \_parameter: (work@fpnew_top.gen_operation_groups.i_opgroup_block.IntFmtMask), line:2028:7, endln:2028:57
+            |vpiParent:
+            \_param_assign: , line:2028:7, endln:2028:57
+            |vpiName:IntFmtMask
+            |vpiFullName:work@fpnew_top.gen_operation_groups.i_opgroup_block.IntFmtMask
+        |vpiParamAssign:
+        \_param_assign: , line:2029:7, endln:2029:57
+          |vpiParent:
+          \_ref_module: work@fpnew_opgroup_block (i_opgroup_block), line:2033:7, endln:2033:22
+          |vpiConnByName:1
+          |vpiOverriden:1
+          |vpiRhs:
+          \_hier_path: (Implementation.PipeRegs[opgrp]), line:2029:24, endln:2029:54
+            |vpiParent:
+            \_param_assign: , line:2029:7, endln:2029:57
+            |vpiActual:
+            \_ref_obj: (Implementation), line:2029:24, endln:2029:38
+              |vpiParent:
+              \_hier_path: (Implementation.PipeRegs[opgrp]), line:2029:24, endln:2029:54
+              |vpiName:Implementation
+            |vpiActual:
+            \_bit_select: (work@fpnew_top.gen_operation_groups.i_opgroup_block.Implementation.PipeRegs[opgrp].PipeRegs), line:2029:48, endln:2029:53
+              |vpiParent:
+              \_hier_path: (Implementation.PipeRegs[opgrp]), line:2029:24, endln:2029:54
+              |vpiName:PipeRegs
+              |vpiFullName:work@fpnew_top.gen_operation_groups.i_opgroup_block.Implementation.PipeRegs[opgrp].PipeRegs
+              |vpiIndex:
+              \_ref_obj: (work@fpnew_top.gen_operation_groups.i_opgroup_block.Implementation.PipeRegs[opgrp].opgrp), line:2029:48, endln:2029:53
+                |vpiParent:
+                \_bit_select: (work@fpnew_top.gen_operation_groups.i_opgroup_block.Implementation.PipeRegs[opgrp].PipeRegs), line:2029:48, endln:2029:53
+                |vpiName:opgrp
+                |vpiFullName:work@fpnew_top.gen_operation_groups.i_opgroup_block.Implementation.PipeRegs[opgrp].opgrp
+            |vpiName:Implementation.PipeRegs[opgrp]
+          |vpiLhs:
+          \_parameter: (work@fpnew_top.gen_operation_groups.i_opgroup_block.FmtPipeRegs), line:2029:7, endln:2029:57
+            |vpiParent:
+            \_param_assign: , line:2029:7, endln:2029:57
+            |vpiName:FmtPipeRegs
+            |vpiFullName:work@fpnew_top.gen_operation_groups.i_opgroup_block.FmtPipeRegs
+        |vpiParamAssign:
+        \_param_assign: , line:2030:7, endln:2030:57
+          |vpiParent:
+          \_ref_module: work@fpnew_opgroup_block (i_opgroup_block), line:2033:7, endln:2033:22
+          |vpiConnByName:1
+          |vpiOverriden:1
+          |vpiRhs:
+          \_hier_path: (Implementation.UnitTypes[opgrp]), line:2030:24, endln:2030:55
+            |vpiParent:
+            \_param_assign: , line:2030:7, endln:2030:57
+            |vpiActual:
+            \_ref_obj: (Implementation), line:2030:24, endln:2030:38
+              |vpiParent:
+              \_hier_path: (Implementation.UnitTypes[opgrp]), line:2030:24, endln:2030:55
+              |vpiName:Implementation
+            |vpiActual:
+            \_bit_select: (work@fpnew_top.gen_operation_groups.i_opgroup_block.Implementation.UnitTypes[opgrp].UnitTypes), line:2030:49, endln:2030:54
+              |vpiParent:
+              \_hier_path: (Implementation.UnitTypes[opgrp]), line:2030:24, endln:2030:55
+              |vpiName:UnitTypes
+              |vpiFullName:work@fpnew_top.gen_operation_groups.i_opgroup_block.Implementation.UnitTypes[opgrp].UnitTypes
+              |vpiIndex:
+              \_ref_obj: (work@fpnew_top.gen_operation_groups.i_opgroup_block.Implementation.UnitTypes[opgrp].opgrp), line:2030:49, endln:2030:54
+                |vpiParent:
+                \_bit_select: (work@fpnew_top.gen_operation_groups.i_opgroup_block.Implementation.UnitTypes[opgrp].UnitTypes), line:2030:49, endln:2030:54
+                |vpiName:opgrp
+                |vpiFullName:work@fpnew_top.gen_operation_groups.i_opgroup_block.Implementation.UnitTypes[opgrp].opgrp
+            |vpiName:Implementation.UnitTypes[opgrp]
+          |vpiLhs:
+          \_parameter: (work@fpnew_top.gen_operation_groups.i_opgroup_block.FmtUnitTypes), line:2030:7, endln:2030:57
+            |vpiParent:
+            \_param_assign: , line:2030:7, endln:2030:57
+            |vpiName:FmtUnitTypes
+            |vpiFullName:work@fpnew_top.gen_operation_groups.i_opgroup_block.FmtUnitTypes
+        |vpiParamAssign:
+        \_param_assign: , line:2031:7, endln:2031:57
+          |vpiParent:
+          \_ref_module: work@fpnew_opgroup_block (i_opgroup_block), line:2033:7, endln:2033:22
+          |vpiConnByName:1
+          |vpiOverriden:1
+          |vpiRhs:
+          \_hier_path: (Implementation.PipeConfig), line:2031:24, endln:2031:49
+            |vpiParent:
+            \_param_assign: , line:2031:7, endln:2031:57
+            |vpiActual:
+            \_ref_obj: (Implementation), line:2031:24, endln:2031:38
+              |vpiParent:
+              \_hier_path: (Implementation.PipeConfig), line:2031:24, endln:2031:49
+              |vpiName:Implementation
+            |vpiActual:
+            \_ref_obj: (work@fpnew_top.gen_operation_groups.i_opgroup_block.PipeConfig), line:2031:39, endln:2031:49
+              |vpiParent:
+              \_hier_path: (Implementation.PipeConfig), line:2031:24, endln:2031:49
+              |vpiName:PipeConfig
+              |vpiFullName:work@fpnew_top.gen_operation_groups.i_opgroup_block.PipeConfig
+            |vpiName:Implementation.PipeConfig
+          |vpiLhs:
+          \_parameter: (work@fpnew_top.gen_operation_groups.i_opgroup_block.PipeConfig), line:2031:7, endln:2031:57
+            |vpiParent:
+            \_param_assign: , line:2031:7, endln:2031:57
+            |vpiName:PipeConfig
+            |vpiFullName:work@fpnew_top.gen_operation_groups.i_opgroup_block.PipeConfig
+        |vpiParamAssign:
+        \_param_assign: , line:2032:7, endln:2032:57
+          |vpiParent:
+          \_ref_module: work@fpnew_opgroup_block (i_opgroup_block), line:2033:7, endln:2033:22
+          |vpiConnByName:1
+          |vpiOverriden:1
+          |vpiRhs:
+          \_ref_obj: (work@fpnew_top.gen_operation_groups.i_opgroup_block.TagType), line:2032:24, endln:2032:31
+            |vpiParent:
+            \_param_assign: , line:2032:7, endln:2032:57
+            |vpiName:TagType
+            |vpiFullName:work@fpnew_top.gen_operation_groups.i_opgroup_block.TagType
+          |vpiLhs:
+          \_parameter: (work@fpnew_top.gen_operation_groups.i_opgroup_block.TagType), line:2032:7, endln:2032:57
+            |vpiParent:
+            \_param_assign: , line:2032:7, endln:2032:57
+            |vpiName:TagType
+            |vpiFullName:work@fpnew_top.gen_operation_groups.i_opgroup_block.TagType
 |uhdmallModules:
 \_module_inst: work@fpu_wrap (work@fpu_wrap), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2042:1, endln:2079:10
   |vpiParent:
@@ -99863,6 +100298,89 @@ design: (work@top)
         \_named_begin: (work@fpu_wrap.fpu_gen)
         |vpiName:i_fpnew_bulk
         |vpiDefName:work@fpnew_top
+        |vpiParamAssign:
+        \_param_assign: , line:2071:7, endln:2071:52
+          |vpiParent:
+          \_ref_module: work@fpnew_top (i_fpnew_bulk), line:2074:8, endln:2074:20
+          |vpiConnByName:1
+          |vpiOverriden:1
+          |vpiRhs:
+          \_ref_obj: (work@fpu_wrap.fpu_gen.i_fpnew_bulk.FPU_FEATURES), line:2071:25, endln:2071:37
+            |vpiParent:
+            \_param_assign: , line:2071:7, endln:2071:52
+            |vpiName:FPU_FEATURES
+            |vpiFullName:work@fpu_wrap.fpu_gen.i_fpnew_bulk.FPU_FEATURES
+          |vpiLhs:
+          \_parameter: (work@fpu_wrap.fpu_gen.i_fpnew_bulk.Features), line:2071:7, endln:2071:52
+            |vpiParent:
+            \_param_assign: , line:2071:7, endln:2071:52
+            |vpiName:Features
+            |vpiFullName:work@fpu_wrap.fpu_gen.i_fpnew_bulk.Features
+        |vpiParamAssign:
+        \_param_assign: , line:2072:7, endln:2072:52
+          |vpiParent:
+          \_ref_module: work@fpnew_top (i_fpnew_bulk), line:2074:8, endln:2074:20
+          |vpiConnByName:1
+          |vpiOverriden:1
+          |vpiRhs:
+          \_ref_obj: (work@fpu_wrap.fpu_gen.i_fpnew_bulk.FPU_IMPLEMENTATION), line:2072:25, endln:2072:43
+            |vpiParent:
+            \_param_assign: , line:2072:7, endln:2072:52
+            |vpiName:FPU_IMPLEMENTATION
+            |vpiFullName:work@fpu_wrap.fpu_gen.i_fpnew_bulk.FPU_IMPLEMENTATION
+          |vpiLhs:
+          \_parameter: (work@fpu_wrap.fpu_gen.i_fpnew_bulk.Implementation), line:2072:7, endln:2072:52
+            |vpiParent:
+            \_param_assign: , line:2072:7, endln:2072:52
+            |vpiName:Implementation
+            |vpiFullName:work@fpu_wrap.fpu_gen.i_fpnew_bulk.Implementation
+        |vpiParamAssign:
+        \_param_assign: , line:2073:7, endln:2073:52
+          |vpiParent:
+          \_ref_module: work@fpnew_top (i_fpnew_bulk), line:2074:8, endln:2074:20
+          |vpiConnByName:1
+          |vpiOverriden:1
+          |vpiRhs:
+          \_logic_typespec: , line:2073:25, endln:2073:50
+            |vpiParent:
+            \_param_assign: , line:2073:7, endln:2073:52
+            |vpiRange:
+            \_range: , line:2073:31, endln:2073:50
+              |vpiParent:
+              \_logic_typespec: , line:2073:25, endln:2073:50
+              |vpiLeftRange:
+              \_operation: , line:2073:32, endln:2073:47
+                |vpiParent:
+                \_range: , line:2073:31, endln:2073:50
+                |vpiOpType:11
+                |vpiOperand:
+                \_ref_obj: (work@fpu_wrap.fpu_gen.i_fpnew_bulk.TRANS_ID_BITS), line:2073:32, endln:2073:45
+                  |vpiParent:
+                  \_operation: , line:2073:32, endln:2073:47
+                  |vpiName:TRANS_ID_BITS
+                  |vpiFullName:work@fpu_wrap.fpu_gen.i_fpnew_bulk.TRANS_ID_BITS
+                |vpiOperand:
+                \_constant: , line:2073:46, endln:2073:47
+                  |vpiParent:
+                  \_operation: , line:2073:32, endln:2073:47
+                  |vpiDecompile:1
+                  |vpiSize:64
+                  |UINT:1
+                  |vpiConstType:9
+              |vpiRightRange:
+              \_constant: , line:2073:48, endln:2073:49
+                |vpiParent:
+                \_range: , line:2073:31, endln:2073:50
+                |vpiDecompile:0
+                |vpiSize:64
+                |UINT:0
+                |vpiConstType:9
+          |vpiLhs:
+          \_parameter: (work@fpu_wrap.fpu_gen.i_fpnew_bulk.TagType), line:2073:7, endln:2073:52
+            |vpiParent:
+            \_param_assign: , line:2073:7, endln:2073:52
+            |vpiName:TagType
+            |vpiFullName:work@fpu_wrap.fpu_gen.i_fpnew_bulk.TagType
 |uhdmallModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2125:1, endln:2130:10
   |vpiParent:
@@ -99877,6 +100395,24 @@ design: (work@top)
     |vpiDefName:work@ariane
     |vpiActual:
     \_module_inst: work@ariane (work@ariane), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2114:1, endln:2123:10
+    |vpiParamAssign:
+    \_param_assign: , line:2127:5, endln:2127:45
+      |vpiParent:
+      \_ref_module: work@ariane (i_ariane), line:2128:9, endln:2128:17
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@top.i_ariane.ariane_soc::ArianeSocCfg), line:2127:19, endln:2127:31
+        |vpiParent:
+        \_param_assign: , line:2127:5, endln:2127:45
+        |vpiName:ariane_soc::ArianeSocCfg
+        |vpiFullName:work@top.i_ariane.ariane_soc::ArianeSocCfg
+      |vpiLhs:
+      \_parameter: (work@top.i_ariane.ArianeCfg), line:2127:5, endln:2127:45
+        |vpiParent:
+        \_param_assign: , line:2127:5, endln:2127:45
+        |vpiName:ArianeCfg
+        |vpiFullName:work@top.i_ariane.ArianeCfg
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2125:1, endln:2130:10
   |vpiParent:
@@ -107672,7 +108208,7 @@ design: (work@top)
         \_module_inst: work@ex_stage (work@top.i_ariane.ex_stage_i), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2117:3, endln:2120:23
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:2082:41, endln:2082:42
+        \_constant: , line:2118:19, endln:2118:29
           |vpiParent:
           \_param_assign: , line:2082:28, endln:2082:42
           |vpiDecompile:16
@@ -107681,7 +108217,7 @@ design: (work@top)
           |vpiTypespec:
           \_ref_typespec: (work@top.i_ariane.ex_stage_i)
             |vpiParent:
-            \_constant: , line:2082:41, endln:2082:42
+            \_constant: , line:2118:19, endln:2118:29
             |vpiFullName:work@top.i_ariane.ex_stage_i
             |vpiActual:
             \_int_typespec: , line:2082:15, endln:2082:27
@@ -107910,7 +108446,7 @@ design: (work@top)
         \_module_inst: work@ex_stage (work@top.i_ariane.ex_stage_i), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2117:3, endln:2120:23
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:782:32, endln:782:60
+        \_constant: , line:2118:19, endln:2118:29
           |vpiParent:
           \_param_assign: , line:782:16, endln:782:60
           |vpiDecompile:16
@@ -107919,7 +108455,7 @@ design: (work@top)
           |vpiTypespec:
           \_ref_typespec: (work@top.i_ariane.ex_stage_i)
             |vpiParent:
-            \_constant: , line:782:32, endln:782:60
+            \_constant: , line:2118:19, endln:2118:29
             |vpiFullName:work@top.i_ariane.ex_stage_i
             |vpiActual:
             \_int_typespec: , line:782:5, endln:782:60
@@ -121702,7 +122238,7 @@ design: (work@top)
                           \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
                           |vpiOverriden:1
                           |vpiRhs:
-                          \_constant: , line:1959:57, endln:1959:74
+                          \_constant: , line:2024:24, endln:2024:52
                             |vpiParent:
                             \_param_assign: , line:1959:41, endln:1959:74
                             |vpiDecompile:0
@@ -121711,7 +122247,7 @@ design: (work@top)
                             |vpiTypespec:
                             \_ref_typespec: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block)
                               |vpiParent:
-                              \_constant: , line:1959:57, endln:1959:74
+                              \_constant: , line:2024:24, endln:2024:52
                               |vpiFullName:work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block
                               |vpiActual:
                               \_enum_typespec: (fpnew_pkg::opgroup_e), line:1839:48, endln:1839:57
@@ -121724,7 +122260,7 @@ design: (work@top)
                           \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
                           |vpiOverriden:1
                           |vpiRhs:
-                          \_constant: , line:1961:57, endln:1961:59
+                          \_constant: , line:2025:24, endln:2025:29
                             |vpiParent:
                             \_param_assign: , line:1961:41, endln:1961:59
                             |vpiDecompile:64
@@ -121733,7 +122269,7 @@ design: (work@top)
                             |vpiTypespec:
                             \_ref_typespec: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block)
                               |vpiParent:
-                              \_constant: , line:1961:57, endln:1961:59
+                              \_constant: , line:2025:24, endln:2025:29
                               |vpiFullName:work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block
                               |vpiActual:
                               \_int_typespec: , line:1961:13, endln:1961:25
@@ -121746,7 +122282,7 @@ design: (work@top)
                           \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
                           |vpiOverriden:1
                           |vpiRhs:
-                          \_constant: , line:1962:57, endln:1962:61
+                          \_constant: , line:2026:24, endln:2026:46
                             |vpiParent:
                             \_param_assign: , line:1962:41, endln:1962:61
                             |vpiDecompile:1'b0
@@ -121755,7 +122291,7 @@ design: (work@top)
                             |vpiTypespec:
                             \_ref_typespec: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block)
                               |vpiParent:
-                              \_constant: , line:1962:57, endln:1962:61
+                              \_constant: , line:2026:24, endln:2026:46
                               |vpiFullName:work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block
                               |vpiActual:
                               \_logic_typespec: , line:1962:13, endln:1962:18
@@ -121768,7 +122304,7 @@ design: (work@top)
                           \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
                           |vpiOverriden:1
                           |vpiRhs:
-                          \_constant: , line:1963:57, endln:1963:59
+                          \_constant: , line:2027:24, endln:2027:42
                             |vpiParent:
                             \_param_assign: , line:1963:41, endln:1963:59
                             |vpiDecompile:5'b11000
@@ -121777,7 +122313,7 @@ design: (work@top)
                             |vpiTypespec:
                             \_ref_typespec: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block)
                               |vpiParent:
-                              \_constant: , line:1963:57, endln:1963:59
+                              \_constant: , line:2027:24, endln:2027:42
                               |vpiFullName:work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block
                               |vpiActual:
                               \_logic_typespec: (fpnew_pkg::fmt_logic_t), line:1528:11, endln:1528:37
@@ -121790,7 +122326,7 @@ design: (work@top)
                           \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
                           |vpiOverriden:1
                           |vpiRhs:
-                          \_constant: , line:1964:57, endln:1964:59
+                          \_constant: , line:2028:24, endln:2028:43
                             |vpiParent:
                             \_param_assign: , line:1964:41, endln:1964:59
                             |vpiDecompile:4'b0011
@@ -121799,7 +122335,7 @@ design: (work@top)
                             |vpiTypespec:
                             \_ref_typespec: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block)
                               |vpiParent:
-                              \_constant: , line:1964:57, endln:1964:59
+                              \_constant: , line:2028:24, endln:2028:43
                               |vpiFullName:work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block
                               |vpiActual:
                               \_logic_typespec: (fpnew_pkg::ifmt_logic_t), line:1566:11, endln:1566:38
@@ -121812,14 +122348,14 @@ design: (work@top)
                           \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
                           |vpiOverriden:1
                           |vpiRhs:
-                          \_constant: , line:1965:57, endln:1965:70
+                          \_constant: , line:2029:24, endln:2029:54
                             |vpiDecompile:160'b0000000000000000000000000000001000000000000000000000000000000011000000000000000000000000000000010000000000000000000000000000000100000000000000000000000000000001
                             |vpiSize:160
                             |BIN:0000000000000000000000000000001000000000000000000000000000000011000000000000000000000000000000010000000000000000000000000000000100000000000000000000000000000001
                             |vpiTypespec:
                             \_ref_typespec: 
                               |vpiParent:
-                              \_constant: , line:1965:57, endln:1965:70
+                              \_constant: , line:2029:24, endln:2029:54
                               |vpiActual:
                               \_logic_typespec: (fpnew_pkg::fmt_unsigned_t), line:1529:11, endln:1529:43
                             |vpiConstType:3
@@ -121852,7 +122388,7 @@ design: (work@top)
                           \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
                           |vpiOverriden:1
                           |vpiRhs:
-                          \_constant: , line:1967:57, endln:1967:74
+                          \_constant: , line:2031:24, endln:2031:49
                             |vpiParent:
                             \_param_assign: , line:1967:41, endln:1967:74
                             |vpiDecompile:3
@@ -121861,7 +122397,7 @@ design: (work@top)
                             |vpiTypespec:
                             \_ref_typespec: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block)
                               |vpiParent:
-                              \_constant: , line:1967:57, endln:1967:74
+                              \_constant: , line:2031:24, endln:2031:49
                               |vpiFullName:work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block
                               |vpiActual:
                               \_enum_typespec: (fpnew_pkg::pipe_config_t), line:1639:3, endln:1644:19
@@ -122211,7 +122747,7 @@ design: (work@top)
                                     \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[0].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                                     |vpiOverriden:1
                                     |vpiRhs:
-                                    \_constant: , line:1993:0, endln:1993:0
+                                    \_constant: , line:1993:26, endln:1993:39
                                       |vpiDecompile:1'b0
                                       |vpiSize:1
                                       |BIN:0
@@ -122224,7 +122760,7 @@ design: (work@top)
                                     \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[0].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                                     |vpiOverriden:1
                                     |vpiRhs:
-                                    \_constant: , line:1991:0, endln:1991:0
+                                    \_constant: , line:1991:26, endln:1991:54
                                       |vpiDecompile:0
                                       |vpiSize:64
                                       |UINT:0
@@ -122237,7 +122773,7 @@ design: (work@top)
                                     \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[0].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                                     |vpiOverriden:1
                                     |vpiRhs:
-                                    \_constant: , line:1994:0, endln:1994:0
+                                    \_constant: , line:1994:26, endln:1994:42
                                       |vpiDecompile:32'b00000000000000000000000000000010
                                       |vpiSize:32
                                       |BIN:00000000000000000000000000000010
@@ -122250,7 +122786,7 @@ design: (work@top)
                                     \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[0].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                                     |vpiOverriden:1
                                     |vpiRhs:
-                                    \_constant: , line:1990:0, endln:1990:0
+                                    \_constant: , line:1990:26, endln:1990:33
                                       |vpiDecompile:0
                                       |vpiSize:64
                                       |UINT:0
@@ -122263,7 +122799,7 @@ design: (work@top)
                                     \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[0].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                                     |vpiOverriden:1
                                     |vpiRhs:
-                                    \_constant: , line:1995:0, endln:1995:0
+                                    \_constant: , line:1995:26, endln:1995:36
                                       |vpiDecompile:3
                                       |vpiSize:2
                                       |INT:3
@@ -122276,7 +122812,7 @@ design: (work@top)
                                     \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[0].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                                     |vpiOverriden:1
                                     |vpiRhs:
-                                    \_constant: , line:1992:0, endln:1992:0
+                                    \_constant: , line:1992:26, endln:1992:31
                                       |vpiDecompile:64
                                       |vpiSize:32
                                       |UINT:64
@@ -122582,7 +123118,7 @@ design: (work@top)
                                     \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[1].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                                     |vpiOverriden:1
                                     |vpiRhs:
-                                    \_constant: , line:1993:0, endln:1993:0
+                                    \_constant: , line:1993:26, endln:1993:39
                                       |vpiDecompile:1'b0
                                       |vpiSize:1
                                       |BIN:0
@@ -122595,7 +123131,7 @@ design: (work@top)
                                     \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[1].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                                     |vpiOverriden:1
                                     |vpiRhs:
-                                    \_constant: , line:1991:0, endln:1991:0
+                                    \_constant: , line:1991:26, endln:1991:54
                                       |vpiDecompile:1
                                       |vpiSize:64
                                       |UINT:1
@@ -122608,7 +123144,7 @@ design: (work@top)
                                     \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[1].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                                     |vpiOverriden:1
                                     |vpiRhs:
-                                    \_constant: , line:1994:0, endln:1994:0
+                                    \_constant: , line:1994:26, endln:1994:42
                                       |vpiDecompile:32'b00000000000000000000000000000011
                                       |vpiSize:32
                                       |BIN:00000000000000000000000000000011
@@ -122621,7 +123157,7 @@ design: (work@top)
                                     \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[1].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                                     |vpiOverriden:1
                                     |vpiRhs:
-                                    \_constant: , line:1990:0, endln:1990:0
+                                    \_constant: , line:1990:26, endln:1990:33
                                       |vpiDecompile:0
                                       |vpiSize:64
                                       |UINT:0
@@ -122634,7 +123170,7 @@ design: (work@top)
                                     \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[1].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                                     |vpiOverriden:1
                                     |vpiRhs:
-                                    \_constant: , line:1995:0, endln:1995:0
+                                    \_constant: , line:1995:26, endln:1995:36
                                       |vpiDecompile:3
                                       |vpiSize:2
                                       |INT:3
@@ -122647,7 +123183,7 @@ design: (work@top)
                                     \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[1].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                                     |vpiOverriden:1
                                     |vpiRhs:
-                                    \_constant: , line:1992:0, endln:1992:0
+                                    \_constant: , line:1992:26, endln:1992:31
                                       |vpiDecompile:64
                                       |vpiSize:32
                                       |UINT:64
@@ -123469,7 +124005,7 @@ design: (work@top)
                           \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
                           |vpiOverriden:1
                           |vpiRhs:
-                          \_constant: , line:1959:57, endln:1959:74
+                          \_constant: , line:2024:24, endln:2024:52
                             |vpiParent:
                             \_param_assign: , line:1959:41, endln:1959:74
                             |vpiDecompile:1
@@ -123478,7 +124014,7 @@ design: (work@top)
                             |vpiTypespec:
                             \_ref_typespec: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block)
                               |vpiParent:
-                              \_constant: , line:1959:57, endln:1959:74
+                              \_constant: , line:2024:24, endln:2024:52
                               |vpiFullName:work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block
                               |vpiActual:
                               \_enum_typespec: (fpnew_pkg::opgroup_e), line:1839:48, endln:1839:57
@@ -123491,7 +124027,7 @@ design: (work@top)
                           \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
                           |vpiOverriden:1
                           |vpiRhs:
-                          \_constant: , line:1961:57, endln:1961:59
+                          \_constant: , line:2025:24, endln:2025:29
                             |vpiParent:
                             \_param_assign: , line:1961:41, endln:1961:59
                             |vpiDecompile:64
@@ -123500,7 +124036,7 @@ design: (work@top)
                             |vpiTypespec:
                             \_ref_typespec: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block)
                               |vpiParent:
-                              \_constant: , line:1961:57, endln:1961:59
+                              \_constant: , line:2025:24, endln:2025:29
                               |vpiFullName:work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block
                               |vpiActual:
                               \_int_typespec: , line:1961:13, endln:1961:25
@@ -123513,7 +124049,7 @@ design: (work@top)
                           \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
                           |vpiOverriden:1
                           |vpiRhs:
-                          \_constant: , line:1962:57, endln:1962:61
+                          \_constant: , line:2026:24, endln:2026:46
                             |vpiParent:
                             \_param_assign: , line:1962:41, endln:1962:61
                             |vpiDecompile:1'b0
@@ -123522,7 +124058,7 @@ design: (work@top)
                             |vpiTypespec:
                             \_ref_typespec: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block)
                               |vpiParent:
-                              \_constant: , line:1962:57, endln:1962:61
+                              \_constant: , line:2026:24, endln:2026:46
                               |vpiFullName:work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block
                               |vpiActual:
                               \_logic_typespec: , line:1962:13, endln:1962:18
@@ -123535,7 +124071,7 @@ design: (work@top)
                           \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
                           |vpiOverriden:1
                           |vpiRhs:
-                          \_constant: , line:1963:57, endln:1963:59
+                          \_constant: , line:2027:24, endln:2027:42
                             |vpiParent:
                             \_param_assign: , line:1963:41, endln:1963:59
                             |vpiDecompile:5'b11000
@@ -123544,7 +124080,7 @@ design: (work@top)
                             |vpiTypespec:
                             \_ref_typespec: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block)
                               |vpiParent:
-                              \_constant: , line:1963:57, endln:1963:59
+                              \_constant: , line:2027:24, endln:2027:42
                               |vpiFullName:work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block
                               |vpiActual:
                               \_logic_typespec: (fpnew_pkg::fmt_logic_t), line:1528:11, endln:1528:37
@@ -123557,7 +124093,7 @@ design: (work@top)
                           \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
                           |vpiOverriden:1
                           |vpiRhs:
-                          \_constant: , line:1964:57, endln:1964:59
+                          \_constant: , line:2028:24, endln:2028:43
                             |vpiParent:
                             \_param_assign: , line:1964:41, endln:1964:59
                             |vpiDecompile:4'b0011
@@ -123566,7 +124102,7 @@ design: (work@top)
                             |vpiTypespec:
                             \_ref_typespec: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block)
                               |vpiParent:
-                              \_constant: , line:1964:57, endln:1964:59
+                              \_constant: , line:2028:24, endln:2028:43
                               |vpiFullName:work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block
                               |vpiActual:
                               \_logic_typespec: (fpnew_pkg::ifmt_logic_t), line:1566:11, endln:1566:38
@@ -123579,14 +124115,14 @@ design: (work@top)
                           \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
                           |vpiOverriden:1
                           |vpiRhs:
-                          \_constant: , line:1965:57, endln:1965:70
+                          \_constant: , line:2029:24, endln:2029:54
                             |vpiDecompile:160'b0000000000000000000000000000001000000000000000000000000000000010000000000000000000000000000000100000000000000000000000000000001000000000000000000000000000000010
                             |vpiSize:160
                             |BIN:0000000000000000000000000000001000000000000000000000000000000010000000000000000000000000000000100000000000000000000000000000001000000000000000000000000000000010
                             |vpiTypespec:
                             \_ref_typespec: 
                               |vpiParent:
-                              \_constant: , line:1965:57, endln:1965:70
+                              \_constant: , line:2029:24, endln:2029:54
                               |vpiActual:
                               \_logic_typespec: (fpnew_pkg::fmt_unsigned_t), line:1529:11, endln:1529:43
                             |vpiConstType:3
@@ -123619,7 +124155,7 @@ design: (work@top)
                           \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
                           |vpiOverriden:1
                           |vpiRhs:
-                          \_constant: , line:1967:57, endln:1967:74
+                          \_constant: , line:2031:24, endln:2031:49
                             |vpiParent:
                             \_param_assign: , line:1967:41, endln:1967:74
                             |vpiDecompile:3
@@ -123628,7 +124164,7 @@ design: (work@top)
                             |vpiTypespec:
                             \_ref_typespec: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block)
                               |vpiParent:
-                              \_constant: , line:1967:57, endln:1967:74
+                              \_constant: , line:2031:24, endln:2031:49
                               |vpiFullName:work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block
                               |vpiActual:
                               \_enum_typespec: (fpnew_pkg::pipe_config_t), line:1639:3, endln:1644:19
@@ -124860,7 +125396,7 @@ design: (work@top)
                           \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
                           |vpiOverriden:1
                           |vpiRhs:
-                          \_constant: , line:1959:57, endln:1959:74
+                          \_constant: , line:2024:24, endln:2024:52
                             |vpiParent:
                             \_param_assign: , line:1959:41, endln:1959:74
                             |vpiDecompile:2
@@ -124869,7 +125405,7 @@ design: (work@top)
                             |vpiTypespec:
                             \_ref_typespec: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block)
                               |vpiParent:
-                              \_constant: , line:1959:57, endln:1959:74
+                              \_constant: , line:2024:24, endln:2024:52
                               |vpiFullName:work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block
                               |vpiActual:
                               \_enum_typespec: (fpnew_pkg::opgroup_e), line:1839:48, endln:1839:57
@@ -124882,7 +125418,7 @@ design: (work@top)
                           \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
                           |vpiOverriden:1
                           |vpiRhs:
-                          \_constant: , line:1961:57, endln:1961:59
+                          \_constant: , line:2025:24, endln:2025:29
                             |vpiParent:
                             \_param_assign: , line:1961:41, endln:1961:59
                             |vpiDecompile:64
@@ -124891,7 +125427,7 @@ design: (work@top)
                             |vpiTypespec:
                             \_ref_typespec: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block)
                               |vpiParent:
-                              \_constant: , line:1961:57, endln:1961:59
+                              \_constant: , line:2025:24, endln:2025:29
                               |vpiFullName:work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block
                               |vpiActual:
                               \_int_typespec: , line:1961:13, endln:1961:25
@@ -124904,7 +125440,7 @@ design: (work@top)
                           \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
                           |vpiOverriden:1
                           |vpiRhs:
-                          \_constant: , line:1962:57, endln:1962:61
+                          \_constant: , line:2026:24, endln:2026:46
                             |vpiParent:
                             \_param_assign: , line:1962:41, endln:1962:61
                             |vpiDecompile:1'b0
@@ -124913,7 +125449,7 @@ design: (work@top)
                             |vpiTypespec:
                             \_ref_typespec: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block)
                               |vpiParent:
-                              \_constant: , line:1962:57, endln:1962:61
+                              \_constant: , line:2026:24, endln:2026:46
                               |vpiFullName:work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block
                               |vpiActual:
                               \_logic_typespec: , line:1962:13, endln:1962:18
@@ -124926,7 +125462,7 @@ design: (work@top)
                           \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
                           |vpiOverriden:1
                           |vpiRhs:
-                          \_constant: , line:1963:57, endln:1963:59
+                          \_constant: , line:2027:24, endln:2027:42
                             |vpiParent:
                             \_param_assign: , line:1963:41, endln:1963:59
                             |vpiDecompile:5'b11000
@@ -124935,7 +125471,7 @@ design: (work@top)
                             |vpiTypespec:
                             \_ref_typespec: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block)
                               |vpiParent:
-                              \_constant: , line:1963:57, endln:1963:59
+                              \_constant: , line:2027:24, endln:2027:42
                               |vpiFullName:work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block
                               |vpiActual:
                               \_logic_typespec: (fpnew_pkg::fmt_logic_t), line:1528:11, endln:1528:37
@@ -124948,7 +125484,7 @@ design: (work@top)
                           \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
                           |vpiOverriden:1
                           |vpiRhs:
-                          \_constant: , line:1964:57, endln:1964:59
+                          \_constant: , line:2028:24, endln:2028:43
                             |vpiParent:
                             \_param_assign: , line:1964:41, endln:1964:59
                             |vpiDecompile:4'b0011
@@ -124957,7 +125493,7 @@ design: (work@top)
                             |vpiTypespec:
                             \_ref_typespec: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block)
                               |vpiParent:
-                              \_constant: , line:1964:57, endln:1964:59
+                              \_constant: , line:2028:24, endln:2028:43
                               |vpiFullName:work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block
                               |vpiActual:
                               \_logic_typespec: (fpnew_pkg::ifmt_logic_t), line:1566:11, endln:1566:38
@@ -124970,14 +125506,14 @@ design: (work@top)
                           \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
                           |vpiOverriden:1
                           |vpiRhs:
-                          \_constant: , line:1965:57, endln:1965:70
+                          \_constant: , line:2029:24, endln:2029:54
                             |vpiDecompile:160'b0000000000000000000000000000000100000000000000000000000000000001000000000000000000000000000000010000000000000000000000000000000100000000000000000000000000000001
                             |vpiSize:160
                             |BIN:0000000000000000000000000000000100000000000000000000000000000001000000000000000000000000000000010000000000000000000000000000000100000000000000000000000000000001
                             |vpiTypespec:
                             \_ref_typespec: 
                               |vpiParent:
-                              \_constant: , line:1965:57, endln:1965:70
+                              \_constant: , line:2029:24, endln:2029:54
                               |vpiActual:
                               \_logic_typespec: (fpnew_pkg::fmt_unsigned_t), line:1529:11, endln:1529:43
                             |vpiConstType:3
@@ -125010,7 +125546,7 @@ design: (work@top)
                           \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
                           |vpiOverriden:1
                           |vpiRhs:
-                          \_constant: , line:1967:57, endln:1967:74
+                          \_constant: , line:2031:24, endln:2031:49
                             |vpiParent:
                             \_param_assign: , line:1967:41, endln:1967:74
                             |vpiDecompile:3
@@ -125019,7 +125555,7 @@ design: (work@top)
                             |vpiTypespec:
                             \_ref_typespec: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block)
                               |vpiParent:
-                              \_constant: , line:1967:57, endln:1967:74
+                              \_constant: , line:2031:24, endln:2031:49
                               |vpiFullName:work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block
                               |vpiActual:
                               \_enum_typespec: (fpnew_pkg::pipe_config_t), line:1639:3, endln:1644:19
@@ -125369,7 +125905,7 @@ design: (work@top)
                                     \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[0].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                                     |vpiOverriden:1
                                     |vpiRhs:
-                                    \_constant: , line:1993:0, endln:1993:0
+                                    \_constant: , line:1993:26, endln:1993:39
                                       |vpiDecompile:1'b0
                                       |vpiSize:1
                                       |BIN:0
@@ -125382,7 +125918,7 @@ design: (work@top)
                                     \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[0].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                                     |vpiOverriden:1
                                     |vpiRhs:
-                                    \_constant: , line:1991:0, endln:1991:0
+                                    \_constant: , line:1991:26, endln:1991:54
                                       |vpiDecompile:0
                                       |vpiSize:64
                                       |UINT:0
@@ -125395,7 +125931,7 @@ design: (work@top)
                                     \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[0].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                                     |vpiOverriden:1
                                     |vpiRhs:
-                                    \_constant: , line:1994:0, endln:1994:0
+                                    \_constant: , line:1994:26, endln:1994:42
                                       |vpiDecompile:32'b00000000000000000000000000000001
                                       |vpiSize:32
                                       |BIN:00000000000000000000000000000001
@@ -125408,7 +125944,7 @@ design: (work@top)
                                     \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[0].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                                     |vpiOverriden:1
                                     |vpiRhs:
-                                    \_constant: , line:1990:0, endln:1990:0
+                                    \_constant: , line:1990:26, endln:1990:33
                                       |vpiDecompile:2
                                       |vpiSize:64
                                       |UINT:2
@@ -125421,7 +125957,7 @@ design: (work@top)
                                     \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[0].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                                     |vpiOverriden:1
                                     |vpiRhs:
-                                    \_constant: , line:1995:0, endln:1995:0
+                                    \_constant: , line:1995:26, endln:1995:36
                                       |vpiDecompile:3
                                       |vpiSize:2
                                       |INT:3
@@ -125434,7 +125970,7 @@ design: (work@top)
                                     \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[0].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                                     |vpiOverriden:1
                                     |vpiRhs:
-                                    \_constant: , line:1992:0, endln:1992:0
+                                    \_constant: , line:1992:26, endln:1992:31
                                       |vpiDecompile:64
                                       |vpiSize:32
                                       |UINT:64
@@ -125740,7 +126276,7 @@ design: (work@top)
                                     \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[1].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                                     |vpiOverriden:1
                                     |vpiRhs:
-                                    \_constant: , line:1993:0, endln:1993:0
+                                    \_constant: , line:1993:26, endln:1993:39
                                       |vpiDecompile:1'b0
                                       |vpiSize:1
                                       |BIN:0
@@ -125753,7 +126289,7 @@ design: (work@top)
                                     \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[1].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                                     |vpiOverriden:1
                                     |vpiRhs:
-                                    \_constant: , line:1991:0, endln:1991:0
+                                    \_constant: , line:1991:26, endln:1991:54
                                       |vpiDecompile:1
                                       |vpiSize:64
                                       |UINT:1
@@ -125766,7 +126302,7 @@ design: (work@top)
                                     \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[1].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                                     |vpiOverriden:1
                                     |vpiRhs:
-                                    \_constant: , line:1994:0, endln:1994:0
+                                    \_constant: , line:1994:26, endln:1994:42
                                       |vpiDecompile:32'b00000000000000000000000000000001
                                       |vpiSize:32
                                       |BIN:00000000000000000000000000000001
@@ -125779,7 +126315,7 @@ design: (work@top)
                                     \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[1].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                                     |vpiOverriden:1
                                     |vpiRhs:
-                                    \_constant: , line:1990:0, endln:1990:0
+                                    \_constant: , line:1990:26, endln:1990:33
                                       |vpiDecompile:2
                                       |vpiSize:64
                                       |UINT:2
@@ -125792,7 +126328,7 @@ design: (work@top)
                                     \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[1].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                                     |vpiOverriden:1
                                     |vpiRhs:
-                                    \_constant: , line:1995:0, endln:1995:0
+                                    \_constant: , line:1995:26, endln:1995:36
                                       |vpiDecompile:3
                                       |vpiSize:2
                                       |INT:3
@@ -125805,7 +126341,7 @@ design: (work@top)
                                     \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[1].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                                     |vpiOverriden:1
                                     |vpiRhs:
-                                    \_constant: , line:1992:0, endln:1992:0
+                                    \_constant: , line:1992:26, endln:1992:31
                                       |vpiDecompile:64
                                       |vpiSize:32
                                       |UINT:64
@@ -126627,7 +127163,7 @@ design: (work@top)
                           \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
                           |vpiOverriden:1
                           |vpiRhs:
-                          \_constant: , line:1959:57, endln:1959:74
+                          \_constant: , line:2024:24, endln:2024:52
                             |vpiParent:
                             \_param_assign: , line:1959:41, endln:1959:74
                             |vpiDecompile:3
@@ -126636,7 +127172,7 @@ design: (work@top)
                             |vpiTypespec:
                             \_ref_typespec: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block)
                               |vpiParent:
-                              \_constant: , line:1959:57, endln:1959:74
+                              \_constant: , line:2024:24, endln:2024:52
                               |vpiFullName:work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block
                               |vpiActual:
                               \_enum_typespec: (fpnew_pkg::opgroup_e), line:1839:48, endln:1839:57
@@ -126649,7 +127185,7 @@ design: (work@top)
                           \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
                           |vpiOverriden:1
                           |vpiRhs:
-                          \_constant: , line:1961:57, endln:1961:59
+                          \_constant: , line:2025:24, endln:2025:29
                             |vpiParent:
                             \_param_assign: , line:1961:41, endln:1961:59
                             |vpiDecompile:64
@@ -126658,7 +127194,7 @@ design: (work@top)
                             |vpiTypespec:
                             \_ref_typespec: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block)
                               |vpiParent:
-                              \_constant: , line:1961:57, endln:1961:59
+                              \_constant: , line:2025:24, endln:2025:29
                               |vpiFullName:work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block
                               |vpiActual:
                               \_int_typespec: , line:1961:13, endln:1961:25
@@ -126671,7 +127207,7 @@ design: (work@top)
                           \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
                           |vpiOverriden:1
                           |vpiRhs:
-                          \_constant: , line:1962:57, endln:1962:61
+                          \_constant: , line:2026:24, endln:2026:46
                             |vpiParent:
                             \_param_assign: , line:1962:41, endln:1962:61
                             |vpiDecompile:1'b0
@@ -126680,7 +127216,7 @@ design: (work@top)
                             |vpiTypespec:
                             \_ref_typespec: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block)
                               |vpiParent:
-                              \_constant: , line:1962:57, endln:1962:61
+                              \_constant: , line:2026:24, endln:2026:46
                               |vpiFullName:work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block
                               |vpiActual:
                               \_logic_typespec: , line:1962:13, endln:1962:18
@@ -126693,7 +127229,7 @@ design: (work@top)
                           \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
                           |vpiOverriden:1
                           |vpiRhs:
-                          \_constant: , line:1963:57, endln:1963:59
+                          \_constant: , line:2027:24, endln:2027:42
                             |vpiParent:
                             \_param_assign: , line:1963:41, endln:1963:59
                             |vpiDecompile:5'b11000
@@ -126702,7 +127238,7 @@ design: (work@top)
                             |vpiTypespec:
                             \_ref_typespec: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block)
                               |vpiParent:
-                              \_constant: , line:1963:57, endln:1963:59
+                              \_constant: , line:2027:24, endln:2027:42
                               |vpiFullName:work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block
                               |vpiActual:
                               \_logic_typespec: (fpnew_pkg::fmt_logic_t), line:1528:11, endln:1528:37
@@ -126715,7 +127251,7 @@ design: (work@top)
                           \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
                           |vpiOverriden:1
                           |vpiRhs:
-                          \_constant: , line:1964:57, endln:1964:59
+                          \_constant: , line:2028:24, endln:2028:43
                             |vpiParent:
                             \_param_assign: , line:1964:41, endln:1964:59
                             |vpiDecompile:4'b0011
@@ -126724,7 +127260,7 @@ design: (work@top)
                             |vpiTypespec:
                             \_ref_typespec: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block)
                               |vpiParent:
-                              \_constant: , line:1964:57, endln:1964:59
+                              \_constant: , line:2028:24, endln:2028:43
                               |vpiFullName:work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block
                               |vpiActual:
                               \_logic_typespec: (fpnew_pkg::ifmt_logic_t), line:1566:11, endln:1566:38
@@ -126737,14 +127273,14 @@ design: (work@top)
                           \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
                           |vpiOverriden:1
                           |vpiRhs:
-                          \_constant: , line:1965:57, endln:1965:70
+                          \_constant: , line:2029:24, endln:2029:54
                             |vpiDecompile:160'b0000000000000000000000000000001000000000000000000000000000000010000000000000000000000000000000100000000000000000000000000000001000000000000000000000000000000010
                             |vpiSize:160
                             |BIN:0000000000000000000000000000001000000000000000000000000000000010000000000000000000000000000000100000000000000000000000000000001000000000000000000000000000000010
                             |vpiTypespec:
                             \_ref_typespec: 
                               |vpiParent:
-                              \_constant: , line:1965:57, endln:1965:70
+                              \_constant: , line:2029:24, endln:2029:54
                               |vpiActual:
                               \_logic_typespec: (fpnew_pkg::fmt_unsigned_t), line:1529:11, endln:1529:43
                             |vpiConstType:3
@@ -126777,7 +127313,7 @@ design: (work@top)
                           \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
                           |vpiOverriden:1
                           |vpiRhs:
-                          \_constant: , line:1967:57, endln:1967:74
+                          \_constant: , line:2031:24, endln:2031:49
                             |vpiParent:
                             \_param_assign: , line:1967:41, endln:1967:74
                             |vpiDecompile:3
@@ -126786,7 +127322,7 @@ design: (work@top)
                             |vpiTypespec:
                             \_ref_typespec: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block)
                               |vpiParent:
-                              \_constant: , line:1967:57, endln:1967:74
+                              \_constant: , line:2031:24, endln:2031:49
                               |vpiFullName:work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block
                               |vpiActual:
                               \_enum_typespec: (fpnew_pkg::pipe_config_t), line:1639:3, endln:1644:19
@@ -167894,6 +168430,9 @@ design: (work@top)
   |vpiParent:
   \_ref_typespec: (work@ariane)
   |vpiName:NrPMPEntries
+\_int_typespec: , line:782:5, endln:782:60
+  |vpiParent:
+  \_ref_typespec: (work@ariane.ex_stage_i)
 \_logic_typespec: (xlen_t), line:30:13, endln:30:29
   |vpiParent:
   \_ref_typespec: (work@ex_stage.ARIANE_MARCHID)
@@ -180091,7 +180630,7 @@ design: (work@top)
   \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:1959:57, endln:1959:74
+  \_constant: , line:2024:24, endln:2024:52
   |vpiLhs:
   \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.OpGroup), line:1959:41, endln:1959:48
 \_param_assign: , line:1961:41, endln:1961:59
@@ -180099,7 +180638,7 @@ design: (work@top)
   \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:1961:57, endln:1961:59
+  \_constant: , line:2025:24, endln:2025:29
   |vpiLhs:
   \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.Width), line:1961:41, endln:1961:46
 \_param_assign: , line:1962:41, endln:1962:61
@@ -180107,7 +180646,7 @@ design: (work@top)
   \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:1962:57, endln:1962:61
+  \_constant: , line:2026:24, endln:2026:46
   |vpiLhs:
   \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.EnableVectors), line:1962:41, endln:1962:54
 \_param_assign: , line:1963:41, endln:1963:59
@@ -180115,7 +180654,7 @@ design: (work@top)
   \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:1963:57, endln:1963:59
+  \_constant: , line:2027:24, endln:2027:42
   |vpiLhs:
   \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.FpFmtMask), line:1963:41, endln:1963:50
 \_param_assign: , line:1964:41, endln:1964:59
@@ -180123,7 +180662,7 @@ design: (work@top)
   \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:1964:57, endln:1964:59
+  \_constant: , line:2028:24, endln:2028:43
   |vpiLhs:
   \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.IntFmtMask), line:1964:41, endln:1964:51
 \_packed_array_typespec: (fmt_unit_types_t), line:1946:54, endln:1946:70
@@ -180348,7 +180887,7 @@ design: (work@top)
   \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:1967:57, endln:1967:74
+  \_constant: , line:2031:24, endln:2031:49
   |vpiLhs:
   \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.PipeConfig), line:1967:41, endln:1967:51
 \_param_assign: , line:1970:27, endln:1970:67
@@ -180395,7 +180934,7 @@ design: (work@top)
   \_param_assign: , line:1981:17, endln:1981:88
   |vpiOpType:26
   |vpiOperand:
-  \_constant: , line:1963:57, endln:1963:58
+  \_constant: , line:2027:24, endln:2027:25
     |vpiParent:
     \_operation: , line:1981:28, endln:1981:88
     |vpiDecompile:1'b1
@@ -180911,7 +181450,7 @@ design: (work@top)
   \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:1959:57, endln:1959:74
+  \_constant: , line:2024:24, endln:2024:52
   |vpiLhs:
   \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block.OpGroup), line:1959:41, endln:1959:48
 \_param_assign: , line:1961:41, endln:1961:59
@@ -180919,7 +181458,7 @@ design: (work@top)
   \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:1961:57, endln:1961:59
+  \_constant: , line:2025:24, endln:2025:29
   |vpiLhs:
   \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block.Width), line:1961:41, endln:1961:46
 \_param_assign: , line:1962:41, endln:1962:61
@@ -180927,7 +181466,7 @@ design: (work@top)
   \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:1962:57, endln:1962:61
+  \_constant: , line:2026:24, endln:2026:46
   |vpiLhs:
   \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block.EnableVectors), line:1962:41, endln:1962:54
 \_param_assign: , line:1963:41, endln:1963:59
@@ -180935,7 +181474,7 @@ design: (work@top)
   \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:1963:57, endln:1963:59
+  \_constant: , line:2027:24, endln:2027:42
   |vpiLhs:
   \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block.FpFmtMask), line:1963:41, endln:1963:50
 \_param_assign: , line:1964:41, endln:1964:59
@@ -180943,7 +181482,7 @@ design: (work@top)
   \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:1964:57, endln:1964:59
+  \_constant: , line:2028:24, endln:2028:43
   |vpiLhs:
   \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block.IntFmtMask), line:1964:41, endln:1964:51
 \_packed_array_typespec: (fmt_unit_types_t), line:1946:54, endln:1946:70
@@ -181168,7 +181707,7 @@ design: (work@top)
   \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:1967:57, endln:1967:74
+  \_constant: , line:2031:24, endln:2031:49
   |vpiLhs:
   \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block.PipeConfig), line:1967:41, endln:1967:51
 \_param_assign: , line:1970:27, endln:1970:67
@@ -181215,7 +181754,7 @@ design: (work@top)
   \_param_assign: , line:1981:17, endln:1981:88
   |vpiOpType:26
   |vpiOperand:
-  \_constant: , line:1963:57, endln:1963:58
+  \_constant: , line:2027:24, endln:2027:25
     |vpiParent:
     \_operation: , line:1981:28, endln:1981:88
     |vpiDecompile:1'b1
@@ -181699,7 +182238,7 @@ design: (work@top)
   \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:1959:57, endln:1959:74
+  \_constant: , line:2024:24, endln:2024:52
   |vpiLhs:
   \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.OpGroup), line:1959:41, endln:1959:48
 \_param_assign: , line:1961:41, endln:1961:59
@@ -181707,7 +182246,7 @@ design: (work@top)
   \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:1961:57, endln:1961:59
+  \_constant: , line:2025:24, endln:2025:29
   |vpiLhs:
   \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.Width), line:1961:41, endln:1961:46
 \_param_assign: , line:1962:41, endln:1962:61
@@ -181715,7 +182254,7 @@ design: (work@top)
   \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:1962:57, endln:1962:61
+  \_constant: , line:2026:24, endln:2026:46
   |vpiLhs:
   \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.EnableVectors), line:1962:41, endln:1962:54
 \_param_assign: , line:1963:41, endln:1963:59
@@ -181723,7 +182262,7 @@ design: (work@top)
   \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:1963:57, endln:1963:59
+  \_constant: , line:2027:24, endln:2027:42
   |vpiLhs:
   \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.FpFmtMask), line:1963:41, endln:1963:50
 \_param_assign: , line:1964:41, endln:1964:59
@@ -181731,7 +182270,7 @@ design: (work@top)
   \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:1964:57, endln:1964:59
+  \_constant: , line:2028:24, endln:2028:43
   |vpiLhs:
   \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.IntFmtMask), line:1964:41, endln:1964:51
 \_packed_array_typespec: (fmt_unit_types_t), line:1946:54, endln:1946:70
@@ -181956,7 +182495,7 @@ design: (work@top)
   \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:1967:57, endln:1967:74
+  \_constant: , line:2031:24, endln:2031:49
   |vpiLhs:
   \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.PipeConfig), line:1967:41, endln:1967:51
 \_param_assign: , line:1970:27, endln:1970:67
@@ -182003,7 +182542,7 @@ design: (work@top)
   \_param_assign: , line:1981:17, endln:1981:88
   |vpiOpType:26
   |vpiOperand:
-  \_constant: , line:1963:57, endln:1963:58
+  \_constant: , line:2027:24, endln:2027:25
     |vpiParent:
     \_operation: , line:1981:28, endln:1981:88
     |vpiDecompile:1'b1
@@ -182519,7 +183058,7 @@ design: (work@top)
   \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:1959:57, endln:1959:74
+  \_constant: , line:2024:24, endln:2024:52
   |vpiLhs:
   \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block.OpGroup), line:1959:41, endln:1959:48
 \_param_assign: , line:1961:41, endln:1961:59
@@ -182527,7 +183066,7 @@ design: (work@top)
   \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:1961:57, endln:1961:59
+  \_constant: , line:2025:24, endln:2025:29
   |vpiLhs:
   \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block.Width), line:1961:41, endln:1961:46
 \_param_assign: , line:1962:41, endln:1962:61
@@ -182535,7 +183074,7 @@ design: (work@top)
   \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:1962:57, endln:1962:61
+  \_constant: , line:2026:24, endln:2026:46
   |vpiLhs:
   \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block.EnableVectors), line:1962:41, endln:1962:54
 \_param_assign: , line:1963:41, endln:1963:59
@@ -182543,7 +183082,7 @@ design: (work@top)
   \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:1963:57, endln:1963:59
+  \_constant: , line:2027:24, endln:2027:42
   |vpiLhs:
   \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block.FpFmtMask), line:1963:41, endln:1963:50
 \_param_assign: , line:1964:41, endln:1964:59
@@ -182551,7 +183090,7 @@ design: (work@top)
   \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:1964:57, endln:1964:59
+  \_constant: , line:2028:24, endln:2028:43
   |vpiLhs:
   \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block.IntFmtMask), line:1964:41, endln:1964:51
 \_packed_array_typespec: (fmt_unit_types_t), line:1946:54, endln:1946:70
@@ -182776,7 +183315,7 @@ design: (work@top)
   \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:1967:57, endln:1967:74
+  \_constant: , line:2031:24, endln:2031:49
   |vpiLhs:
   \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block.PipeConfig), line:1967:41, endln:1967:51
 \_param_assign: , line:1970:27, endln:1970:67
@@ -182823,7 +183362,7 @@ design: (work@top)
   \_param_assign: , line:1981:17, endln:1981:88
   |vpiOpType:26
   |vpiOperand:
-  \_constant: , line:1963:57, endln:1963:58
+  \_constant: , line:2027:24, endln:2027:25
     |vpiParent:
     \_operation: , line:1981:28, endln:1981:88
     |vpiDecompile:1'b1
@@ -187257,7 +187796,7 @@ design: (work@top)
                   \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
                   |vpiOverriden:1
                   |vpiRhs:
-                  \_constant: , line:1965:57, endln:1965:70
+                  \_constant: , line:2029:24, endln:2029:54
                   |vpiLhs:
                   \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.FmtPipeRegs), line:1965:41, endln:1965:52
                 |vpiParamAssign:
@@ -187381,7 +187920,7 @@ design: (work@top)
                             \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[0].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                             |vpiOverriden:1
                             |vpiRhs:
-                            \_constant: , line:1993:0, endln:1993:0
+                            \_constant: , line:1993:26, endln:1993:39
                             |vpiLhs:
                             \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice.EnableVectors)
                           |vpiParamAssign:
@@ -187390,7 +187929,7 @@ design: (work@top)
                             \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[0].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                             |vpiOverriden:1
                             |vpiRhs:
-                            \_constant: , line:1991:0, endln:1991:0
+                            \_constant: , line:1991:26, endln:1991:54
                             |vpiLhs:
                             \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice.FpFormat)
                           |vpiParamAssign:
@@ -187399,7 +187938,7 @@ design: (work@top)
                             \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[0].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                             |vpiOverriden:1
                             |vpiRhs:
-                            \_constant: , line:1994:0, endln:1994:0
+                            \_constant: , line:1994:26, endln:1994:42
                             |vpiLhs:
                             \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice.NumPipeRegs)
                           |vpiParamAssign:
@@ -187408,7 +187947,7 @@ design: (work@top)
                             \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[0].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                             |vpiOverriden:1
                             |vpiRhs:
-                            \_constant: , line:1990:0, endln:1990:0
+                            \_constant: , line:1990:26, endln:1990:33
                             |vpiLhs:
                             \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice.OpGroup)
                           |vpiParamAssign:
@@ -187417,7 +187956,7 @@ design: (work@top)
                             \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[0].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                             |vpiOverriden:1
                             |vpiRhs:
-                            \_constant: , line:1995:0, endln:1995:0
+                            \_constant: , line:1995:26, endln:1995:36
                             |vpiLhs:
                             \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice.PipeConfig)
                           |vpiParamAssign:
@@ -187426,7 +187965,7 @@ design: (work@top)
                             \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[0].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                             |vpiOverriden:1
                             |vpiRhs:
-                            \_constant: , line:1992:0, endln:1992:0
+                            \_constant: , line:1992:26, endln:1992:31
                             |vpiLhs:
                             \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice.Width)
                           |vpiDefName:work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[0].active_format::fpnew_opgroup_fmt_slice
@@ -187540,7 +188079,7 @@ design: (work@top)
                             \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[1].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                             |vpiOverriden:1
                             |vpiRhs:
-                            \_constant: , line:1993:0, endln:1993:0
+                            \_constant: , line:1993:26, endln:1993:39
                             |vpiLhs:
                             \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice.EnableVectors)
                           |vpiParamAssign:
@@ -187549,7 +188088,7 @@ design: (work@top)
                             \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[1].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                             |vpiOverriden:1
                             |vpiRhs:
-                            \_constant: , line:1991:0, endln:1991:0
+                            \_constant: , line:1991:26, endln:1991:54
                             |vpiLhs:
                             \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice.FpFormat)
                           |vpiParamAssign:
@@ -187558,7 +188097,7 @@ design: (work@top)
                             \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[1].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                             |vpiOverriden:1
                             |vpiRhs:
-                            \_constant: , line:1994:0, endln:1994:0
+                            \_constant: , line:1994:26, endln:1994:42
                             |vpiLhs:
                             \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice.NumPipeRegs)
                           |vpiParamAssign:
@@ -187567,7 +188106,7 @@ design: (work@top)
                             \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[1].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                             |vpiOverriden:1
                             |vpiRhs:
-                            \_constant: , line:1990:0, endln:1990:0
+                            \_constant: , line:1990:26, endln:1990:33
                             |vpiLhs:
                             \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice.OpGroup)
                           |vpiParamAssign:
@@ -187576,7 +188115,7 @@ design: (work@top)
                             \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[1].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                             |vpiOverriden:1
                             |vpiRhs:
-                            \_constant: , line:1995:0, endln:1995:0
+                            \_constant: , line:1995:26, endln:1995:36
                             |vpiLhs:
                             \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice.PipeConfig)
                           |vpiParamAssign:
@@ -187585,7 +188124,7 @@ design: (work@top)
                             \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[1].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                             |vpiOverriden:1
                             |vpiRhs:
-                            \_constant: , line:1992:0, endln:1992:0
+                            \_constant: , line:1992:26, endln:1992:31
                             |vpiLhs:
                             \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice.Width)
                           |vpiDefName:work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[0].i_opgroup_block.gen_parallel_slices[1].active_format::fpnew_opgroup_fmt_slice
@@ -187753,7 +188292,7 @@ design: (work@top)
                   \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
                   |vpiOverriden:1
                   |vpiRhs:
-                  \_constant: , line:1965:57, endln:1965:70
+                  \_constant: , line:2029:24, endln:2029:54
                   |vpiLhs:
                   \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[1].i_opgroup_block.FmtPipeRegs), line:1965:41, endln:1965:52
                 |vpiParamAssign:
@@ -187997,7 +188536,7 @@ design: (work@top)
                   \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
                   |vpiOverriden:1
                   |vpiRhs:
-                  \_constant: , line:1965:57, endln:1965:70
+                  \_constant: , line:2029:24, endln:2029:54
                   |vpiLhs:
                   \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.FmtPipeRegs), line:1965:41, endln:1965:52
                 |vpiParamAssign:
@@ -188121,7 +188660,7 @@ design: (work@top)
                             \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[0].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                             |vpiOverriden:1
                             |vpiRhs:
-                            \_constant: , line:1993:0, endln:1993:0
+                            \_constant: , line:1993:26, endln:1993:39
                             |vpiLhs:
                             \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice.EnableVectors)
                           |vpiParamAssign:
@@ -188130,7 +188669,7 @@ design: (work@top)
                             \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[0].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                             |vpiOverriden:1
                             |vpiRhs:
-                            \_constant: , line:1991:0, endln:1991:0
+                            \_constant: , line:1991:26, endln:1991:54
                             |vpiLhs:
                             \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice.FpFormat)
                           |vpiParamAssign:
@@ -188139,7 +188678,7 @@ design: (work@top)
                             \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[0].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                             |vpiOverriden:1
                             |vpiRhs:
-                            \_constant: , line:1994:0, endln:1994:0
+                            \_constant: , line:1994:26, endln:1994:42
                             |vpiLhs:
                             \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice.NumPipeRegs)
                           |vpiParamAssign:
@@ -188148,7 +188687,7 @@ design: (work@top)
                             \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[0].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                             |vpiOverriden:1
                             |vpiRhs:
-                            \_constant: , line:1990:0, endln:1990:0
+                            \_constant: , line:1990:26, endln:1990:33
                             |vpiLhs:
                             \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice.OpGroup)
                           |vpiParamAssign:
@@ -188157,7 +188696,7 @@ design: (work@top)
                             \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[0].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                             |vpiOverriden:1
                             |vpiRhs:
-                            \_constant: , line:1995:0, endln:1995:0
+                            \_constant: , line:1995:26, endln:1995:36
                             |vpiLhs:
                             \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice.PipeConfig)
                           |vpiParamAssign:
@@ -188166,7 +188705,7 @@ design: (work@top)
                             \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[0].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                             |vpiOverriden:1
                             |vpiRhs:
-                            \_constant: , line:1992:0, endln:1992:0
+                            \_constant: , line:1992:26, endln:1992:31
                             |vpiLhs:
                             \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[0].active_format.i_fmt_slice.Width)
                           |vpiDefName:work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[0].active_format::fpnew_opgroup_fmt_slice
@@ -188280,7 +188819,7 @@ design: (work@top)
                             \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[1].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                             |vpiOverriden:1
                             |vpiRhs:
-                            \_constant: , line:1993:0, endln:1993:0
+                            \_constant: , line:1993:26, endln:1993:39
                             |vpiLhs:
                             \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice.EnableVectors)
                           |vpiParamAssign:
@@ -188289,7 +188828,7 @@ design: (work@top)
                             \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[1].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                             |vpiOverriden:1
                             |vpiRhs:
-                            \_constant: , line:1991:0, endln:1991:0
+                            \_constant: , line:1991:26, endln:1991:54
                             |vpiLhs:
                             \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice.FpFormat)
                           |vpiParamAssign:
@@ -188298,7 +188837,7 @@ design: (work@top)
                             \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[1].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                             |vpiOverriden:1
                             |vpiRhs:
-                            \_constant: , line:1994:0, endln:1994:0
+                            \_constant: , line:1994:26, endln:1994:42
                             |vpiLhs:
                             \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice.NumPipeRegs)
                           |vpiParamAssign:
@@ -188307,7 +188846,7 @@ design: (work@top)
                             \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[1].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                             |vpiOverriden:1
                             |vpiRhs:
-                            \_constant: , line:1990:0, endln:1990:0
+                            \_constant: , line:1990:26, endln:1990:33
                             |vpiLhs:
                             \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice.OpGroup)
                           |vpiParamAssign:
@@ -188316,7 +188855,7 @@ design: (work@top)
                             \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[1].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                             |vpiOverriden:1
                             |vpiRhs:
-                            \_constant: , line:1995:0, endln:1995:0
+                            \_constant: , line:1995:26, endln:1995:36
                             |vpiLhs:
                             \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice.PipeConfig)
                           |vpiParamAssign:
@@ -188325,7 +188864,7 @@ design: (work@top)
                             \_module_inst: work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[1].active_format::fpnew_opgroup_fmt_slice (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:1989:7, endln:1998:9
                             |vpiOverriden:1
                             |vpiRhs:
-                            \_constant: , line:1992:0, endln:1992:0
+                            \_constant: , line:1992:26, endln:1992:31
                             |vpiLhs:
                             \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[1].active_format.i_fmt_slice.Width)
                           |vpiDefName:work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[2].i_opgroup_block.gen_parallel_slices[1].active_format::fpnew_opgroup_fmt_slice
@@ -188493,7 +189032,7 @@ design: (work@top)
                   \_module_inst: work@fpnew_opgroup_block (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block), file:${SURELOG_DIR}/tests/ArianeElab2/dut.sv, line:2023:5, endln:2034:7
                   |vpiOverriden:1
                   |vpiRhs:
-                  \_constant: , line:1965:57, endln:1965:70
+                  \_constant: , line:2029:24, endln:2029:54
                   |vpiLhs:
                   \_parameter: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.fpu_gen.i_fpnew_bulk.gen_operation_groups[3].i_opgroup_block.FmtPipeRegs), line:1965:41, endln:1965:52
                 |vpiParamAssign:

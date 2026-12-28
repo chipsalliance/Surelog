@@ -1439,12 +1439,12 @@ module_inst                                           14
 operation                                             13
 packed_array_typespec                                  5
 packed_array_var                                       1
-param_assign                                           6
-parameter                                              6
+param_assign                                          13
+parameter                                             13
 port                                                  46
 range                                                 48
 ref_module                                             6
-ref_obj                                              115
+ref_obj                                              122
 ref_typespec                                         145
 string_typespec                                        2
 struct_net                                             6
@@ -1482,12 +1482,12 @@ module_inst                                           14
 operation                                             21
 packed_array_typespec                                  5
 packed_array_var                                       1
-param_assign                                           6
-parameter                                              6
+param_assign                                          13
+parameter                                             13
 port                                                  46
 range                                                 48
 ref_module                                             6
-ref_obj                                              169
+ref_obj                                              176
 ref_typespec                                         148
 string_typespec                                        2
 struct_net                                             6
@@ -1975,6 +1975,24 @@ design: (work@top)
         |vpiFullName:work@is.u.o.o
         |vpiActual:
         \_logic_net: (work@is.o), line:36:65, endln:36:66
+    |vpiParamAssign:
+    \_param_assign: , line:40:9, endln:40:22
+      |vpiParent:
+      \_ref_module: work@iro (u), line:40:24, endln:40:25
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@is.u.fwd_t), line:40:16, endln:40:21
+        |vpiParent:
+        \_param_assign: , line:40:9, endln:40:22
+        |vpiName:fwd_t
+        |vpiFullName:work@is.u.fwd_t
+      |vpiLhs:
+      \_parameter: (work@is.u.fwd_t), line:40:9, endln:40:22
+        |vpiParent:
+        \_param_assign: , line:40:9, endln:40:22
+        |vpiName:fwd_t
+        |vpiFullName:work@is.u.fwd_t
 |uhdmallModules:
 \_module_inst: work@sb (work@sb), file:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv, line:20:1, endln:30:10
   |vpiParent:
@@ -3074,6 +3092,24 @@ design: (work@top)
         |vpiFullName:work@top.u_tr.e.e
         |vpiActual:
         \_logic_net: (work@top.e), line:62:41, endln:62:42
+    |vpiParamAssign:
+    \_param_assign: , line:66:8, endln:66:23
+      |vpiParent:
+      \_ref_module: work@tr (u_tr), line:66:25, endln:66:29
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@top.u_tr.sbe_s), line:66:17, endln:66:22
+        |vpiParent:
+        \_param_assign: , line:66:8, endln:66:23
+        |vpiName:sbe_s
+        |vpiFullName:work@top.u_tr.sbe_s
+      |vpiLhs:
+      \_parameter: (work@top.u_tr.entry_t), line:66:8, endln:66:23
+        |vpiParent:
+        \_param_assign: , line:66:8, endln:66:23
+        |vpiName:entry_t
+        |vpiFullName:work@top.u_tr.entry_t
   |vpiRefModule:
   \_ref_module: work@sb (u_sb), line:67:25, endln:67:29
     |vpiParent:
@@ -3108,6 +3144,24 @@ design: (work@top)
         |vpiFullName:work@top.u_sb.o.o
         |vpiActual:
         \_logic_net: (work@top.o), line:63:25, endln:63:26
+    |vpiParamAssign:
+    \_param_assign: , line:67:8, endln:67:23
+      |vpiParent:
+      \_ref_module: work@sb (u_sb), line:67:25, endln:67:29
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@top.u_sb.sbe_s), line:67:17, endln:67:22
+        |vpiParent:
+        \_param_assign: , line:67:8, endln:67:23
+        |vpiName:sbe_s
+        |vpiFullName:work@top.u_sb.sbe_s
+      |vpiLhs:
+      \_parameter: (work@top.u_sb.entry_t), line:67:8, endln:67:23
+        |vpiParent:
+        \_param_assign: , line:67:8, endln:67:23
+        |vpiName:entry_t
+        |vpiFullName:work@top.u_sb.entry_t
   |vpiRefModule:
   \_ref_module: work@is (u_is), line:68:25, endln:68:29
     |vpiParent:
@@ -3129,6 +3183,24 @@ design: (work@top)
         |vpiFullName:work@top.u_is.o.p
         |vpiActual:
         \_logic_net: (work@top.p), line:63:47, endln:63:48
+    |vpiParamAssign:
+    \_param_assign: , line:68:8, endln:68:23
+      |vpiParent:
+      \_ref_module: work@is (u_is), line:68:25, endln:68:29
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@top.u_is.sbe_s), line:68:17, endln:68:22
+        |vpiParent:
+        \_param_assign: , line:68:8, endln:68:23
+        |vpiName:sbe_s
+        |vpiFullName:work@top.u_is.sbe_s
+      |vpiLhs:
+      \_parameter: (work@top.u_is.entry_t), line:68:8, endln:68:23
+        |vpiParent:
+        \_param_assign: , line:68:8, endln:68:23
+        |vpiName:entry_t
+        |vpiFullName:work@top.u_is.entry_t
   |vpiRefModule:
   \_ref_module: work@tlb (u_tlb), line:69:24, endln:69:29
     |vpiParent:
@@ -3163,6 +3235,24 @@ design: (work@top)
         |vpiFullName:work@top.u_tlb.c.c
         |vpiActual:
         \_logic_net: (work@top.c), line:64:25, endln:64:26
+    |vpiParamAssign:
+    \_param_assign: , line:69:9, endln:69:22
+      |vpiParent:
+      \_ref_module: work@tlb (u_tlb), line:69:24, endln:69:29
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@top.u_tlb.sbe_s), line:69:16, endln:69:21
+        |vpiParent:
+        \_param_assign: , line:69:9, endln:69:22
+        |vpiName:sbe_s
+        |vpiFullName:work@top.u_tlb.sbe_s
+      |vpiLhs:
+      \_parameter: (work@top.u_tlb.pte_t), line:69:9, endln:69:22
+        |vpiParent:
+        \_param_assign: , line:69:9, endln:69:22
+        |vpiName:pte_t
+        |vpiFullName:work@top.u_tlb.pte_t
   |vpiRefModule:
   \_ref_module: work@dec (u_dec), line:70:29, endln:70:34
     |vpiParent:
@@ -3184,6 +3274,42 @@ design: (work@top)
         |vpiFullName:work@top.u_dec.o.d
         |vpiActual:
         \_logic_net: (work@top.d), line:64:47, endln:64:48
+    |vpiParamAssign:
+    \_param_assign: , line:70:9, endln:70:18
+      |vpiParent:
+      \_ref_module: work@dec (u_dec), line:70:29, endln:70:34
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@top.u_dec.ex_s), line:70:13, endln:70:17
+        |vpiParent:
+        \_param_assign: , line:70:9, endln:70:18
+        |vpiName:ex_s
+        |vpiFullName:work@top.u_dec.ex_s
+      |vpiLhs:
+      \_parameter: (work@top.u_dec.it), line:70:9, endln:70:18
+        |vpiParent:
+        \_param_assign: , line:70:9, endln:70:18
+        |vpiName:it
+        |vpiFullName:work@top.u_dec.it
+    |vpiParamAssign:
+    \_param_assign: , line:70:20, endln:70:27
+      |vpiParent:
+      \_ref_module: work@dec (u_dec), line:70:29, endln:70:34
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@top.u_dec.X), line:70:25, endln:70:26
+        |vpiParent:
+        \_param_assign: , line:70:20, endln:70:27
+        |vpiName:X
+        |vpiFullName:work@top.u_dec.X
+      |vpiLhs:
+      \_parameter: (work@top.u_dec.INT), line:70:20, endln:70:27
+        |vpiParent:
+        \_param_assign: , line:70:20, endln:70:27
+        |vpiName:INT
+        |vpiFullName:work@top.u_dec.INT
 |uhdmallModules:
 \_module_inst: work@tr (work@tr), file:${SURELOG_DIR}/tests/TypeParamMemberAccess/dut.sv, line:7:1, endln:18:10
   |vpiParent:

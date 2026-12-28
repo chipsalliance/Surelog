@@ -22,7 +22,7 @@ begin                                                  1
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              12
+constant                                              14
 design                                                 1
 enum_const                                             5
 enum_typespec                                          1
@@ -36,8 +36,8 @@ logic_var                                              3
 module_inst                                            5
 operation                                              2
 package                                                2
-param_assign                                           3
-parameter                                              3
+param_assign                                           5
+parameter                                              5
 range                                                  2
 ref_module                                             2
 ref_obj                                                3
@@ -51,7 +51,7 @@ begin                                                  3
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              12
+constant                                              14
 design                                                 1
 enum_const                                            10
 enum_typespec                                          2
@@ -65,8 +65,8 @@ logic_var                                              7
 module_inst                                            5
 operation                                              2
 package                                                2
-param_assign                                           3
-parameter                                              3
+param_assign                                           5
+parameter                                              5
 range                                                  2
 ref_module                                             2
 ref_obj                                                5
@@ -579,6 +579,26 @@ design: (work@aes_prng)
     |vpiDefName:work@prim_lfsr
     |vpiActual:
     \_module_inst: work@prim_lfsr (work@prim_lfsr), file:${SURELOG_DIR}/tests/FuncParam/dut.sv, line:1:1, endln:8:10
+    |vpiParamAssign:
+    \_param_assign: , line:12:7, endln:12:18
+      |vpiParent:
+      \_ref_module: work@prim_lfsr (u_lfsr16), line:13:6, endln:13:14
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:12:15, endln:12:17
+        |vpiParent:
+        \_param_assign: , line:12:7, endln:12:18
+        |vpiDecompile:16
+        |vpiSize:64
+        |UINT:16
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@aes_prng.u_lfsr16.LfsrDw), line:12:7, endln:12:18
+        |vpiParent:
+        \_param_assign: , line:12:7, endln:12:18
+        |vpiName:LfsrDw
+        |vpiFullName:work@aes_prng.u_lfsr16.LfsrDw
   |vpiRefModule:
   \_ref_module: work@prim_lfsr (u_lfsr18), line:17:6, endln:17:14
     |vpiParent:
@@ -587,6 +607,26 @@ design: (work@aes_prng)
     |vpiDefName:work@prim_lfsr
     |vpiActual:
     \_module_inst: work@prim_lfsr (work@prim_lfsr), file:${SURELOG_DIR}/tests/FuncParam/dut.sv, line:1:1, endln:8:10
+    |vpiParamAssign:
+    \_param_assign: , line:16:7, endln:16:18
+      |vpiParent:
+      \_ref_module: work@prim_lfsr (u_lfsr18), line:17:6, endln:17:14
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:16:15, endln:16:17
+        |vpiParent:
+        \_param_assign: , line:16:7, endln:16:18
+        |vpiDecompile:18
+        |vpiSize:64
+        |UINT:18
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@aes_prng.u_lfsr18.LfsrDw), line:16:7, endln:16:18
+        |vpiParent:
+        \_param_assign: , line:16:7, endln:16:18
+        |vpiName:LfsrDw
+        |vpiFullName:work@aes_prng.u_lfsr18.LfsrDw
 |uhdmallModules:
 \_module_inst: work@prim_lfsr (work@prim_lfsr), file:${SURELOG_DIR}/tests/FuncParam/dut.sv, line:1:1, endln:8:10
   |vpiParent:
@@ -717,7 +757,7 @@ design: (work@aes_prng)
       \_module_inst: work@prim_lfsr (work@aes_prng.u_lfsr16), file:${SURELOG_DIR}/tests/FuncParam/dut.sv, line:11:4, endln:13:17
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:2:36, endln:2:38
+      \_constant: , line:12:15, endln:12:17
         |vpiParent:
         \_param_assign: , line:2:27, endln:2:38
         |vpiDecompile:16
@@ -726,7 +766,7 @@ design: (work@aes_prng)
         |vpiTypespec:
         \_ref_typespec: (work@aes_prng.u_lfsr16)
           |vpiParent:
-          \_constant: , line:2:36, endln:2:38
+          \_constant: , line:12:15, endln:12:17
           |vpiFullName:work@aes_prng.u_lfsr16
           |vpiActual:
           \_int_typespec: , line:2:14, endln:2:26
@@ -821,7 +861,7 @@ design: (work@aes_prng)
       \_module_inst: work@prim_lfsr (work@aes_prng.u_lfsr18), file:${SURELOG_DIR}/tests/FuncParam/dut.sv, line:15:3, endln:17:17
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:2:36, endln:2:38
+      \_constant: , line:16:15, endln:16:17
         |vpiParent:
         \_param_assign: , line:2:27, endln:2:38
         |vpiDecompile:18
@@ -830,7 +870,7 @@ design: (work@aes_prng)
         |vpiTypespec:
         \_ref_typespec: (work@aes_prng.u_lfsr18)
           |vpiParent:
-          \_constant: , line:2:36, endln:2:38
+          \_constant: , line:16:15, endln:16:17
           |vpiFullName:work@aes_prng.u_lfsr18
           |vpiActual:
           \_int_typespec: , line:2:14, endln:2:26

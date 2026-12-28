@@ -74,21 +74,27 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 0.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
+constant                                               1
 design                                                 1
 interface_inst                                         2
 logic_net                                              1
 logic_var                                              1
 module_inst                                            2
+param_assign                                           1
+parameter                                              1
 ref_module                                             1
 type_parameter                                         1
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
+constant                                               1
 design                                                 1
 interface_inst                                         2
 logic_net                                              1
 logic_var                                              1
 module_inst                                            2
+param_assign                                           1
+parameter                                              1
 ref_module                                             1
 type_parameter                                         1
 === UHDM Object Stats End ===
@@ -132,6 +138,25 @@ design: (work@top)
     |vpiDefName:work@Interface
     |vpiActual:
     \_interface_inst: work@Interface (work@Interface), file:${SURELOG_DIR}/tests/InvalidTypeParam/dut.sv, line:1:1, endln:4:13
+    |vpiParamAssign:
+    \_param_assign: , line:6:17, endln:6:18
+      |vpiParent:
+      \_ref_module: work@Interface (intf), line:6:20, endln:6:24
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:6:17, endln:6:18
+        |vpiParent:
+        \_param_assign: , line:6:17, endln:6:18
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.intf.P), line:6:17, endln:6:18
+        |vpiParent:
+        \_param_assign: , line:6:17, endln:6:18
+        |vpiName:P
+        |vpiFullName:work@top.intf.P
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/InvalidTypeParam/dut.sv, line:5:1, endln:7:10
   |vpiParent:

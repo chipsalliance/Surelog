@@ -381,7 +381,7 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                              61
+constant                                              62
 cont_assign                                            5
 design                                                 1
 int_typespec                                           5
@@ -390,8 +390,8 @@ logic_typespec                                        26
 module_inst                                            4
 operation                                              4
 package                                                2
-param_assign                                           4
-parameter                                              4
+param_assign                                           5
+parameter                                              5
 port                                                  13
 range                                                 26
 ref_module                                             1
@@ -406,7 +406,7 @@ typespec_member                                        6
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                              61
+constant                                              62
 cont_assign                                            8
 design                                                 1
 int_typespec                                           5
@@ -415,8 +415,8 @@ logic_typespec                                        26
 module_inst                                            4
 operation                                              5
 package                                                2
-param_assign                                           4
-parameter                                              4
+param_assign                                           5
+parameter                                              5
 port                                                  13
 range                                                 26
 ref_module                                             1
@@ -1055,6 +1055,26 @@ design: (work@dut)
         \_port: , line:47:22, endln:47:24
         |vpiDecompile:.*
         |STRING:.*
+    |vpiParamAssign:
+    \_param_assign: , line:47:11, endln:47:17
+      |vpiParent:
+      \_ref_module: work@child (u), line:47:19, endln:47:20
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:47:14, endln:47:16
+        |vpiParent:
+        \_param_assign: , line:47:11, endln:47:17
+        |vpiDecompile:64
+        |vpiSize:64
+        |UINT:64
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@dut.u.W), line:47:11, endln:47:17
+        |vpiParent:
+        \_param_assign: , line:47:11, endln:47:17
+        |vpiName:W
+        |vpiFullName:work@dut.u.W
 |uhdmtopModules:
 \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/PatternFieldParamDefault/dut.sv, line:42:1, endln:48:10
   |vpiParent:
@@ -1214,7 +1234,7 @@ design: (work@dut)
       \_module_inst: work@child (work@dut.u), file:${SURELOG_DIR}/tests/PatternFieldParamDefault/dut.sv, line:47:3, endln:47:26
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:30:43, endln:30:49
+      \_constant: , line:47:14, endln:47:16
         |vpiParent:
         \_param_assign: , line:30:39, endln:30:49
         |vpiDecompile:64
@@ -1223,7 +1243,7 @@ design: (work@dut)
         |vpiTypespec:
         \_ref_typespec: (work@dut.u)
           |vpiParent:
-          \_constant: , line:30:43, endln:30:49
+          \_constant: , line:47:14, endln:47:16
           |vpiFullName:work@dut.u
           |vpiActual:
           \_int_typespec: , line:30:26, endln:30:38

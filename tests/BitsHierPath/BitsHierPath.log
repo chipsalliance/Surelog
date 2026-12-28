@@ -255,15 +255,15 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 4.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                              11
+constant                                              15
 design                                                 1
 int_typespec                                           7
 logic_net                                              1
 logic_typespec                                         4
 module_inst                                            7
 package                                                2
-param_assign                                           7
-parameter                                              7
+param_assign                                          11
+parameter                                             11
 port                                                   2
 range                                                  2
 ref_module                                             4
@@ -275,15 +275,15 @@ typespec_member                                        4
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                              11
+constant                                              15
 design                                                 1
 int_typespec                                           7
 logic_net                                              1
 logic_typespec                                         4
 module_inst                                            7
 package                                                2
-param_assign                                           7
-parameter                                              7
+param_assign                                          11
+parameter                                             11
 port                                                   2
 range                                                  2
 ref_module                                             4
@@ -523,6 +523,26 @@ design: (work@top)
     |vpiDefName:work@dut
     |vpiActual:
     \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BitsHierPath/dut.sv, line:8:1, endln:9:10
+    |vpiParamAssign:
+    \_param_assign: , line:13:10, endln:13:31
+      |vpiParent:
+      \_ref_module: work@dut (dut1), line:13:33, endln:13:37
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:13:17, endln:13:30
+        |vpiParent:
+        \_param_assign: , line:13:10, endln:13:31
+        |vpiDecompile:8
+        |vpiSize:64
+        |UINT:8
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.dut1.Width), line:13:10, endln:13:31
+        |vpiParent:
+        \_param_assign: , line:13:10, endln:13:31
+        |vpiName:Width
+        |vpiFullName:work@top.dut1.Width
   |vpiRefModule:
   \_ref_module: work@dut (dut2), line:14:31, endln:14:35
     |vpiParent:
@@ -531,6 +551,26 @@ design: (work@top)
     |vpiDefName:work@dut
     |vpiActual:
     \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BitsHierPath/dut.sv, line:8:1, endln:9:10
+    |vpiParamAssign:
+    \_param_assign: , line:14:10, endln:14:29
+      |vpiParent:
+      \_ref_module: work@dut (dut2), line:14:31, endln:14:35
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:14:17, endln:14:28
+        |vpiParent:
+        \_param_assign: , line:14:10, endln:14:29
+        |vpiDecompile:9
+        |vpiSize:64
+        |UINT:9
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.dut2.Width), line:14:10, endln:14:29
+        |vpiParent:
+        \_param_assign: , line:14:10, endln:14:29
+        |vpiName:Width
+        |vpiFullName:work@top.dut2.Width
   |vpiRefModule:
   \_ref_module: work@dut (dut3), line:15:29, endln:15:33
     |vpiParent:
@@ -539,6 +579,26 @@ design: (work@top)
     |vpiDefName:work@dut
     |vpiActual:
     \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BitsHierPath/dut.sv, line:8:1, endln:9:10
+    |vpiParamAssign:
+    \_param_assign: , line:15:10, endln:15:27
+      |vpiParent:
+      \_ref_module: work@dut (dut3), line:15:29, endln:15:33
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:15:17, endln:15:26
+        |vpiParent:
+        \_param_assign: , line:15:10, endln:15:27
+        |vpiDecompile:9
+        |vpiSize:64
+        |UINT:9
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.dut3.Width), line:15:10, endln:15:27
+        |vpiParent:
+        \_param_assign: , line:15:10, endln:15:27
+        |vpiName:Width
+        |vpiFullName:work@top.dut3.Width
   |vpiRefModule:
   \_ref_module: work@dut (dut4), line:16:36, endln:16:40
     |vpiParent:
@@ -547,6 +607,26 @@ design: (work@top)
     |vpiDefName:work@dut
     |vpiActual:
     \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BitsHierPath/dut.sv, line:8:1, endln:9:10
+    |vpiParamAssign:
+    \_param_assign: , line:16:10, endln:16:34
+      |vpiParent:
+      \_ref_module: work@dut (dut4), line:16:36, endln:16:40
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:16:17, endln:16:33
+        |vpiParent:
+        \_param_assign: , line:16:10, endln:16:34
+        |vpiDecompile:17
+        |vpiSize:64
+        |UINT:17
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.dut4.Width), line:16:10, endln:16:34
+        |vpiParent:
+        \_param_assign: , line:16:10, endln:16:34
+        |vpiName:Width
+        |vpiFullName:work@top.dut4.Width
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/BitsHierPath/dut.sv, line:11:1, endln:17:10
   |vpiParent:
@@ -656,7 +736,7 @@ design: (work@top)
       \_module_inst: work@dut (work@top.dut1), file:${SURELOG_DIR}/tests/BitsHierPath/dut.sv, line:13:4, endln:13:40
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:8:36, endln:8:37
+      \_constant: , line:13:17, endln:13:30
         |vpiParent:
         \_param_assign: , line:8:28, endln:8:37
         |vpiDecompile:8
@@ -665,7 +745,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.dut1)
           |vpiParent:
-          \_constant: , line:8:36, endln:8:37
+          \_constant: , line:13:17, endln:13:30
           |vpiFullName:work@top.dut1
           |vpiActual:
           \_int_typespec: , line:8:24, endln:8:27
@@ -704,7 +784,7 @@ design: (work@top)
       \_module_inst: work@dut (work@top.dut2), file:${SURELOG_DIR}/tests/BitsHierPath/dut.sv, line:14:4, endln:14:38
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:8:36, endln:8:37
+      \_constant: , line:14:17, endln:14:28
         |vpiParent:
         \_param_assign: , line:8:28, endln:8:37
         |vpiDecompile:9
@@ -713,7 +793,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.dut2)
           |vpiParent:
-          \_constant: , line:8:36, endln:8:37
+          \_constant: , line:14:17, endln:14:28
           |vpiFullName:work@top.dut2
           |vpiActual:
           \_int_typespec: , line:8:24, endln:8:27
@@ -752,7 +832,7 @@ design: (work@top)
       \_module_inst: work@dut (work@top.dut3), file:${SURELOG_DIR}/tests/BitsHierPath/dut.sv, line:15:4, endln:15:36
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:8:36, endln:8:37
+      \_constant: , line:15:17, endln:15:26
         |vpiParent:
         \_param_assign: , line:8:28, endln:8:37
         |vpiDecompile:9
@@ -761,7 +841,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.dut3)
           |vpiParent:
-          \_constant: , line:8:36, endln:8:37
+          \_constant: , line:15:17, endln:15:26
           |vpiFullName:work@top.dut3
           |vpiActual:
           \_int_typespec: , line:8:24, endln:8:27
@@ -800,7 +880,7 @@ design: (work@top)
       \_module_inst: work@dut (work@top.dut4), file:${SURELOG_DIR}/tests/BitsHierPath/dut.sv, line:16:4, endln:16:43
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:8:36, endln:8:37
+      \_constant: , line:16:17, endln:16:33
         |vpiParent:
         \_param_assign: , line:8:28, endln:8:37
         |vpiDecompile:17
@@ -809,7 +889,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.dut4)
           |vpiParent:
-          \_constant: , line:8:36, endln:8:37
+          \_constant: , line:16:17, endln:16:33
           |vpiFullName:work@top.dut4
           |vpiActual:
           \_int_typespec: , line:8:24, endln:8:27

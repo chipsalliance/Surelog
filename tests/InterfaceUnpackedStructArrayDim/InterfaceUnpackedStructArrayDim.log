@@ -18,7 +18,7 @@
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 array_net                                              3
 bit_select                                             1
-constant                                              30
+constant                                              31
 cont_assign                                            1
 design                                                 1
 hier_path                                              3
@@ -32,8 +32,8 @@ logic_typespec                                        10
 modport                                                3
 module_inst                                            4
 package                                                2
-param_assign                                           3
-parameter                                              3
+param_assign                                           4
+parameter                                              4
 port                                                   8
 range                                                 13
 ref_module                                             2
@@ -47,7 +47,7 @@ typespec_member                                        4
 === UHDM Object Stats Begin (Elaborated Model) ===
 array_net                                              3
 bit_select                                             2
-constant                                              30
+constant                                              31
 cont_assign                                            2
 design                                                 1
 hier_path                                              4
@@ -61,8 +61,8 @@ logic_typespec                                        10
 modport                                                3
 module_inst                                            4
 package                                                2
-param_assign                                           3
-parameter                                              3
+param_assign                                           4
+parameter                                              4
 port                                                   8
 range                                                 13
 ref_module                                             2
@@ -430,6 +430,26 @@ design: (work@top)
     |vpiDefName:work@bus_if
     |vpiActual:
     \_interface_inst: work@bus_if (work@bus_if), file:${SURELOG_DIR}/tests/InterfaceUnpackedStructArrayDim/dut.sv, line:10:1, endln:14:13
+    |vpiParamAssign:
+    \_param_assign: , line:19:12, endln:19:17
+      |vpiParent:
+      \_ref_module: work@bus_if (bus), line:19:19, endln:19:22
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:19:15, endln:19:16
+        |vpiParent:
+        \_param_assign: , line:19:12, endln:19:17
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.bus.N), line:19:12, endln:19:17
+        |vpiParent:
+        \_param_assign: , line:19:12, endln:19:17
+        |vpiName:N
+        |vpiFullName:work@top.bus.N
   |vpiRefModule:
   \_ref_module: work@sub (u), line:20:7, endln:20:8
     |vpiParent:
@@ -544,7 +564,7 @@ design: (work@top)
       \_interface_inst: work@bus_if (work@top.bus), file:${SURELOG_DIR}/tests/InterfaceUnpackedStructArrayDim/dut.sv, line:19:3, endln:19:26
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:10:38, endln:10:39
+      \_constant: , line:19:15, endln:19:16
         |vpiParent:
         \_param_assign: , line:10:34, endln:10:39
         |vpiDecompile:1
@@ -553,7 +573,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.bus)
           |vpiParent:
-          \_constant: , line:10:38, endln:10:39
+          \_constant: , line:19:15, endln:19:16
           |vpiFullName:work@top.bus
           |vpiActual:
           \_int_typespec: , line:10:30, endln:10:33
@@ -732,7 +752,7 @@ design: (work@top)
         \_interface_inst: work@bus_if (work@top.u.s), file:${SURELOG_DIR}/tests/InterfaceUnpackedStructArrayDim/dut.sv, line:20:0
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:10:38, endln:10:39
+        \_constant: , line:19:15, endln:19:16
           |vpiParent:
           \_param_assign: , line:10:34, endln:10:39
           |vpiDecompile:1
@@ -741,7 +761,7 @@ design: (work@top)
           |vpiTypespec:
           \_ref_typespec: (work@top.u.s)
             |vpiParent:
-            \_constant: , line:10:38, endln:10:39
+            \_constant: , line:19:15, endln:19:16
             |vpiFullName:work@top.u.s
             |vpiActual:
             \_int_typespec: , line:10:30, endln:10:33

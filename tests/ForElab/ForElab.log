@@ -47,7 +47,7 @@ assignment                                             1
 begin                                                  1
 bit_select                                             1
 bit_typespec                                           2
-constant                                              31
+constant                                              32
 cont_assign                                            1
 design                                                 1
 gate                                                   3
@@ -62,16 +62,16 @@ module_inst                                            4
 named_begin                                            5
 operation                                              4
 package                                                2
-param_assign                                          23
-parameter                                             26
+param_assign                                          25
+parameter                                             28
 port                                                   6
 prim_term                                              9
 range                                                  2
 ref_module                                             1
-ref_obj                                               20
+ref_obj                                               21
 ref_typespec                                          57
 string_typespec                                        4
-sys_func_call                                          2
+sys_func_call                                          3
 === UHDM Object Stats End ===
 [ERR:UH0748] ${SURELOG_DIR}/tests/ForElab/top.v:57:22: "tlul_pkg::tl_h2d_t" names no member of its package.
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/ForElab/slpp_all/surelog.uhdm ...
@@ -541,6 +541,49 @@ design: (work@tlul_socket_m1)
               |vpiParent:
               \_ref_module: work@prim_arbiter_tree (u_reqarb), line:58:7, endln:58:15
               |vpiName:rst_ni
+            |vpiParamAssign:
+            \_param_assign: , line:56:7, endln:56:18
+              |vpiParent:
+              \_ref_module: work@prim_arbiter_tree (u_reqarb), line:58:7, endln:58:15
+              |vpiConnByName:1
+              |vpiOverriden:1
+              |vpiRhs:
+              \_constant: , line:56:16, endln:56:17
+                |vpiParent:
+                \_param_assign: , line:56:7, endln:56:18
+                |vpiDecompile:4
+                |vpiSize:64
+                |UINT:4
+                |vpiConstType:9
+              |vpiLhs:
+              \_parameter: (work@tlul_socket_m1.gen_tree_arb.u_reqarb.N), line:56:7, endln:56:18
+                |vpiParent:
+                \_param_assign: , line:56:7, endln:56:18
+                |vpiName:N
+                |vpiFullName:work@tlul_socket_m1.gen_tree_arb.u_reqarb.N
+            |vpiParamAssign:
+            \_param_assign: , line:57:7, endln:57:42
+              |vpiParent:
+              \_ref_module: work@prim_arbiter_tree (u_reqarb), line:58:7, endln:58:15
+              |vpiConnByName:1
+              |vpiOverriden:1
+              |vpiRhs:
+              \_sys_func_call: ($bits), line:57:16, endln:57:41
+                |vpiParent:
+                \_param_assign: , line:57:7, endln:57:42
+                |vpiArgument:
+                \_ref_obj: (work@tlul_socket_m1.gen_tree_arb.u_reqarb.tlul_pkg::tl_h2d_t), line:57:22, endln:57:32
+                  |vpiParent:
+                  \_sys_func_call: ($bits), line:57:16, endln:57:41
+                  |vpiName:tlul_pkg::tl_h2d_t
+                  |vpiFullName:work@tlul_socket_m1.gen_tree_arb.u_reqarb.tlul_pkg::tl_h2d_t
+                |vpiName:$bits
+              |vpiLhs:
+              \_parameter: (work@tlul_socket_m1.gen_tree_arb.u_reqarb.DW), line:57:7, endln:57:42
+                |vpiParent:
+                \_param_assign: , line:57:7, endln:57:42
+                |vpiName:DW
+                |vpiFullName:work@tlul_socket_m1.gen_tree_arb.u_reqarb.DW
         |vpiElseStmt:
         \_named_begin: (work@tlul_socket_m1.gen_unknown)
           |vpiParent:
@@ -634,7 +677,7 @@ design: (work@tlul_socket_m1)
           \_module_inst: work@prim_arbiter_tree (work@tlul_socket_m1.gen_tree_arb.u_reqarb), file:${SURELOG_DIR}/tests/ForElab/top.v, line:55:5, endln:61:7
           |vpiOverriden:1
           |vpiRhs:
-          \_constant: , line:17:31, endln:17:32
+          \_constant: , line:56:16, endln:56:17
             |vpiParent:
             \_param_assign: , line:17:26, endln:17:32
             |vpiDecompile:4
@@ -643,7 +686,7 @@ design: (work@tlul_socket_m1)
             |vpiTypespec:
             \_ref_typespec: (work@tlul_socket_m1.gen_tree_arb.u_reqarb)
               |vpiParent:
-              \_constant: , line:17:31, endln:17:32
+              \_constant: , line:56:16, endln:56:17
               |vpiFullName:work@tlul_socket_m1.gen_tree_arb.u_reqarb
               |vpiActual:
               \_int_typespec: , line:17:13, endln:17:25

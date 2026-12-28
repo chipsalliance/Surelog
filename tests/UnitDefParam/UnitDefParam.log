@@ -1069,7 +1069,7 @@ begin                                                  2
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              26
+constant                                              29
 design                                                 1
 enum_const                                             5
 enum_typespec                                          1
@@ -1084,8 +1084,8 @@ io_decl                                               11
 logic_var                                              1
 module_inst                                           67
 package                                                2
-param_assign                                          13
-parameter                                             64
+param_assign                                          16
+parameter                                             67
 range                                                  4
 ref_module                                             7
 ref_typespec                                          90
@@ -1850,6 +1850,44 @@ design: (work@top_def)
     |vpiDefName:work@small_test
     |vpiActual:
     \_module_inst: work@small_test (work@small_test), file:${SURELOG_DIR}/tests/UnitDefParam/top.v, line:11:1, endln:60:10
+    |vpiParamAssign:
+    \_param_assign: , line:8:17, endln:8:20
+      |vpiParent:
+      \_ref_module: work@small_test (u1), line:8:24, endln:8:26
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:8:17, endln:8:20
+        |vpiParent:
+        \_param_assign: , line:8:17, endln:8:20
+        |vpiDecompile:1e1
+        |vpiSize:64
+        |REAL:10.000000
+        |vpiConstType:2
+      |vpiLhs:
+      \_parameter: (work@small_top.u1.SIZE), line:8:17, endln:8:20
+        |vpiParent:
+        \_param_assign: , line:8:17, endln:8:20
+        |vpiName:SIZE
+        |vpiFullName:work@small_top.u1.SIZE
+    |vpiParamAssign:
+    \_param_assign: , line:8:21, endln:8:22
+      |vpiParent:
+      \_ref_module: work@small_test (u1), line:8:24, endln:8:26
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:8:21, endln:8:22
+        |vpiParent:
+        \_param_assign: , line:8:21, endln:8:22
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@small_top.u1.dummy), line:8:21, endln:8:22
+        |vpiParent:
+        \_param_assign: , line:8:21, endln:8:22
+        |vpiName:dummy
+        |vpiFullName:work@small_top.u1.dummy
 |uhdmallModules:
 \_module_inst: work@top_def (work@top_def), file:${SURELOG_DIR}/tests/UnitDefParam/top.v, line:1:1, endln:5:10
   |vpiParent:
@@ -1864,6 +1902,25 @@ design: (work@top_def)
     |vpiDefName:work@def
     |vpiActual:
     \_module_inst: work@def (work@def), file:${SURELOG_DIR}/tests/UnitDefParam/def.v, line:2:1, endln:8:10
+    |vpiParamAssign:
+    \_param_assign: , line:3:11, endln:3:12
+      |vpiParent:
+      \_ref_module: work@def (u1), line:3:14, endln:3:16
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:3:11, endln:3:12
+        |vpiParent:
+        \_param_assign: , line:3:11, endln:3:12
+        |vpiDecompile:3
+        |vpiSize:64
+        |UINT:3
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top_def.u1.SIZE1), line:3:11, endln:3:12
+        |vpiParent:
+        \_param_assign: , line:3:11, endln:3:12
+        |vpiName:SIZE1
+        |vpiFullName:work@top_def.u1.SIZE1
 |uhdmtopModules:
 \_module_inst: work@top_def (work@top_def), file:${SURELOG_DIR}/tests/UnitDefParam/top.v, line:1:1, endln:5:10
   |vpiParent:
@@ -1898,7 +1955,7 @@ design: (work@top_def)
       \_module_inst: work@def (work@top_def.u1), file:${SURELOG_DIR}/tests/UnitDefParam/top.v, line:3:5, endln:3:19
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:3:19, endln:3:20
+      \_constant: , line:3:11, endln:3:12
         |vpiParent:
         \_param_assign: , line:3:11, endln:3:20
         |vpiDecompile:3
@@ -1907,7 +1964,7 @@ design: (work@top_def)
         |vpiTypespec:
         \_ref_typespec: (work@top_def.u1)
           |vpiParent:
-          \_constant: , line:3:19, endln:3:20
+          \_constant: , line:3:11, endln:3:12
           |vpiFullName:work@top_def.u1
           |vpiActual:
           \_int_typespec: , line:3:1, endln:3:20
@@ -1981,7 +2038,7 @@ design: (work@top_def)
       \_module_inst: work@small_test (work@small_top.u1), file:${SURELOG_DIR}/tests/UnitDefParam/top.v, line:8:4, endln:8:29
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:14:34, endln:14:37
+      \_constant: , line:8:17, endln:8:20
         |vpiParent:
         \_param_assign: , line:14:27, endln:14:37
         |vpiDecompile:3
@@ -1990,7 +2047,7 @@ design: (work@top_def)
         |vpiTypespec:
         \_ref_typespec: (work@small_top.u1)
           |vpiParent:
-          \_constant: , line:14:34, endln:14:37
+          \_constant: , line:8:17, endln:8:20
           |vpiFullName:work@small_top.u1
           |vpiActual:
           \_int_typespec: , line:14:14, endln:14:20
@@ -2003,7 +2060,7 @@ design: (work@top_def)
       \_module_inst: work@small_test (work@small_top.u1), file:${SURELOG_DIR}/tests/UnitDefParam/top.v, line:8:4, endln:8:29
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:15:22, endln:15:23
+      \_constant: , line:8:21, endln:8:22
         |vpiParent:
         \_param_assign: , line:15:14, endln:15:23
         |vpiDecompile:4
@@ -2012,7 +2069,7 @@ design: (work@top_def)
         |vpiTypespec:
         \_ref_typespec: (work@small_top.u1)
           |vpiParent:
-          \_constant: , line:15:22, endln:15:23
+          \_constant: , line:8:21, endln:8:22
           |vpiFullName:work@small_top.u1
           |vpiActual:
           \_int_typespec: , line:15:4, endln:15:23

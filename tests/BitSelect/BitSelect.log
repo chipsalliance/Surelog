@@ -192,7 +192,7 @@ AST_DEBUG_END
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 assignment                                             1
-bit_select                                             1
+bit_select                                             2
 bit_typespec                                           4
 constant                                              17
 design                                                 1
@@ -205,17 +205,17 @@ logic_typespec                                         3
 module_inst                                            6
 named_begin                                            1
 operation                                              6
-param_assign                                          10
-parameter                                             13
+param_assign                                          11
+parameter                                             14
 range                                                  3
 ref_module                                             1
-ref_obj                                                6
+ref_obj                                                7
 ref_typespec                                          19
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 assignment                                             1
-bit_select                                             1
+bit_select                                             2
 bit_typespec                                           4
 constant                                              17
 design                                                 1
@@ -228,11 +228,11 @@ logic_typespec                                         3
 module_inst                                            9
 named_begin                                            1
 operation                                              6
-param_assign                                          13
-parameter                                             13
+param_assign                                          14
+parameter                                             14
 range                                                  3
 ref_module                                             1
-ref_obj                                                6
+ref_obj                                                7
 ref_typespec                                          22
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/BitSelect/slpp_all/surelog.uhdm ...
@@ -465,6 +465,30 @@ design: (work@dut)
         \_named_begin: (work@dut.gen_alert_tx)
         |vpiName:i_alert_sender
         |vpiDefName:work@alert_sender
+        |vpiParamAssign:
+        \_param_assign: , line:12:5, endln:12:30
+          |vpiParent:
+          \_ref_module: work@alert_sender (i_alert_sender), line:13:5, endln:13:19
+          |vpiConnByName:1
+          |vpiOverriden:1
+          |vpiRhs:
+          \_bit_select: (work@dut.gen_alert_tx.i_alert_sender.AlertAsyncOn), line:12:27, endln:12:28
+            |vpiParent:
+            \_param_assign: , line:12:5, endln:12:30
+            |vpiName:AlertAsyncOn
+            |vpiFullName:work@dut.gen_alert_tx.i_alert_sender.AlertAsyncOn
+            |vpiIndex:
+            \_ref_obj: (work@dut.gen_alert_tx.i_alert_sender.i), line:12:27, endln:12:28
+              |vpiParent:
+              \_bit_select: (work@dut.gen_alert_tx.i_alert_sender.AlertAsyncOn), line:12:27, endln:12:28
+              |vpiName:i
+              |vpiFullName:work@dut.gen_alert_tx.i_alert_sender.i
+          |vpiLhs:
+          \_parameter: (work@dut.gen_alert_tx.i_alert_sender.AsyncOn), line:12:5, endln:12:30
+            |vpiParent:
+            \_param_assign: , line:12:5, endln:12:30
+            |vpiName:AsyncOn
+            |vpiFullName:work@dut.gen_alert_tx.i_alert_sender.AsyncOn
 |uhdmtopModules:
 \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BitSelect/dut.sv, line:6:1, endln:15:10
   |vpiParent:
@@ -615,7 +639,7 @@ design: (work@dut)
           \_module_inst: work@alert_sender (work@dut.gen_alert_tx[0].i_alert_sender), file:${SURELOG_DIR}/tests/BitSelect/dut.sv, line:11:3, endln:13:23
           |vpiOverriden:1
           |vpiRhs:
-          \_constant: , line:3:27, endln:3:31
+          \_constant: , line:12:14, endln:12:29
             |vpiParent:
             \_param_assign: , line:3:17, endln:3:31
             |vpiDecompile:1'b1
@@ -624,7 +648,7 @@ design: (work@dut)
             |vpiTypespec:
             \_ref_typespec: (work@dut.gen_alert_tx[0].i_alert_sender)
               |vpiParent:
-              \_constant: , line:3:27, endln:3:31
+              \_constant: , line:12:14, endln:12:29
               |vpiFullName:work@dut.gen_alert_tx[0].i_alert_sender
               |vpiActual:
               \_bit_typespec: , line:3:13, endln:3:16
@@ -686,7 +710,7 @@ design: (work@dut)
           \_module_inst: work@alert_sender (work@dut.gen_alert_tx[1].i_alert_sender), file:${SURELOG_DIR}/tests/BitSelect/dut.sv, line:11:3, endln:13:23
           |vpiOverriden:1
           |vpiRhs:
-          \_constant: , line:3:27, endln:3:31
+          \_constant: , line:12:14, endln:12:29
             |vpiParent:
             \_param_assign: , line:3:17, endln:3:31
             |vpiDecompile:1'b1
@@ -695,7 +719,7 @@ design: (work@dut)
             |vpiTypespec:
             \_ref_typespec: (work@dut.gen_alert_tx[1].i_alert_sender)
               |vpiParent:
-              \_constant: , line:3:27, endln:3:31
+              \_constant: , line:12:14, endln:12:29
               |vpiFullName:work@dut.gen_alert_tx[1].i_alert_sender
               |vpiActual:
               \_bit_typespec: , line:3:13, endln:3:16
@@ -757,7 +781,7 @@ design: (work@dut)
           \_module_inst: work@alert_sender (work@dut.gen_alert_tx[2].i_alert_sender), file:${SURELOG_DIR}/tests/BitSelect/dut.sv, line:11:3, endln:13:23
           |vpiOverriden:1
           |vpiRhs:
-          \_constant: , line:3:27, endln:3:31
+          \_constant: , line:12:14, endln:12:29
             |vpiParent:
             \_param_assign: , line:3:17, endln:3:31
             |vpiDecompile:1'b1
@@ -766,7 +790,7 @@ design: (work@dut)
             |vpiTypespec:
             \_ref_typespec: (work@dut.gen_alert_tx[2].i_alert_sender)
               |vpiParent:
-              \_constant: , line:3:27, endln:3:31
+              \_constant: , line:12:14, endln:12:29
               |vpiFullName:work@dut.gen_alert_tx[2].i_alert_sender
               |vpiActual:
               \_bit_typespec: , line:3:13, endln:3:16
@@ -824,7 +848,7 @@ design: (work@dut)
   \_module_inst: work@alert_sender (work@dut.gen_alert_tx[0].i_alert_sender), file:${SURELOG_DIR}/tests/BitSelect/dut.sv, line:11:3, endln:13:23
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:3:27, endln:3:31
+  \_constant: , line:12:14, endln:12:29
   |vpiLhs:
   \_parameter: (work@dut.gen_alert_tx[0].i_alert_sender.AsyncOn), line:3:17, endln:3:24
 \_param_assign: , line:3:17, endln:3:31
@@ -832,7 +856,7 @@ design: (work@dut)
   \_module_inst: work@alert_sender (work@dut.gen_alert_tx[1].i_alert_sender), file:${SURELOG_DIR}/tests/BitSelect/dut.sv, line:11:3, endln:13:23
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:3:27, endln:3:31
+  \_constant: , line:12:14, endln:12:29
   |vpiLhs:
   \_parameter: (work@dut.gen_alert_tx[1].i_alert_sender.AsyncOn), line:3:17, endln:3:24
 \_logic_typespec: 
@@ -851,7 +875,7 @@ design: (work@dut)
   \_module_inst: work@alert_sender (work@dut.gen_alert_tx[2].i_alert_sender), file:${SURELOG_DIR}/tests/BitSelect/dut.sv, line:11:3, endln:13:23
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:3:27, endln:3:31
+  \_constant: , line:12:14, endln:12:29
   |vpiLhs:
   \_parameter: (work@dut.gen_alert_tx[2].i_alert_sender.AsyncOn), line:3:17, endln:3:24
 \_int_typespec: , line:7:11, endln:7:14

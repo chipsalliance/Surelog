@@ -224,10 +224,10 @@ int_typespec                                          15
 module_inst                                            8
 operation                                              9
 package                                                2
-param_assign                                          12
-parameter                                             13
+param_assign                                          13
+parameter                                             14
 ref_module                                             3
-ref_obj                                                1
+ref_obj                                                2
 ref_typespec                                          28
 string_typespec                                        6
 tagged_pattern                                         6
@@ -241,10 +241,10 @@ int_typespec                                          15
 module_inst                                            8
 operation                                              9
 package                                                2
-param_assign                                          12
-parameter                                             13
+param_assign                                          13
+parameter                                             14
 ref_module                                             3
-ref_obj                                                1
+ref_obj                                                2
 ref_typespec                                          28
 string_typespec                                        6
 tagged_pattern                                         6
@@ -511,6 +511,24 @@ design: (work@top)
     |vpiDefName:work@bottom
     |vpiActual:
     \_module_inst: work@bottom (work@bottom), file:${SURELOG_DIR}/tests/ParamScope/dut.sv, line:5:1, endln:7:10
+    |vpiParamAssign:
+    \_param_assign: , line:13:5, endln:13:18
+      |vpiParent:
+      \_ref_module: work@bottom (bottom_u), line:14:5, endln:14:13
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@lower.bottom_u.VALUE), line:13:12, endln:13:17
+        |vpiParent:
+        \_param_assign: , line:13:5, endln:13:18
+        |vpiName:VALUE
+        |vpiFullName:work@lower.bottom_u.VALUE
+      |vpiLhs:
+      \_parameter: (work@lower.bottom_u.VALUE), line:13:5, endln:13:18
+        |vpiParent:
+        \_param_assign: , line:13:5, endln:13:18
+        |vpiName:VALUE
+        |vpiFullName:work@lower.bottom_u.VALUE
 |uhdmallModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/ParamScope/dut.sv, line:22:1, endln:25:10
   |vpiParent:

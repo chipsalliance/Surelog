@@ -174,15 +174,15 @@ AST_DEBUG_END
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 begin                                                  1
-constant                                              10
+constant                                              12
 design                                                 1
 if_else                                                1
 initial                                                1
 int_typespec                                           6
 module_inst                                            4
 operation                                              1
-param_assign                                           6
-parameter                                              6
+param_assign                                           9
+parameter                                              9
 ref_module                                             1
 ref_obj                                                4
 ref_typespec                                          12
@@ -191,15 +191,15 @@ sys_func_call                                          3
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 begin                                                  2
-constant                                              10
+constant                                              12
 design                                                 1
 if_else                                                2
 initial                                                2
 int_typespec                                           6
 module_inst                                            4
 operation                                              2
-param_assign                                           6
-parameter                                              6
+param_assign                                           9
+parameter                                              9
 ref_module                                             1
 ref_obj                                                8
 ref_typespec                                          12
@@ -427,6 +427,58 @@ design: (work@top)
     |vpiDefName:work@dut
     |vpiActual:
     \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/EmptyAssign/dut.sv, line:1:1, endln:11:10
+    |vpiParamAssign:
+    \_param_assign: , line:15:7, endln:15:12
+      |vpiParent:
+      \_ref_module: work@dut (dut), line:15:27, endln:15:30
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:15:10, endln:15:11
+        |vpiParent:
+        \_param_assign: , line:15:7, endln:15:12
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.dut.a), line:15:7, endln:15:12
+        |vpiParent:
+        \_param_assign: , line:15:7, endln:15:12
+        |vpiName:a
+        |vpiFullName:work@top.dut.a
+    |vpiParamAssign:
+    \_param_assign: , line:15:14, endln:15:18
+      |vpiParent:
+      \_ref_module: work@dut (dut), line:15:27, endln:15:30
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiLhs:
+      \_parameter: (work@top.dut.b), line:15:14, endln:15:18
+        |vpiParent:
+        \_param_assign: , line:15:14, endln:15:18
+        |vpiName:b
+        |vpiFullName:work@top.dut.b
+    |vpiParamAssign:
+    \_param_assign: , line:15:20, endln:15:25
+      |vpiParent:
+      \_ref_module: work@dut (dut), line:15:27, endln:15:30
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:15:23, endln:15:24
+        |vpiParent:
+        \_param_assign: , line:15:20, endln:15:25
+        |vpiDecompile:5
+        |vpiSize:64
+        |UINT:5
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.dut.c), line:15:20, endln:15:25
+        |vpiParent:
+        \_param_assign: , line:15:20, endln:15:25
+        |vpiName:c
+        |vpiFullName:work@top.dut.c
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/EmptyAssign/dut.sv, line:13:1, endln:17:10
   |vpiParent:
@@ -489,7 +541,7 @@ design: (work@top)
       \_module_inst: work@dut (work@top.dut), file:${SURELOG_DIR}/tests/EmptyAssign/dut.sv, line:15:1, endln:15:33
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:1:28, endln:1:29
+      \_constant: , line:15:10, endln:15:11
         |vpiParent:
         \_param_assign: , line:1:24, endln:1:29
         |vpiDecompile:4
@@ -498,7 +550,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.dut)
           |vpiParent:
-          \_constant: , line:1:28, endln:1:29
+          \_constant: , line:15:10, endln:15:11
           |vpiFullName:work@top.dut
           |vpiActual:
           \_int_typespec: , line:1:14, endln:1:43
@@ -532,7 +584,7 @@ design: (work@top)
       \_module_inst: work@dut (work@top.dut), file:${SURELOG_DIR}/tests/EmptyAssign/dut.sv, line:15:1, endln:15:33
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:1:42, endln:1:43
+      \_constant: , line:15:23, endln:15:24
         |vpiParent:
         \_param_assign: , line:1:38, endln:1:43
         |vpiDecompile:5
@@ -541,7 +593,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.dut)
           |vpiParent:
-          \_constant: , line:1:42, endln:1:43
+          \_constant: , line:15:23, endln:15:24
           |vpiFullName:work@top.dut
           |vpiActual:
           \_int_typespec: , line:1:14, endln:1:43

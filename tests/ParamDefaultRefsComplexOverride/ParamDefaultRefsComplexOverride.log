@@ -255,39 +255,41 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                              27
+constant                                              37
 cont_assign                                            1
 design                                                 1
 int_typespec                                           2
 logic_net                                              8
 logic_typespec                                        12
 module_inst                                            4
-operation                                              2
-param_assign                                           4
-parameter                                              4
+operation                                             10
+param_assign                                           5
+parameter                                              5
 port                                                  10
 range                                                 12
 ref_module                                             1
 ref_obj                                               17
 ref_typespec                                          16
+sys_func_call                                          1
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                              27
+constant                                              37
 cont_assign                                            2
 design                                                 1
 int_typespec                                           2
 logic_net                                              8
 logic_typespec                                        12
 module_inst                                            4
-operation                                              2
-param_assign                                           4
-parameter                                              4
+operation                                             10
+param_assign                                           5
+parameter                                              5
 port                                                  10
 range                                                 12
 ref_module                                             1
 ref_obj                                               19
 ref_typespec                                          16
+sys_func_call                                          1
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/ParamDefaultRefsComplexOverride/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/ParamDefaultRefsComplexOverride/slpp_all/checker/surelog.chk.html ...
@@ -528,6 +530,127 @@ design: (work@dut)
         |vpiFullName:work@dut.u.o.o
         |vpiActual:
         \_logic_net: (work@dut.o), line:25:55, endln:25:56
+    |vpiParamAssign:
+    \_param_assign: , line:27:11, endln:27:144
+      |vpiParent:
+      \_ref_module: work@child (u), line:27:146, endln:27:147
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_sys_func_call: ($clog2), line:27:15, endln:27:143
+        |vpiParent:
+        \_param_assign: , line:27:11, endln:27:144
+        |vpiArgument:
+        \_operation: , line:27:22, endln:27:142
+          |vpiParent:
+          \_sys_func_call: ($clog2), line:27:15, endln:27:143
+          |vpiOpType:28
+          |vpiOperand:
+          \_operation: , line:27:23, endln:27:128
+            |vpiParent:
+            \_operation: , line:27:22, endln:27:142
+            |vpiOpType:23
+            |vpiOperand:
+            \_operation: , line:27:24, endln:27:117
+              |vpiParent:
+              \_operation: , line:27:23, endln:27:128
+              |vpiOpType:30
+              |vpiOperand:
+              \_operation: , line:27:24, endln:27:69
+                |vpiParent:
+                \_operation: , line:27:24, endln:27:117
+                |vpiOpType:33
+                |vpiOperand:
+                \_constant: , line:27:25, endln:27:38
+                  |vpiDecompile:32'h20005000
+                  |vpiSize:32
+                  |HEX:20005000
+                  |vpiConstType:5
+                |vpiOperand:
+                \_constant: , line:27:40, endln:27:53
+                  |vpiDecompile:32'h20004000
+                  |vpiSize:32
+                  |HEX:20004000
+                  |vpiConstType:5
+                |vpiOperand:
+                \_constant: , line:27:55, endln:27:68
+                  |vpiDecompile:32'h10040000
+                  |vpiSize:32
+                  |HEX:10040000
+                  |vpiConstType:5
+              |vpiOperand:
+              \_operation: , line:27:72, endln:27:117
+                |vpiParent:
+                \_operation: , line:27:24, endln:27:117
+                |vpiOpType:33
+                |vpiOperand:
+                \_constant: , line:27:73, endln:27:86
+                  |vpiDecompile:32'h20005FFF
+                  |vpiSize:32
+                  |HEX:20005FFF
+                  |vpiConstType:5
+                |vpiOperand:
+                \_constant: , line:27:88, endln:27:101
+                  |vpiDecompile:32'h20004FFF
+                  |vpiSize:32
+                  |HEX:20004FFF
+                  |vpiConstType:5
+                |vpiOperand:
+                \_constant: , line:27:103, endln:27:116
+                  |vpiDecompile:32'h10041FFF
+                  |vpiSize:32
+                  |HEX:10041FFF
+                  |vpiConstType:5
+            |vpiOperand:
+            \_operation: , line:27:123, endln:27:127
+              |vpiParent:
+              \_operation: , line:27:23, endln:27:128
+              |vpiOpType:25
+              |vpiOperand:
+              \_constant: , line:27:123, endln:27:125
+                |vpiParent:
+                \_operation: , line:27:123, endln:27:127
+                |vpiDecompile:32
+                |vpiSize:64
+                |UINT:32
+                |vpiConstType:9
+              |vpiOperand:
+              \_constant: , line:27:126, endln:27:127
+                |vpiParent:
+                \_operation: , line:27:123, endln:27:127
+                |vpiDecompile:0
+                |vpiSize:64
+                |UINT:0
+                |vpiConstType:9
+          |vpiOperand:
+          \_operation: , line:27:132, endln:27:142
+            |vpiParent:
+            \_operation: , line:27:22, endln:27:142
+            |vpiOpType:34
+            |vpiOperand:
+            \_constant: , line:27:133, endln:27:135
+              |vpiDecompile:32
+              |vpiSize:64
+              |UINT:32
+              |vpiConstType:9
+            |vpiOperand:
+            \_operation: , line:27:135, endln:27:141
+              |vpiParent:
+              \_operation: , line:27:132, endln:27:142
+              |vpiOpType:33
+              |vpiOperand:
+              \_constant: , line:27:136, endln:27:140
+                |vpiDecompile:1'b1
+                |vpiSize:1
+                |BIN:1
+                |vpiConstType:3
+        |vpiName:$clog2
+      |vpiLhs:
+      \_parameter: (work@dut.u.AW), line:27:11, endln:27:144
+        |vpiParent:
+        \_param_assign: , line:27:11, endln:27:144
+        |vpiName:AW
+        |vpiFullName:work@dut.u.AW
 |uhdmtopModules:
 \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/ParamDefaultRefsComplexOverride/dut.sv, line:25:1, endln:28:10
   |vpiParent:
@@ -642,7 +765,7 @@ design: (work@dut)
       \_module_inst: work@child (work@dut.u), file:${SURELOG_DIR}/tests/ParamDefaultRefsComplexOverride/dut.sv, line:27:3, endln:27:163
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:20:31, endln:20:33
+      \_constant: , line:27:15, endln:27:143
         |vpiParent:
         \_param_assign: , line:20:26, endln:20:33
         |vpiDecompile:13
@@ -651,7 +774,7 @@ design: (work@dut)
         |vpiTypespec:
         \_ref_typespec: (work@dut.u)
           |vpiParent:
-          \_constant: , line:20:31, endln:20:33
+          \_constant: , line:27:15, endln:27:143
           |vpiFullName:work@dut.u
           |vpiActual:
           \_int_typespec: , line:20:16, endln:20:33

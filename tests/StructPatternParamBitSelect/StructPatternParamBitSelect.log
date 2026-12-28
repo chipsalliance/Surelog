@@ -634,12 +634,12 @@ module_inst                                            6
 named_begin                                            4
 operation                                             11
 package                                                2
-param_assign                                           8
-parameter                                             72
+param_assign                                          10
+parameter                                             74
 port                                                  10
 range                                                 32
 ref_module                                             2
-ref_obj                                               85
+ref_obj                                               87
 ref_typespec                                         113
 string_typespec                                        5
 struct_typespec                                        4
@@ -666,12 +666,12 @@ module_inst                                            6
 named_begin                                            4
 operation                                             11
 package                                                2
-param_assign                                           8
-parameter                                             72
+param_assign                                          10
+parameter                                             74
 port                                                  10
 range                                                 32
 ref_module                                             2
-ref_obj                                              149
+ref_obj                                              151
 ref_typespec                                         113
 string_typespec                                        5
 struct_typespec                                        4
@@ -1578,6 +1578,25 @@ design: (work@dut)
         |vpiFullName:work@dut.u.q.o
         |vpiActual:
         \_logic_net: (work@dut.o), line:30:32, endln:30:33
+    |vpiParamAssign:
+    \_param_assign: , line:31:9, endln:31:27
+      |vpiParent:
+      \_ref_module: work@csr (u), line:31:29, endln:31:30
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (p::RV), line:31:21, endln:31:24
+        |vpiParent:
+        \_param_assign: , line:31:9, endln:31:27
+        |vpiName:p::RV
+        |vpiActual:
+        \_parameter: (p::RV), line:13:18, endln:13:20
+      |vpiLhs:
+      \_parameter: (work@dut.u.RESETVALUE), line:31:9, endln:31:27
+        |vpiParent:
+        \_param_assign: , line:31:9, endln:31:27
+        |vpiName:RESETVALUE
+        |vpiFullName:work@dut.u.RESETVALUE
   |vpiRefModule:
   \_ref_module: work@csr_gen (v), line:32:33, endln:32:34
     |vpiParent:
@@ -1599,6 +1618,25 @@ design: (work@dut)
         |vpiFullName:work@dut.v.q.g
         |vpiActual:
         \_logic_net: (work@dut.g), line:30:55, endln:30:56
+    |vpiParamAssign:
+    \_param_assign: , line:32:13, endln:32:31
+      |vpiParent:
+      \_ref_module: work@csr_gen (v), line:32:33, endln:32:34
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (p::RG), line:32:25, endln:32:28
+        |vpiParent:
+        \_param_assign: , line:32:13, endln:32:31
+        |vpiName:p::RG
+        |vpiActual:
+        \_parameter: (p::RG), line:14:18, endln:14:20
+      |vpiLhs:
+      \_parameter: (work@dut.v.RESETVALUE), line:32:13, endln:32:31
+        |vpiParent:
+        \_param_assign: , line:32:13, endln:32:31
+        |vpiName:RESETVALUE
+        |vpiFullName:work@dut.v.RESETVALUE
 |uhdmtopModules:
 \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/StructPatternParamBitSelect/dut.sv, line:30:1, endln:33:10
   |vpiParent:

@@ -731,7 +731,7 @@ array_typespec                                         3
 array_var                                              2
 assignment                                            19
 bit_select                                            36
-constant                                              86
+constant                                              91
 cont_assign                                            9
 design                                                 1
 event_control                                          9
@@ -742,18 +742,19 @@ if_else                                                9
 int_typespec                                          20
 int_var                                                1
 logic_net                                             37
-logic_typespec                                        47
+logic_typespec                                        48
 logic_var                                              4
 module_inst                                            9
 named_begin                                            1
 operation                                             65
-param_assign                                          11
-parameter                                             19
+param_assign                                          17
+parameter                                             25
 port                                                  48
-range                                                 31
+range                                                 32
 ref_module                                             4
-ref_obj                                              158
+ref_obj                                              160
 ref_typespec                                          99
+sys_func_call                                          2
 type_parameter                                         4
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
@@ -763,7 +764,7 @@ array_typespec                                         3
 array_var                                              2
 assignment                                            19
 bit_select                                            36
-constant                                              86
+constant                                              91
 cont_assign                                            9
 design                                                 1
 event_control                                          9
@@ -774,18 +775,19 @@ if_else                                                9
 int_typespec                                          20
 int_var                                                1
 logic_net                                             37
-logic_typespec                                        47
+logic_typespec                                        48
 logic_var                                              4
 module_inst                                            9
 named_begin                                            1
 operation                                             65
-param_assign                                          11
-parameter                                             19
+param_assign                                          17
+parameter                                             25
 port                                                  48
-range                                                 31
+range                                                 32
 ref_module                                             4
-ref_obj                                              158
+ref_obj                                              160
 ref_typespec                                          99
+sys_func_call                                          2
 type_parameter                                         4
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/TypeParamBitsOverride/slpp_all/surelog.uhdm ...
@@ -1487,6 +1489,49 @@ design: (work@dut)
         \_port: , line:50:57, endln:50:59
         |vpiDecompile:.*
         |STRING:.*
+    |vpiParamAssign:
+    \_param_assign: , line:50:11, endln:50:32
+      |vpiParent:
+      \_ref_module: work@child (u_child), line:50:48, endln:50:55
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_sys_func_call: ($bits), line:50:20, endln:50:31
+        |vpiParent:
+        \_param_assign: , line:50:11, endln:50:32
+        |vpiArgument:
+        \_ref_obj: (work@counters.u_child.id_t), line:50:26, endln:50:30
+          |vpiParent:
+          \_sys_func_call: ($bits), line:50:20, endln:50:31
+          |vpiName:id_t
+          |vpiFullName:work@counters.u_child.id_t
+        |vpiName:$bits
+      |vpiLhs:
+      \_parameter: (work@counters.u_child.IdWidth), line:50:11, endln:50:32
+        |vpiParent:
+        \_param_assign: , line:50:11, endln:50:32
+        |vpiName:IdWidth
+        |vpiFullName:work@counters.u_child.IdWidth
+    |vpiParamAssign:
+    \_param_assign: , line:50:34, endln:50:46
+      |vpiParent:
+      \_ref_module: work@child (u_child), line:50:48, endln:50:55
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:50:44, endln:50:45
+        |vpiParent:
+        \_param_assign: , line:50:34, endln:50:46
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@counters.u_child.Capacity), line:50:34, endln:50:46
+        |vpiParent:
+        \_param_assign: , line:50:34, endln:50:46
+        |vpiName:Capacity
+        |vpiFullName:work@counters.u_child.Capacity
 |uhdmallModules:
 \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/TypeParamBitsOverride/dut.sv, line:53:1, endln:61:10
   |vpiParent:
@@ -1669,6 +1714,42 @@ design: (work@dut)
         |vpiFullName:work@dut.u_mid.hit_o.hit_bound_o
         |vpiActual:
         \_logic_net: (work@dut.hit_bound_o), line:56:22, endln:56:33
+    |vpiParamAssign:
+    \_param_assign: , line:59:14, endln:59:32
+      |vpiParent:
+      \_ref_module: work@mid (u_mid), line:59:34, endln:59:39
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_logic_typespec: , line:59:20, endln:59:31
+        |vpiParent:
+        \_param_assign: , line:59:14, endln:59:32
+        |vpiRange:
+        \_range: , line:59:26, endln:59:31
+          |vpiParent:
+          \_logic_typespec: , line:59:20, endln:59:31
+          |vpiLeftRange:
+          \_constant: , line:59:27, endln:59:28
+            |vpiParent:
+            \_range: , line:59:26, endln:59:31
+            |vpiDecompile:3
+            |vpiSize:64
+            |UINT:3
+            |vpiConstType:9
+          |vpiRightRange:
+          \_constant: , line:59:29, endln:59:30
+            |vpiParent:
+            \_range: , line:59:26, endln:59:31
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@dut.u_mid.id_t), line:59:14, endln:59:32
+        |vpiParent:
+        \_param_assign: , line:59:14, endln:59:32
+        |vpiName:id_t
+        |vpiFullName:work@dut.u_mid.id_t
   |vpiRefModule:
   \_ref_module: work@counters (u_cnt), line:60:34, endln:60:39
     |vpiParent:
@@ -1705,6 +1786,26 @@ design: (work@dut)
         |vpiFullName:work@dut.u_cnt.hit_o.hit_default_o
         |vpiActual:
         \_logic_net: (work@dut.hit_default_o), line:57:22, endln:57:35
+    |vpiParamAssign:
+    \_param_assign: , line:60:14, endln:60:25
+      |vpiParent:
+      \_ref_module: work@counters (u_cnt), line:60:34, endln:60:39
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:60:23, endln:60:24
+        |vpiParent:
+        \_param_assign: , line:60:14, endln:60:25
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@dut.u_cnt.IdWidth), line:60:14, endln:60:25
+        |vpiParent:
+        \_param_assign: , line:60:14, endln:60:25
+        |vpiName:IdWidth
+        |vpiFullName:work@dut.u_cnt.IdWidth
 |uhdmallModules:
 \_module_inst: work@mid (work@mid), file:${SURELOG_DIR}/tests/TypeParamBitsOverride/dut.sv, line:29:1, endln:35:10
   |vpiParent:
@@ -1853,6 +1954,49 @@ design: (work@dut)
         \_port: , line:34:57, endln:34:59
         |vpiDecompile:.*
         |STRING:.*
+    |vpiParamAssign:
+    \_param_assign: , line:34:11, endln:34:32
+      |vpiParent:
+      \_ref_module: work@child (u_child), line:34:48, endln:34:55
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_sys_func_call: ($bits), line:34:20, endln:34:31
+        |vpiParent:
+        \_param_assign: , line:34:11, endln:34:32
+        |vpiArgument:
+        \_ref_obj: (work@mid.u_child.id_t), line:34:26, endln:34:30
+          |vpiParent:
+          \_sys_func_call: ($bits), line:34:20, endln:34:31
+          |vpiName:id_t
+          |vpiFullName:work@mid.u_child.id_t
+        |vpiName:$bits
+      |vpiLhs:
+      \_parameter: (work@mid.u_child.IdWidth), line:34:11, endln:34:32
+        |vpiParent:
+        \_param_assign: , line:34:11, endln:34:32
+        |vpiName:IdWidth
+        |vpiFullName:work@mid.u_child.IdWidth
+    |vpiParamAssign:
+    \_param_assign: , line:34:34, endln:34:46
+      |vpiParent:
+      \_ref_module: work@child (u_child), line:34:48, endln:34:55
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:34:44, endln:34:45
+        |vpiParent:
+        \_param_assign: , line:34:34, endln:34:46
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@mid.u_child.Capacity), line:34:34, endln:34:46
+        |vpiParent:
+        \_param_assign: , line:34:34, endln:34:46
+        |vpiName:Capacity
+        |vpiFullName:work@mid.u_child.Capacity
 |uhdmtopModules:
 \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/TypeParamBitsOverride/dut.sv, line:53:1, endln:61:10
   |vpiParent:

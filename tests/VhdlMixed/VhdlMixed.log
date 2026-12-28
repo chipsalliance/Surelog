@@ -34,7 +34,7 @@ case_stmt                                             21
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                            1152
+constant                                            1154
 cont_assign                                            7
 design                                                 1
 enum_const                                            21
@@ -63,8 +63,8 @@ named_begin                                            1
 null_stmt                                              2
 operation                                            382
 package                                                4
-param_assign                                          73
-parameter                                             75
+param_assign                                          75
+parameter                                             77
 part_select                                           26
 port                                                  55
 range                                                170
@@ -100,7 +100,7 @@ case_stmt                                             42
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                            1152
+constant                                            1154
 cont_assign                                            9
 design                                                 1
 enum_const                                            26
@@ -129,8 +129,8 @@ named_begin                                            1
 null_stmt                                              4
 operation                                            692
 package                                                4
-param_assign                                         130
-parameter                                            185
+param_assign                                         132
+parameter                                            187
 part_select                                           52
 port                                                  63
 range                                                206
@@ -39052,6 +39052,26 @@ design: (work@sv_top)
         |vpiFullName:work@sv_top.u_named.z.z0
         |vpiActual:
         \_logic_net: (work@sv_top.z0), line:10:9, endln:10:11
+    |vpiParamAssign:
+    \_param_assign: , line:11:10, endln:11:15
+      |vpiParent:
+      \_ref_module: work@vreg (u_named), line:11:17, endln:11:24
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:11:13, endln:11:14
+        |vpiParent:
+        \_param_assign: , line:11:10, endln:11:15
+        |vpiDecompile:8
+        |vpiSize:64
+        |UINT:8
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@sv_top.u_named.W), line:11:10, endln:11:15
+        |vpiParent:
+        \_param_assign: , line:11:10, endln:11:15
+        |vpiName:W
+        |vpiFullName:work@sv_top.u_named.W
   |vpiRefModule:
   \_ref_module: work@vreg (u_pos), line:12:8, endln:12:13
     |vpiParent:
@@ -39294,6 +39314,26 @@ design: (work@sv_top)
           |vpiParent:
           \_ref_module: work@vreg (u), line:14:19, endln:14:20
           |vpiName:z
+        |vpiParamAssign:
+        \_param_assign: , line:14:12, endln:14:17
+          |vpiParent:
+          \_ref_module: work@vreg (u), line:14:19, endln:14:20
+          |vpiConnByName:1
+          |vpiOverriden:1
+          |vpiRhs:
+          \_constant: , line:14:15, endln:14:16
+            |vpiParent:
+            \_param_assign: , line:14:12, endln:14:17
+            |vpiDecompile:4
+            |vpiSize:64
+            |UINT:4
+            |vpiConstType:9
+          |vpiLhs:
+          \_parameter: (work@sv_top.g.u.W), line:14:12, endln:14:17
+            |vpiParent:
+            \_param_assign: , line:14:12, endln:14:17
+            |vpiName:W
+            |vpiFullName:work@sv_top.g.u.W
 |uhdmallModules:
 \_module_inst: work@vreg (work@vreg), file:${SURELOG_DIR}/tests/VhdlMixed/vreg.vhd, line:6:1, endln:12:12
   |vpiParent:
@@ -39750,6 +39790,13 @@ design: (work@sv_top)
   |vpiName:bit_vector
   |vpiVector:1
 |vpiTypedef:
+\_logic_typespec: (signed)
+  |vpiParent:
+  \_design: (work@sv_top)
+  |vpiName:signed
+  |vpiVector:1
+  |vpiSigned:1
+|vpiTypedef:
 \_access_typespec: (line)
   |vpiParent:
   \_design: (work@sv_top)
@@ -39830,13 +39877,6 @@ design: (work@sv_top)
   \_design: (work@sv_top)
   |vpiName:unsigned
   |vpiVector:1
-|vpiTypedef:
-\_logic_typespec: (signed)
-  |vpiParent:
-  \_design: (work@sv_top)
-  |vpiName:signed
-  |vpiVector:1
-  |vpiSigned:1
 |vpiTypedef:
 \_time_typespec: (time)
   |vpiParent:

@@ -20176,7 +20176,7 @@ bit_typespec                                         271
 byte_typespec                                          8
 case_item                                            126
 case_stmt                                             30
-constant                                            4116
+constant                                            4119
 cont_assign                                           16
 design                                                 1
 enum_const                                           821
@@ -20196,26 +20196,26 @@ if_else                                               14
 if_stmt                                               18
 immediate_assert                                      14
 import_typespec                                        3
-int_typespec                                         977
+int_typespec                                         978
 int_var                                               71
 io_decl                                              224
 logic_net                                             13
-logic_typespec                                      1098
+logic_typespec                                      1099
 logic_var                                             98
 long_int_typespec                                      4
 module_inst                                           10
 named_begin                                            5
-operation                                            816
+operation                                            817
 package                                                6
 packed_array_typespec                                 39
-param_assign                                         836
-parameter                                           1047
+param_assign                                         842
+parameter                                           1053
 part_select                                          104
 port                                                  28
-range                                               1153
+range                                               1154
 ref_module                                             4
-ref_obj                                             1163
-ref_typespec                                        3622
+ref_obj                                             1168
+ref_typespec                                        3623
 ref_var                                                1
 return_stmt                                          212
 string_typespec                                      302
@@ -20239,7 +20239,7 @@ bit_typespec                                         271
 byte_typespec                                          8
 case_item                                            399
 case_stmt                                             96
-constant                                            4151
+constant                                            4154
 cont_assign                                           30
 design                                                 1
 enum_const                                           821
@@ -20259,26 +20259,26 @@ if_else                                               40
 if_stmt                                               36
 immediate_assert                                      49
 import_typespec                                        3
-int_typespec                                         977
+int_typespec                                         978
 int_var                                              138
 io_decl                                              526
 logic_net                                             13
-logic_typespec                                      1098
+logic_typespec                                      1099
 logic_var                                            182
 long_int_typespec                                      4
 module_inst                                           12
 named_begin                                            5
-operation                                           1591
+operation                                           1592
 package                                                6
 packed_array_typespec                                 39
-param_assign                                         912
-parameter                                           1047
+param_assign                                         918
+parameter                                           1053
 part_select                                          298
 port                                                  42
-range                                               1153
+range                                               1154
 ref_module                                             4
-ref_obj                                             2569
-ref_typespec                                        4203
+ref_obj                                             2574
+ref_typespec                                        4204
 ref_var                                                1
 return_stmt                                          581
 string_typespec                                      302
@@ -89265,6 +89265,51 @@ design: (work@top)
     |vpiDefName:work@ex_stage
     |vpiActual:
     \_module_inst: work@ex_stage (work@ex_stage), file:${SURELOG_DIR}/tests/ArianeElab/dut.sv, line:2025:1, endln:2055:10
+    |vpiParamAssign:
+    \_param_assign: , line:2062:5, endln:2062:31
+      |vpiParent:
+      \_ref_module: work@ex_stage (ex_stage_i), line:2064:9, endln:2064:19
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:2062:19, endln:2062:29
+        |vpiParent:
+        \_param_assign: , line:2062:5, endln:2062:31
+        |vpiDecompile:16
+        |vpiSize:32
+        |UINT:16
+        |vpiTypespec:
+        \_ref_typespec: (work@ariane.ex_stage_i)
+          |vpiParent:
+          \_constant: , line:2062:19, endln:2062:29
+          |vpiFullName:work@ariane.ex_stage_i
+          |vpiActual:
+          \_int_typespec: , line:782:5, endln:782:60
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@ariane.ex_stage_i.ASID_WIDTH), line:2062:5, endln:2062:31
+        |vpiParent:
+        \_param_assign: , line:2062:5, endln:2062:31
+        |vpiName:ASID_WIDTH
+        |vpiFullName:work@ariane.ex_stage_i.ASID_WIDTH
+    |vpiParamAssign:
+    \_param_assign: , line:2063:5, endln:2063:31
+      |vpiParent:
+      \_ref_module: work@ex_stage (ex_stage_i), line:2064:9, endln:2064:19
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@ariane.ex_stage_i.ArianeCfg), line:2063:19, endln:2063:28
+        |vpiParent:
+        \_param_assign: , line:2063:5, endln:2063:31
+        |vpiName:ArianeCfg
+        |vpiFullName:work@ariane.ex_stage_i.ArianeCfg
+      |vpiLhs:
+      \_parameter: (work@ariane.ex_stage_i.ArianeCfg), line:2063:5, endln:2063:31
+        |vpiParent:
+        \_param_assign: , line:2063:5, endln:2063:31
+        |vpiName:ArianeCfg
+        |vpiFullName:work@ariane.ex_stage_i.ArianeCfg
 |uhdmallModules:
 \_module_inst: work@ex_stage (work@ex_stage), file:${SURELOG_DIR}/tests/ArianeElab/dut.sv, line:2025:1, endln:2055:10
   |vpiParent:
@@ -98385,6 +98430,89 @@ design: (work@top)
         \_named_begin: (work@fpu_wrap.fpu_gen)
         |vpiName:i_fpnew_bulk
         |vpiDefName:work@fpnew_top
+        |vpiParamAssign:
+        \_param_assign: , line:2015:7, endln:2015:52
+          |vpiParent:
+          \_ref_module: work@fpnew_top (i_fpnew_bulk), line:2018:8, endln:2018:20
+          |vpiConnByName:1
+          |vpiOverriden:1
+          |vpiRhs:
+          \_ref_obj: (work@fpu_wrap.fpu_gen.i_fpnew_bulk.FPU_FEATURES), line:2015:25, endln:2015:37
+            |vpiParent:
+            \_param_assign: , line:2015:7, endln:2015:52
+            |vpiName:FPU_FEATURES
+            |vpiFullName:work@fpu_wrap.fpu_gen.i_fpnew_bulk.FPU_FEATURES
+          |vpiLhs:
+          \_parameter: (work@fpu_wrap.fpu_gen.i_fpnew_bulk.Features), line:2015:7, endln:2015:52
+            |vpiParent:
+            \_param_assign: , line:2015:7, endln:2015:52
+            |vpiName:Features
+            |vpiFullName:work@fpu_wrap.fpu_gen.i_fpnew_bulk.Features
+        |vpiParamAssign:
+        \_param_assign: , line:2016:7, endln:2016:52
+          |vpiParent:
+          \_ref_module: work@fpnew_top (i_fpnew_bulk), line:2018:8, endln:2018:20
+          |vpiConnByName:1
+          |vpiOverriden:1
+          |vpiRhs:
+          \_ref_obj: (work@fpu_wrap.fpu_gen.i_fpnew_bulk.FPU_IMPLEMENTATION), line:2016:25, endln:2016:43
+            |vpiParent:
+            \_param_assign: , line:2016:7, endln:2016:52
+            |vpiName:FPU_IMPLEMENTATION
+            |vpiFullName:work@fpu_wrap.fpu_gen.i_fpnew_bulk.FPU_IMPLEMENTATION
+          |vpiLhs:
+          \_parameter: (work@fpu_wrap.fpu_gen.i_fpnew_bulk.Implementation), line:2016:7, endln:2016:52
+            |vpiParent:
+            \_param_assign: , line:2016:7, endln:2016:52
+            |vpiName:Implementation
+            |vpiFullName:work@fpu_wrap.fpu_gen.i_fpnew_bulk.Implementation
+        |vpiParamAssign:
+        \_param_assign: , line:2017:7, endln:2017:52
+          |vpiParent:
+          \_ref_module: work@fpnew_top (i_fpnew_bulk), line:2018:8, endln:2018:20
+          |vpiConnByName:1
+          |vpiOverriden:1
+          |vpiRhs:
+          \_logic_typespec: , line:2017:25, endln:2017:50
+            |vpiParent:
+            \_param_assign: , line:2017:7, endln:2017:52
+            |vpiRange:
+            \_range: , line:2017:31, endln:2017:50
+              |vpiParent:
+              \_logic_typespec: , line:2017:25, endln:2017:50
+              |vpiLeftRange:
+              \_operation: , line:2017:32, endln:2017:47
+                |vpiParent:
+                \_range: , line:2017:31, endln:2017:50
+                |vpiOpType:11
+                |vpiOperand:
+                \_ref_obj: (work@fpu_wrap.fpu_gen.i_fpnew_bulk.TRANS_ID_BITS), line:2017:32, endln:2017:45
+                  |vpiParent:
+                  \_operation: , line:2017:32, endln:2017:47
+                  |vpiName:TRANS_ID_BITS
+                  |vpiFullName:work@fpu_wrap.fpu_gen.i_fpnew_bulk.TRANS_ID_BITS
+                |vpiOperand:
+                \_constant: , line:2017:46, endln:2017:47
+                  |vpiParent:
+                  \_operation: , line:2017:32, endln:2017:47
+                  |vpiDecompile:1
+                  |vpiSize:64
+                  |UINT:1
+                  |vpiConstType:9
+              |vpiRightRange:
+              \_constant: , line:2017:48, endln:2017:49
+                |vpiParent:
+                \_range: , line:2017:31, endln:2017:50
+                |vpiDecompile:0
+                |vpiSize:64
+                |UINT:0
+                |vpiConstType:9
+          |vpiLhs:
+          \_parameter: (work@fpu_wrap.fpu_gen.i_fpnew_bulk.TagType), line:2017:7, endln:2017:52
+            |vpiParent:
+            \_param_assign: , line:2017:7, endln:2017:52
+            |vpiName:TagType
+            |vpiFullName:work@fpu_wrap.fpu_gen.i_fpnew_bulk.TagType
 |uhdmallModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/ArianeElab/dut.sv, line:2069:1, endln:2074:10
   |vpiParent:
@@ -98399,6 +98527,24 @@ design: (work@top)
     |vpiDefName:work@ariane
     |vpiActual:
     \_module_inst: work@ariane (work@ariane), file:${SURELOG_DIR}/tests/ArianeElab/dut.sv, line:2058:1, endln:2067:10
+    |vpiParamAssign:
+    \_param_assign: , line:2071:5, endln:2071:45
+      |vpiParent:
+      \_ref_module: work@ariane (i_ariane), line:2072:9, endln:2072:17
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@top.i_ariane.ariane_soc::ArianeSocCfg), line:2071:19, endln:2071:31
+        |vpiParent:
+        \_param_assign: , line:2071:5, endln:2071:45
+        |vpiName:ariane_soc::ArianeSocCfg
+        |vpiFullName:work@top.i_ariane.ariane_soc::ArianeSocCfg
+      |vpiLhs:
+      \_parameter: (work@top.i_ariane.ArianeCfg), line:2071:5, endln:2071:45
+        |vpiParent:
+        \_param_assign: , line:2071:5, endln:2071:45
+        |vpiName:ArianeCfg
+        |vpiFullName:work@top.i_ariane.ArianeCfg
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/ArianeElab/dut.sv, line:2069:1, endln:2074:10
   |vpiParent:
@@ -106194,7 +106340,7 @@ design: (work@top)
         \_module_inst: work@ex_stage (work@top.i_ariane.ex_stage_i), file:${SURELOG_DIR}/tests/ArianeElab/dut.sv, line:2061:3, endln:2064:23
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:2026:41, endln:2026:42
+        \_constant: , line:2062:19, endln:2062:29
           |vpiParent:
           \_param_assign: , line:2026:28, endln:2026:42
           |vpiDecompile:16
@@ -106203,7 +106349,7 @@ design: (work@top)
           |vpiTypespec:
           \_ref_typespec: (work@top.i_ariane.ex_stage_i)
             |vpiParent:
-            \_constant: , line:2026:41, endln:2026:42
+            \_constant: , line:2062:19, endln:2062:29
             |vpiFullName:work@top.i_ariane.ex_stage_i
             |vpiActual:
             \_int_typespec: , line:2026:15, endln:2026:27
@@ -106432,7 +106578,7 @@ design: (work@top)
         \_module_inst: work@ex_stage (work@top.i_ariane.ex_stage_i), file:${SURELOG_DIR}/tests/ArianeElab/dut.sv, line:2061:3, endln:2064:23
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:782:32, endln:782:60
+        \_constant: , line:2062:19, endln:2062:29
           |vpiParent:
           \_param_assign: , line:782:16, endln:782:60
           |vpiDecompile:16
@@ -106441,7 +106587,7 @@ design: (work@top)
           |vpiTypespec:
           \_ref_typespec: (work@top.i_ariane.ex_stage_i)
             |vpiParent:
-            \_constant: , line:782:32, endln:782:60
+            \_constant: , line:2062:19, endln:2062:29
             |vpiFullName:work@top.i_ariane.ex_stage_i
             |vpiActual:
             \_int_typespec: , line:782:5, endln:782:60
@@ -161851,6 +161997,9 @@ design: (work@top)
   |vpiParent:
   \_ref_typespec: (work@ariane)
   |vpiName:NrPMPEntries
+\_int_typespec: , line:782:5, endln:782:60
+  |vpiParent:
+  \_ref_typespec: (work@ariane.ex_stage_i)
 \_logic_typespec: (xlen_t), line:30:13, endln:30:29
   |vpiParent:
   \_ref_typespec: (work@ex_stage.ARIANE_MARCHID)

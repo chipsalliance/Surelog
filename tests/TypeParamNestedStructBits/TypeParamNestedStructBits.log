@@ -329,12 +329,12 @@ int_var                                                3
 logic_net                                              3
 logic_typespec                                        17
 module_inst                                            6
-param_assign                                           2
-parameter                                              2
+param_assign                                           5
+parameter                                              5
 port                                                   8
 range                                                  6
 ref_module                                             2
-ref_obj                                               14
+ref_obj                                               17
 ref_typespec                                          35
 struct_typespec                                        6
 sys_func_call                                          1
@@ -351,12 +351,12 @@ int_var                                                3
 logic_net                                              3
 logic_typespec                                        17
 module_inst                                            6
-param_assign                                           2
-parameter                                              2
+param_assign                                           5
+parameter                                              5
 port                                                   8
 range                                                  6
 ref_module                                             2
-ref_obj                                               15
+ref_obj                                               18
 ref_typespec                                          35
 struct_typespec                                        6
 sys_func_call                                          1
@@ -569,6 +569,24 @@ design: (work@dut)
         |vpiFullName:work@ctrl.r.w.w
         |vpiActual:
         \_logic_net: (work@ctrl.w), line:9:96, endln:9:97
+    |vpiParamAssign:
+    \_param_assign: , line:12:10, endln:12:27
+      |vpiParent:
+      \_ref_module: work@rtab (r), line:12:29, endln:12:30
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@ctrl.r.entry_t), line:12:19, endln:12:26
+        |vpiParent:
+        \_param_assign: , line:12:10, endln:12:27
+        |vpiName:entry_t
+        |vpiFullName:work@ctrl.r.entry_t
+      |vpiLhs:
+      \_parameter: (work@ctrl.r.entry_t), line:12:10, endln:12:27
+        |vpiParent:
+        \_param_assign: , line:12:10, endln:12:27
+        |vpiName:entry_t
+        |vpiFullName:work@ctrl.r.entry_t
 |uhdmallModules:
 \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/TypeParamNestedStructBits/dut.sv, line:14:1, endln:18:10
   |vpiParent:
@@ -692,6 +710,42 @@ design: (work@dut)
         |vpiFullName:work@dut.c.w.w
         |vpiActual:
         \_logic_net: (work@dut.w), line:14:33, endln:14:34
+    |vpiParamAssign:
+    \_param_assign: , line:17:10, endln:17:23
+      |vpiParent:
+      \_ref_module: work@ctrl (c), line:17:40, endln:17:41
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@dut.c.req_t), line:17:17, endln:17:22
+        |vpiParent:
+        \_param_assign: , line:17:10, endln:17:23
+        |vpiName:req_t
+        |vpiFullName:work@dut.c.req_t
+      |vpiLhs:
+      \_parameter: (work@dut.c.req_t), line:17:10, endln:17:23
+        |vpiParent:
+        \_param_assign: , line:17:10, endln:17:23
+        |vpiName:req_t
+        |vpiFullName:work@dut.c.req_t
+    |vpiParamAssign:
+    \_param_assign: , line:17:25, endln:17:38
+      |vpiParent:
+      \_ref_module: work@ctrl (c), line:17:40, endln:17:41
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@dut.c.way_t), line:17:32, endln:17:37
+        |vpiParent:
+        \_param_assign: , line:17:25, endln:17:38
+        |vpiName:way_t
+        |vpiFullName:work@dut.c.way_t
+      |vpiLhs:
+      \_parameter: (work@dut.c.way_t), line:17:25, endln:17:38
+        |vpiParent:
+        \_param_assign: , line:17:25, endln:17:38
+        |vpiName:way_t
+        |vpiFullName:work@dut.c.way_t
 |uhdmallModules:
 \_module_inst: work@rtab (work@rtab), file:${SURELOG_DIR}/tests/TypeParamNestedStructBits/dut.sv, line:5:1, endln:8:10
   |vpiParent:

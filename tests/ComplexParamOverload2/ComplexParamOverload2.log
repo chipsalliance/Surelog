@@ -368,17 +368,18 @@ cont_assign                                            2
 design                                                 1
 enum_const                                             6
 enum_typespec                                          6
+hier_path                                              1
 import_typespec                                        2
 int_typespec                                          18
 int_var                                                2
 logic_net                                              4
 module_inst                                           10
 package                                                2
-param_assign                                          10
-parameter                                             10
+param_assign                                          13
+parameter                                             13
 port                                                   6
 ref_module                                             4
-ref_obj                                               11
+ref_obj                                               15
 ref_typespec                                          38
 struct_typespec                                        6
 typespec_member                                        6
@@ -390,17 +391,18 @@ cont_assign                                            3
 design                                                 1
 enum_const                                             6
 enum_typespec                                          6
+hier_path                                              1
 import_typespec                                        2
 int_typespec                                          18
 int_var                                                2
 logic_net                                              4
 module_inst                                           10
 package                                                2
-param_assign                                          10
-parameter                                             10
+param_assign                                          13
+parameter                                             13
 port                                                   6
 ref_module                                             4
-ref_obj                                               12
+ref_obj                                               16
 ref_typespec                                          38
 struct_typespec                                        6
 typespec_member                                        6
@@ -677,6 +679,34 @@ design: (work@top)
     |vpiDefName:work@prim_pad_attr
     |vpiActual:
     \_module_inst: work@prim_pad_attr (work@prim_pad_attr), file:${SURELOG_DIR}/tests/ComplexParamOverload2/dut.sv, line:35:1, endln:44:10
+    |vpiParamAssign:
+    \_param_assign: , line:51:7, endln:51:39
+      |vpiParent:
+      \_ref_module: work@prim_pad_attr (u_prim_pad_attr), line:52:6, endln:52:21
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_hier_path: (TargetCfg.dio_pad_type), line:51:16, endln:51:38
+        |vpiParent:
+        \_param_assign: , line:51:7, endln:51:39
+        |vpiActual:
+        \_ref_obj: (TargetCfg), line:51:16, endln:51:25
+          |vpiParent:
+          \_hier_path: (TargetCfg.dio_pad_type), line:51:16, endln:51:38
+          |vpiName:TargetCfg
+        |vpiActual:
+        \_ref_obj: (work@almost_top.u_prim_pad_attr.dio_pad_type), line:51:26, endln:51:38
+          |vpiParent:
+          \_hier_path: (TargetCfg.dio_pad_type), line:51:16, endln:51:38
+          |vpiName:dio_pad_type
+          |vpiFullName:work@almost_top.u_prim_pad_attr.dio_pad_type
+        |vpiName:TargetCfg.dio_pad_type
+      |vpiLhs:
+      \_parameter: (work@almost_top.u_prim_pad_attr.PadType), line:51:7, endln:51:39
+        |vpiParent:
+        \_param_assign: , line:51:7, endln:51:39
+        |vpiName:PadType
+        |vpiFullName:work@almost_top.u_prim_pad_attr.PadType
 |uhdmallModules:
 \_module_inst: work@prim_generic_pad_attr (work@prim_generic_pad_attr), file:${SURELOG_DIR}/tests/ComplexParamOverload2/dut.sv, line:19:1, endln:22:34
   |vpiParent:
@@ -836,6 +866,24 @@ design: (work@top)
         |vpiFullName:work@prim_pad_attr.u_submodule.o.o
         |vpiActual:
         \_logic_net: (work@prim_pad_attr.o), line:41:10, endln:41:11
+    |vpiParamAssign:
+    \_param_assign: , line:39:7, endln:39:24
+      |vpiParent:
+      \_ref_module: work@prim_submodule (u_submodule), line:40:6, endln:40:17
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@prim_pad_attr.u_submodule.PadType), line:39:16, endln:39:23
+        |vpiParent:
+        \_param_assign: , line:39:7, endln:39:24
+        |vpiName:PadType
+        |vpiFullName:work@prim_pad_attr.u_submodule.PadType
+      |vpiLhs:
+      \_parameter: (work@prim_pad_attr.u_submodule.PadType), line:39:7, endln:39:24
+        |vpiParent:
+        \_param_assign: , line:39:7, endln:39:24
+        |vpiName:PadType
+        |vpiFullName:work@prim_pad_attr.u_submodule.PadType
 |uhdmallModules:
 \_module_inst: work@prim_submodule (work@prim_submodule), file:${SURELOG_DIR}/tests/ComplexParamOverload2/dut.sv, line:24:1, endln:32:10
   |vpiParent:
@@ -927,6 +975,24 @@ design: (work@top)
         |vpiFullName:work@prim_submodule.u_impl_generic.o.o
         |vpiActual:
         \_logic_net: (work@prim_submodule.o), line:24:34, endln:24:35
+    |vpiParamAssign:
+    \_param_assign: , line:28:8, endln:28:34
+      |vpiParent:
+      \_ref_module: work@prim_generic_pad_attr (u_impl_generic), line:29:6, endln:29:20
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@prim_submodule.u_impl_generic.PadType), line:28:26, endln:28:33
+        |vpiParent:
+        \_param_assign: , line:28:8, endln:28:34
+        |vpiName:PadType
+        |vpiFullName:work@prim_submodule.u_impl_generic.PadType
+      |vpiLhs:
+      \_parameter: (work@prim_submodule.u_impl_generic.PadTypeInGeneric), line:28:8, endln:28:34
+        |vpiParent:
+        \_param_assign: , line:28:8, endln:28:34
+        |vpiName:PadTypeInGeneric
+        |vpiFullName:work@prim_submodule.u_impl_generic.PadTypeInGeneric
 |uhdmallModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/ComplexParamOverload2/dut.sv, line:57:1, endln:66:10
   |vpiParent:

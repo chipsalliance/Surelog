@@ -489,7 +489,7 @@ begin                                                  2
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              11
+constant                                              13
 cont_assign                                            4
 design                                                 1
 enum_const                                             5
@@ -508,8 +508,8 @@ logic_var                                              1
 module_inst                                            5
 operation                                              3
 package                                                2
-param_assign                                           6
-parameter                                              6
+param_assign                                           8
+parameter                                              8
 port                                                  16
 ref_module                                             2
 ref_obj                                               30
@@ -522,7 +522,7 @@ begin                                                  2
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              11
+constant                                              13
 cont_assign                                            4
 design                                                 1
 enum_const                                            10
@@ -541,8 +541,8 @@ logic_var                                              1
 module_inst                                            5
 operation                                              3
 package                                                2
-param_assign                                           6
-parameter                                              6
+param_assign                                           8
+parameter                                              8
 port                                                  16
 ref_module                                             2
 ref_obj                                               30
@@ -1370,6 +1370,26 @@ design: (work@top)
         |vpiFullName:work@top.asgn0.out.o1
         |vpiActual:
         \_logic_net: (work@top.o1), line:1:38, endln:1:40
+    |vpiParamAssign:
+    \_param_assign: , line:2:14, endln:2:24
+      |vpiParent:
+      \_ref_module: work@assigner (asgn0), line:2:26, endln:2:31
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:2:22, endln:2:23
+        |vpiParent:
+        \_param_assign: , line:2:14, endln:2:24
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.asgn0.invert), line:2:14, endln:2:24
+        |vpiParent:
+        \_param_assign: , line:2:14, endln:2:24
+        |vpiName:invert
+        |vpiFullName:work@top.asgn0.invert
   |vpiRefModule:
   \_ref_module: work@assigner (asgn1), line:3:26, endln:3:31
     |vpiParent:
@@ -1404,6 +1424,26 @@ design: (work@top)
         |vpiFullName:work@top.asgn1.out.o2
         |vpiActual:
         \_logic_net: (work@top.o2), line:1:53, endln:1:55
+    |vpiParamAssign:
+    \_param_assign: , line:3:14, endln:3:24
+      |vpiParent:
+      \_ref_module: work@assigner (asgn1), line:3:26, endln:3:31
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:3:22, endln:3:23
+        |vpiParent:
+        \_param_assign: , line:3:14, endln:3:24
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@top.asgn1.invert), line:3:14, endln:3:24
+        |vpiParent:
+        \_param_assign: , line:3:14, endln:3:24
+        |vpiName:invert
+        |vpiFullName:work@top.asgn1.invert
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/LocalParam/dut.sv, line:1:1, endln:4:10
   |vpiParent:
@@ -1565,7 +1605,7 @@ design: (work@top)
       \_module_inst: work@assigner (work@top.asgn0), file:${SURELOG_DIR}/tests/LocalParam/dut.sv, line:2:3, endln:2:51
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:6:38, endln:6:39
+      \_constant: , line:2:22, endln:2:23
         |vpiParent:
         \_param_assign: , line:6:29, endln:6:39
         |vpiDecompile:0
@@ -1574,7 +1614,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.asgn0)
           |vpiParent:
-          \_constant: , line:6:38, endln:6:39
+          \_constant: , line:2:22, endln:2:23
           |vpiFullName:work@top.asgn0
           |vpiActual:
           \_int_typespec: , line:6:19, endln:6:39
@@ -1770,7 +1810,7 @@ design: (work@top)
       \_module_inst: work@assigner (work@top.asgn1), file:${SURELOG_DIR}/tests/LocalParam/dut.sv, line:3:3, endln:3:51
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:6:38, endln:6:39
+      \_constant: , line:3:22, endln:3:23
         |vpiParent:
         \_param_assign: , line:6:29, endln:6:39
         |vpiDecompile:1
@@ -1779,7 +1819,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.asgn1)
           |vpiParent:
-          \_constant: , line:6:38, endln:6:39
+          \_constant: , line:3:22, endln:3:23
           |vpiFullName:work@top.asgn1
           |vpiActual:
           \_int_typespec: , line:6:19, endln:6:39

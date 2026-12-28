@@ -245,14 +245,17 @@ design                                                 1
 enum_const                                             2
 enum_typespec                                          2
 import_typespec                                        1
+integer_typespec                                       1
 logic_typespec                                        18
 module_inst                                            6
+operation                                              1
 package                                                2
-param_assign                                          12
-parameter                                             14
+param_assign                                          14
+parameter                                             16
 range                                                 18
 ref_module                                             2
-ref_typespec                                          28
+ref_obj                                                2
+ref_typespec                                          29
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
@@ -261,14 +264,17 @@ design                                                 1
 enum_const                                             2
 enum_typespec                                          2
 import_typespec                                        1
+integer_typespec                                       1
 logic_typespec                                        18
 module_inst                                            6
+operation                                              1
 package                                                2
-param_assign                                          12
-parameter                                             14
+param_assign                                          14
+parameter                                             16
 range                                                 18
 ref_module                                             2
-ref_typespec                                          28
+ref_obj                                                2
+ref_typespec                                          29
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/ParamByValue/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/ParamByValue/slpp_all/checker/surelog.chk.html ...
@@ -566,6 +572,24 @@ design: (work@top)
     |vpiDefName:work@generic_flop
     |vpiActual:
     \_module_inst: work@generic_flop (work@generic_flop), file:${SURELOG_DIR}/tests/ParamByValue/dut.sv, line:9:1, endln:10:10
+    |vpiParamAssign:
+    \_param_assign: , line:15:7, endln:15:30
+      |vpiParent:
+      \_ref_module: work@generic_flop (impl_generic), line:16:7, endln:16:19
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@prim_flop.impl_generic.ResetValue), line:15:19, endln:15:29
+        |vpiParent:
+        \_param_assign: , line:15:7, endln:15:30
+        |vpiName:ResetValue
+        |vpiFullName:work@prim_flop.impl_generic.ResetValue
+      |vpiLhs:
+      \_parameter: (work@prim_flop.impl_generic.ResetValue), line:15:7, endln:15:30
+        |vpiParent:
+        \_param_assign: , line:15:7, endln:15:30
+        |vpiName:ResetValue
+        |vpiFullName:work@prim_flop.impl_generic.ResetValue
 |uhdmallModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/ParamByValue/dut.sv, line:20:1, endln:27:10
   |vpiParent:
@@ -682,6 +706,38 @@ design: (work@top)
     |vpiDefName:work@prim_flop
     |vpiActual:
     \_module_inst: work@prim_flop (work@prim_flop), file:${SURELOG_DIR}/tests/ParamByValue/dut.sv, line:12:1, endln:18:10
+    |vpiParamAssign:
+    \_param_assign: , line:24:5, endln:24:32
+      |vpiParent:
+      \_ref_module: work@prim_flop (state_regs), line:25:5, endln:25:15
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_operation: , line:24:17, endln:24:31
+        |vpiParent:
+        \_param_assign: , line:24:5, endln:24:32
+        |vpiTypespec:
+        \_ref_typespec: (work@top.state_regs)
+          |vpiParent:
+          \_operation: , line:24:17, endln:24:31
+          |vpiFullName:work@top.state_regs
+          |vpiActual:
+          \_integer_typespec: , line:24:17, endln:24:19
+        |vpiOpType:67
+        |vpiOperand:
+        \_ref_obj: (work@top.state_regs.LcStScrap), line:24:21, endln:24:30
+          |vpiParent:
+          \_operation: , line:24:17, endln:24:31
+          |vpiName:LcStScrap
+          |vpiFullName:work@top.state_regs.LcStScrap
+          |vpiActual:
+          \_enum_const: (LcStScrap), line:5:5, endln:5:34
+      |vpiLhs:
+      \_parameter: (work@top.state_regs.ResetValue), line:24:5, endln:24:32
+        |vpiParent:
+        \_param_assign: , line:24:5, endln:24:32
+        |vpiName:ResetValue
+        |vpiFullName:work@top.state_regs.ResetValue
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/ParamByValue/dut.sv, line:20:1, endln:27:10
   |vpiParent:
@@ -792,7 +848,7 @@ design: (work@top)
       \_module_inst: work@prim_flop (work@top.state_regs), file:${SURELOG_DIR}/tests/ParamByValue/dut.sv, line:23:3, endln:25:19
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:12:57, endln:12:58
+      \_constant: , line:24:17, endln:24:31
         |vpiParent:
         \_param_assign: , line:12:44, endln:12:58
         |vpiDecompile:59001
@@ -801,7 +857,7 @@ design: (work@top)
         |vpiTypespec:
         \_ref_typespec: (work@top.state_regs)
           |vpiParent:
-          \_constant: , line:12:57, endln:12:58
+          \_constant: , line:24:17, endln:24:31
           |vpiFullName:work@top.state_regs
           |vpiActual:
           \_logic_typespec: , line:12:31, endln:12:43
@@ -839,7 +895,7 @@ design: (work@top)
         \_module_inst: work@generic_flop (work@top.state_regs.impl_generic), file:${SURELOG_DIR}/tests/ParamByValue/dut.sv, line:14:5, endln:16:23
         |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:9:59, endln:9:60
+        \_constant: , line:15:19, endln:15:29
           |vpiParent:
           \_param_assign: , line:9:46, endln:9:60
           |vpiDecompile:59001
@@ -848,7 +904,7 @@ design: (work@top)
           |vpiTypespec:
           \_ref_typespec: (work@top.state_regs.impl_generic)
             |vpiParent:
-            \_constant: , line:9:59, endln:9:60
+            \_constant: , line:15:19, endln:15:29
             |vpiFullName:work@top.state_regs.impl_generic
             |vpiActual:
             \_logic_typespec: , line:9:33, endln:9:45
@@ -1203,6 +1259,8 @@ design: (work@top)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_integer_typespec: , line:24:17, endln:24:19
+  |INT:32
 \_logic_typespec: , line:2:13, endln:2:25
   |vpiParent:
   \_ref_typespec: (work@top.B0)

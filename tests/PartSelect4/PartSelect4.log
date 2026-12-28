@@ -261,44 +261,44 @@ AST_DEBUG_END
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 assignment                                             1
 bit_typespec                                           2
-constant                                              27
+constant                                              31
 design                                                 1
 gen_for                                                1
 gen_scope                                              8
 gen_scope_array                                        8
-indexed_part_select                                    1
+indexed_part_select                                    2
 int_typespec                                          22
 int_var                                                1
 module_inst                                           15
 named_begin                                            1
-operation                                              7
-param_assign                                          17
-parameter                                             25
+operation                                              8
+param_assign                                          20
+parameter                                             28
 range                                                  4
 ref_module                                             2
-ref_obj                                                5
+ref_obj                                                6
 ref_typespec                                          36
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 assignment                                             1
 bit_typespec                                           2
-constant                                              27
+constant                                              31
 design                                                 1
 gen_for                                                1
 gen_scope                                             16
 gen_scope_array                                       16
-indexed_part_select                                    1
+indexed_part_select                                    2
 int_typespec                                          22
 int_var                                                1
 module_inst                                           23
 named_begin                                            1
-operation                                              7
-param_assign                                          25
-parameter                                             25
+operation                                              8
+param_assign                                          28
+parameter                                             28
 range                                                  4
 ref_module                                             2
-ref_obj                                                5
+ref_obj                                                6
 ref_typespec                                          44
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/PartSelect4/slpp_all/surelog.uhdm ...
@@ -450,6 +450,52 @@ design: (work@xbar_main)
         \_named_begin: (work@tlul_socket_1n.gen_dfifo)
         |vpiName:fifo_d
         |vpiDefName:work@tlul_fifo_sync
+        |vpiParamAssign:
+        \_param_assign: , line:7:22, endln:7:50
+          |vpiParent:
+          \_ref_module: work@tlul_fifo_sync (fifo_d), line:7:52, endln:7:58
+          |vpiConnByName:1
+          |vpiOverriden:1
+          |vpiRhs:
+          \_indexed_part_select: DReqDepth (work@tlul_socket_1n.gen_dfifo.fifo_d.DReqDepth), line:7:42, endln:7:48
+            |vpiParent:
+            \_param_assign: , line:7:22, endln:7:50
+            |vpiName:DReqDepth
+            |vpiFullName:work@tlul_socket_1n.gen_dfifo.fifo_d.DReqDepth
+            |vpiDefName:DReqDepth
+            |vpiConstantSelect:1
+            |vpiIndexedPartSelectType:1
+            |vpiBaseExpr:
+            \_operation: , line:7:42, endln:7:45
+              |vpiParent:
+              \_indexed_part_select: DReqDepth (work@tlul_socket_1n.gen_dfifo.fifo_d.DReqDepth), line:7:42, endln:7:48
+              |vpiOpType:25
+              |vpiOperand:
+              \_ref_obj: (work@tlul_socket_1n.gen_dfifo.fifo_d.DReqDepth.i), line:7:42, endln:7:43
+                |vpiParent:
+                \_operation: , line:7:42, endln:7:45
+                |vpiName:i
+                |vpiFullName:work@tlul_socket_1n.gen_dfifo.fifo_d.DReqDepth.i
+              |vpiOperand:
+              \_constant: , line:7:44, endln:7:45
+                |vpiParent:
+                \_operation: , line:7:42, endln:7:45
+                |vpiDecompile:4
+                |vpiSize:64
+                |UINT:4
+                |vpiConstType:9
+            |vpiWidthExpr:
+            \_constant: , line:7:47, endln:7:48
+              |vpiDecompile:4
+              |vpiSize:64
+              |UINT:4
+              |vpiConstType:9
+          |vpiLhs:
+          \_parameter: (work@tlul_socket_1n.gen_dfifo.fifo_d.ReqDepth), line:7:22, endln:7:50
+            |vpiParent:
+            \_param_assign: , line:7:22, endln:7:50
+            |vpiName:ReqDepth
+            |vpiFullName:work@tlul_socket_1n.gen_dfifo.fifo_d.ReqDepth
 |uhdmallModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PartSelect4/dut.sv, line:16:1, endln:21:10
   |vpiParent:
@@ -553,6 +599,46 @@ design: (work@xbar_main)
     |vpiDefName:work@tlul_socket_1n
     |vpiActual:
     \_module_inst: work@tlul_socket_1n (work@tlul_socket_1n), file:${SURELOG_DIR}/tests/PartSelect4/dut.sv, line:5:1, endln:9:10
+    |vpiParamAssign:
+    \_param_assign: , line:12:20, endln:12:52
+      |vpiParent:
+      \_ref_module: work@tlul_socket_1n (u_s1n_25), line:12:61, endln:12:69
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:12:32, endln:12:51
+        |vpiParent:
+        \_param_assign: , line:12:20, endln:12:52
+        |vpiDecompile:68'h200000000000000
+        |vpiSize:68
+        |HEX:200000000000000
+        |vpiConstType:5
+      |vpiLhs:
+      \_parameter: (work@xbar_main.u_s1n_25.DReqDepth), line:12:20, endln:12:52
+        |vpiParent:
+        \_param_assign: , line:12:20, endln:12:52
+        |vpiName:DReqDepth
+        |vpiFullName:work@xbar_main.u_s1n_25.DReqDepth
+    |vpiParamAssign:
+    \_param_assign: , line:12:54, endln:12:59
+      |vpiParent:
+      \_ref_module: work@tlul_socket_1n (u_s1n_25), line:12:61, endln:12:69
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:12:57, endln:12:58
+        |vpiParent:
+        \_param_assign: , line:12:54, endln:12:59
+        |vpiDecompile:8
+        |vpiSize:64
+        |UINT:8
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@xbar_main.u_s1n_25.N), line:12:54, endln:12:59
+        |vpiParent:
+        \_param_assign: , line:12:54, endln:12:59
+        |vpiName:N
+        |vpiFullName:work@xbar_main.u_s1n_25.N
 |uhdmtopModules:
 \_module_inst: work@xbar_main (work@xbar_main), file:${SURELOG_DIR}/tests/PartSelect4/dut.sv, line:11:1, endln:13:10
   |vpiParent:
@@ -599,7 +685,7 @@ design: (work@xbar_main)
       \_module_inst: work@tlul_socket_1n (work@xbar_main.u_s1n_25), file:${SURELOG_DIR}/tests/PartSelect4/dut.sv, line:12:3, endln:12:72
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: 
+      \_constant: , line:12:57, endln:12:58
         |vpiParent:
         \_param_assign: , line:5:48, endln:5:49
         |vpiDecompile:8
@@ -608,7 +694,7 @@ design: (work@xbar_main)
         |vpiTypespec:
         \_ref_typespec: (work@xbar_main.u_s1n_25)
           |vpiParent:
-          \_constant: 
+          \_constant: , line:12:57, endln:12:58
           |vpiFullName:work@xbar_main.u_s1n_25
           |vpiActual:
           \_int_typespec: , line:5:35, endln:5:47
@@ -621,7 +707,7 @@ design: (work@xbar_main)
       \_module_inst: work@tlul_socket_1n (work@xbar_main.u_s1n_25), file:${SURELOG_DIR}/tests/PartSelect4/dut.sv, line:12:3, endln:12:72
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: 
+      \_constant: , line:12:32, endln:12:51
         |vpiParent:
         \_param_assign: , line:5:75, endln:5:84
         |vpiDecompile:68'h200000000000000
@@ -630,7 +716,7 @@ design: (work@xbar_main)
         |vpiTypespec:
         \_ref_typespec: (work@xbar_main.u_s1n_25)
           |vpiParent:
-          \_constant: 
+          \_constant: , line:12:32, endln:12:51
           |vpiFullName:work@xbar_main.u_s1n_25
           |vpiActual:
           \_bit_typespec: , line:5:61, endln:5:74
@@ -693,7 +779,7 @@ design: (work@xbar_main)
             \_module_inst: work@tlul_fifo_sync (work@xbar_main.u_s1n_25.gen_dfifo[0].fifo_d), file:${SURELOG_DIR}/tests/PartSelect4/dut.sv, line:7:5, endln:7:61
             |vpiOverriden:1
             |vpiRhs:
-            \_constant: 
+            \_constant: , line:7:32, endln:7:49
               |vpiParent:
               \_param_assign: , line:2:48, endln:2:56
               |vpiDecompile:4'b0000
@@ -702,7 +788,7 @@ design: (work@xbar_main)
               |vpiTypespec:
               \_ref_typespec: (work@xbar_main.u_s1n_25.gen_dfifo[0].fifo_d)
                 |vpiParent:
-                \_constant: 
+                \_constant: , line:7:32, endln:7:49
                 |vpiFullName:work@xbar_main.u_s1n_25.gen_dfifo[0].fifo_d
                 |vpiActual:
                 \_int_typespec: , line:2:35, endln:2:47
@@ -763,7 +849,7 @@ design: (work@xbar_main)
             \_module_inst: work@tlul_fifo_sync (work@xbar_main.u_s1n_25.gen_dfifo[1].fifo_d), file:${SURELOG_DIR}/tests/PartSelect4/dut.sv, line:7:5, endln:7:61
             |vpiOverriden:1
             |vpiRhs:
-            \_constant: 
+            \_constant: , line:7:32, endln:7:49
               |vpiParent:
               \_param_assign: , line:2:48, endln:2:56
               |vpiDecompile:4'b0000
@@ -772,7 +858,7 @@ design: (work@xbar_main)
               |vpiTypespec:
               \_ref_typespec: (work@xbar_main.u_s1n_25.gen_dfifo[1].fifo_d)
                 |vpiParent:
-                \_constant: 
+                \_constant: , line:7:32, endln:7:49
                 |vpiFullName:work@xbar_main.u_s1n_25.gen_dfifo[1].fifo_d
                 |vpiActual:
                 \_int_typespec: , line:2:35, endln:2:47
@@ -833,7 +919,7 @@ design: (work@xbar_main)
             \_module_inst: work@tlul_fifo_sync (work@xbar_main.u_s1n_25.gen_dfifo[2].fifo_d), file:${SURELOG_DIR}/tests/PartSelect4/dut.sv, line:7:5, endln:7:61
             |vpiOverriden:1
             |vpiRhs:
-            \_constant: 
+            \_constant: , line:7:32, endln:7:49
               |vpiParent:
               \_param_assign: , line:2:48, endln:2:56
               |vpiDecompile:4'b0000
@@ -842,7 +928,7 @@ design: (work@xbar_main)
               |vpiTypespec:
               \_ref_typespec: (work@xbar_main.u_s1n_25.gen_dfifo[2].fifo_d)
                 |vpiParent:
-                \_constant: 
+                \_constant: , line:7:32, endln:7:49
                 |vpiFullName:work@xbar_main.u_s1n_25.gen_dfifo[2].fifo_d
                 |vpiActual:
                 \_int_typespec: , line:2:35, endln:2:47
@@ -903,7 +989,7 @@ design: (work@xbar_main)
             \_module_inst: work@tlul_fifo_sync (work@xbar_main.u_s1n_25.gen_dfifo[3].fifo_d), file:${SURELOG_DIR}/tests/PartSelect4/dut.sv, line:7:5, endln:7:61
             |vpiOverriden:1
             |vpiRhs:
-            \_constant: 
+            \_constant: , line:7:32, endln:7:49
               |vpiParent:
               \_param_assign: , line:2:48, endln:2:56
               |vpiDecompile:4'b0000
@@ -912,7 +998,7 @@ design: (work@xbar_main)
               |vpiTypespec:
               \_ref_typespec: (work@xbar_main.u_s1n_25.gen_dfifo[3].fifo_d)
                 |vpiParent:
-                \_constant: 
+                \_constant: , line:7:32, endln:7:49
                 |vpiFullName:work@xbar_main.u_s1n_25.gen_dfifo[3].fifo_d
                 |vpiActual:
                 \_int_typespec: , line:2:35, endln:2:47
@@ -973,7 +1059,7 @@ design: (work@xbar_main)
             \_module_inst: work@tlul_fifo_sync (work@xbar_main.u_s1n_25.gen_dfifo[4].fifo_d), file:${SURELOG_DIR}/tests/PartSelect4/dut.sv, line:7:5, endln:7:61
             |vpiOverriden:1
             |vpiRhs:
-            \_constant: 
+            \_constant: , line:7:32, endln:7:49
               |vpiParent:
               \_param_assign: , line:2:48, endln:2:56
               |vpiDecompile:4'b0000
@@ -982,7 +1068,7 @@ design: (work@xbar_main)
               |vpiTypespec:
               \_ref_typespec: (work@xbar_main.u_s1n_25.gen_dfifo[4].fifo_d)
                 |vpiParent:
-                \_constant: 
+                \_constant: , line:7:32, endln:7:49
                 |vpiFullName:work@xbar_main.u_s1n_25.gen_dfifo[4].fifo_d
                 |vpiActual:
                 \_int_typespec: , line:2:35, endln:2:47
@@ -1043,7 +1129,7 @@ design: (work@xbar_main)
             \_module_inst: work@tlul_fifo_sync (work@xbar_main.u_s1n_25.gen_dfifo[5].fifo_d), file:${SURELOG_DIR}/tests/PartSelect4/dut.sv, line:7:5, endln:7:61
             |vpiOverriden:1
             |vpiRhs:
-            \_constant: 
+            \_constant: , line:7:32, endln:7:49
               |vpiParent:
               \_param_assign: , line:2:48, endln:2:56
               |vpiDecompile:4'b0000
@@ -1052,7 +1138,7 @@ design: (work@xbar_main)
               |vpiTypespec:
               \_ref_typespec: (work@xbar_main.u_s1n_25.gen_dfifo[5].fifo_d)
                 |vpiParent:
-                \_constant: 
+                \_constant: , line:7:32, endln:7:49
                 |vpiFullName:work@xbar_main.u_s1n_25.gen_dfifo[5].fifo_d
                 |vpiActual:
                 \_int_typespec: , line:2:35, endln:2:47
@@ -1113,7 +1199,7 @@ design: (work@xbar_main)
             \_module_inst: work@tlul_fifo_sync (work@xbar_main.u_s1n_25.gen_dfifo[6].fifo_d), file:${SURELOG_DIR}/tests/PartSelect4/dut.sv, line:7:5, endln:7:61
             |vpiOverriden:1
             |vpiRhs:
-            \_constant: 
+            \_constant: , line:7:32, endln:7:49
               |vpiParent:
               \_param_assign: , line:2:48, endln:2:56
               |vpiDecompile:4'b0000
@@ -1122,7 +1208,7 @@ design: (work@xbar_main)
               |vpiTypespec:
               \_ref_typespec: (work@xbar_main.u_s1n_25.gen_dfifo[6].fifo_d)
                 |vpiParent:
-                \_constant: 
+                \_constant: , line:7:32, endln:7:49
                 |vpiFullName:work@xbar_main.u_s1n_25.gen_dfifo[6].fifo_d
                 |vpiActual:
                 \_int_typespec: , line:2:35, endln:2:47
@@ -1183,7 +1269,7 @@ design: (work@xbar_main)
             \_module_inst: work@tlul_fifo_sync (work@xbar_main.u_s1n_25.gen_dfifo[7].fifo_d), file:${SURELOG_DIR}/tests/PartSelect4/dut.sv, line:7:5, endln:7:61
             |vpiOverriden:1
             |vpiRhs:
-            \_constant: 
+            \_constant: , line:7:32, endln:7:49
               |vpiParent:
               \_param_assign: , line:2:48, endln:2:56
               |vpiDecompile:4'b0000
@@ -1192,7 +1278,7 @@ design: (work@xbar_main)
               |vpiTypespec:
               \_ref_typespec: (work@xbar_main.u_s1n_25.gen_dfifo[7].fifo_d)
                 |vpiParent:
-                \_constant: 
+                \_constant: , line:7:32, endln:7:49
                 |vpiFullName:work@xbar_main.u_s1n_25.gen_dfifo[7].fifo_d
                 |vpiActual:
                 \_int_typespec: , line:2:35, endln:2:47
@@ -1323,7 +1409,7 @@ design: (work@xbar_main)
   \_module_inst: work@tlul_fifo_sync (work@xbar_main.u_s1n_25.gen_dfifo[0].fifo_d), file:${SURELOG_DIR}/tests/PartSelect4/dut.sv, line:7:5, endln:7:61
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: 
+  \_constant: , line:7:32, endln:7:49
   |vpiLhs:
   \_parameter: (work@xbar_main.u_s1n_25.gen_dfifo[0].fifo_d.ReqDepth), line:2:48, endln:2:56
 \_param_assign: , line:2:48, endln:2:56
@@ -1331,7 +1417,7 @@ design: (work@xbar_main)
   \_module_inst: work@tlul_fifo_sync (work@xbar_main.u_s1n_25.gen_dfifo[1].fifo_d), file:${SURELOG_DIR}/tests/PartSelect4/dut.sv, line:7:5, endln:7:61
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: 
+  \_constant: , line:7:32, endln:7:49
   |vpiLhs:
   \_parameter: (work@xbar_main.u_s1n_25.gen_dfifo[1].fifo_d.ReqDepth), line:2:48, endln:2:56
 \_param_assign: , line:2:48, endln:2:56
@@ -1339,7 +1425,7 @@ design: (work@xbar_main)
   \_module_inst: work@tlul_fifo_sync (work@xbar_main.u_s1n_25.gen_dfifo[2].fifo_d), file:${SURELOG_DIR}/tests/PartSelect4/dut.sv, line:7:5, endln:7:61
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: 
+  \_constant: , line:7:32, endln:7:49
   |vpiLhs:
   \_parameter: (work@xbar_main.u_s1n_25.gen_dfifo[2].fifo_d.ReqDepth), line:2:48, endln:2:56
 \_param_assign: , line:2:48, endln:2:56
@@ -1347,7 +1433,7 @@ design: (work@xbar_main)
   \_module_inst: work@tlul_fifo_sync (work@xbar_main.u_s1n_25.gen_dfifo[3].fifo_d), file:${SURELOG_DIR}/tests/PartSelect4/dut.sv, line:7:5, endln:7:61
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: 
+  \_constant: , line:7:32, endln:7:49
   |vpiLhs:
   \_parameter: (work@xbar_main.u_s1n_25.gen_dfifo[3].fifo_d.ReqDepth), line:2:48, endln:2:56
 \_param_assign: , line:2:48, endln:2:56
@@ -1355,7 +1441,7 @@ design: (work@xbar_main)
   \_module_inst: work@tlul_fifo_sync (work@xbar_main.u_s1n_25.gen_dfifo[4].fifo_d), file:${SURELOG_DIR}/tests/PartSelect4/dut.sv, line:7:5, endln:7:61
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: 
+  \_constant: , line:7:32, endln:7:49
   |vpiLhs:
   \_parameter: (work@xbar_main.u_s1n_25.gen_dfifo[4].fifo_d.ReqDepth), line:2:48, endln:2:56
 \_param_assign: , line:2:48, endln:2:56
@@ -1363,7 +1449,7 @@ design: (work@xbar_main)
   \_module_inst: work@tlul_fifo_sync (work@xbar_main.u_s1n_25.gen_dfifo[5].fifo_d), file:${SURELOG_DIR}/tests/PartSelect4/dut.sv, line:7:5, endln:7:61
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: 
+  \_constant: , line:7:32, endln:7:49
   |vpiLhs:
   \_parameter: (work@xbar_main.u_s1n_25.gen_dfifo[5].fifo_d.ReqDepth), line:2:48, endln:2:56
 \_param_assign: , line:2:48, endln:2:56
@@ -1371,7 +1457,7 @@ design: (work@xbar_main)
   \_module_inst: work@tlul_fifo_sync (work@xbar_main.u_s1n_25.gen_dfifo[6].fifo_d), file:${SURELOG_DIR}/tests/PartSelect4/dut.sv, line:7:5, endln:7:61
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: 
+  \_constant: , line:7:32, endln:7:49
   |vpiLhs:
   \_parameter: (work@xbar_main.u_s1n_25.gen_dfifo[6].fifo_d.ReqDepth), line:2:48, endln:2:56
 \_param_assign: , line:2:48, endln:2:56
@@ -1379,7 +1465,7 @@ design: (work@xbar_main)
   \_module_inst: work@tlul_fifo_sync (work@xbar_main.u_s1n_25.gen_dfifo[7].fifo_d), file:${SURELOG_DIR}/tests/PartSelect4/dut.sv, line:7:5, endln:7:61
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: 
+  \_constant: , line:7:32, endln:7:49
   |vpiLhs:
   \_parameter: (work@xbar_main.u_s1n_25.gen_dfifo[7].fifo_d.ReqDepth), line:2:48, endln:2:56
 \_int_typespec: , line:5:35, endln:5:47

@@ -468,6 +468,7 @@ AST_DEBUG_END
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 assignment                                             1
+bit_select                                             1
 constant                                              68
 cont_assign                                            2
 design                                                 1
@@ -477,6 +478,7 @@ gen_for                                                1
 gen_if                                                 2
 gen_scope                                              3
 gen_scope_array                                        3
+hier_path                                              1
 import_typespec                                        5
 int_typespec                                          15
 int_var                                                1
@@ -486,11 +488,11 @@ named_begin                                            3
 operation                                             13
 package                                                4
 packed_array_typespec                                 10
-param_assign                                          16
-parameter                                             20
+param_assign                                          19
+parameter                                             23
 range                                                 22
 ref_module                                             3
-ref_obj                                               10
+ref_obj                                               14
 ref_typespec                                          73
 string_typespec                                        4
 struct_typespec                                       10
@@ -500,6 +502,7 @@ typespec_member                                       10
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 assignment                                             1
+bit_select                                             1
 constant                                              68
 cont_assign                                            3
 design                                                 1
@@ -509,6 +512,7 @@ gen_for                                                1
 gen_if                                                 2
 gen_scope                                              6
 gen_scope_array                                        6
+hier_path                                              1
 import_typespec                                        5
 int_typespec                                          15
 int_var                                                1
@@ -518,11 +522,11 @@ named_begin                                            3
 operation                                             13
 package                                                4
 packed_array_typespec                                 10
-param_assign                                          18
-parameter                                             20
+param_assign                                          21
+parameter                                             23
 range                                                 22
 ref_module                                             3
-ref_obj                                               11
+ref_obj                                               15
 ref_typespec                                          75
 string_typespec                                        4
 struct_typespec                                       10
@@ -1001,6 +1005,24 @@ design: (work@top)
         \_named_begin: (work@prim_pad_attr.gen_generic)
         |vpiName:u_impl_generic
         |vpiDefName:work@prim_generic_pad_attr
+        |vpiParamAssign:
+        \_param_assign: , line:36:10, endln:36:27
+          |vpiParent:
+          \_ref_module: work@prim_generic_pad_attr (u_impl_generic), line:37:9, endln:37:23
+          |vpiConnByName:1
+          |vpiOverriden:1
+          |vpiRhs:
+          \_ref_obj: (work@prim_pad_attr.gen_generic.u_impl_generic.PadType), line:36:19, endln:36:26
+            |vpiParent:
+            \_param_assign: , line:36:10, endln:36:27
+            |vpiName:PadType
+            |vpiFullName:work@prim_pad_attr.gen_generic.u_impl_generic.PadType
+          |vpiLhs:
+          \_parameter: (work@prim_pad_attr.gen_generic.u_impl_generic.PadType), line:36:10, endln:36:27
+            |vpiParent:
+            \_param_assign: , line:36:10, endln:36:27
+            |vpiName:PadType
+            |vpiFullName:work@prim_pad_attr.gen_generic.u_impl_generic.PadType
 |uhdmallModules:
 \_module_inst: work@sub_top (work@sub_top), file:${SURELOG_DIR}/tests/ParamElabMulti/dut.sv, line:41:1, endln:50:10
   |vpiParent:
@@ -1233,6 +1255,40 @@ design: (work@top)
         \_named_begin: (work@sub_top.gen_dio_attr)
         |vpiName:u_prim_pad_attr
         |vpiDefName:work@prim_pad_attr
+        |vpiParamAssign:
+        \_param_assign: , line:47:9, endln:47:44
+          |vpiParent:
+          \_ref_module: work@prim_pad_attr (u_prim_pad_attr), line:48:8, endln:48:23
+          |vpiConnByName:1
+          |vpiOverriden:1
+          |vpiRhs:
+          \_hier_path: (TargetCfg.dio_pad_type[k]), line:47:18, endln:47:43
+            |vpiParent:
+            \_param_assign: , line:47:9, endln:47:44
+            |vpiActual:
+            \_ref_obj: (TargetCfg), line:47:18, endln:47:27
+              |vpiParent:
+              \_hier_path: (TargetCfg.dio_pad_type[k]), line:47:18, endln:47:43
+              |vpiName:TargetCfg
+            |vpiActual:
+            \_bit_select: (work@sub_top.gen_dio_attr.u_prim_pad_attr.TargetCfg.dio_pad_type[k].dio_pad_type), line:47:41, endln:47:42
+              |vpiParent:
+              \_hier_path: (TargetCfg.dio_pad_type[k]), line:47:18, endln:47:43
+              |vpiName:dio_pad_type
+              |vpiFullName:work@sub_top.gen_dio_attr.u_prim_pad_attr.TargetCfg.dio_pad_type[k].dio_pad_type
+              |vpiIndex:
+              \_ref_obj: (work@sub_top.gen_dio_attr.u_prim_pad_attr.TargetCfg.dio_pad_type[k].k), line:47:41, endln:47:42
+                |vpiParent:
+                \_bit_select: (work@sub_top.gen_dio_attr.u_prim_pad_attr.TargetCfg.dio_pad_type[k].dio_pad_type), line:47:41, endln:47:42
+                |vpiName:k
+                |vpiFullName:work@sub_top.gen_dio_attr.u_prim_pad_attr.TargetCfg.dio_pad_type[k].k
+            |vpiName:TargetCfg.dio_pad_type[k]
+          |vpiLhs:
+          \_parameter: (work@sub_top.gen_dio_attr.u_prim_pad_attr.PadType), line:47:9, endln:47:44
+            |vpiParent:
+            \_param_assign: , line:47:9, endln:47:44
+            |vpiName:PadType
+            |vpiFullName:work@sub_top.gen_dio_attr.u_prim_pad_attr.PadType
 |uhdmallModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/ParamElabMulti/dut.sv, line:52:1, endln:61:10
   |vpiParent:
@@ -1305,6 +1361,24 @@ design: (work@top)
     |vpiDefName:work@sub_top
     |vpiActual:
     \_module_inst: work@sub_top (work@sub_top), file:${SURELOG_DIR}/tests/ParamElabMulti/dut.sv, line:41:1, endln:50:10
+    |vpiParamAssign:
+    \_param_assign: , line:58:7, endln:58:34
+      |vpiParent:
+      \_ref_module: work@sub_top (u_sub), line:59:6, endln:59:11
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@top.u_sub.PinmuxTargetCfg), line:58:18, endln:58:33
+        |vpiParent:
+        \_param_assign: , line:58:7, endln:58:34
+        |vpiName:PinmuxTargetCfg
+        |vpiFullName:work@top.u_sub.PinmuxTargetCfg
+      |vpiLhs:
+      \_parameter: (work@top.u_sub.TargetCfg), line:58:7, endln:58:34
+        |vpiParent:
+        \_param_assign: , line:58:7, endln:58:34
+        |vpiName:TargetCfg
+        |vpiFullName:work@top.u_sub.TargetCfg
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/ParamElabMulti/dut.sv, line:52:1, endln:61:10
   |vpiParent:
@@ -1556,7 +1630,7 @@ design: (work@top)
             \_module_inst: work@prim_pad_attr (work@top.u_sub.gen_dio_attr[0].u_prim_pad_attr), file:${SURELOG_DIR}/tests/ParamElabMulti/dut.sv, line:46:6, endln:48:26
             |vpiOverriden:1
             |vpiRhs:
-            \_constant: , line:32:35, endln:32:36
+            \_constant: , line:47:18, endln:47:43
               |vpiParent:
               \_param_assign: , line:32:25, endln:32:36
               |vpiDecompile:3'b001
@@ -1565,7 +1639,7 @@ design: (work@top)
               |vpiTypespec:
               \_ref_typespec: (work@top.u_sub.gen_dio_attr[0].u_prim_pad_attr)
                 |vpiParent:
-                \_constant: , line:32:35, endln:32:36
+                \_constant: , line:47:18, endln:47:43
                 |vpiFullName:work@top.u_sub.gen_dio_attr[0].u_prim_pad_attr
                 |vpiActual:
                 \_enum_typespec: (prim_pad_wrapper_pkg::pad_type_e), line:2:4, endln:5:17
@@ -1615,7 +1689,7 @@ design: (work@top)
                   \_module_inst: work@prim_generic_pad_attr (work@top.u_sub.gen_dio_attr[0].u_prim_pad_attr.gen_generic.u_impl_generic), file:${SURELOG_DIR}/tests/ParamElabMulti/dut.sv, line:35:7, endln:37:26
                   |vpiOverriden:1
                   |vpiRhs:
-                  \_constant: , line:24:35, endln:24:36
+                  \_constant: , line:36:19, endln:36:26
                     |vpiParent:
                     \_param_assign: , line:24:25, endln:24:36
                     |vpiDecompile:3'b001
@@ -1624,7 +1698,7 @@ design: (work@top)
                     |vpiTypespec:
                     \_ref_typespec: (work@top.u_sub.gen_dio_attr[0].u_prim_pad_attr.gen_generic.u_impl_generic)
                       |vpiParent:
-                      \_constant: , line:24:35, endln:24:36
+                      \_constant: , line:36:19, endln:36:26
                       |vpiFullName:work@top.u_sub.gen_dio_attr[0].u_prim_pad_attr.gen_generic.u_impl_generic
                       |vpiActual:
                       \_enum_typespec: (prim_pad_wrapper_pkg::pad_type_e), line:2:4, endln:5:17
@@ -2433,7 +2507,7 @@ design: (work@top)
   \_module_inst: work@prim_pad_attr (work@top.u_sub.gen_dio_attr[0].u_prim_pad_attr), file:${SURELOG_DIR}/tests/ParamElabMulti/dut.sv, line:46:6, endln:48:26
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:32:35, endln:32:36
+  \_constant: , line:47:18, endln:47:43
   |vpiLhs:
   \_parameter: (work@top.u_sub.gen_dio_attr[0].u_prim_pad_attr.PadType), line:32:25, endln:32:32
 \_param_assign: , line:24:25, endln:24:36
@@ -2441,7 +2515,7 @@ design: (work@top)
   \_module_inst: work@prim_generic_pad_attr (work@top.u_sub.gen_dio_attr[0].u_prim_pad_attr.gen_generic.u_impl_generic), file:${SURELOG_DIR}/tests/ParamElabMulti/dut.sv, line:35:7, endln:37:26
   |vpiOverriden:1
   |vpiRhs:
-  \_constant: , line:24:35, endln:24:36
+  \_constant: , line:36:19, endln:36:26
   |vpiLhs:
   \_parameter: (work@top.u_sub.gen_dio_attr[0].u_prim_pad_attr.gen_generic.u_impl_generic.PadType), line:24:25, endln:24:32
 \_struct_typespec: (pinmux_pkg::target_cfg_t), line:13:12, endln:15:5

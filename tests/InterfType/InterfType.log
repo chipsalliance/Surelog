@@ -100,15 +100,15 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 0.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                               3
+constant                                               4
 design                                                 1
 int_typespec                                           2
 interface_inst                                         6
 interface_typespec                                     1
 logic_net                                              2
 module_inst                                            2
-param_assign                                           3
-parameter                                              2
+param_assign                                           4
+parameter                                              3
 port                                                   3
 ref_module                                             2
 ref_obj                                                4
@@ -116,15 +116,15 @@ ref_typespec                                           6
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                               3
+constant                                               4
 design                                                 1
 int_typespec                                           2
 interface_inst                                         5
 interface_typespec                                     1
 logic_net                                              2
 module_inst                                            2
-param_assign                                           3
-parameter                                              2
+param_assign                                           4
+parameter                                              3
 port                                                   3
 ref_module                                             2
 ref_obj                                                4
@@ -227,6 +227,25 @@ design: (work@dut)
     |vpiDefName:work@tnoc_types
     |vpiActual:
     \_interface_inst: work@tnoc_types (work@tnoc_types), file:${SURELOG_DIR}/tests/InterfType/dut.sv, line:1:1, endln:4:13
+    |vpiParamAssign:
+    \_param_assign: , line:15:13, endln:15:14
+      |vpiParent:
+      \_ref_module: work@tnoc_types (i_types), line:15:16, endln:15:23
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:15:13, endln:15:14
+        |vpiParent:
+        \_param_assign: , line:15:13, endln:15:14
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@dut.i_types.PACKET_CONFIG), line:15:13, endln:15:14
+        |vpiParent:
+        \_param_assign: , line:15:13, endln:15:14
+        |vpiName:PACKET_CONFIG
+        |vpiFullName:work@dut.i_types.PACKET_CONFIG
   |vpiRefModule:
   \_ref_module: work@tnoc_flit_if (tnoc), line:16:14, endln:16:18
     |vpiParent:
@@ -282,7 +301,7 @@ design: (work@dut)
       \_interface_inst: work@tnoc_types (work@dut.i_types), file:${SURELOG_DIR}/tests/InterfType/dut.sv, line:15:1, endln:15:26
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:2:34, endln:2:35
+      \_constant: , line:15:13, endln:15:14
         |vpiParent:
         \_param_assign: , line:2:18, endln:2:35
         |vpiDecompile:2
@@ -291,7 +310,7 @@ design: (work@dut)
         |vpiTypespec:
         \_ref_typespec: (work@dut.i_types)
           |vpiParent:
-          \_constant: , line:2:34, endln:2:35
+          \_constant: , line:15:13, endln:15:14
           |vpiFullName:work@dut.i_types
           |vpiActual:
           \_int_typespec: , line:2:13, endln:2:16

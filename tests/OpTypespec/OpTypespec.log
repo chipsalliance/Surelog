@@ -162,15 +162,16 @@ AST_DEBUG_END
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 array_typespec                                         4
+bit_select                                             1
 bit_typespec                                           2
-constant                                              29
+constant                                              30
 design                                                 1
 logic_net                                              1
 logic_typespec                                        10
 module_inst                                            4
 operation                                             14
-param_assign                                           4
-parameter                                              5
+param_assign                                           5
+parameter                                              6
 range                                                  8
 ref_module                                             1
 ref_obj                                                2
@@ -183,15 +184,16 @@ typespec_member                                       10
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 array_typespec                                         4
+bit_select                                             1
 bit_typespec                                           2
-constant                                              29
+constant                                              30
 design                                                 1
 logic_net                                              1
 logic_typespec                                        10
 module_inst                                            4
 operation                                             14
-param_assign                                           4
-parameter                                              5
+param_assign                                           5
+parameter                                              6
 range                                                  8
 ref_module                                             1
 ref_obj                                                2
@@ -361,6 +363,32 @@ design: (work@dut)
     |vpiDefName:work@ibex_csr
     |vpiActual:
     \_module_inst: work@ibex_csr (work@ibex_csr), file:${SURELOG_DIR}/tests/OpTypespec/dut.sv, line:1:1, endln:6:10
+    |vpiParamAssign:
+    \_param_assign: , line:19:5, endln:19:32
+      |vpiParent:
+      \_ref_module: work@ibex_csr (u_pmp_cfg_csr), line:20:5, endln:20:18
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_bit_select: (work@dut.u_pmp_cfg_csr.pmp_cfg_rst), line:19:29, endln:19:30
+        |vpiParent:
+        \_param_assign: , line:19:5, endln:19:32
+        |vpiName:pmp_cfg_rst
+        |vpiFullName:work@dut.u_pmp_cfg_csr.pmp_cfg_rst
+        |vpiIndex:
+        \_constant: , line:19:29, endln:19:30
+          |vpiParent:
+          \_bit_select: (work@dut.u_pmp_cfg_csr.pmp_cfg_rst), line:19:29, endln:19:30
+          |vpiDecompile:0
+          |vpiSize:64
+          |UINT:0
+          |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@dut.u_pmp_cfg_csr.ResetValue), line:19:5, endln:19:32
+        |vpiParent:
+        \_param_assign: , line:19:5, endln:19:32
+        |vpiName:ResetValue
+        |vpiFullName:work@dut.u_pmp_cfg_csr.ResetValue
 |uhdmallModules:
 \_module_inst: work@ibex_csr (work@ibex_csr), file:${SURELOG_DIR}/tests/OpTypespec/dut.sv, line:1:1, endln:6:10
   |vpiParent:

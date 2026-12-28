@@ -430,7 +430,7 @@ begin                                                  1
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              10
+constant                                              12
 design                                                 1
 enum_const                                             5
 enum_typespec                                          1
@@ -446,8 +446,8 @@ logic_var                                              1
 module_inst                                            8
 operation                                              1
 package                                                2
-param_assign                                           6
-parameter                                             10
+param_assign                                           8
+parameter                                             12
 ref_module                                             1
 ref_obj                                                2
 ref_typespec                                          28
@@ -459,7 +459,7 @@ begin                                                  1
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              10
+constant                                              12
 design                                                 1
 enum_const                                            10
 enum_typespec                                          2
@@ -475,8 +475,8 @@ logic_var                                              1
 module_inst                                            8
 operation                                              1
 package                                                2
-param_assign                                           6
-parameter                                             10
+param_assign                                           8
+parameter                                             12
 ref_module                                             1
 ref_obj                                                2
 ref_typespec                                          31
@@ -987,6 +987,46 @@ design: (work@dut)
     |vpiDefName:work@test
     |vpiActual:
     \_module_inst: work@test (work@test), file:${SURELOG_DIR}/tests/ParamElab/dut.sv, line:8:1, endln:20:10
+    |vpiParamAssign:
+    \_param_assign: , line:3:17, endln:3:27
+      |vpiParent:
+      \_ref_module: work@test (t), line:5:11, endln:5:12
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:3:24, endln:3:26
+        |vpiParent:
+        \_param_assign: , line:3:17, endln:3:27
+        |vpiDecompile:32
+        |vpiSize:64
+        |UINT:32
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@dut.t.Width), line:3:17, endln:3:27
+        |vpiParent:
+        \_param_assign: , line:3:17, endln:3:27
+        |vpiName:Width
+        |vpiFullName:work@dut.t.Width
+    |vpiParamAssign:
+    \_param_assign: , line:4:17, endln:4:36
+      |vpiParent:
+      \_ref_module: work@test (t), line:5:11, endln:5:12
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_constant: , line:4:34, endln:4:35
+        |vpiParent:
+        \_param_assign: , line:4:17, endln:4:36
+        |vpiDecompile:8
+        |vpiSize:64
+        |UINT:8
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@dut.t.DataBitsPerMask), line:4:17, endln:4:36
+        |vpiParent:
+        \_param_assign: , line:4:17, endln:4:36
+        |vpiName:DataBitsPerMask
+        |vpiFullName:work@dut.t.DataBitsPerMask
 |uhdmallModules:
 \_module_inst: work@test (work@test), file:${SURELOG_DIR}/tests/ParamElab/dut.sv, line:8:1, endln:20:10
   |vpiParent:
@@ -1177,7 +1217,7 @@ design: (work@dut)
       \_module_inst: work@test (work@dut.t), file:${SURELOG_DIR}/tests/ParamElab/dut.sv, line:2:9, endln:5:16
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:9:34, endln:9:36
+      \_constant: , line:3:24, endln:3:26
         |vpiParent:
         \_param_assign: , line:9:16, endln:9:36
         |vpiDecompile:32
@@ -1186,7 +1226,7 @@ design: (work@dut)
         |vpiTypespec:
         \_ref_typespec: (work@dut.t)
           |vpiParent:
-          \_constant: , line:9:34, endln:9:36
+          \_constant: , line:3:24, endln:3:26
           |vpiFullName:work@dut.t
           |vpiActual:
           \_int_typespec: , line:9:12, endln:9:15
@@ -1199,7 +1239,7 @@ design: (work@dut)
       \_module_inst: work@test (work@dut.t), file:${SURELOG_DIR}/tests/ParamElab/dut.sv, line:2:9, endln:5:16
       |vpiOverriden:1
       |vpiRhs:
-      \_constant: , line:10:34, endln:10:35
+      \_constant: , line:4:34, endln:4:35
         |vpiParent:
         \_param_assign: , line:10:16, endln:10:35
         |vpiDecompile:8
@@ -1208,7 +1248,7 @@ design: (work@dut)
         |vpiTypespec:
         \_ref_typespec: (work@dut.t)
           |vpiParent:
-          \_constant: , line:10:34, endln:10:35
+          \_constant: , line:4:34, endln:4:35
           |vpiFullName:work@dut.t
           |vpiActual:
           \_int_typespec: , line:10:12, endln:10:15

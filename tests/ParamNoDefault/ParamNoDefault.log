@@ -148,10 +148,11 @@ design                                                 1
 logic_typespec                                         5
 module_inst                                            4
 operation                                              2
-param_assign                                           4
-parameter                                              4
+param_assign                                           5
+parameter                                              5
 range                                                  5
 ref_module                                             1
+ref_obj                                                1
 ref_typespec                                          12
 string_typespec                                        4
 struct_typespec                                        3
@@ -165,10 +166,11 @@ design                                                 1
 logic_typespec                                         5
 module_inst                                            4
 operation                                              2
-param_assign                                           4
-parameter                                              4
+param_assign                                           5
+parameter                                              5
 range                                                  5
 ref_module                                             1
+ref_obj                                                1
 ref_typespec                                          12
 string_typespec                                        4
 struct_typespec                                        3
@@ -305,6 +307,24 @@ design: (work@top)
     |vpiDefName:work@dut
     |vpiActual:
     \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/ParamNoDefault/dut.sv, line:1:1, endln:4:10
+    |vpiParamAssign:
+    \_param_assign: , line:17:10, endln:17:15
+      |vpiParent:
+      \_ref_module: work@dut (u_dut), line:17:17, endln:17:22
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@top.u_dut.X), line:17:13, endln:17:14
+        |vpiParent:
+        \_param_assign: , line:17:10, endln:17:15
+        |vpiName:X
+        |vpiFullName:work@top.u_dut.X
+      |vpiLhs:
+      \_parameter: (work@top.u_dut.A), line:17:10, endln:17:15
+        |vpiParent:
+        \_param_assign: , line:17:10, endln:17:15
+        |vpiName:A
+        |vpiFullName:work@top.u_dut.A
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/ParamNoDefault/dut.sv, line:6:1, endln:18:10
   |vpiParent:
