@@ -238,52 +238,54 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 0.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-assignment                                             1
-constant                                              51
+assignment                                             2
+constant                                              52
 cont_assign                                            3
 design                                                 1
-gen_for                                                1
+gen_for                                                2
 gen_scope                                             24
 gen_scope_array                                       24
-int_typespec                                          76
-int_var                                                5
+int_typespec                                          78
+int_var                                                6
 logic_net                                              3
 logic_typespec                                         3
 module_inst                                            5
-named_begin                                            1
-operation                                              2
-param_assign                                          41
-parameter                                             65
+named_begin                                            2
+operation                                              4
+param_assign                                          42
+parameter                                             66
 port                                                   9
 range                                                  3
 ref_module                                             2
-ref_obj                                               15
-ref_typespec                                         118
+ref_obj                                               19
+ref_typespec                                         120
+sys_func_call                                          1
 type_parameter                                         2
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-assignment                                             1
-constant                                              51
+assignment                                             2
+constant                                              52
 cont_assign                                            5
 design                                                 1
-gen_for                                                1
+gen_for                                                2
 gen_scope                                             48
 gen_scope_array                                       48
-int_typespec                                          76
-int_var                                                5
+int_typespec                                          78
+int_var                                                6
 logic_net                                              3
 logic_typespec                                         3
 module_inst                                            5
-named_begin                                            1
-operation                                              2
-param_assign                                          61
-parameter                                             65
+named_begin                                            2
+operation                                              4
+param_assign                                          62
+parameter                                             66
 port                                                   9
 range                                                  3
 ref_module                                             2
-ref_obj                                               17
-ref_typespec                                         138
+ref_obj                                               21
+ref_typespec                                         140
+sys_func_call                                          1
 type_parameter                                         2
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/GenForBitsTypeParamNested/slpp_all/surelog.uhdm ...
@@ -561,6 +563,97 @@ design: (work@dut)
       \_gen_for: 
       |vpiName:gen_lookup
       |vpiFullName:work@q.gen_lookup
+      |vpiStmt:
+      \_gen_for: , line:11:5, endln:13:8
+        |vpiParent:
+        \_named_begin: (work@q.gen_lookup)
+        |vpiForInitStmt:
+        \_assignment: , line:11:10, endln:11:22
+          |vpiParent:
+          \_gen_for: , line:11:5, endln:13:8
+          |vpiRhs:
+          \_constant: , line:11:21, endln:11:22
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@q.gen_lookup.j), line:11:17, endln:11:18
+            |vpiParent:
+            \_assignment: , line:11:10, endln:11:22
+            |vpiTypespec:
+            \_ref_typespec: (work@q.gen_lookup.j)
+              |vpiParent:
+              \_int_var: (work@q.gen_lookup.j), line:11:17, endln:11:18
+              |vpiFullName:work@q.gen_lookup.j
+              |vpiActual:
+              \_int_typespec: , line:11:17, endln:11:18
+            |vpiName:j
+            |vpiFullName:work@q.gen_lookup.j
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:11:24, endln:11:41
+          |vpiParent:
+          \_gen_for: , line:11:5, endln:13:8
+          |vpiOpType:20
+          |vpiOperand:
+          \_ref_obj: (work@q.gen_lookup.j), line:11:24, endln:11:25
+            |vpiParent:
+            \_operation: , line:11:24, endln:11:41
+            |vpiName:j
+            |vpiFullName:work@q.gen_lookup.j
+          |vpiOperand:
+          \_sys_func_call: ($bits), line:11:28, endln:11:41
+            |vpiParent:
+            \_operation: , line:11:24, endln:11:41
+            |vpiArgument:
+            \_ref_obj: (work@q.gen_lookup.data_t), line:11:34, endln:11:40
+              |vpiParent:
+              \_sys_func_call: ($bits), line:11:28, endln:11:41
+              |vpiName:data_t
+              |vpiFullName:work@q.gen_lookup.data_t
+            |vpiName:$bits
+        |vpiForIncStmt:
+        \_operation: , line:11:43, endln:11:44
+          |vpiParent:
+          \_gen_for: , line:11:5, endln:13:8
+          |vpiOpType:62
+          |vpiOperand:
+          \_ref_obj: (work@q.gen_lookup.j)
+            |vpiParent:
+            \_gen_for: , line:11:5, endln:13:8
+            |vpiName:j
+            |vpiFullName:work@q.gen_lookup.j
+        |vpiStmt:
+        \_named_begin: (work@q.gen_lookup.gen_mask)
+          |vpiParent:
+          \_gen_for: , line:11:5, endln:13:8
+          |vpiName:gen_mask
+          |vpiFullName:work@q.gen_lookup.gen_mask
+          |vpiStmt:
+          \_param_assign: , line:12:22, endln:12:27
+            |vpiParent:
+            \_named_begin: (work@q.gen_lookup.gen_mask)
+            |vpiRhs:
+            \_ref_obj: (work@q.gen_lookup.gen_mask.j), line:12:26, endln:12:27
+              |vpiParent:
+              \_param_assign: , line:12:22, endln:12:27
+              |vpiName:j
+              |vpiFullName:work@q.gen_lookup.gen_mask.j
+            |vpiLhs:
+            \_parameter: (work@q.gen_lookup.gen_mask.J), line:12:22, endln:12:27
+              |vpiParent:
+              \_param_assign: , line:12:22, endln:12:27
+              |vpiTypespec:
+              \_ref_typespec: (work@q.gen_lookup.gen_mask.J)
+                |vpiParent:
+                \_parameter: (work@q.gen_lookup.gen_mask.J), line:12:22, endln:12:27
+                |vpiFullName:work@q.gen_lookup.gen_mask.J
+                |vpiActual:
+                \_int_typespec: , line:12:18, endln:12:21
+              |vpiLocalParam:1
+              |vpiName:J
+              |vpiFullName:work@q.gen_lookup.gen_mask.J
 |uhdmtopModules:
 \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/GenForBitsTypeParamNested/dut.sv, line:17:1, endln:20:10
   |vpiParent:
@@ -2203,6 +2296,9 @@ design: (work@dut)
       |UINT:0
       |vpiConstType:9
 \_int_typespec: , line:10:15, endln:10:16
+\_int_typespec: , line:11:17, endln:11:18
+\_int_typespec: , line:12:18, endln:12:21
+  |vpiSigned:1
 \_int_typespec: , line:17:19, endln:17:22
   |vpiSigned:1
 \_int_typespec: , line:17:33, endln:17:36

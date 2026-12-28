@@ -641,34 +641,35 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 0.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-assignment                                             1
+assignment                                             2
 bit_select                                             6
-constant                                              66
-cont_assign                                            2
+constant                                              70
+cont_assign                                            3
 design                                                 1
 enum_const                                            10
 enum_typespec                                          2
 func_call                                              1
 function                                               2
-gen_for                                                1
+gen_for                                                2
 gen_if_else                                            1
 gen_scope                                             10
 gen_scope_array                                       10
 hier_path                                              6
-int_typespec                                          26
-int_var                                                3
+int_typespec                                          28
+int_var                                                4
 io_decl                                                2
 logic_typespec                                         2
 module_inst                                            2
-named_begin                                            3
-operation                                             29
+named_begin                                            4
+operation                                             36
 package                                                2
 packed_array_typespec                                  2
 param_assign                                          20
 parameter                                             26
+part_select                                            1
 range                                                  4
-ref_obj                                               23
-ref_typespec                                          71
+ref_obj                                               32
+ref_typespec                                          73
 return_stmt                                            2
 string_typespec                                       20
 struct_typespec                                        2
@@ -676,37 +677,39 @@ sys_func_call                                          1
 tagged_pattern                                        20
 typespec_member                                        4
 unsupported_typespec                                   5
+var_select                                             2
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-assignment                                             1
+assignment                                             2
 bit_select                                            11
-constant                                              67
-cont_assign                                            3
+constant                                              71
+cont_assign                                            4
 design                                                 1
 enum_const                                            10
 enum_typespec                                          2
 func_call                                              1
 function                                               4
-gen_for                                                1
+gen_for                                                2
 gen_if_else                                            1
 gen_scope                                             20
 gen_scope_array                                       20
 hier_path                                             10
-int_typespec                                          26
-int_var                                                3
+int_typespec                                          28
+int_var                                                4
 io_decl                                                4
 logic_typespec                                         2
 module_inst                                            2
-named_begin                                            3
-operation                                             33
+named_begin                                            4
+operation                                             40
 package                                                2
 packed_array_typespec                                  2
 param_assign                                          25
 parameter                                             26
+part_select                                            1
 range                                                  4
-ref_obj                                               32
-ref_typespec                                          78
+ref_obj                                               41
+ref_typespec                                          80
 return_stmt                                            4
 string_typespec                                       20
 struct_typespec                                        2
@@ -714,6 +717,7 @@ sys_func_call                                          1
 tagged_pattern                                        20
 typespec_member                                        4
 unsupported_typespec                                   5
+var_select                                             2
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/ParamOverload3/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/ParamOverload3/slpp_all/checker/surelog.chk.html ...
@@ -2106,6 +2110,184 @@ design: (work@top)
           \_gen_if_else: , line:52:5, endln:60:8
           |vpiName:check
           |vpiFullName:work@top.gen_nanbox_check.check
+          |vpiStmt:
+          \_gen_for: , line:53:7, endln:57:10
+            |vpiParent:
+            \_named_begin: (work@top.gen_nanbox_check.check)
+            |vpiForInitStmt:
+            \_assignment: , line:53:12, endln:53:25
+              |vpiParent:
+              \_gen_for: , line:53:7, endln:57:10
+              |vpiRhs:
+              \_constant: , line:53:24, endln:53:25
+                |vpiDecompile:0
+                |vpiSize:64
+                |UINT:0
+                |vpiConstType:9
+              |vpiLhs:
+              \_int_var: (work@top.gen_nanbox_check.check.op), line:53:19, endln:53:21
+                |vpiParent:
+                \_assignment: , line:53:12, endln:53:25
+                |vpiTypespec:
+                \_ref_typespec: (work@top.gen_nanbox_check.check.op)
+                  |vpiParent:
+                  \_int_var: (work@top.gen_nanbox_check.check.op), line:53:19, endln:53:21
+                  |vpiFullName:work@top.gen_nanbox_check.check.op
+                  |vpiActual:
+                  \_int_typespec: , line:53:19, endln:53:21
+                |vpiName:op
+                |vpiFullName:work@top.gen_nanbox_check.check.op
+                |vpiSigned:1
+            |vpiCondition:
+            \_operation: , line:53:27, endln:53:50
+              |vpiParent:
+              \_gen_for: , line:53:7, endln:57:10
+              |vpiOpType:20
+              |vpiOperand:
+              \_ref_obj: (work@top.gen_nanbox_check.check.op), line:53:27, endln:53:29
+                |vpiParent:
+                \_operation: , line:53:27, endln:53:50
+                |vpiName:op
+                |vpiFullName:work@top.gen_nanbox_check.check.op
+              |vpiOperand:
+              \_operation: , line:53:32, endln:53:50
+                |vpiParent:
+                \_operation: , line:53:27, endln:53:50
+                |vpiTypespec:
+                \_ref_typespec: (work@top.gen_nanbox_check.check)
+                  |vpiParent:
+                  \_operation: , line:53:32, endln:53:50
+                  |vpiFullName:work@top.gen_nanbox_check.check
+                  |vpiActual:
+                  \_int_typespec: , line:53:32, endln:53:35
+                |vpiOpType:67
+                |vpiOperand:
+                \_ref_obj: (work@top.gen_nanbox_check.check.NUM_OPERANDS), line:53:37, endln:53:49
+                  |vpiParent:
+                  \_operation: , line:53:32, endln:53:50
+                  |vpiName:NUM_OPERANDS
+                  |vpiFullName:work@top.gen_nanbox_check.check.NUM_OPERANDS
+            |vpiForIncStmt:
+            \_operation: , line:53:52, endln:53:54
+              |vpiParent:
+              \_gen_for: , line:53:7, endln:57:10
+              |vpiOpType:62
+              |vpiOperand:
+              \_ref_obj: (work@top.gen_nanbox_check.check.op)
+                |vpiParent:
+                \_gen_for: , line:53:7, endln:57:10
+                |vpiName:op
+                |vpiFullName:work@top.gen_nanbox_check.check.op
+            |vpiStmt:
+            \_named_begin: (work@top.gen_nanbox_check.check.operands)
+              |vpiParent:
+              \_gen_for: , line:53:7, endln:57:10
+              |vpiName:operands
+              |vpiFullName:work@top.gen_nanbox_check.check.operands
+              |vpiStmt:
+              \_cont_assign: , line:54:16, endln:56:42
+                |vpiParent:
+                \_named_begin: (work@top.gen_nanbox_check.check.operands)
+                |vpiRhs:
+                \_operation: , line:54:36, endln:56:42
+                  |vpiParent:
+                  \_cont_assign: , line:54:16, endln:56:42
+                  |vpiOpType:32
+                  |vpiOperand:
+                  \_operation: , line:54:37, endln:54:52
+                    |vpiParent:
+                    \_operation: , line:54:36, endln:56:42
+                    |vpiOpType:3
+                    |vpiOperand:
+                    \_ref_obj: (work@top.gen_nanbox_check.check.operands.vectorial_op_i), line:54:38, endln:54:52
+                      |vpiParent:
+                      \_operation: , line:54:37, endln:54:52
+                      |vpiName:vectorial_op_i
+                      |vpiFullName:work@top.gen_nanbox_check.check.operands.vectorial_op_i
+                  |vpiOperand:
+                  \_operation: , line:55:38, endln:55:76
+                    |vpiParent:
+                    \_operation: , line:54:36, endln:56:42
+                    |vpiOpType:14
+                    |vpiOperand:
+                    \_var_select: (work@top.gen_nanbox_check.check.operands.operands_i), line:55:38, endln:55:70
+                      |vpiParent:
+                      \_operation: , line:55:38, endln:55:76
+                      |vpiName:operands_i
+                      |vpiFullName:work@top.gen_nanbox_check.check.operands.operands_i
+                      |vpiIndex:
+                      \_ref_obj: (work@top.gen_nanbox_check.check.operands.operands_i.op), line:55:49, endln:55:51
+                        |vpiParent:
+                        \_var_select: (work@top.gen_nanbox_check.check.operands.operands_i), line:55:38, endln:55:70
+                        |vpiName:op
+                        |vpiFullName:work@top.gen_nanbox_check.check.operands.operands_i.op
+                      |vpiIndex:
+                      \_part_select: operands_i (work@top.gen_nanbox_check.check.operands.operands_i.operands_i), line:55:53, endln:55:69
+                        |vpiParent:
+                        \_var_select: (work@top.gen_nanbox_check.check.operands.operands_i), line:55:38, endln:55:70
+                        |vpiName:operands_i
+                        |vpiFullName:work@top.gen_nanbox_check.check.operands.operands_i.operands_i
+                        |vpiDefName:operands_i
+                        |vpiConstantSelect:1
+                        |vpiLeftRange:
+                        \_operation: , line:55:53, endln:55:60
+                          |vpiParent:
+                          \_part_select: operands_i (work@top.gen_nanbox_check.check.operands.operands_i.operands_i), line:55:53, endln:55:69
+                          |vpiOpType:11
+                          |vpiOperand:
+                          \_ref_obj: (work@top.gen_nanbox_check.check.operands.operands_i.operands_i.WIDTH), line:55:53, endln:55:58
+                            |vpiParent:
+                            \_operation: , line:55:53, endln:55:60
+                            |vpiName:WIDTH
+                            |vpiFullName:work@top.gen_nanbox_check.check.operands.operands_i.operands_i.WIDTH
+                          |vpiOperand:
+                          \_constant: , line:55:59, endln:55:60
+                            |vpiParent:
+                            \_operation: , line:55:53, endln:55:60
+                            |vpiDecompile:1
+                            |vpiSize:64
+                            |UINT:1
+                            |vpiConstType:9
+                        |vpiRightRange:
+                        \_ref_obj: (work@top.gen_nanbox_check.check.operands.operands_i.operands_i.FP_WIDTH), line:55:61, endln:55:69
+                          |vpiParent:
+                          \_part_select: operands_i (work@top.gen_nanbox_check.check.operands.operands_i.operands_i), line:55:53, endln:55:69
+                          |vpiName:FP_WIDTH
+                          |vpiFullName:work@top.gen_nanbox_check.check.operands.operands_i.operands_i.FP_WIDTH
+                    |vpiOperand:
+                    \_constant: , line:55:74, endln:55:76
+                      |vpiParent:
+                      \_operation: , line:55:38, endln:55:76
+                      |vpiDecompile:'1
+                      |vpiSize:-1
+                      |BIN:1
+                      |vpiConstType:3
+                  |vpiOperand:
+                  \_constant: , line:56:38, endln:56:42
+                    |vpiParent:
+                    \_operation: , line:54:36, endln:56:42
+                    |vpiDecompile:1'b1
+                    |vpiSize:1
+                    |BIN:1
+                    |vpiConstType:3
+                |vpiLhs:
+                \_var_select: (work@top.gen_nanbox_check.check.operands.is_boxed), line:54:16, endln:54:33
+                  |vpiParent:
+                  \_cont_assign: , line:54:16, endln:56:42
+                  |vpiName:is_boxed
+                  |vpiFullName:work@top.gen_nanbox_check.check.operands.is_boxed
+                  |vpiIndex:
+                  \_ref_obj: (work@top.gen_nanbox_check.check.operands.is_boxed.fmt), line:54:25, endln:54:28
+                    |vpiParent:
+                    \_var_select: (work@top.gen_nanbox_check.check.operands.is_boxed), line:54:16, endln:54:33
+                    |vpiName:fmt
+                    |vpiFullName:work@top.gen_nanbox_check.check.operands.is_boxed.fmt
+                  |vpiIndex:
+                  \_ref_obj: (work@top.gen_nanbox_check.check.operands.is_boxed.op), line:54:30, endln:54:32
+                    |vpiParent:
+                    \_var_select: (work@top.gen_nanbox_check.check.operands.is_boxed), line:54:16, endln:54:33
+                    |vpiName:op
+                    |vpiFullName:work@top.gen_nanbox_check.check.operands.is_boxed.op
         |vpiElseStmt:
         \_named_begin: (work@top.gen_nanbox_check.no_check)
           |vpiParent:
@@ -3170,6 +3352,9 @@ design: (work@top)
 \_int_typespec: , line:49:30, endln:49:33
   |vpiSigned:1
 \_int_typespec: , line:50:16, endln:50:28
+\_int_typespec: , line:53:19, endln:53:21
+\_int_typespec: , line:53:32, endln:53:35
+  |vpiSigned:1
 \_int_typespec: , line:3:14, endln:3:26
   |vpiParent:
   \_ref_typespec: 

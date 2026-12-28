@@ -271,41 +271,49 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 0.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
+assignment                                             5
 begin                                                  4
-constant                                               3
-cont_assign                                            4
+constant                                              11
+cont_assign                                            6
 design                                                 1
+gen_for                                                3
 gen_if                                                 1
 gen_region                                             4
 gen_scope                                              4
 gen_scope_array                                        4
-int_typespec                                           3
+int_typespec                                           6
+int_var                                                3
 logic_net                                             10
 logic_typespec                                         8
 module_inst                                            4
-named_begin                                            1
+named_begin                                            4
+operation                                              6
 parameter                                              3
-ref_obj                                                6
-ref_typespec                                          13
+ref_obj                                               18
+ref_typespec                                          16
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
+assignment                                             5
 begin                                                  4
-constant                                               3
-cont_assign                                            6
+constant                                              11
+cont_assign                                            8
 design                                                 1
+gen_for                                                3
 gen_if                                                 1
 gen_region                                             4
 gen_scope                                              5
 gen_scope_array                                        5
-int_typespec                                           3
+int_typespec                                           6
+int_var                                                3
 logic_net                                             10
 logic_typespec                                         8
 module_inst                                            4
-named_begin                                            1
+named_begin                                            4
+operation                                              6
 parameter                                              3
-ref_obj                                                9
-ref_typespec                                          13
+ref_obj                                               21
+ref_typespec                                          16
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/NestedGenerateRegion/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/NestedGenerateRegion/slpp_all/checker/surelog.chk.html ...
@@ -373,6 +381,105 @@ design: (work@nested)
       \_gen_region: 
       |vpiFullName:work@nested
       |vpiStmt:
+      \_gen_for: , line:9:5, endln:11:8
+        |vpiParent:
+        \_begin: (work@nested)
+        |vpiForInitStmt:
+        \_assignment: , line:9:10, endln:9:15
+          |vpiParent:
+          \_gen_for: , line:9:5, endln:11:8
+          |vpiRhs:
+          \_constant: , line:9:14, endln:9:15
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@nested.i), line:9:10, endln:9:11
+            |vpiParent:
+            \_assignment: , line:9:10, endln:9:15
+            |vpiTypespec:
+            \_ref_typespec: (work@nested.i)
+              |vpiParent:
+              \_int_var: (work@nested.i), line:9:10, endln:9:11
+              |vpiFullName:work@nested.i
+              |vpiActual:
+              \_int_typespec: , line:9:10, endln:9:11
+            |vpiName:i
+            |vpiFullName:work@nested.i
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:9:17, endln:9:22
+          |vpiParent:
+          \_gen_for: , line:9:5, endln:11:8
+          |vpiOpType:20
+          |vpiOperand:
+          \_ref_obj: (work@nested.i), line:9:17, endln:9:18
+            |vpiParent:
+            \_operation: , line:9:17, endln:9:22
+            |vpiName:i
+            |vpiFullName:work@nested.i
+          |vpiOperand:
+          \_constant: , line:9:21, endln:9:22
+            |vpiParent:
+            \_operation: , line:9:17, endln:9:22
+            |vpiDecompile:1
+            |vpiSize:64
+            |UINT:1
+            |vpiConstType:9
+        |vpiForIncStmt:
+        \_assignment: , line:9:24, endln:9:33
+          |vpiParent:
+          \_gen_for: , line:9:5, endln:11:8
+          |vpiOpType:82
+          |vpiRhs:
+          \_operation: , line:9:28, endln:9:33
+            |vpiParent:
+            \_assignment: , line:9:24, endln:9:33
+            |vpiOpType:24
+            |vpiOperand:
+            \_ref_obj: (work@nested.i), line:9:28, endln:9:29
+              |vpiParent:
+              \_operation: , line:9:28, endln:9:33
+              |vpiName:i
+              |vpiFullName:work@nested.i
+            |vpiOperand:
+            \_constant: , line:9:32, endln:9:33
+              |vpiParent:
+              \_operation: , line:9:28, endln:9:33
+              |vpiDecompile:1
+              |vpiSize:64
+              |UINT:1
+              |vpiConstType:9
+          |vpiLhs:
+          \_ref_obj: (work@nested.i), line:9:24, endln:9:25
+            |vpiParent:
+            \_assignment: , line:9:24, endln:9:33
+            |vpiName:i
+            |vpiFullName:work@nested.i
+        |vpiStmt:
+        \_named_begin: (work@nested.g1)
+          |vpiParent:
+          \_gen_for: , line:9:5, endln:11:8
+          |vpiName:g1
+          |vpiFullName:work@nested.g1
+          |vpiStmt:
+          \_cont_assign: , line:10:14, endln:10:20
+            |vpiParent:
+            \_named_begin: (work@nested.g1)
+            |vpiRhs:
+            \_ref_obj: (work@nested.g1.in), line:10:18, endln:10:20
+              |vpiParent:
+              \_cont_assign: , line:10:14, endln:10:20
+              |vpiName:in
+              |vpiFullName:work@nested.g1.in
+            |vpiLhs:
+            \_ref_obj: (work@nested.g1.x), line:10:14, endln:10:15
+              |vpiParent:
+              \_cont_assign: , line:10:14, endln:10:20
+              |vpiName:x
+              |vpiFullName:work@nested.g1.x
+      |vpiStmt:
       \_gen_region: , line:12:5, endln:16:16
         |vpiParent:
         \_begin: (work@nested)
@@ -381,6 +488,105 @@ design: (work@nested)
           |vpiParent:
           \_gen_region: , line:12:5, endln:16:16
           |vpiFullName:work@nested
+          |vpiStmt:
+          \_gen_for: , line:13:7, endln:15:10
+            |vpiParent:
+            \_begin: (work@nested)
+            |vpiForInitStmt:
+            \_assignment: , line:13:12, endln:13:17
+              |vpiParent:
+              \_gen_for: , line:13:7, endln:15:10
+              |vpiRhs:
+              \_constant: , line:13:16, endln:13:17
+                |vpiDecompile:0
+                |vpiSize:64
+                |UINT:0
+                |vpiConstType:9
+              |vpiLhs:
+              \_int_var: (work@nested.i), line:13:12, endln:13:13
+                |vpiParent:
+                \_assignment: , line:13:12, endln:13:17
+                |vpiTypespec:
+                \_ref_typespec: (work@nested.i)
+                  |vpiParent:
+                  \_int_var: (work@nested.i), line:13:12, endln:13:13
+                  |vpiFullName:work@nested.i
+                  |vpiActual:
+                  \_int_typespec: , line:13:12, endln:13:13
+                |vpiName:i
+                |vpiFullName:work@nested.i
+                |vpiSigned:1
+            |vpiCondition:
+            \_operation: , line:13:19, endln:13:24
+              |vpiParent:
+              \_gen_for: , line:13:7, endln:15:10
+              |vpiOpType:20
+              |vpiOperand:
+              \_ref_obj: (work@nested.i), line:13:19, endln:13:20
+                |vpiParent:
+                \_operation: , line:13:19, endln:13:24
+                |vpiName:i
+                |vpiFullName:work@nested.i
+              |vpiOperand:
+              \_constant: , line:13:23, endln:13:24
+                |vpiParent:
+                \_operation: , line:13:19, endln:13:24
+                |vpiDecompile:1
+                |vpiSize:64
+                |UINT:1
+                |vpiConstType:9
+            |vpiForIncStmt:
+            \_assignment: , line:13:26, endln:13:35
+              |vpiParent:
+              \_gen_for: , line:13:7, endln:15:10
+              |vpiOpType:82
+              |vpiRhs:
+              \_operation: , line:13:30, endln:13:35
+                |vpiParent:
+                \_assignment: , line:13:26, endln:13:35
+                |vpiOpType:24
+                |vpiOperand:
+                \_ref_obj: (work@nested.i), line:13:30, endln:13:31
+                  |vpiParent:
+                  \_operation: , line:13:30, endln:13:35
+                  |vpiName:i
+                  |vpiFullName:work@nested.i
+                |vpiOperand:
+                \_constant: , line:13:34, endln:13:35
+                  |vpiParent:
+                  \_operation: , line:13:30, endln:13:35
+                  |vpiDecompile:1
+                  |vpiSize:64
+                  |UINT:1
+                  |vpiConstType:9
+              |vpiLhs:
+              \_ref_obj: (work@nested.i), line:13:26, endln:13:27
+                |vpiParent:
+                \_assignment: , line:13:26, endln:13:35
+                |vpiName:i
+                |vpiFullName:work@nested.i
+            |vpiStmt:
+            \_named_begin: (work@nested.g2)
+              |vpiParent:
+              \_gen_for: , line:13:7, endln:15:10
+              |vpiName:g2
+              |vpiFullName:work@nested.g2
+              |vpiStmt:
+              \_cont_assign: , line:14:16, endln:14:22
+                |vpiParent:
+                \_named_begin: (work@nested.g2)
+                |vpiRhs:
+                \_ref_obj: (work@nested.g2.in), line:14:20, endln:14:22
+                  |vpiParent:
+                  \_cont_assign: , line:14:16, endln:14:22
+                  |vpiName:in
+                  |vpiFullName:work@nested.g2.in
+                |vpiLhs:
+                \_ref_obj: (work@nested.g2.y), line:14:16, endln:14:17
+                  |vpiParent:
+                  \_cont_assign: , line:14:16, endln:14:22
+                  |vpiName:y
+                  |vpiFullName:work@nested.g2.y
 |uhdmallModules:
 \_module_inst: work@siblings (work@siblings), file:${SURELOG_DIR}/tests/NestedGenerateRegion/dut.sv, line:20:1, endln:25:10
   |vpiParent:
@@ -489,6 +695,70 @@ design: (work@nested)
       |vpiParent:
       \_gen_region: 
       |vpiFullName:work@siblings
+      |vpiStmt:
+      \_gen_for: , line:23:12, endln:23:56
+        |vpiParent:
+        \_begin: (work@siblings)
+        |vpiForInitStmt:
+        \_assignment: , line:23:17, endln:23:29
+          |vpiParent:
+          \_gen_for: , line:23:12, endln:23:56
+          |vpiRhs:
+          \_constant: , line:23:28, endln:23:29
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@siblings.j), line:23:24, endln:23:25
+            |vpiParent:
+            \_assignment: , line:23:17, endln:23:29
+            |vpiTypespec:
+            \_ref_typespec: (work@siblings.j)
+              |vpiParent:
+              \_int_var: (work@siblings.j), line:23:24, endln:23:25
+              |vpiFullName:work@siblings.j
+              |vpiActual:
+              \_int_typespec: , line:23:24, endln:23:25
+            |vpiName:j
+            |vpiFullName:work@siblings.j
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:23:31, endln:23:36
+          |vpiParent:
+          \_gen_for: , line:23:12, endln:23:56
+          |vpiOpType:20
+          |vpiOperand:
+          \_ref_obj: (work@siblings.j), line:23:31, endln:23:32
+            |vpiParent:
+            \_operation: , line:23:31, endln:23:36
+            |vpiName:j
+            |vpiFullName:work@siblings.j
+          |vpiOperand:
+          \_constant: , line:23:35, endln:23:36
+            |vpiParent:
+            \_operation: , line:23:31, endln:23:36
+            |vpiDecompile:2
+            |vpiSize:64
+            |UINT:2
+            |vpiConstType:9
+        |vpiForIncStmt:
+        \_operation: , line:23:38, endln:23:39
+          |vpiParent:
+          \_gen_for: , line:23:12, endln:23:56
+          |vpiOpType:62
+          |vpiOperand:
+          \_ref_obj: (work@siblings.j)
+            |vpiParent:
+            \_gen_for: , line:23:12, endln:23:56
+            |vpiName:j
+            |vpiFullName:work@siblings.j
+        |vpiStmt:
+        \_named_begin: (work@siblings.b)
+          |vpiParent:
+          \_gen_for: , line:23:12, endln:23:56
+          |vpiName:b
+          |vpiFullName:work@siblings.b
 |uhdmtopModules:
 \_module_inst: work@nested (work@nested), file:${SURELOG_DIR}/tests/NestedGenerateRegion/dut.sv, line:4:1, endln:18:10
   |vpiParent:
@@ -725,6 +995,9 @@ design: (work@nested)
       |vpiActual:
       \_logic_net: (work@siblings.y), line:21:11, endln:21:12
 \_weaklyReferenced:
+\_int_typespec: , line:9:10, endln:9:11
+\_int_typespec: , line:13:12, endln:13:13
+\_int_typespec: , line:23:24, endln:23:25
 \_logic_typespec: , line:5:3, endln:5:7
 \_logic_typespec: , line:6:3, endln:6:6
   |vpiParent:

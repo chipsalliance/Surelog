@@ -1750,25 +1750,27 @@ AST_DEBUG_END
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 always                                                 1
-assignment                                            13
-begin                                                  8
+assignment                                            16
+begin                                                 10
 case_item                                              3
-constant                                             137
+constant                                             144
 cont_assign                                           15
 design                                                 1
 for_stmt                                               1
-func_call                                             12
+func_call                                             16
 function                                               2
 gen_case                                               1
+gen_for                                                1
+gen_if                                                 1
 gen_if_else                                            1
 gen_region                                             1
 gen_scope                                            298
 gen_scope_array                                      298
 if_stmt                                                1
 immediate_assert                                      18
-initial                                                8
-int_typespec                                         296
-int_var                                                2
+initial                                                9
+int_typespec                                         297
+int_var                                                3
 integer_typespec                                       6
 integer_var                                            4
 io_decl                                                2
@@ -1776,15 +1778,15 @@ logic_net                                             55
 logic_typespec                                        56
 logic_var                                              2
 module_inst                                            7
-operation                                             33
+operation                                             37
 param_assign                                          16
 parameter                                            304
-part_select                                            1
+part_select                                            2
 port                                                  38
 range                                                 36
 ref_module                                             4
-ref_obj                                              144
-ref_typespec                                         396
+ref_obj                                              149
+ref_typespec                                         397
 ref_var                                                1
 string_typespec                                        8
 sys_func_call                                          4
@@ -1792,25 +1794,27 @@ sys_func_call                                          4
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 always                                                 2
-assignment                                            50
-begin                                                 13
+assignment                                            53
+begin                                                 15
 case_item                                              3
-constant                                             133
+constant                                             140
 cont_assign                                           23
 design                                                 1
 for_stmt                                               5
-func_call                                             28
+func_call                                             32
 function                                               7
 gen_case                                               1
+gen_for                                                1
+gen_if                                                 1
 gen_if_else                                            1
 gen_region                                             1
 gen_scope                                            306
 gen_scope_array                                      306
 if_stmt                                                5
 immediate_assert                                      36
-initial                                               28
-int_typespec                                         296
-int_var                                                1
+initial                                               29
+int_typespec                                         297
+int_var                                                2
 integer_typespec                                       6
 integer_var                                            4
 io_decl                                                7
@@ -1818,15 +1822,15 @@ logic_net                                             55
 logic_typespec                                        54
 logic_var                                              1
 module_inst                                            7
-operation                                             73
+operation                                             77
 param_assign                                          16
 parameter                                            304
-part_select                                            5
+part_select                                            6
 port                                                  38
 range                                                 34
 ref_module                                             4
-ref_obj                                              220
-ref_typespec                                         399
+ref_obj                                              225
+ref_typespec                                         400
 ref_var                                                5
 string_typespec                                        8
 sys_func_call                                          4
@@ -2605,6 +2609,183 @@ design: (work@top)
             \_assignment: , line:24:17, endln:24:25
             |vpiName:outC
             |vpiFullName:work@Example.outC
+      |vpiStmt:
+      \_gen_for: , line:25:9, endln:27:34
+        |vpiParent:
+        \_begin: (work@Example)
+        |vpiForInitStmt:
+        \_assignment: , line:25:14, endln:25:19
+          |vpiParent:
+          \_gen_for: , line:25:9, endln:27:34
+          |vpiRhs:
+          \_constant: , line:25:18, endln:25:19
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@Example.i), line:25:14, endln:25:15
+            |vpiParent:
+            \_assignment: , line:25:14, endln:25:19
+            |vpiTypespec:
+            \_ref_typespec: (work@Example.i)
+              |vpiParent:
+              \_int_var: (work@Example.i), line:25:14, endln:25:15
+              |vpiFullName:work@Example.i
+              |vpiActual:
+              \_int_typespec: , line:25:14, endln:25:15
+            |vpiName:i
+            |vpiFullName:work@Example.i
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:25:21, endln:25:50
+          |vpiParent:
+          \_gen_for: , line:25:9, endln:27:34
+          |vpiOpType:15
+          |vpiOperand:
+          \_ref_obj: (work@Example.i), line:25:21, endln:25:22
+            |vpiParent:
+            \_operation: , line:25:21, endln:25:50
+            |vpiName:i
+            |vpiFullName:work@Example.i
+          |vpiOperand:
+          \_func_call: (flip), line:25:26, endln:25:30
+            |vpiParent:
+            \_operation: , line:25:21, endln:25:50
+            |vpiArgument:
+            \_func_call: (flip), line:25:31, endln:25:49
+              |vpiParent:
+              \_func_call: (flip), line:25:26, endln:25:30
+              |vpiArgument:
+              \_part_select: OUTPUT (work@Example.OUTPUT), line:25:36, endln:25:48
+                |vpiParent:
+                \_func_call: (flip), line:25:31, endln:25:49
+                |vpiName:OUTPUT
+                |vpiFullName:work@Example.OUTPUT
+                |vpiDefName:OUTPUT
+                |vpiConstantSelect:1
+                |vpiLeftRange:
+                \_constant: , line:25:43, endln:25:45
+                  |vpiDecompile:15
+                  |vpiSize:64
+                  |UINT:15
+                  |vpiConstType:9
+                |vpiRightRange:
+                \_constant: , line:25:46, endln:25:47
+                  |vpiDecompile:8
+                  |vpiSize:64
+                  |UINT:8
+                  |vpiConstType:9
+              |vpiName:flip
+            |vpiName:flip
+        |vpiForIncStmt:
+        \_assignment: , line:25:52, endln:25:61
+          |vpiParent:
+          \_gen_for: , line:25:9, endln:27:34
+          |vpiOpType:82
+          |vpiRhs:
+          \_operation: , line:25:56, endln:25:61
+            |vpiParent:
+            \_assignment: , line:25:52, endln:25:61
+            |vpiOpType:24
+            |vpiOperand:
+            \_ref_obj: (work@Example.i), line:25:56, endln:25:57
+              |vpiParent:
+              \_operation: , line:25:56, endln:25:61
+              |vpiName:i
+              |vpiFullName:work@Example.i
+            |vpiOperand:
+            \_constant: , line:25:60, endln:25:61
+              |vpiParent:
+              \_operation: , line:25:56, endln:25:61
+              |vpiDecompile:1
+              |vpiSize:64
+              |UINT:1
+              |vpiConstType:9
+          |vpiLhs:
+          \_ref_obj: (work@Example.i), line:25:52, endln:25:53
+            |vpiParent:
+            \_assignment: , line:25:52, endln:25:61
+            |vpiName:i
+            |vpiFullName:work@Example.i
+        |vpiStmt:
+        \_begin: (work@Example)
+          |vpiParent:
+          \_gen_for: , line:25:9, endln:27:34
+          |vpiFullName:work@Example
+          |vpiStmt:
+          \_gen_if: , line:26:13, endln:26:15
+            |vpiParent:
+            \_begin: (work@Example)
+            |vpiCondition:
+            \_operation: , line:26:17, endln:26:41
+              |vpiParent:
+              \_gen_if: , line:26:13, endln:26:15
+              |vpiOpType:14
+              |vpiOperand:
+              \_operation: , line:26:17, endln:26:22
+                |vpiParent:
+                \_operation: , line:26:17, endln:26:41
+                |vpiOpType:24
+                |vpiOperand:
+                \_ref_obj: (work@Example.i), line:26:17, endln:26:18
+                  |vpiParent:
+                  \_operation: , line:26:17, endln:26:22
+                  |vpiName:i
+                  |vpiFullName:work@Example.i
+                |vpiOperand:
+                \_constant: , line:26:21, endln:26:22
+                  |vpiParent:
+                  \_operation: , line:26:17, endln:26:22
+                  |vpiDecompile:1
+                  |vpiSize:64
+                  |UINT:1
+                  |vpiConstType:9
+              |vpiOperand:
+              \_func_call: (flip), line:26:26, endln:26:30
+                |vpiParent:
+                \_operation: , line:26:17, endln:26:41
+                |vpiArgument:
+                \_func_call: (flip), line:26:31, endln:26:40
+                  |vpiParent:
+                  \_func_call: (flip), line:26:26, endln:26:30
+                  |vpiArgument:
+                  \_constant: , line:26:36, endln:26:39
+                    |vpiParent:
+                    \_func_call: (flip), line:26:31, endln:26:40
+                    |vpiDecompile:"O"
+                    |vpiSize:8
+                    |STRING:O
+                    |vpiConstType:6
+                  |vpiName:flip
+                |vpiName:flip
+            |vpiStmt:
+            \_begin: (work@Example)
+              |vpiParent:
+              \_gen_if: , line:26:13, endln:26:15
+              |vpiFullName:work@Example
+              |vpiStmt:
+              \_initial: , line:27:17, endln:27:34
+                |vpiParent:
+                \_begin: (work@Example)
+                |vpiStmt:
+                \_assignment: , line:27:25, endln:27:33
+                  |vpiParent:
+                  \_initial: , line:27:17, endln:27:34
+                  |vpiOpType:82
+                  |vpiBlocking:1
+                  |vpiRhs:
+                  \_constant: , line:27:32, endln:27:33
+                    |vpiDecompile:1
+                    |vpiSize:64
+                    |UINT:1
+                    |vpiConstType:9
+                  |vpiLhs:
+                  \_ref_obj: (work@Example.outC), line:27:25, endln:27:29
+                    |vpiParent:
+                    \_assignment: , line:27:25, endln:27:33
+                    |vpiName:outC
+                    |vpiFullName:work@Example.outC
 |uhdmallModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/StringRange/dut.sv, line:39:1, endln:86:10
   |vpiParent:
@@ -15025,6 +15206,7 @@ design: (work@top)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_int_typespec: , line:25:14, endln:25:15
 \_logic_typespec: , line:56:14, endln:56:20
   |vpiRange:
   \_range: , line:56:21, endln:56:27

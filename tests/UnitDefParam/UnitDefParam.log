@@ -1065,30 +1065,36 @@ AST_DEBUG_END
 [WRN:EL0513] Nb undefined instances: 52.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
+assignment                                            10
 begin                                                  2
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              29
+constant                                              40
 design                                                 1
 enum_const                                             5
 enum_typespec                                          1
 enum_var                                               1
 function                                              10
+gen_for                                                5
+gen_if                                                 1
 gen_region                                             2
 gen_scope                                             53
 gen_scope_array                                       53
-int_typespec                                          73
-int_var                                                4
+int_typespec                                          78
+int_var                                                9
 io_decl                                               11
 logic_var                                              1
 module_inst                                           67
+named_begin                                            6
+operation                                             11
 package                                                2
 param_assign                                          16
 parameter                                             67
 range                                                  4
-ref_module                                             7
-ref_typespec                                          90
+ref_module                                            12
+ref_obj                                               21
+ref_typespec                                          95
 task                                                   8
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/UnitDefParam/slpp_unit/surelog.uhdm ...
@@ -1716,6 +1722,93 @@ design: (work@top_def)
       |vpiParent:
       \_gen_region: 
       |vpiFullName:work@secret_number
+      |vpiStmt:
+      \_gen_for: , line:6:11, endln:8:5
+        |vpiParent:
+        \_begin: (work@secret_number)
+        |vpiForInitStmt:
+        \_assignment: , line:6:16, endln:6:19
+          |vpiParent:
+          \_gen_for: , line:6:11, endln:8:5
+          |vpiRhs:
+          \_constant: , line:6:18, endln:6:19
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@secret_number.i), line:6:16, endln:6:17
+            |vpiParent:
+            \_assignment: , line:6:16, endln:6:19
+            |vpiTypespec:
+            \_ref_typespec: (work@secret_number.i)
+              |vpiParent:
+              \_int_var: (work@secret_number.i), line:6:16, endln:6:17
+              |vpiFullName:work@secret_number.i
+              |vpiActual:
+              \_int_typespec: , line:6:16, endln:6:17
+            |vpiName:i
+            |vpiFullName:work@secret_number.i
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:6:21, endln:6:27
+          |vpiParent:
+          \_gen_for: , line:6:11, endln:8:5
+          |vpiOpType:20
+          |vpiOperand:
+          \_ref_obj: (work@secret_number.i), line:6:21, endln:6:22
+            |vpiParent:
+            \_operation: , line:6:21, endln:6:27
+            |vpiName:i
+            |vpiFullName:work@secret_number.i
+          |vpiOperand:
+          \_ref_obj: (work@secret_number.SIZE), line:6:23, endln:6:27
+            |vpiParent:
+            \_operation: , line:6:21, endln:6:27
+            |vpiName:SIZE
+            |vpiFullName:work@secret_number.SIZE
+        |vpiForIncStmt:
+        \_assignment: , line:6:29, endln:6:34
+          |vpiParent:
+          \_gen_for: , line:6:11, endln:8:5
+          |vpiOpType:82
+          |vpiRhs:
+          \_operation: , line:6:31, endln:6:34
+            |vpiParent:
+            \_assignment: , line:6:29, endln:6:34
+            |vpiOpType:24
+            |vpiOperand:
+            \_ref_obj: (work@secret_number.i), line:6:31, endln:6:32
+              |vpiParent:
+              \_operation: , line:6:31, endln:6:34
+              |vpiName:i
+              |vpiFullName:work@secret_number.i
+            |vpiOperand:
+            \_constant: , line:6:33, endln:6:34
+              |vpiParent:
+              \_operation: , line:6:31, endln:6:34
+              |vpiDecompile:1
+              |vpiSize:64
+              |UINT:1
+              |vpiConstType:9
+          |vpiLhs:
+          \_ref_obj: (work@secret_number.i), line:6:29, endln:6:30
+            |vpiParent:
+            \_assignment: , line:6:29, endln:6:34
+            |vpiName:i
+            |vpiFullName:work@secret_number.i
+        |vpiStmt:
+        \_named_begin: (work@secret_number.B1)
+          |vpiParent:
+          \_gen_for: , line:6:11, endln:8:5
+          |vpiName:B1
+          |vpiFullName:work@secret_number.B1
+          |vpiStmt:
+          \_ref_module: work@M1 (N1), line:7:6, endln:7:8
+            |vpiParent:
+            \_named_begin: (work@secret_number.B1)
+            |vpiName:N1
+            |vpiDefName:work@M1
 |uhdmallModules:
 \_module_inst: work@small_test (work@small_test), file:${SURELOG_DIR}/tests/UnitDefParam/top.v, line:11:1, endln:60:10
   |vpiParent:
@@ -1836,6 +1929,383 @@ design: (work@top_def)
       |vpiParent:
       \_gen_region: 
       |vpiFullName:work@small_test
+      |vpiStmt:
+      \_gen_for: , line:21:1, endln:57:4
+        |vpiParent:
+        \_begin: (work@small_test)
+        |vpiForInitStmt:
+        \_assignment: , line:22:3, endln:22:6
+          |vpiParent:
+          \_gen_for: , line:21:1, endln:57:4
+          |vpiRhs:
+          \_constant: , line:22:5, endln:22:6
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@small_test.i), line:22:3, endln:22:4
+            |vpiParent:
+            \_assignment: , line:22:3, endln:22:6
+            |vpiTypespec:
+            \_ref_typespec: (work@small_test.i)
+              |vpiParent:
+              \_int_var: (work@small_test.i), line:22:3, endln:22:4
+              |vpiFullName:work@small_test.i
+              |vpiActual:
+              \_int_typespec: , line:22:3, endln:22:4
+            |vpiName:i
+            |vpiFullName:work@small_test.i
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:22:8, endln:22:14
+          |vpiParent:
+          \_gen_for: , line:21:1, endln:57:4
+          |vpiOpType:20
+          |vpiOperand:
+          \_ref_obj: (work@small_test.i), line:22:8, endln:22:9
+            |vpiParent:
+            \_operation: , line:22:8, endln:22:14
+            |vpiName:i
+            |vpiFullName:work@small_test.i
+          |vpiOperand:
+          \_ref_obj: (work@small_test.SIZE), line:22:10, endln:22:14
+            |vpiParent:
+            \_operation: , line:22:8, endln:22:14
+            |vpiName:SIZE
+            |vpiFullName:work@small_test.SIZE
+        |vpiForIncStmt:
+        \_assignment: , line:22:16, endln:22:21
+          |vpiParent:
+          \_gen_for: , line:21:1, endln:57:4
+          |vpiOpType:82
+          |vpiRhs:
+          \_operation: , line:22:18, endln:22:21
+            |vpiParent:
+            \_assignment: , line:22:16, endln:22:21
+            |vpiOpType:24
+            |vpiOperand:
+            \_ref_obj: (work@small_test.i), line:22:18, endln:22:19
+              |vpiParent:
+              \_operation: , line:22:18, endln:22:21
+              |vpiName:i
+              |vpiFullName:work@small_test.i
+            |vpiOperand:
+            \_constant: , line:22:20, endln:22:21
+              |vpiParent:
+              \_operation: , line:22:18, endln:22:21
+              |vpiDecompile:1
+              |vpiSize:64
+              |UINT:1
+              |vpiConstType:9
+          |vpiLhs:
+          \_ref_obj: (work@small_test.i), line:22:16, endln:22:17
+            |vpiParent:
+            \_assignment: , line:22:16, endln:22:21
+            |vpiName:i
+            |vpiFullName:work@small_test.i
+        |vpiStmt:
+        \_named_begin: (work@small_test.B1)
+          |vpiParent:
+          \_gen_for: , line:21:1, endln:57:4
+          |vpiName:B1
+          |vpiFullName:work@small_test.B1
+          |vpiStmt:
+          \_ref_module: work@M1 (N1), line:26:4, endln:26:6
+            |vpiParent:
+            \_named_begin: (work@small_test.B1)
+            |vpiName:N1
+            |vpiDefName:work@M1
+          |vpiStmt:
+          \_gen_for: , line:28:1, endln:42:4
+            |vpiParent:
+            \_named_begin: (work@small_test.B1)
+            |vpiForInitStmt:
+            \_assignment: , line:29:3, endln:29:6
+              |vpiParent:
+              \_gen_for: , line:28:1, endln:42:4
+              |vpiRhs:
+              \_constant: , line:29:5, endln:29:6
+                |vpiDecompile:0
+                |vpiSize:64
+                |UINT:0
+                |vpiConstType:9
+              |vpiLhs:
+              \_int_var: (work@small_test.B1.j), line:29:3, endln:29:4
+                |vpiParent:
+                \_assignment: , line:29:3, endln:29:6
+                |vpiTypespec:
+                \_ref_typespec: (work@small_test.B1.j)
+                  |vpiParent:
+                  \_int_var: (work@small_test.B1.j), line:29:3, endln:29:4
+                  |vpiFullName:work@small_test.B1.j
+                  |vpiActual:
+                  \_int_typespec: , line:29:3, endln:29:4
+                |vpiName:j
+                |vpiFullName:work@small_test.B1.j
+                |vpiSigned:1
+            |vpiCondition:
+            \_operation: , line:29:8, endln:29:14
+              |vpiParent:
+              \_gen_for: , line:28:1, endln:42:4
+              |vpiOpType:20
+              |vpiOperand:
+              \_ref_obj: (work@small_test.B1.j), line:29:8, endln:29:9
+                |vpiParent:
+                \_operation: , line:29:8, endln:29:14
+                |vpiName:j
+                |vpiFullName:work@small_test.B1.j
+              |vpiOperand:
+              \_ref_obj: (work@small_test.B1.SIZE), line:29:10, endln:29:14
+                |vpiParent:
+                \_operation: , line:29:8, endln:29:14
+                |vpiName:SIZE
+                |vpiFullName:work@small_test.B1.SIZE
+            |vpiForIncStmt:
+            \_assignment: , line:29:16, endln:29:21
+              |vpiParent:
+              \_gen_for: , line:28:1, endln:42:4
+              |vpiOpType:82
+              |vpiRhs:
+              \_operation: , line:29:18, endln:29:21
+                |vpiParent:
+                \_assignment: , line:29:16, endln:29:21
+                |vpiOpType:24
+                |vpiOperand:
+                \_ref_obj: (work@small_test.B1.j), line:29:18, endln:29:19
+                  |vpiParent:
+                  \_operation: , line:29:18, endln:29:21
+                  |vpiName:j
+                  |vpiFullName:work@small_test.B1.j
+                |vpiOperand:
+                \_constant: , line:29:20, endln:29:21
+                  |vpiParent:
+                  \_operation: , line:29:18, endln:29:21
+                  |vpiDecompile:1
+                  |vpiSize:64
+                  |UINT:1
+                  |vpiConstType:9
+              |vpiLhs:
+              \_ref_obj: (work@small_test.B1.j), line:29:16, endln:29:17
+                |vpiParent:
+                \_assignment: , line:29:16, endln:29:21
+                |vpiName:j
+                |vpiFullName:work@small_test.B1.j
+            |vpiStmt:
+            \_named_begin: (work@small_test.B1.B2)
+              |vpiParent:
+              \_gen_for: , line:28:1, endln:42:4
+              |vpiName:B2
+              |vpiFullName:work@small_test.B1.B2
+              |vpiStmt:
+              \_ref_module: work@M2 (N2), line:32:4, endln:32:6
+                |vpiParent:
+                \_named_begin: (work@small_test.B1.B2)
+                |vpiName:N2
+                |vpiDefName:work@M2
+              |vpiStmt:
+              \_gen_for: , line:35:1, endln:40:4
+                |vpiParent:
+                \_named_begin: (work@small_test.B1.B2)
+                |vpiForInitStmt:
+                \_assignment: , line:36:3, endln:36:6
+                  |vpiParent:
+                  \_gen_for: , line:35:1, endln:40:4
+                  |vpiRhs:
+                  \_constant: , line:36:5, endln:36:6
+                    |vpiDecompile:0
+                    |vpiSize:64
+                    |UINT:0
+                    |vpiConstType:9
+                  |vpiLhs:
+                  \_int_var: (work@small_test.B1.B2.k), line:36:3, endln:36:4
+                    |vpiParent:
+                    \_assignment: , line:36:3, endln:36:6
+                    |vpiTypespec:
+                    \_ref_typespec: (work@small_test.B1.B2.k)
+                      |vpiParent:
+                      \_int_var: (work@small_test.B1.B2.k), line:36:3, endln:36:4
+                      |vpiFullName:work@small_test.B1.B2.k
+                      |vpiActual:
+                      \_int_typespec: , line:36:3, endln:36:4
+                    |vpiName:k
+                    |vpiFullName:work@small_test.B1.B2.k
+                    |vpiSigned:1
+                |vpiCondition:
+                \_operation: , line:36:8, endln:36:14
+                  |vpiParent:
+                  \_gen_for: , line:35:1, endln:40:4
+                  |vpiOpType:20
+                  |vpiOperand:
+                  \_ref_obj: (work@small_test.B1.B2.k), line:36:8, endln:36:9
+                    |vpiParent:
+                    \_operation: , line:36:8, endln:36:14
+                    |vpiName:k
+                    |vpiFullName:work@small_test.B1.B2.k
+                  |vpiOperand:
+                  \_ref_obj: (work@small_test.B1.B2.SIZE), line:36:10, endln:36:14
+                    |vpiParent:
+                    \_operation: , line:36:8, endln:36:14
+                    |vpiName:SIZE
+                    |vpiFullName:work@small_test.B1.B2.SIZE
+                |vpiForIncStmt:
+                \_assignment: , line:36:16, endln:36:21
+                  |vpiParent:
+                  \_gen_for: , line:35:1, endln:40:4
+                  |vpiOpType:82
+                  |vpiRhs:
+                  \_operation: , line:36:18, endln:36:21
+                    |vpiParent:
+                    \_assignment: , line:36:16, endln:36:21
+                    |vpiOpType:24
+                    |vpiOperand:
+                    \_ref_obj: (work@small_test.B1.B2.k), line:36:18, endln:36:19
+                      |vpiParent:
+                      \_operation: , line:36:18, endln:36:21
+                      |vpiName:k
+                      |vpiFullName:work@small_test.B1.B2.k
+                    |vpiOperand:
+                    \_constant: , line:36:20, endln:36:21
+                      |vpiParent:
+                      \_operation: , line:36:18, endln:36:21
+                      |vpiDecompile:1
+                      |vpiSize:64
+                      |UINT:1
+                      |vpiConstType:9
+                  |vpiLhs:
+                  \_ref_obj: (work@small_test.B1.B2.k), line:36:16, endln:36:17
+                    |vpiParent:
+                    \_assignment: , line:36:16, endln:36:21
+                    |vpiName:k
+                    |vpiFullName:work@small_test.B1.B2.k
+                |vpiStmt:
+                \_named_begin: (work@small_test.B1.B2.B3)
+                  |vpiParent:
+                  \_gen_for: , line:35:1, endln:40:4
+                  |vpiName:B3
+                  |vpiFullName:work@small_test.B1.B2.B3
+                  |vpiStmt:
+                  \_ref_module: work@M3 (N3), line:39:4, endln:39:6
+                    |vpiParent:
+                    \_named_begin: (work@small_test.B1.B2.B3)
+                    |vpiName:N3
+                    |vpiDefName:work@M3
+          |vpiStmt:
+          \_gen_if: , line:43:1, endln:43:3
+            |vpiParent:
+            \_named_begin: (work@small_test.B1)
+            |vpiCondition:
+            \_operation: , line:44:3, endln:44:6
+              |vpiParent:
+              \_gen_if: , line:43:1, endln:43:3
+              |vpiOpType:18
+              |vpiOperand:
+              \_ref_obj: (work@small_test.B1.i), line:44:3, endln:44:4
+                |vpiParent:
+                \_operation: , line:44:3, endln:44:6
+                |vpiName:i
+                |vpiFullName:work@small_test.B1.i
+              |vpiOperand:
+              \_constant: , line:44:5, endln:44:6
+                |vpiParent:
+                \_operation: , line:44:3, endln:44:6
+                |vpiDecompile:0
+                |vpiSize:64
+                |UINT:0
+                |vpiConstType:9
+            |vpiStmt:
+            \_named_begin: (work@small_test.B1.B4)
+              |vpiParent:
+              \_gen_if: , line:43:1, endln:43:3
+              |vpiName:B4
+              |vpiFullName:work@small_test.B1.B4
+              |vpiStmt:
+              \_gen_for: , line:48:1, endln:54:4
+                |vpiParent:
+                \_named_begin: (work@small_test.B1.B4)
+                |vpiForInitStmt:
+                \_assignment: , line:49:3, endln:49:6
+                  |vpiParent:
+                  \_gen_for: , line:48:1, endln:54:4
+                  |vpiRhs:
+                  \_constant: , line:49:5, endln:49:6
+                    |vpiDecompile:0
+                    |vpiSize:64
+                    |UINT:0
+                    |vpiConstType:9
+                  |vpiLhs:
+                  \_int_var: (work@small_test.B1.B4.m), line:49:3, endln:49:4
+                    |vpiParent:
+                    \_assignment: , line:49:3, endln:49:6
+                    |vpiTypespec:
+                    \_ref_typespec: (work@small_test.B1.B4.m)
+                      |vpiParent:
+                      \_int_var: (work@small_test.B1.B4.m), line:49:3, endln:49:4
+                      |vpiFullName:work@small_test.B1.B4.m
+                      |vpiActual:
+                      \_int_typespec: , line:49:3, endln:49:4
+                    |vpiName:m
+                    |vpiFullName:work@small_test.B1.B4.m
+                    |vpiSigned:1
+                |vpiCondition:
+                \_operation: , line:49:8, endln:49:14
+                  |vpiParent:
+                  \_gen_for: , line:48:1, endln:54:4
+                  |vpiOpType:20
+                  |vpiOperand:
+                  \_ref_obj: (work@small_test.B1.B4.m), line:49:8, endln:49:9
+                    |vpiParent:
+                    \_operation: , line:49:8, endln:49:14
+                    |vpiName:m
+                    |vpiFullName:work@small_test.B1.B4.m
+                  |vpiOperand:
+                  \_ref_obj: (work@small_test.B1.B4.SIZE), line:49:10, endln:49:14
+                    |vpiParent:
+                    \_operation: , line:49:8, endln:49:14
+                    |vpiName:SIZE
+                    |vpiFullName:work@small_test.B1.B4.SIZE
+                |vpiForIncStmt:
+                \_assignment: , line:49:16, endln:49:21
+                  |vpiParent:
+                  \_gen_for: , line:48:1, endln:54:4
+                  |vpiOpType:82
+                  |vpiRhs:
+                  \_operation: , line:49:18, endln:49:21
+                    |vpiParent:
+                    \_assignment: , line:49:16, endln:49:21
+                    |vpiOpType:24
+                    |vpiOperand:
+                    \_ref_obj: (work@small_test.B1.B4.m), line:49:18, endln:49:19
+                      |vpiParent:
+                      \_operation: , line:49:18, endln:49:21
+                      |vpiName:m
+                      |vpiFullName:work@small_test.B1.B4.m
+                    |vpiOperand:
+                    \_constant: , line:49:20, endln:49:21
+                      |vpiParent:
+                      \_operation: , line:49:18, endln:49:21
+                      |vpiDecompile:1
+                      |vpiSize:64
+                      |UINT:1
+                      |vpiConstType:9
+                  |vpiLhs:
+                  \_ref_obj: (work@small_test.B1.B4.m), line:49:16, endln:49:17
+                    |vpiParent:
+                    \_assignment: , line:49:16, endln:49:21
+                    |vpiName:m
+                    |vpiFullName:work@small_test.B1.B4.m
+                |vpiStmt:
+                \_named_begin: (work@small_test.B1.B4.B5)
+                  |vpiParent:
+                  \_gen_for: , line:48:1, endln:54:4
+                  |vpiName:B5
+                  |vpiFullName:work@small_test.B1.B4.B5
+                  |vpiStmt:
+                  \_ref_module: work@M4 (N4), line:52:4, endln:52:6
+                    |vpiParent:
+                    \_named_begin: (work@small_test.B1.B4.B5)
+                    |vpiName:N4
+                    |vpiDefName:work@M4
 |uhdmallModules:
 \_module_inst: work@small_top (work@small_top), file:${SURELOG_DIR}/tests/UnitDefParam/top.v, line:7:1, endln:9:10
   |vpiParent:
@@ -4011,6 +4481,7 @@ design: (work@top_def)
 \_weaklyReferenced:
 \_int_typespec: , line:3:1, endln:3:20
 \_int_typespec: , line:3:2, endln:3:20
+\_int_typespec: , line:6:16, endln:6:17
 \_int_typespec: , line:14:14, endln:14:20
   |vpiParent:
   \_parameter: (work@small_test.SIZE), line:14:27, endln:14:31
@@ -4047,6 +4518,10 @@ design: (work@top_def)
     |vpiRightRange:
     \_constant: 
       |INT:0
+\_int_typespec: , line:22:3, endln:22:4
+\_int_typespec: , line:29:3, endln:29:4
+\_int_typespec: , line:36:3, endln:36:4
+\_int_typespec: , line:49:3, endln:49:4
 \_class_typespec: 
   |vpiClassDefn:
   \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/UnitDefParam/builtin.sv, line:1:3, endln:27:11

@@ -942,47 +942,64 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 0.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-always                                                 1
-assignment                                             1
-begin                                                  3
-bit_select                                             2
-constant                                               3
+always                                                11
+assignment                                            12
+begin                                                 43
+bit_select                                            22
+constant                                              15
 design                                                 1
-event_control                                          1
+event_control                                         11
+gen_for                                                1
+gen_if                                                 1
+gen_if_else                                            9
 gen_region                                             1
 gen_scope                                             19
 gen_scope_array                                       19
-if_stmt                                                1
-int_typespec                                          20
+if_stmt                                               11
+int_typespec                                          21
+int_var                                                1
 module_inst                                            2
-operation                                              2
+operation                                             34
 param_assign                                           2
 parameter                                             20
-ref_obj                                                4
-ref_typespec                                          22
+ref_obj                                               66
+ref_typespec                                          23
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-always                                                 2
-assignment                                             2
-begin                                                  5
-bit_select                                             4
-constant                                               3
+always                                                12
+assignment                                            13
+begin                                                 45
+bit_select                                            24
+constant                                              15
 design                                                 1
-event_control                                          2
+event_control                                         12
+gen_for                                                1
+gen_if                                                 1
+gen_if_else                                            9
 gen_region                                             1
 gen_scope                                             21
 gen_scope_array                                       21
-if_stmt                                                2
-int_typespec                                          20
+if_stmt                                               12
+int_typespec                                          21
+int_var                                                1
 module_inst                                            2
-operation                                              4
+operation                                             36
 param_assign                                           2
 parameter                                             20
-ref_obj                                                8
-ref_typespec                                          22
+ref_obj                                               70
+ref_typespec                                          23
 === UHDM Object Stats End ===
+[ERR:UH0737] ${SURELOG_DIR}/tests/ExponTimeIfElseGen/dut.sv:9:51: Use of undeclared identifier "foo_bar_4".
 [ERR:UH0737] ${SURELOG_DIR}/tests/ExponTimeIfElseGen/dut.sv:17:51: Use of undeclared identifier "foo_bar_4".
+[ERR:UH0737] ${SURELOG_DIR}/tests/ExponTimeIfElseGen/dut.sv:25:51: Use of undeclared identifier "foo_bar_4".
+[ERR:UH0737] ${SURELOG_DIR}/tests/ExponTimeIfElseGen/dut.sv:33:51: Use of undeclared identifier "foo_bar_4".
+[ERR:UH0737] ${SURELOG_DIR}/tests/ExponTimeIfElseGen/dut.sv:41:51: Use of undeclared identifier "foo_bar_4".
+[ERR:UH0737] ${SURELOG_DIR}/tests/ExponTimeIfElseGen/dut.sv:49:51: Use of undeclared identifier "foo_bar_4".
+[ERR:UH0737] ${SURELOG_DIR}/tests/ExponTimeIfElseGen/dut.sv:57:51: Use of undeclared identifier "foo_bar_4".
+[ERR:UH0737] ${SURELOG_DIR}/tests/ExponTimeIfElseGen/dut.sv:65:51: Use of undeclared identifier "foo_bar_4".
+[ERR:UH0737] ${SURELOG_DIR}/tests/ExponTimeIfElseGen/dut.sv:73:51: Use of undeclared identifier "foo_bar_4".
+[ERR:UH0737] ${SURELOG_DIR}/tests/ExponTimeIfElseGen/dut.sv:81:51: Use of undeclared identifier "foo_bar_4".
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/ExponTimeIfElseGen/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/ExponTimeIfElseGen/slpp_all/checker/surelog.chk.html ...
 [INF:UH0710] Loading UHDM DB: ${SURELOG_DIR}/build/regression/ExponTimeIfElseGen/slpp_all/surelog.uhdm ...
@@ -1041,6 +1058,1194 @@ design: (work@Foo)
       |vpiParent:
       \_gen_region: 
       |vpiFullName:work@Foo
+      |vpiStmt:
+      \_gen_for: , line:5:9, endln:87:12
+        |vpiParent:
+        \_begin: (work@Foo)
+        |vpiForInitStmt:
+        \_assignment: , line:5:14, endln:5:26
+          |vpiParent:
+          \_gen_for: , line:5:9, endln:87:12
+          |vpiRhs:
+          \_constant: , line:5:25, endln:5:26
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@Foo.i), line:5:21, endln:5:22
+            |vpiParent:
+            \_assignment: , line:5:14, endln:5:26
+            |vpiTypespec:
+            \_ref_typespec: (work@Foo.i)
+              |vpiParent:
+              \_int_var: (work@Foo.i), line:5:21, endln:5:22
+              |vpiFullName:work@Foo.i
+              |vpiActual:
+              \_int_typespec: , line:5:21, endln:5:22
+            |vpiName:i
+            |vpiFullName:work@Foo.i
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:5:29, endln:5:36
+          |vpiParent:
+          \_gen_for: , line:5:9, endln:87:12
+          |vpiOpType:21
+          |vpiOperand:
+          \_ref_obj: (work@Foo.i), line:5:29, endln:5:30
+            |vpiParent:
+            \_operation: , line:5:29, endln:5:36
+            |vpiName:i
+            |vpiFullName:work@Foo.i
+          |vpiOperand:
+          \_constant: , line:5:34, endln:5:36
+            |vpiParent:
+            \_operation: , line:5:29, endln:5:36
+            |vpiDecompile:17
+            |vpiSize:64
+            |UINT:17
+            |vpiConstType:9
+        |vpiForIncStmt:
+        \_operation: , line:5:39, endln:5:40
+          |vpiParent:
+          \_gen_for: , line:5:9, endln:87:12
+          |vpiOpType:62
+          |vpiOperand:
+          \_ref_obj: (work@Foo.i)
+            |vpiParent:
+            \_gen_for: , line:5:9, endln:87:12
+            |vpiName:i
+            |vpiFullName:work@Foo.i
+        |vpiStmt:
+        \_begin: (work@Foo)
+          |vpiParent:
+          \_gen_for: , line:5:9, endln:87:12
+          |vpiFullName:work@Foo
+          |vpiStmt:
+          \_gen_if_else: , line:6:13, endln:85:16
+            |vpiParent:
+            \_begin: (work@Foo)
+            |vpiCondition:
+            \_operation: , line:6:17, endln:6:40
+              |vpiParent:
+              \_gen_if_else: , line:6:13, endln:85:16
+              |vpiOpType:14
+              |vpiOperand:
+              \_ref_obj: (work@Foo.i), line:6:17, endln:6:18
+                |vpiParent:
+                \_operation: , line:6:17, endln:6:40
+                |vpiName:i
+                |vpiFullName:work@Foo.i
+              |vpiOperand:
+              \_ref_obj: (work@Foo.ADDR_OFFSET_PART_0), line:6:22, endln:6:40
+                |vpiParent:
+                \_operation: , line:6:17, endln:6:40
+                |vpiName:ADDR_OFFSET_PART_0
+                |vpiFullName:work@Foo.ADDR_OFFSET_PART_0
+            |vpiStmt:
+            \_begin: (work@Foo)
+              |vpiParent:
+              \_gen_if_else: , line:6:13, endln:85:16
+              |vpiFullName:work@Foo
+              |vpiStmt:
+              \_always: , line:7:17, endln:12:20
+                |vpiParent:
+                \_begin: (work@Foo)
+                |vpiStmt:
+                \_event_control: , line:7:27, endln:7:41
+                  |vpiParent:
+                  \_always: , line:7:17, endln:12:20
+                  |vpiCondition:
+                  \_operation: , line:7:29, endln:7:40
+                    |vpiParent:
+                    \_event_control: , line:7:27, endln:7:41
+                    |vpiOpType:39
+                    |vpiOperand:
+                    \_ref_obj: (work@Foo.clk), line:7:37, endln:7:40
+                      |vpiParent:
+                      \_operation: , line:7:29, endln:7:40
+                      |vpiName:clk
+                      |vpiFullName:work@Foo.clk
+                  |vpiStmt:
+                  \_begin: (work@Foo), line:7:42, endln:12:20
+                    |vpiParent:
+                    \_event_control: , line:7:27, endln:7:41
+                    |vpiFullName:work@Foo
+                    |vpiStmt:
+                    \_if_stmt: , line:8:21, endln:10:24
+                      |vpiParent:
+                      \_begin: (work@Foo), line:7:42, endln:12:20
+                      |vpiCondition:
+                      \_ref_obj: (work@Foo.shift_foo_bar), line:8:25, endln:8:38
+                        |vpiParent:
+                        \_begin: (work@Foo), line:7:42, endln:12:20
+                        |vpiName:shift_foo_bar
+                        |vpiFullName:work@Foo.shift_foo_bar
+                      |vpiStmt:
+                      \_begin: (work@Foo), line:8:41, endln:10:24
+                        |vpiParent:
+                        \_if_stmt: , line:8:21, endln:10:24
+                        |vpiFullName:work@Foo
+                        |vpiStmt:
+                        \_assignment: , line:9:25, endln:9:55
+                          |vpiParent:
+                          \_begin: (work@Foo), line:8:41, endln:10:24
+                          |vpiOpType:82
+                          |vpiRhs:
+                          \_bit_select: (work@Foo.foo_bar_4), line:9:51, endln:9:54
+                            |vpiParent:
+                            \_assignment: , line:9:25, endln:9:55
+                            |vpiName:foo_bar_4
+                            |vpiFullName:work@Foo.foo_bar_4
+                            |vpiIndex:
+                            \_operation: , line:9:51, endln:9:54
+                              |vpiParent:
+                              \_bit_select: (work@Foo.foo_bar_4), line:9:51, endln:9:54
+                              |vpiOpType:24
+                              |vpiOperand:
+                              \_ref_obj: (work@Foo.foo_bar_4.i), line:9:51, endln:9:52
+                                |vpiParent:
+                                \_operation: , line:9:51, endln:9:54
+                                |vpiName:i
+                                |vpiFullName:work@Foo.foo_bar_4.i
+                              |vpiOperand:
+                              \_constant: , line:9:53, endln:9:54
+                                |vpiParent:
+                                \_operation: , line:9:51, endln:9:54
+                                |vpiDecompile:1
+                                |vpiSize:64
+                                |UINT:1
+                                |vpiConstType:9
+                          |vpiLhs:
+                          \_bit_select: (work@Foo.foo_bar_4), line:9:25, endln:9:37
+                            |vpiParent:
+                            \_assignment: , line:9:25, endln:9:55
+                            |vpiName:foo_bar_4
+                            |vpiFullName:work@Foo.foo_bar_4
+                            |vpiIndex:
+                            \_ref_obj: (work@Foo.i), line:9:35, endln:9:36
+                              |vpiParent:
+                              \_bit_select: (work@Foo.foo_bar_4), line:9:25, endln:9:37
+                              |vpiName:i
+                              |vpiFullName:work@Foo.i
+                |vpiAlwaysType:3
+            |vpiElseStmt:
+            \_begin: (work@Foo)
+              |vpiParent:
+              \_gen_if_else: , line:6:13, endln:85:16
+              |vpiFullName:work@Foo
+              |vpiStmt:
+              \_gen_if_else: , line:14:18, endln:85:16
+                |vpiParent:
+                \_begin: (work@Foo)
+                |vpiCondition:
+                \_operation: , line:14:22, endln:14:45
+                  |vpiParent:
+                  \_gen_if_else: , line:14:18, endln:85:16
+                  |vpiOpType:14
+                  |vpiOperand:
+                  \_ref_obj: (work@Foo.i), line:14:22, endln:14:23
+                    |vpiParent:
+                    \_operation: , line:14:22, endln:14:45
+                    |vpiName:i
+                    |vpiFullName:work@Foo.i
+                  |vpiOperand:
+                  \_ref_obj: (work@Foo.ADDR_OFFSET_PART_1), line:14:27, endln:14:45
+                    |vpiParent:
+                    \_operation: , line:14:22, endln:14:45
+                    |vpiName:ADDR_OFFSET_PART_1
+                    |vpiFullName:work@Foo.ADDR_OFFSET_PART_1
+                |vpiStmt:
+                \_begin: (work@Foo)
+                  |vpiParent:
+                  \_gen_if_else: , line:14:18, endln:85:16
+                  |vpiFullName:work@Foo
+                  |vpiStmt:
+                  \_always: , line:15:17, endln:20:20
+                    |vpiParent:
+                    \_begin: (work@Foo)
+                    |vpiStmt:
+                    \_event_control: , line:15:27, endln:15:41
+                      |vpiParent:
+                      \_always: , line:15:17, endln:20:20
+                      |vpiCondition:
+                      \_operation: , line:15:29, endln:15:40
+                        |vpiParent:
+                        \_event_control: , line:15:27, endln:15:41
+                        |vpiOpType:39
+                        |vpiOperand:
+                        \_ref_obj: (work@Foo.clk), line:15:37, endln:15:40
+                          |vpiParent:
+                          \_operation: , line:15:29, endln:15:40
+                          |vpiName:clk
+                          |vpiFullName:work@Foo.clk
+                      |vpiStmt:
+                      \_begin: (work@Foo), line:15:42, endln:20:20
+                        |vpiParent:
+                        \_event_control: , line:15:27, endln:15:41
+                        |vpiFullName:work@Foo
+                        |vpiStmt:
+                        \_if_stmt: , line:16:21, endln:18:24
+                          |vpiParent:
+                          \_begin: (work@Foo), line:15:42, endln:20:20
+                          |vpiCondition:
+                          \_ref_obj: (work@Foo.shift_foo_bar), line:16:25, endln:16:38
+                            |vpiParent:
+                            \_begin: (work@Foo), line:15:42, endln:20:20
+                            |vpiName:shift_foo_bar
+                            |vpiFullName:work@Foo.shift_foo_bar
+                          |vpiStmt:
+                          \_begin: (work@Foo), line:16:41, endln:18:24
+                            |vpiParent:
+                            \_if_stmt: , line:16:21, endln:18:24
+                            |vpiFullName:work@Foo
+                            |vpiStmt:
+                            \_assignment: , line:17:25, endln:17:55
+                              |vpiParent:
+                              \_begin: (work@Foo), line:16:41, endln:18:24
+                              |vpiOpType:82
+                              |vpiRhs:
+                              \_bit_select: (work@Foo.foo_bar_4), line:17:51, endln:17:54
+                                |vpiParent:
+                                \_assignment: , line:17:25, endln:17:55
+                                |vpiName:foo_bar_4
+                                |vpiFullName:work@Foo.foo_bar_4
+                                |vpiIndex:
+                                \_operation: , line:17:51, endln:17:54
+                                  |vpiParent:
+                                  \_bit_select: (work@Foo.foo_bar_4), line:17:51, endln:17:54
+                                  |vpiOpType:24
+                                  |vpiOperand:
+                                  \_ref_obj: (work@Foo.foo_bar_4.i), line:17:51, endln:17:52
+                                    |vpiParent:
+                                    \_operation: , line:17:51, endln:17:54
+                                    |vpiName:i
+                                    |vpiFullName:work@Foo.foo_bar_4.i
+                                  |vpiOperand:
+                                  \_constant: , line:17:53, endln:17:54
+                                    |vpiParent:
+                                    \_operation: , line:17:51, endln:17:54
+                                    |vpiDecompile:1
+                                    |vpiSize:64
+                                    |UINT:1
+                                    |vpiConstType:9
+                              |vpiLhs:
+                              \_bit_select: (work@Foo.foo_bar_4), line:17:25, endln:17:37
+                                |vpiParent:
+                                \_assignment: , line:17:25, endln:17:55
+                                |vpiName:foo_bar_4
+                                |vpiFullName:work@Foo.foo_bar_4
+                                |vpiIndex:
+                                \_ref_obj: (work@Foo.i), line:17:35, endln:17:36
+                                  |vpiParent:
+                                  \_bit_select: (work@Foo.foo_bar_4), line:17:25, endln:17:37
+                                  |vpiName:i
+                                  |vpiFullName:work@Foo.i
+                    |vpiAlwaysType:3
+                |vpiElseStmt:
+                \_begin: (work@Foo)
+                  |vpiParent:
+                  \_gen_if_else: , line:14:18, endln:85:16
+                  |vpiFullName:work@Foo
+                  |vpiStmt:
+                  \_gen_if_else: , line:22:18, endln:85:16
+                    |vpiParent:
+                    \_begin: (work@Foo)
+                    |vpiCondition:
+                    \_operation: , line:22:22, endln:22:45
+                      |vpiParent:
+                      \_gen_if_else: , line:22:18, endln:85:16
+                      |vpiOpType:14
+                      |vpiOperand:
+                      \_ref_obj: (work@Foo.i), line:22:22, endln:22:23
+                        |vpiParent:
+                        \_operation: , line:22:22, endln:22:45
+                        |vpiName:i
+                        |vpiFullName:work@Foo.i
+                      |vpiOperand:
+                      \_ref_obj: (work@Foo.ADDR_OFFSET_PART_2), line:22:27, endln:22:45
+                        |vpiParent:
+                        \_operation: , line:22:22, endln:22:45
+                        |vpiName:ADDR_OFFSET_PART_2
+                        |vpiFullName:work@Foo.ADDR_OFFSET_PART_2
+                    |vpiStmt:
+                    \_begin: (work@Foo)
+                      |vpiParent:
+                      \_gen_if_else: , line:22:18, endln:85:16
+                      |vpiFullName:work@Foo
+                      |vpiStmt:
+                      \_always: , line:23:17, endln:28:20
+                        |vpiParent:
+                        \_begin: (work@Foo)
+                        |vpiStmt:
+                        \_event_control: , line:23:27, endln:23:41
+                          |vpiParent:
+                          \_always: , line:23:17, endln:28:20
+                          |vpiCondition:
+                          \_operation: , line:23:29, endln:23:40
+                            |vpiParent:
+                            \_event_control: , line:23:27, endln:23:41
+                            |vpiOpType:39
+                            |vpiOperand:
+                            \_ref_obj: (work@Foo.clk), line:23:37, endln:23:40
+                              |vpiParent:
+                              \_operation: , line:23:29, endln:23:40
+                              |vpiName:clk
+                              |vpiFullName:work@Foo.clk
+                          |vpiStmt:
+                          \_begin: (work@Foo), line:23:42, endln:28:20
+                            |vpiParent:
+                            \_event_control: , line:23:27, endln:23:41
+                            |vpiFullName:work@Foo
+                            |vpiStmt:
+                            \_if_stmt: , line:24:21, endln:26:24
+                              |vpiParent:
+                              \_begin: (work@Foo), line:23:42, endln:28:20
+                              |vpiCondition:
+                              \_ref_obj: (work@Foo.shift_foo_bar), line:24:25, endln:24:38
+                                |vpiParent:
+                                \_begin: (work@Foo), line:23:42, endln:28:20
+                                |vpiName:shift_foo_bar
+                                |vpiFullName:work@Foo.shift_foo_bar
+                              |vpiStmt:
+                              \_begin: (work@Foo), line:24:41, endln:26:24
+                                |vpiParent:
+                                \_if_stmt: , line:24:21, endln:26:24
+                                |vpiFullName:work@Foo
+                                |vpiStmt:
+                                \_assignment: , line:25:25, endln:25:55
+                                  |vpiParent:
+                                  \_begin: (work@Foo), line:24:41, endln:26:24
+                                  |vpiOpType:82
+                                  |vpiRhs:
+                                  \_bit_select: (work@Foo.foo_bar_4), line:25:51, endln:25:54
+                                    |vpiParent:
+                                    \_assignment: , line:25:25, endln:25:55
+                                    |vpiName:foo_bar_4
+                                    |vpiFullName:work@Foo.foo_bar_4
+                                    |vpiIndex:
+                                    \_operation: , line:25:51, endln:25:54
+                                      |vpiParent:
+                                      \_bit_select: (work@Foo.foo_bar_4), line:25:51, endln:25:54
+                                      |vpiOpType:24
+                                      |vpiOperand:
+                                      \_ref_obj: (work@Foo.foo_bar_4.i), line:25:51, endln:25:52
+                                        |vpiParent:
+                                        \_operation: , line:25:51, endln:25:54
+                                        |vpiName:i
+                                        |vpiFullName:work@Foo.foo_bar_4.i
+                                      |vpiOperand:
+                                      \_constant: , line:25:53, endln:25:54
+                                        |vpiParent:
+                                        \_operation: , line:25:51, endln:25:54
+                                        |vpiDecompile:1
+                                        |vpiSize:64
+                                        |UINT:1
+                                        |vpiConstType:9
+                                  |vpiLhs:
+                                  \_bit_select: (work@Foo.foo_bar_4), line:25:25, endln:25:37
+                                    |vpiParent:
+                                    \_assignment: , line:25:25, endln:25:55
+                                    |vpiName:foo_bar_4
+                                    |vpiFullName:work@Foo.foo_bar_4
+                                    |vpiIndex:
+                                    \_ref_obj: (work@Foo.i), line:25:35, endln:25:36
+                                      |vpiParent:
+                                      \_bit_select: (work@Foo.foo_bar_4), line:25:25, endln:25:37
+                                      |vpiName:i
+                                      |vpiFullName:work@Foo.i
+                        |vpiAlwaysType:3
+                    |vpiElseStmt:
+                    \_begin: (work@Foo)
+                      |vpiParent:
+                      \_gen_if_else: , line:22:18, endln:85:16
+                      |vpiFullName:work@Foo
+                      |vpiStmt:
+                      \_gen_if_else: , line:30:18, endln:85:16
+                        |vpiParent:
+                        \_begin: (work@Foo)
+                        |vpiCondition:
+                        \_operation: , line:30:22, endln:30:45
+                          |vpiParent:
+                          \_gen_if_else: , line:30:18, endln:85:16
+                          |vpiOpType:14
+                          |vpiOperand:
+                          \_ref_obj: (work@Foo.i), line:30:22, endln:30:23
+                            |vpiParent:
+                            \_operation: , line:30:22, endln:30:45
+                            |vpiName:i
+                            |vpiFullName:work@Foo.i
+                          |vpiOperand:
+                          \_ref_obj: (work@Foo.ADDR_OFFSET_PART_3), line:30:27, endln:30:45
+                            |vpiParent:
+                            \_operation: , line:30:22, endln:30:45
+                            |vpiName:ADDR_OFFSET_PART_3
+                            |vpiFullName:work@Foo.ADDR_OFFSET_PART_3
+                        |vpiStmt:
+                        \_begin: (work@Foo)
+                          |vpiParent:
+                          \_gen_if_else: , line:30:18, endln:85:16
+                          |vpiFullName:work@Foo
+                          |vpiStmt:
+                          \_always: , line:31:17, endln:36:20
+                            |vpiParent:
+                            \_begin: (work@Foo)
+                            |vpiStmt:
+                            \_event_control: , line:31:27, endln:31:41
+                              |vpiParent:
+                              \_always: , line:31:17, endln:36:20
+                              |vpiCondition:
+                              \_operation: , line:31:29, endln:31:40
+                                |vpiParent:
+                                \_event_control: , line:31:27, endln:31:41
+                                |vpiOpType:39
+                                |vpiOperand:
+                                \_ref_obj: (work@Foo.clk), line:31:37, endln:31:40
+                                  |vpiParent:
+                                  \_operation: , line:31:29, endln:31:40
+                                  |vpiName:clk
+                                  |vpiFullName:work@Foo.clk
+                              |vpiStmt:
+                              \_begin: (work@Foo), line:31:42, endln:36:20
+                                |vpiParent:
+                                \_event_control: , line:31:27, endln:31:41
+                                |vpiFullName:work@Foo
+                                |vpiStmt:
+                                \_if_stmt: , line:32:21, endln:34:24
+                                  |vpiParent:
+                                  \_begin: (work@Foo), line:31:42, endln:36:20
+                                  |vpiCondition:
+                                  \_ref_obj: (work@Foo.shift_foo_bar), line:32:25, endln:32:38
+                                    |vpiParent:
+                                    \_begin: (work@Foo), line:31:42, endln:36:20
+                                    |vpiName:shift_foo_bar
+                                    |vpiFullName:work@Foo.shift_foo_bar
+                                  |vpiStmt:
+                                  \_begin: (work@Foo), line:32:41, endln:34:24
+                                    |vpiParent:
+                                    \_if_stmt: , line:32:21, endln:34:24
+                                    |vpiFullName:work@Foo
+                                    |vpiStmt:
+                                    \_assignment: , line:33:25, endln:33:55
+                                      |vpiParent:
+                                      \_begin: (work@Foo), line:32:41, endln:34:24
+                                      |vpiOpType:82
+                                      |vpiRhs:
+                                      \_bit_select: (work@Foo.foo_bar_4), line:33:51, endln:33:54
+                                        |vpiParent:
+                                        \_assignment: , line:33:25, endln:33:55
+                                        |vpiName:foo_bar_4
+                                        |vpiFullName:work@Foo.foo_bar_4
+                                        |vpiIndex:
+                                        \_operation: , line:33:51, endln:33:54
+                                          |vpiParent:
+                                          \_bit_select: (work@Foo.foo_bar_4), line:33:51, endln:33:54
+                                          |vpiOpType:24
+                                          |vpiOperand:
+                                          \_ref_obj: (work@Foo.foo_bar_4.i), line:33:51, endln:33:52
+                                            |vpiParent:
+                                            \_operation: , line:33:51, endln:33:54
+                                            |vpiName:i
+                                            |vpiFullName:work@Foo.foo_bar_4.i
+                                          |vpiOperand:
+                                          \_constant: , line:33:53, endln:33:54
+                                            |vpiParent:
+                                            \_operation: , line:33:51, endln:33:54
+                                            |vpiDecompile:1
+                                            |vpiSize:64
+                                            |UINT:1
+                                            |vpiConstType:9
+                                      |vpiLhs:
+                                      \_bit_select: (work@Foo.foo_bar_4), line:33:25, endln:33:37
+                                        |vpiParent:
+                                        \_assignment: , line:33:25, endln:33:55
+                                        |vpiName:foo_bar_4
+                                        |vpiFullName:work@Foo.foo_bar_4
+                                        |vpiIndex:
+                                        \_ref_obj: (work@Foo.i), line:33:35, endln:33:36
+                                          |vpiParent:
+                                          \_bit_select: (work@Foo.foo_bar_4), line:33:25, endln:33:37
+                                          |vpiName:i
+                                          |vpiFullName:work@Foo.i
+                            |vpiAlwaysType:3
+                        |vpiElseStmt:
+                        \_begin: (work@Foo)
+                          |vpiParent:
+                          \_gen_if_else: , line:30:18, endln:85:16
+                          |vpiFullName:work@Foo
+                          |vpiStmt:
+                          \_gen_if_else: , line:38:18, endln:85:16
+                            |vpiParent:
+                            \_begin: (work@Foo)
+                            |vpiCondition:
+                            \_operation: , line:38:22, endln:38:40
+                              |vpiParent:
+                              \_gen_if_else: , line:38:18, endln:85:16
+                              |vpiOpType:14
+                              |vpiOperand:
+                              \_ref_obj: (work@Foo.i), line:38:22, endln:38:23
+                                |vpiParent:
+                                \_operation: , line:38:22, endln:38:40
+                                |vpiName:i
+                                |vpiFullName:work@Foo.i
+                              |vpiOperand:
+                              \_ref_obj: (work@Foo.ADDR_OFFSET_0), line:38:27, endln:38:40
+                                |vpiParent:
+                                \_operation: , line:38:22, endln:38:40
+                                |vpiName:ADDR_OFFSET_0
+                                |vpiFullName:work@Foo.ADDR_OFFSET_0
+                            |vpiStmt:
+                            \_begin: (work@Foo)
+                              |vpiParent:
+                              \_gen_if_else: , line:38:18, endln:85:16
+                              |vpiFullName:work@Foo
+                              |vpiStmt:
+                              \_always: , line:39:17, endln:44:20
+                                |vpiParent:
+                                \_begin: (work@Foo)
+                                |vpiStmt:
+                                \_event_control: , line:39:27, endln:39:41
+                                  |vpiParent:
+                                  \_always: , line:39:17, endln:44:20
+                                  |vpiCondition:
+                                  \_operation: , line:39:29, endln:39:40
+                                    |vpiParent:
+                                    \_event_control: , line:39:27, endln:39:41
+                                    |vpiOpType:39
+                                    |vpiOperand:
+                                    \_ref_obj: (work@Foo.clk), line:39:37, endln:39:40
+                                      |vpiParent:
+                                      \_operation: , line:39:29, endln:39:40
+                                      |vpiName:clk
+                                      |vpiFullName:work@Foo.clk
+                                  |vpiStmt:
+                                  \_begin: (work@Foo), line:39:42, endln:44:20
+                                    |vpiParent:
+                                    \_event_control: , line:39:27, endln:39:41
+                                    |vpiFullName:work@Foo
+                                    |vpiStmt:
+                                    \_if_stmt: , line:40:21, endln:42:24
+                                      |vpiParent:
+                                      \_begin: (work@Foo), line:39:42, endln:44:20
+                                      |vpiCondition:
+                                      \_ref_obj: (work@Foo.shift_foo_bar), line:40:25, endln:40:38
+                                        |vpiParent:
+                                        \_begin: (work@Foo), line:39:42, endln:44:20
+                                        |vpiName:shift_foo_bar
+                                        |vpiFullName:work@Foo.shift_foo_bar
+                                      |vpiStmt:
+                                      \_begin: (work@Foo), line:40:41, endln:42:24
+                                        |vpiParent:
+                                        \_if_stmt: , line:40:21, endln:42:24
+                                        |vpiFullName:work@Foo
+                                        |vpiStmt:
+                                        \_assignment: , line:41:25, endln:41:55
+                                          |vpiParent:
+                                          \_begin: (work@Foo), line:40:41, endln:42:24
+                                          |vpiOpType:82
+                                          |vpiRhs:
+                                          \_bit_select: (work@Foo.foo_bar_4), line:41:51, endln:41:54
+                                            |vpiParent:
+                                            \_assignment: , line:41:25, endln:41:55
+                                            |vpiName:foo_bar_4
+                                            |vpiFullName:work@Foo.foo_bar_4
+                                            |vpiIndex:
+                                            \_operation: , line:41:51, endln:41:54
+                                              |vpiParent:
+                                              \_bit_select: (work@Foo.foo_bar_4), line:41:51, endln:41:54
+                                              |vpiOpType:24
+                                              |vpiOperand:
+                                              \_ref_obj: (work@Foo.foo_bar_4.i), line:41:51, endln:41:52
+                                                |vpiParent:
+                                                \_operation: , line:41:51, endln:41:54
+                                                |vpiName:i
+                                                |vpiFullName:work@Foo.foo_bar_4.i
+                                              |vpiOperand:
+                                              \_constant: , line:41:53, endln:41:54
+                                                |vpiParent:
+                                                \_operation: , line:41:51, endln:41:54
+                                                |vpiDecompile:1
+                                                |vpiSize:64
+                                                |UINT:1
+                                                |vpiConstType:9
+                                          |vpiLhs:
+                                          \_bit_select: (work@Foo.foo_bar_4), line:41:25, endln:41:37
+                                            |vpiParent:
+                                            \_assignment: , line:41:25, endln:41:55
+                                            |vpiName:foo_bar_4
+                                            |vpiFullName:work@Foo.foo_bar_4
+                                            |vpiIndex:
+                                            \_ref_obj: (work@Foo.i), line:41:35, endln:41:36
+                                              |vpiParent:
+                                              \_bit_select: (work@Foo.foo_bar_4), line:41:25, endln:41:37
+                                              |vpiName:i
+                                              |vpiFullName:work@Foo.i
+                                |vpiAlwaysType:3
+                            |vpiElseStmt:
+                            \_begin: (work@Foo)
+                              |vpiParent:
+                              \_gen_if_else: , line:38:18, endln:85:16
+                              |vpiFullName:work@Foo
+                              |vpiStmt:
+                              \_gen_if_else: , line:46:18, endln:85:16
+                                |vpiParent:
+                                \_begin: (work@Foo)
+                                |vpiCondition:
+                                \_operation: , line:46:22, endln:46:40
+                                  |vpiParent:
+                                  \_gen_if_else: , line:46:18, endln:85:16
+                                  |vpiOpType:14
+                                  |vpiOperand:
+                                  \_ref_obj: (work@Foo.i), line:46:22, endln:46:23
+                                    |vpiParent:
+                                    \_operation: , line:46:22, endln:46:40
+                                    |vpiName:i
+                                    |vpiFullName:work@Foo.i
+                                  |vpiOperand:
+                                  \_ref_obj: (work@Foo.ADDR_OFFSET_1), line:46:27, endln:46:40
+                                    |vpiParent:
+                                    \_operation: , line:46:22, endln:46:40
+                                    |vpiName:ADDR_OFFSET_1
+                                    |vpiFullName:work@Foo.ADDR_OFFSET_1
+                                |vpiStmt:
+                                \_begin: (work@Foo)
+                                  |vpiParent:
+                                  \_gen_if_else: , line:46:18, endln:85:16
+                                  |vpiFullName:work@Foo
+                                  |vpiStmt:
+                                  \_always: , line:47:17, endln:52:20
+                                    |vpiParent:
+                                    \_begin: (work@Foo)
+                                    |vpiStmt:
+                                    \_event_control: , line:47:27, endln:47:41
+                                      |vpiParent:
+                                      \_always: , line:47:17, endln:52:20
+                                      |vpiCondition:
+                                      \_operation: , line:47:29, endln:47:40
+                                        |vpiParent:
+                                        \_event_control: , line:47:27, endln:47:41
+                                        |vpiOpType:39
+                                        |vpiOperand:
+                                        \_ref_obj: (work@Foo.clk), line:47:37, endln:47:40
+                                          |vpiParent:
+                                          \_operation: , line:47:29, endln:47:40
+                                          |vpiName:clk
+                                          |vpiFullName:work@Foo.clk
+                                      |vpiStmt:
+                                      \_begin: (work@Foo), line:47:42, endln:52:20
+                                        |vpiParent:
+                                        \_event_control: , line:47:27, endln:47:41
+                                        |vpiFullName:work@Foo
+                                        |vpiStmt:
+                                        \_if_stmt: , line:48:21, endln:50:24
+                                          |vpiParent:
+                                          \_begin: (work@Foo), line:47:42, endln:52:20
+                                          |vpiCondition:
+                                          \_ref_obj: (work@Foo.shift_foo_bar), line:48:25, endln:48:38
+                                            |vpiParent:
+                                            \_begin: (work@Foo), line:47:42, endln:52:20
+                                            |vpiName:shift_foo_bar
+                                            |vpiFullName:work@Foo.shift_foo_bar
+                                          |vpiStmt:
+                                          \_begin: (work@Foo), line:48:41, endln:50:24
+                                            |vpiParent:
+                                            \_if_stmt: , line:48:21, endln:50:24
+                                            |vpiFullName:work@Foo
+                                            |vpiStmt:
+                                            \_assignment: , line:49:25, endln:49:55
+                                              |vpiParent:
+                                              \_begin: (work@Foo), line:48:41, endln:50:24
+                                              |vpiOpType:82
+                                              |vpiRhs:
+                                              \_bit_select: (work@Foo.foo_bar_4), line:49:51, endln:49:54
+                                                |vpiParent:
+                                                \_assignment: , line:49:25, endln:49:55
+                                                |vpiName:foo_bar_4
+                                                |vpiFullName:work@Foo.foo_bar_4
+                                                |vpiIndex:
+                                                \_operation: , line:49:51, endln:49:54
+                                                  |vpiParent:
+                                                  \_bit_select: (work@Foo.foo_bar_4), line:49:51, endln:49:54
+                                                  |vpiOpType:24
+                                                  |vpiOperand:
+                                                  \_ref_obj: (work@Foo.foo_bar_4.i), line:49:51, endln:49:52
+                                                    |vpiParent:
+                                                    \_operation: , line:49:51, endln:49:54
+                                                    |vpiName:i
+                                                    |vpiFullName:work@Foo.foo_bar_4.i
+                                                  |vpiOperand:
+                                                  \_constant: , line:49:53, endln:49:54
+                                                    |vpiParent:
+                                                    \_operation: , line:49:51, endln:49:54
+                                                    |vpiDecompile:1
+                                                    |vpiSize:64
+                                                    |UINT:1
+                                                    |vpiConstType:9
+                                              |vpiLhs:
+                                              \_bit_select: (work@Foo.foo_bar_4), line:49:25, endln:49:37
+                                                |vpiParent:
+                                                \_assignment: , line:49:25, endln:49:55
+                                                |vpiName:foo_bar_4
+                                                |vpiFullName:work@Foo.foo_bar_4
+                                                |vpiIndex:
+                                                \_ref_obj: (work@Foo.i), line:49:35, endln:49:36
+                                                  |vpiParent:
+                                                  \_bit_select: (work@Foo.foo_bar_4), line:49:25, endln:49:37
+                                                  |vpiName:i
+                                                  |vpiFullName:work@Foo.i
+                                    |vpiAlwaysType:3
+                                |vpiElseStmt:
+                                \_begin: (work@Foo)
+                                  |vpiParent:
+                                  \_gen_if_else: , line:46:18, endln:85:16
+                                  |vpiFullName:work@Foo
+                                  |vpiStmt:
+                                  \_gen_if_else: , line:54:18, endln:85:16
+                                    |vpiParent:
+                                    \_begin: (work@Foo)
+                                    |vpiCondition:
+                                    \_operation: , line:54:22, endln:54:40
+                                      |vpiParent:
+                                      \_gen_if_else: , line:54:18, endln:85:16
+                                      |vpiOpType:14
+                                      |vpiOperand:
+                                      \_ref_obj: (work@Foo.i), line:54:22, endln:54:23
+                                        |vpiParent:
+                                        \_operation: , line:54:22, endln:54:40
+                                        |vpiName:i
+                                        |vpiFullName:work@Foo.i
+                                      |vpiOperand:
+                                      \_ref_obj: (work@Foo.ADDR_OFFSET_2), line:54:27, endln:54:40
+                                        |vpiParent:
+                                        \_operation: , line:54:22, endln:54:40
+                                        |vpiName:ADDR_OFFSET_2
+                                        |vpiFullName:work@Foo.ADDR_OFFSET_2
+                                    |vpiStmt:
+                                    \_begin: (work@Foo)
+                                      |vpiParent:
+                                      \_gen_if_else: , line:54:18, endln:85:16
+                                      |vpiFullName:work@Foo
+                                      |vpiStmt:
+                                      \_always: , line:55:17, endln:60:20
+                                        |vpiParent:
+                                        \_begin: (work@Foo)
+                                        |vpiStmt:
+                                        \_event_control: , line:55:27, endln:55:41
+                                          |vpiParent:
+                                          \_always: , line:55:17, endln:60:20
+                                          |vpiCondition:
+                                          \_operation: , line:55:29, endln:55:40
+                                            |vpiParent:
+                                            \_event_control: , line:55:27, endln:55:41
+                                            |vpiOpType:39
+                                            |vpiOperand:
+                                            \_ref_obj: (work@Foo.clk), line:55:37, endln:55:40
+                                              |vpiParent:
+                                              \_operation: , line:55:29, endln:55:40
+                                              |vpiName:clk
+                                              |vpiFullName:work@Foo.clk
+                                          |vpiStmt:
+                                          \_begin: (work@Foo), line:55:42, endln:60:20
+                                            |vpiParent:
+                                            \_event_control: , line:55:27, endln:55:41
+                                            |vpiFullName:work@Foo
+                                            |vpiStmt:
+                                            \_if_stmt: , line:56:21, endln:58:24
+                                              |vpiParent:
+                                              \_begin: (work@Foo), line:55:42, endln:60:20
+                                              |vpiCondition:
+                                              \_ref_obj: (work@Foo.shift_foo_bar), line:56:25, endln:56:38
+                                                |vpiParent:
+                                                \_begin: (work@Foo), line:55:42, endln:60:20
+                                                |vpiName:shift_foo_bar
+                                                |vpiFullName:work@Foo.shift_foo_bar
+                                              |vpiStmt:
+                                              \_begin: (work@Foo), line:56:41, endln:58:24
+                                                |vpiParent:
+                                                \_if_stmt: , line:56:21, endln:58:24
+                                                |vpiFullName:work@Foo
+                                                |vpiStmt:
+                                                \_assignment: , line:57:25, endln:57:55
+                                                  |vpiParent:
+                                                  \_begin: (work@Foo), line:56:41, endln:58:24
+                                                  |vpiOpType:82
+                                                  |vpiRhs:
+                                                  \_bit_select: (work@Foo.foo_bar_4), line:57:51, endln:57:54
+                                                    |vpiParent:
+                                                    \_assignment: , line:57:25, endln:57:55
+                                                    |vpiName:foo_bar_4
+                                                    |vpiFullName:work@Foo.foo_bar_4
+                                                    |vpiIndex:
+                                                    \_operation: , line:57:51, endln:57:54
+                                                      |vpiParent:
+                                                      \_bit_select: (work@Foo.foo_bar_4), line:57:51, endln:57:54
+                                                      |vpiOpType:24
+                                                      |vpiOperand:
+                                                      \_ref_obj: (work@Foo.foo_bar_4.i), line:57:51, endln:57:52
+                                                        |vpiParent:
+                                                        \_operation: , line:57:51, endln:57:54
+                                                        |vpiName:i
+                                                        |vpiFullName:work@Foo.foo_bar_4.i
+                                                      |vpiOperand:
+                                                      \_constant: , line:57:53, endln:57:54
+                                                        |vpiParent:
+                                                        \_operation: , line:57:51, endln:57:54
+                                                        |vpiDecompile:1
+                                                        |vpiSize:64
+                                                        |UINT:1
+                                                        |vpiConstType:9
+                                                  |vpiLhs:
+                                                  \_bit_select: (work@Foo.foo_bar_4), line:57:25, endln:57:37
+                                                    |vpiParent:
+                                                    \_assignment: , line:57:25, endln:57:55
+                                                    |vpiName:foo_bar_4
+                                                    |vpiFullName:work@Foo.foo_bar_4
+                                                    |vpiIndex:
+                                                    \_ref_obj: (work@Foo.i), line:57:35, endln:57:36
+                                                      |vpiParent:
+                                                      \_bit_select: (work@Foo.foo_bar_4), line:57:25, endln:57:37
+                                                      |vpiName:i
+                                                      |vpiFullName:work@Foo.i
+                                        |vpiAlwaysType:3
+                                    |vpiElseStmt:
+                                    \_begin: (work@Foo)
+                                      |vpiParent:
+                                      \_gen_if_else: , line:54:18, endln:85:16
+                                      |vpiFullName:work@Foo
+                                      |vpiStmt:
+                                      \_gen_if_else: , line:62:18, endln:85:16
+                                        |vpiParent:
+                                        \_begin: (work@Foo)
+                                        |vpiCondition:
+                                        \_operation: , line:62:22, endln:62:40
+                                          |vpiParent:
+                                          \_gen_if_else: , line:62:18, endln:85:16
+                                          |vpiOpType:14
+                                          |vpiOperand:
+                                          \_ref_obj: (work@Foo.i), line:62:22, endln:62:23
+                                            |vpiParent:
+                                            \_operation: , line:62:22, endln:62:40
+                                            |vpiName:i
+                                            |vpiFullName:work@Foo.i
+                                          |vpiOperand:
+                                          \_ref_obj: (work@Foo.ADDR_OFFSET_3), line:62:27, endln:62:40
+                                            |vpiParent:
+                                            \_operation: , line:62:22, endln:62:40
+                                            |vpiName:ADDR_OFFSET_3
+                                            |vpiFullName:work@Foo.ADDR_OFFSET_3
+                                        |vpiStmt:
+                                        \_begin: (work@Foo)
+                                          |vpiParent:
+                                          \_gen_if_else: , line:62:18, endln:85:16
+                                          |vpiFullName:work@Foo
+                                          |vpiStmt:
+                                          \_always: , line:63:17, endln:68:20
+                                            |vpiParent:
+                                            \_begin: (work@Foo)
+                                            |vpiStmt:
+                                            \_event_control: , line:63:27, endln:63:41
+                                              |vpiParent:
+                                              \_always: , line:63:17, endln:68:20
+                                              |vpiCondition:
+                                              \_operation: , line:63:29, endln:63:40
+                                                |vpiParent:
+                                                \_event_control: , line:63:27, endln:63:41
+                                                |vpiOpType:39
+                                                |vpiOperand:
+                                                \_ref_obj: (work@Foo.clk), line:63:37, endln:63:40
+                                                  |vpiParent:
+                                                  \_operation: , line:63:29, endln:63:40
+                                                  |vpiName:clk
+                                                  |vpiFullName:work@Foo.clk
+                                              |vpiStmt:
+                                              \_begin: (work@Foo), line:63:42, endln:68:20
+                                                |vpiParent:
+                                                \_event_control: , line:63:27, endln:63:41
+                                                |vpiFullName:work@Foo
+                                                |vpiStmt:
+                                                \_if_stmt: , line:64:21, endln:66:24
+                                                  |vpiParent:
+                                                  \_begin: (work@Foo), line:63:42, endln:68:20
+                                                  |vpiCondition:
+                                                  \_ref_obj: (work@Foo.shift_foo_bar), line:64:25, endln:64:38
+                                                    |vpiParent:
+                                                    \_begin: (work@Foo), line:63:42, endln:68:20
+                                                    |vpiName:shift_foo_bar
+                                                    |vpiFullName:work@Foo.shift_foo_bar
+                                                  |vpiStmt:
+                                                  \_begin: (work@Foo), line:64:41, endln:66:24
+                                                    |vpiParent:
+                                                    \_if_stmt: , line:64:21, endln:66:24
+                                                    |vpiFullName:work@Foo
+                                                    |vpiStmt:
+                                                    \_assignment: , line:65:25, endln:65:55
+                                                      |vpiParent:
+                                                      \_begin: (work@Foo), line:64:41, endln:66:24
+                                                      |vpiOpType:82
+                                                      |vpiRhs:
+                                                      \_bit_select: (work@Foo.foo_bar_4), line:65:51, endln:65:54
+                                                        |vpiParent:
+                                                        \_assignment: , line:65:25, endln:65:55
+                                                        |vpiName:foo_bar_4
+                                                        |vpiFullName:work@Foo.foo_bar_4
+                                                        |vpiIndex:
+                                                        \_operation: , line:65:51, endln:65:54
+                                                          |vpiParent:
+                                                          \_bit_select: (work@Foo.foo_bar_4), line:65:51, endln:65:54
+                                                          |vpiOpType:24
+                                                          |vpiOperand:
+                                                          \_ref_obj: (work@Foo.foo_bar_4.i), line:65:51, endln:65:52
+                                                            |vpiParent:
+                                                            \_operation: , line:65:51, endln:65:54
+                                                            |vpiName:i
+                                                            |vpiFullName:work@Foo.foo_bar_4.i
+                                                          |vpiOperand:
+                                                          \_constant: , line:65:53, endln:65:54
+                                                            |vpiParent:
+                                                            \_operation: , line:65:51, endln:65:54
+                                                            |vpiDecompile:1
+                                                            |vpiSize:64
+                                                            |UINT:1
+                                                            |vpiConstType:9
+                                                      |vpiLhs:
+                                                      \_bit_select: (work@Foo.foo_bar_4), line:65:25, endln:65:37
+                                                        |vpiParent:
+                                                        \_assignment: , line:65:25, endln:65:55
+                                                        |vpiName:foo_bar_4
+                                                        |vpiFullName:work@Foo.foo_bar_4
+                                                        |vpiIndex:
+                                                        \_ref_obj: (work@Foo.i), line:65:35, endln:65:36
+                                                          |vpiParent:
+                                                          \_bit_select: (work@Foo.foo_bar_4), line:65:25, endln:65:37
+                                                          |vpiName:i
+                                                          |vpiFullName:work@Foo.i
+                                            |vpiAlwaysType:3
+                                        |vpiElseStmt:
+                                        \_begin: (work@Foo)
+                                          |vpiParent:
+                                          \_gen_if_else: , line:62:18, endln:85:16
+                                          |vpiFullName:work@Foo
+                                          |vpiStmt:
+                                          \_gen_if_else: , line:70:18, endln:85:16
+                                            |vpiParent:
+                                            \_begin: (work@Foo)
+                                            |vpiCondition:
+                                            \_operation: , line:70:22, endln:70:52
+                                              |vpiParent:
+                                              \_gen_if_else: , line:70:18, endln:85:16
+                                              |vpiOpType:14
+                                              |vpiOperand:
+                                              \_ref_obj: (work@Foo.i), line:70:22, endln:70:23
+                                                |vpiParent:
+                                                \_operation: , line:70:22, endln:70:52
+                                                |vpiName:i
+                                                |vpiFullName:work@Foo.i
+                                              |vpiOperand:
+                                              \_ref_obj: (work@Foo.ADDR_OFFSET_PART_0_STRIDE), line:70:27, endln:70:52
+                                                |vpiParent:
+                                                \_operation: , line:70:22, endln:70:52
+                                                |vpiName:ADDR_OFFSET_PART_0_STRIDE
+                                                |vpiFullName:work@Foo.ADDR_OFFSET_PART_0_STRIDE
+                                            |vpiStmt:
+                                            \_begin: (work@Foo)
+                                              |vpiParent:
+                                              \_gen_if_else: , line:70:18, endln:85:16
+                                              |vpiFullName:work@Foo
+                                              |vpiStmt:
+                                              \_always: , line:71:17, endln:76:20
+                                                |vpiParent:
+                                                \_begin: (work@Foo)
+                                                |vpiStmt:
+                                                \_event_control: , line:71:27, endln:71:41
+                                                  |vpiParent:
+                                                  \_always: , line:71:17, endln:76:20
+                                                  |vpiCondition:
+                                                  \_operation: , line:71:29, endln:71:40
+                                                    |vpiParent:
+                                                    \_event_control: , line:71:27, endln:71:41
+                                                    |vpiOpType:39
+                                                    |vpiOperand:
+                                                    \_ref_obj: (work@Foo.clk), line:71:37, endln:71:40
+                                                      |vpiParent:
+                                                      \_operation: , line:71:29, endln:71:40
+                                                      |vpiName:clk
+                                                      |vpiFullName:work@Foo.clk
+                                                  |vpiStmt:
+                                                  \_begin: (work@Foo), line:71:42, endln:76:20
+                                                    |vpiParent:
+                                                    \_event_control: , line:71:27, endln:71:41
+                                                    |vpiFullName:work@Foo
+                                                    |vpiStmt:
+                                                    \_if_stmt: , line:72:21, endln:74:24
+                                                      |vpiParent:
+                                                      \_begin: (work@Foo), line:71:42, endln:76:20
+                                                      |vpiCondition:
+                                                      \_ref_obj: (work@Foo.shift_foo_bar), line:72:25, endln:72:38
+                                                        |vpiParent:
+                                                        \_begin: (work@Foo), line:71:42, endln:76:20
+                                                        |vpiName:shift_foo_bar
+                                                        |vpiFullName:work@Foo.shift_foo_bar
+                                                      |vpiStmt:
+                                                      \_begin: (work@Foo), line:72:41, endln:74:24
+                                                        |vpiParent:
+                                                        \_if_stmt: , line:72:21, endln:74:24
+                                                        |vpiFullName:work@Foo
+                                                        |vpiStmt:
+                                                        \_assignment: , line:73:25, endln:73:55
+                                                          |vpiParent:
+                                                          \_begin: (work@Foo), line:72:41, endln:74:24
+                                                          |vpiOpType:82
+                                                          |vpiRhs:
+                                                          \_bit_select: (work@Foo.foo_bar_4), line:73:51, endln:73:54
+                                                            |vpiParent:
+                                                            \_assignment: , line:73:25, endln:73:55
+                                                            |vpiName:foo_bar_4
+                                                            |vpiFullName:work@Foo.foo_bar_4
+                                                            |vpiIndex:
+                                                            \_operation: , line:73:51, endln:73:54
+                                                              |vpiParent:
+                                                              \_bit_select: (work@Foo.foo_bar_4), line:73:51, endln:73:54
+                                                              |vpiOpType:24
+                                                              |vpiOperand:
+                                                              \_ref_obj: (work@Foo.foo_bar_4.i), line:73:51, endln:73:52
+                                                                |vpiParent:
+                                                                \_operation: , line:73:51, endln:73:54
+                                                                |vpiName:i
+                                                                |vpiFullName:work@Foo.foo_bar_4.i
+                                                              |vpiOperand:
+                                                              \_constant: , line:73:53, endln:73:54
+                                                                |vpiParent:
+                                                                \_operation: , line:73:51, endln:73:54
+                                                                |vpiDecompile:1
+                                                                |vpiSize:64
+                                                                |UINT:1
+                                                                |vpiConstType:9
+                                                          |vpiLhs:
+                                                          \_bit_select: (work@Foo.foo_bar_4), line:73:25, endln:73:37
+                                                            |vpiParent:
+                                                            \_assignment: , line:73:25, endln:73:55
+                                                            |vpiName:foo_bar_4
+                                                            |vpiFullName:work@Foo.foo_bar_4
+                                                            |vpiIndex:
+                                                            \_ref_obj: (work@Foo.i), line:73:35, endln:73:36
+                                                              |vpiParent:
+                                                              \_bit_select: (work@Foo.foo_bar_4), line:73:25, endln:73:37
+                                                              |vpiName:i
+                                                              |vpiFullName:work@Foo.i
+                                                |vpiAlwaysType:3
+                                            |vpiElseStmt:
+                                            \_begin: (work@Foo)
+                                              |vpiParent:
+                                              \_gen_if_else: , line:70:18, endln:85:16
+                                              |vpiFullName:work@Foo
+                                              |vpiStmt:
+                                              \_gen_if: , line:78:18, endln:78:20
+                                                |vpiParent:
+                                                \_begin: (work@Foo)
+                                                |vpiCondition:
+                                                \_operation: , line:78:22, endln:78:52
+                                                  |vpiParent:
+                                                  \_gen_if: , line:78:18, endln:78:20
+                                                  |vpiOpType:14
+                                                  |vpiOperand:
+                                                  \_ref_obj: (work@Foo.i), line:78:22, endln:78:23
+                                                    |vpiParent:
+                                                    \_operation: , line:78:22, endln:78:52
+                                                    |vpiName:i
+                                                    |vpiFullName:work@Foo.i
+                                                  |vpiOperand:
+                                                  \_ref_obj: (work@Foo.ADDR_OFFSET_PART_1_STRIDE), line:78:27, endln:78:52
+                                                    |vpiParent:
+                                                    \_operation: , line:78:22, endln:78:52
+                                                    |vpiName:ADDR_OFFSET_PART_1_STRIDE
+                                                    |vpiFullName:work@Foo.ADDR_OFFSET_PART_1_STRIDE
+                                                |vpiStmt:
+                                                \_begin: (work@Foo)
+                                                  |vpiParent:
+                                                  \_gen_if: , line:78:18, endln:78:20
+                                                  |vpiFullName:work@Foo
+                                                  |vpiStmt:
+                                                  \_always: , line:79:17, endln:84:20
+                                                    |vpiParent:
+                                                    \_begin: (work@Foo)
+                                                    |vpiStmt:
+                                                    \_event_control: , line:79:27, endln:79:41
+                                                      |vpiParent:
+                                                      \_always: , line:79:17, endln:84:20
+                                                      |vpiCondition:
+                                                      \_operation: , line:79:29, endln:79:40
+                                                        |vpiParent:
+                                                        \_event_control: , line:79:27, endln:79:41
+                                                        |vpiOpType:39
+                                                        |vpiOperand:
+                                                        \_ref_obj: (work@Foo.clk), line:79:37, endln:79:40
+                                                          |vpiParent:
+                                                          \_operation: , line:79:29, endln:79:40
+                                                          |vpiName:clk
+                                                          |vpiFullName:work@Foo.clk
+                                                      |vpiStmt:
+                                                      \_begin: (work@Foo), line:79:42, endln:84:20
+                                                        |vpiParent:
+                                                        \_event_control: , line:79:27, endln:79:41
+                                                        |vpiFullName:work@Foo
+                                                        |vpiStmt:
+                                                        \_if_stmt: , line:80:21, endln:82:24
+                                                          |vpiParent:
+                                                          \_begin: (work@Foo), line:79:42, endln:84:20
+                                                          |vpiCondition:
+                                                          \_ref_obj: (work@Foo.shift_foo_bar), line:80:25, endln:80:38
+                                                            |vpiParent:
+                                                            \_begin: (work@Foo), line:79:42, endln:84:20
+                                                            |vpiName:shift_foo_bar
+                                                            |vpiFullName:work@Foo.shift_foo_bar
+                                                          |vpiStmt:
+                                                          \_begin: (work@Foo), line:80:41, endln:82:24
+                                                            |vpiParent:
+                                                            \_if_stmt: , line:80:21, endln:82:24
+                                                            |vpiFullName:work@Foo
+                                                            |vpiStmt:
+                                                            \_assignment: , line:81:25, endln:81:55
+                                                              |vpiParent:
+                                                              \_begin: (work@Foo), line:80:41, endln:82:24
+                                                              |vpiOpType:82
+                                                              |vpiRhs:
+                                                              \_bit_select: (work@Foo.foo_bar_4), line:81:51, endln:81:54
+                                                                |vpiParent:
+                                                                \_assignment: , line:81:25, endln:81:55
+                                                                |vpiName:foo_bar_4
+                                                                |vpiFullName:work@Foo.foo_bar_4
+                                                                |vpiIndex:
+                                                                \_operation: , line:81:51, endln:81:54
+                                                                  |vpiParent:
+                                                                  \_bit_select: (work@Foo.foo_bar_4), line:81:51, endln:81:54
+                                                                  |vpiOpType:24
+                                                                  |vpiOperand:
+                                                                  \_ref_obj: (work@Foo.foo_bar_4.i), line:81:51, endln:81:52
+                                                                    |vpiParent:
+                                                                    \_operation: , line:81:51, endln:81:54
+                                                                    |vpiName:i
+                                                                    |vpiFullName:work@Foo.foo_bar_4.i
+                                                                  |vpiOperand:
+                                                                  \_constant: , line:81:53, endln:81:54
+                                                                    |vpiParent:
+                                                                    \_operation: , line:81:51, endln:81:54
+                                                                    |vpiDecompile:1
+                                                                    |vpiSize:64
+                                                                    |UINT:1
+                                                                    |vpiConstType:9
+                                                              |vpiLhs:
+                                                              \_bit_select: (work@Foo.foo_bar_4), line:81:25, endln:81:37
+                                                                |vpiParent:
+                                                                \_assignment: , line:81:25, endln:81:55
+                                                                |vpiName:foo_bar_4
+                                                                |vpiFullName:work@Foo.foo_bar_4
+                                                                |vpiIndex:
+                                                                \_ref_obj: (work@Foo.i), line:81:35, endln:81:36
+                                                                  |vpiParent:
+                                                                  \_bit_select: (work@Foo.foo_bar_4), line:81:25, endln:81:37
+                                                                  |vpiName:i
+                                                                  |vpiFullName:work@Foo.i
+                                                    |vpiAlwaysType:3
 |uhdmtopModules:
 \_module_inst: work@Foo (work@Foo), file:${SURELOG_DIR}/tests/ExponTimeIfElseGen/dut.sv, line:1:1, endln:91:10
   |vpiParent:
@@ -1651,6 +2856,7 @@ design: (work@Foo)
         |vpiFullName:work@Foo.genblk1[17].i
 \_weaklyReferenced:
 \_int_typespec: , line:2:4, endln:2:36
+\_int_typespec: , line:5:21, endln:5:22
 \_operation: , line:17:51, endln:17:54
   |vpiParent:
   \_bit_select: (work@Foo.genblk1[1].genblk1.foo_bar_4), line:17:51, endln:17:54
@@ -1785,10 +2991,19 @@ design: (work@Foo)
 ===================
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 10
 [WARNING] : 1
 [   NOTE] : 5
 
 ============================== Begin Linting Results ==============================
+[LINT]: ${SURELOG_DIR}/tests/ExponTimeIfElseGen/dut.sv:9:51: Use of undeclared identifier, foo_bar_4
 [LINT]: ${SURELOG_DIR}/tests/ExponTimeIfElseGen/dut.sv:17:51: Use of undeclared identifier, foo_bar_4
+[LINT]: ${SURELOG_DIR}/tests/ExponTimeIfElseGen/dut.sv:25:51: Use of undeclared identifier, foo_bar_4
+[LINT]: ${SURELOG_DIR}/tests/ExponTimeIfElseGen/dut.sv:33:51: Use of undeclared identifier, foo_bar_4
+[LINT]: ${SURELOG_DIR}/tests/ExponTimeIfElseGen/dut.sv:41:51: Use of undeclared identifier, foo_bar_4
+[LINT]: ${SURELOG_DIR}/tests/ExponTimeIfElseGen/dut.sv:49:51: Use of undeclared identifier, foo_bar_4
+[LINT]: ${SURELOG_DIR}/tests/ExponTimeIfElseGen/dut.sv:57:51: Use of undeclared identifier, foo_bar_4
+[LINT]: ${SURELOG_DIR}/tests/ExponTimeIfElseGen/dut.sv:65:51: Use of undeclared identifier, foo_bar_4
+[LINT]: ${SURELOG_DIR}/tests/ExponTimeIfElseGen/dut.sv:73:51: Use of undeclared identifier, foo_bar_4
+[LINT]: ${SURELOG_DIR}/tests/ExponTimeIfElseGen/dut.sv:81:51: Use of undeclared identifier, foo_bar_4
 ============================== End Linting Results ==============================

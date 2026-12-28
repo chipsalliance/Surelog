@@ -97,16 +97,16 @@
 always                                                 8
 array_net                                              4
 array_typespec                                         2
-assignment                                           276
-begin                                                 97
-bit_select                                           144
+assignment                                           288
+begin                                                106
+bit_select                                           159
 case_item                                              8
 case_stmt                                              1
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                            4108
-cont_assign                                          719
+constant                                            4204
+cont_assign                                          729
 design                                                 1
 enum_const                                             5
 enum_typespec                                          1
@@ -115,16 +115,17 @@ event_control                                          8
 for_stmt                                               3
 func_call                                              1
 function                                              11
-gen_for                                                4
-gen_if                                                 4
+gen_for                                               10
+gen_if                                                 6
+gen_if_else                                            2
 gen_region                                             3
 gen_scope                                             72
 gen_scope_array                                       72
 if_else                                               30
 if_stmt                                               12
-indexed_part_select                                  129
-int_typespec                                         197
-int_var                                                8
+indexed_part_select                                  139
+int_typespec                                         203
+int_var                                               14
 integer_typespec                                       4
 integer_var                                            3
 io_decl                                               12
@@ -132,38 +133,38 @@ logic_net                                           2089
 logic_typespec                                      2520
 logic_var                                              7
 module_inst                                            9
-named_begin                                            1
-operation                                           1295
+named_begin                                            4
+operation                                           1429
 package                                                2
 param_assign                                         119
 parameter                                            167
-part_select                                           36
+part_select                                           44
 port                                                1013
 range                                               1625
 ref_module                                             4
-ref_obj                                             4057
-ref_typespec                                        2831
+ref_obj                                             4169
+ref_typespec                                        2837
 ref_var                                                3
 sys_func_call                                          9
 sys_task_call                                          5
 task                                                   8
-var_select                                            52
+var_select                                            65
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 always                                                16
 array_net                                              4
 array_typespec                                         2
-assignment                                           544
-begin                                                184
-bit_select                                           233
+assignment                                           556
+begin                                                193
+bit_select                                           248
 case_item                                             16
 case_stmt                                              2
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                            4106
-cont_assign                                         1257
+constant                                            4202
+cont_assign                                         1267
 design                                                 1
 enum_const                                            10
 enum_typespec                                          2
@@ -172,16 +173,17 @@ event_control                                         16
 for_stmt                                               6
 func_call                                              1
 function                                              21
-gen_for                                                4
-gen_if                                                 4
+gen_for                                               10
+gen_if                                                 6
+gen_if_else                                            2
 gen_region                                             3
 gen_scope                                            112
 gen_scope_array                                      112
 if_else                                               60
 if_stmt                                               24
-indexed_part_select                                  193
-int_typespec                                         197
-int_var                                                8
+indexed_part_select                                  203
+int_typespec                                         203
+int_var                                               14
 integer_typespec                                       4
 integer_var                                            5
 io_decl                                               19
@@ -189,22 +191,22 @@ logic_net                                           2089
 logic_typespec                                      2519
 logic_var                                             14
 module_inst                                            9
-named_begin                                            1
-operation                                           1840
+named_begin                                            4
+operation                                           1974
 package                                                2
 param_assign                                         119
 parameter                                            167
-part_select                                           70
+part_select                                           78
 port                                                1013
 range                                               1624
 ref_module                                             4
-ref_obj                                             5697
-ref_typespec                                        2844
+ref_obj                                             5809
+ref_typespec                                        2850
 ref_var                                                6
 sys_func_call                                          9
 sys_task_call                                          5
 task                                                   8
-var_select                                           104
+var_select                                           117
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/AxiInterconnect/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/AxiInterconnect/slpp_all/checker/surelog.chk.html ...
@@ -23550,6 +23552,630 @@ design: (work@axi_interconnect_wrapper)
       |vpiParent:
       \_gen_for: 
       |vpiFullName:work@axi_interconnect
+      |vpiStmt:
+      \_gen_for: , line:268:9, endln:291:12
+        |vpiParent:
+        \_begin: (work@axi_interconnect)
+        |vpiForInitStmt:
+        \_assignment: , line:268:14, endln:268:21
+          |vpiParent:
+          \_gen_for: , line:268:9, endln:291:12
+          |vpiRhs:
+          \_operation: , line:268:18, endln:268:21
+            |vpiParent:
+            \_assignment: , line:268:14, endln:268:21
+            |vpiOpType:24
+            |vpiOperand:
+            \_ref_obj: (work@axi_interconnect.i), line:268:18, endln:268:19
+              |vpiParent:
+              \_operation: , line:268:18, endln:268:21
+              |vpiName:i
+              |vpiFullName:work@axi_interconnect.i
+            |vpiOperand:
+            \_constant: , line:268:20, endln:268:21
+              |vpiParent:
+              \_operation: , line:268:18, endln:268:21
+              |vpiDecompile:1
+              |vpiSize:64
+              |UINT:1
+              |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@axi_interconnect.j), line:268:14, endln:268:15
+            |vpiParent:
+            \_assignment: , line:268:14, endln:268:21
+            |vpiTypespec:
+            \_ref_typespec: (work@axi_interconnect.j)
+              |vpiParent:
+              \_int_var: (work@axi_interconnect.j), line:268:14, endln:268:15
+              |vpiFullName:work@axi_interconnect.j
+              |vpiActual:
+              \_int_typespec: , line:268:14, endln:268:15
+            |vpiName:j
+            |vpiFullName:work@axi_interconnect.j
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:268:23, endln:268:44
+          |vpiParent:
+          \_gen_for: , line:268:9, endln:291:12
+          |vpiOpType:20
+          |vpiOperand:
+          \_ref_obj: (work@axi_interconnect.j), line:268:23, endln:268:24
+            |vpiParent:
+            \_operation: , line:268:23, endln:268:44
+            |vpiName:j
+            |vpiFullName:work@axi_interconnect.j
+          |vpiOperand:
+          \_operation: , line:268:27, endln:268:44
+            |vpiParent:
+            \_operation: , line:268:23, endln:268:44
+            |vpiOpType:25
+            |vpiOperand:
+            \_ref_obj: (work@axi_interconnect.M_COUNT), line:268:27, endln:268:34
+              |vpiParent:
+              \_operation: , line:268:27, endln:268:44
+              |vpiName:M_COUNT
+              |vpiFullName:work@axi_interconnect.M_COUNT
+            |vpiOperand:
+            \_ref_obj: (work@axi_interconnect.M_REGIONS), line:268:35, endln:268:44
+              |vpiParent:
+              \_operation: , line:268:27, endln:268:44
+              |vpiName:M_REGIONS
+              |vpiFullName:work@axi_interconnect.M_REGIONS
+        |vpiForIncStmt:
+        \_assignment: , line:268:46, endln:268:55
+          |vpiParent:
+          \_gen_for: , line:268:9, endln:291:12
+          |vpiOpType:82
+          |vpiRhs:
+          \_operation: , line:268:50, endln:268:55
+            |vpiParent:
+            \_assignment: , line:268:46, endln:268:55
+            |vpiOpType:24
+            |vpiOperand:
+            \_ref_obj: (work@axi_interconnect.j), line:268:50, endln:268:51
+              |vpiParent:
+              \_operation: , line:268:50, endln:268:55
+              |vpiName:j
+              |vpiFullName:work@axi_interconnect.j
+            |vpiOperand:
+            \_constant: , line:268:54, endln:268:55
+              |vpiParent:
+              \_operation: , line:268:50, endln:268:55
+              |vpiDecompile:1
+              |vpiSize:64
+              |UINT:1
+              |vpiConstType:9
+          |vpiLhs:
+          \_ref_obj: (work@axi_interconnect.j), line:268:46, endln:268:47
+            |vpiParent:
+            \_assignment: , line:268:46, endln:268:55
+            |vpiName:j
+            |vpiFullName:work@axi_interconnect.j
+        |vpiStmt:
+        \_begin: (work@axi_interconnect)
+          |vpiParent:
+          \_gen_for: , line:268:9, endln:291:12
+          |vpiFullName:work@axi_interconnect
+          |vpiStmt:
+          \_gen_if: , line:269:13, endln:269:15
+            |vpiParent:
+            \_begin: (work@axi_interconnect)
+            |vpiCondition:
+            \_operation: , line:269:17, endln:269:69
+              |vpiParent:
+              \_gen_if: , line:269:13, endln:269:15
+              |vpiOpType:26
+              |vpiOperand:
+              \_indexed_part_select: M_ADDR_WIDTH (work@axi_interconnect.M_ADDR_WIDTH), line:269:17, endln:269:41
+                |vpiParent:
+                \_operation: , line:269:17, endln:269:69
+                |vpiName:M_ADDR_WIDTH
+                |vpiFullName:work@axi_interconnect.M_ADDR_WIDTH
+                |vpiDefName:M_ADDR_WIDTH
+                |vpiConstantSelect:1
+                |vpiIndexedPartSelectType:1
+                |vpiBaseExpr:
+                \_operation: , line:269:30, endln:269:34
+                  |vpiParent:
+                  \_indexed_part_select: M_ADDR_WIDTH (work@axi_interconnect.M_ADDR_WIDTH), line:269:17, endln:269:41
+                  |vpiOpType:25
+                  |vpiOperand:
+                  \_ref_obj: (work@axi_interconnect.M_ADDR_WIDTH.i), line:269:30, endln:269:31
+                    |vpiParent:
+                    \_operation: , line:269:30, endln:269:34
+                    |vpiName:i
+                    |vpiFullName:work@axi_interconnect.M_ADDR_WIDTH.i
+                  |vpiOperand:
+                  \_constant: , line:269:32, endln:269:34
+                    |vpiParent:
+                    \_operation: , line:269:30, endln:269:34
+                    |vpiDecompile:32
+                    |vpiSize:64
+                    |UINT:32
+                    |vpiConstType:9
+                |vpiWidthExpr:
+                \_constant: , line:269:38, endln:269:40
+                  |vpiDecompile:32
+                  |vpiSize:64
+                  |UINT:32
+                  |vpiConstType:9
+              |vpiOperand:
+              \_indexed_part_select: M_ADDR_WIDTH (work@axi_interconnect.M_ADDR_WIDTH), line:269:45, endln:269:69
+                |vpiParent:
+                \_operation: , line:269:17, endln:269:69
+                |vpiName:M_ADDR_WIDTH
+                |vpiFullName:work@axi_interconnect.M_ADDR_WIDTH
+                |vpiDefName:M_ADDR_WIDTH
+                |vpiConstantSelect:1
+                |vpiIndexedPartSelectType:1
+                |vpiBaseExpr:
+                \_operation: , line:269:58, endln:269:62
+                  |vpiParent:
+                  \_indexed_part_select: M_ADDR_WIDTH (work@axi_interconnect.M_ADDR_WIDTH), line:269:45, endln:269:69
+                  |vpiOpType:25
+                  |vpiOperand:
+                  \_ref_obj: (work@axi_interconnect.M_ADDR_WIDTH.j), line:269:58, endln:269:59
+                    |vpiParent:
+                    \_operation: , line:269:58, endln:269:62
+                    |vpiName:j
+                    |vpiFullName:work@axi_interconnect.M_ADDR_WIDTH.j
+                  |vpiOperand:
+                  \_constant: , line:269:60, endln:269:62
+                    |vpiParent:
+                    \_operation: , line:269:58, endln:269:62
+                    |vpiDecompile:32
+                    |vpiSize:64
+                    |UINT:32
+                    |vpiConstType:9
+                |vpiWidthExpr:
+                \_constant: , line:269:66, endln:269:68
+                  |vpiDecompile:32
+                  |vpiSize:64
+                  |UINT:32
+                  |vpiConstType:9
+            |vpiStmt:
+            \_begin: (work@axi_interconnect)
+              |vpiParent:
+              \_gen_if: , line:269:13, endln:269:15
+              |vpiFullName:work@axi_interconnect
+              |vpiStmt:
+              \_gen_if: , line:270:17, endln:270:19
+                |vpiParent:
+                \_begin: (work@axi_interconnect)
+                |vpiCondition:
+                \_operation: , line:270:21, endln:271:241
+                  |vpiParent:
+                  \_gen_if: , line:270:17, endln:270:19
+                  |vpiOpType:26
+                  |vpiOperand:
+                  \_operation: , line:270:22, endln:270:233
+                    |vpiParent:
+                    \_operation: , line:270:21, endln:271:241
+                    |vpiOpType:21
+                    |vpiOperand:
+                    \_operation: , line:270:23, endln:270:117
+                      |vpiParent:
+                      \_operation: , line:270:22, endln:270:233
+                      |vpiOpType:28
+                      |vpiOperand:
+                      \_indexed_part_select: M_BASE_ADDR_INT (work@axi_interconnect.M_BASE_ADDR_INT), line:270:23, endln:270:66
+                        |vpiParent:
+                        \_operation: , line:270:23, endln:270:117
+                        |vpiName:M_BASE_ADDR_INT
+                        |vpiFullName:work@axi_interconnect.M_BASE_ADDR_INT
+                        |vpiDefName:M_BASE_ADDR_INT
+                        |vpiConstantSelect:1
+                        |vpiIndexedPartSelectType:1
+                        |vpiBaseExpr:
+                        \_operation: , line:270:39, endln:270:51
+                          |vpiParent:
+                          \_indexed_part_select: M_BASE_ADDR_INT (work@axi_interconnect.M_BASE_ADDR_INT), line:270:23, endln:270:66
+                          |vpiOpType:25
+                          |vpiOperand:
+                          \_ref_obj: (work@axi_interconnect.M_BASE_ADDR_INT.i), line:270:39, endln:270:40
+                            |vpiParent:
+                            \_operation: , line:270:39, endln:270:51
+                            |vpiName:i
+                            |vpiFullName:work@axi_interconnect.M_BASE_ADDR_INT.i
+                          |vpiOperand:
+                          \_ref_obj: (work@axi_interconnect.M_BASE_ADDR_INT.ADDR_WIDTH), line:270:41, endln:270:51
+                            |vpiParent:
+                            \_operation: , line:270:39, endln:270:51
+                            |vpiName:ADDR_WIDTH
+                            |vpiFullName:work@axi_interconnect.M_BASE_ADDR_INT.ADDR_WIDTH
+                        |vpiWidthExpr:
+                        \_ref_obj: (work@axi_interconnect.ADDR_WIDTH), line:270:55, endln:270:65
+                          |vpiParent:
+                          \_indexed_part_select: M_BASE_ADDR_INT (work@axi_interconnect.M_BASE_ADDR_INT), line:270:23, endln:270:66
+                          |vpiName:ADDR_WIDTH
+                          |vpiFullName:work@axi_interconnect.ADDR_WIDTH
+                      |vpiOperand:
+                      \_operation: , line:270:70, endln:270:116
+                        |vpiParent:
+                        \_operation: , line:270:23, endln:270:117
+                        |vpiOpType:22
+                        |vpiOperand:
+                        \_operation: , line:270:70, endln:270:88
+                          |vpiParent:
+                          \_operation: , line:270:70, endln:270:116
+                          |vpiOpType:34
+                          |vpiOperand:
+                          \_ref_obj: (work@axi_interconnect.ADDR_WIDTH), line:270:71, endln:270:81
+                            |vpiParent:
+                            \_operation: , line:270:70, endln:270:88
+                            |vpiName:ADDR_WIDTH
+                            |vpiFullName:work@axi_interconnect.ADDR_WIDTH
+                          |vpiOperand:
+                          \_operation: , line:270:81, endln:270:87
+                            |vpiParent:
+                            \_operation: , line:270:70, endln:270:88
+                            |vpiOpType:33
+                            |vpiOperand:
+                            \_constant: , line:270:82, endln:270:86
+                              |vpiDecompile:1'b1
+                              |vpiSize:1
+                              |BIN:1
+                              |vpiConstType:3
+                        |vpiOperand:
+                        \_indexed_part_select: M_ADDR_WIDTH (work@axi_interconnect.M_ADDR_WIDTH), line:270:92, endln:270:116
+                          |vpiParent:
+                          \_operation: , line:270:70, endln:270:116
+                          |vpiName:M_ADDR_WIDTH
+                          |vpiFullName:work@axi_interconnect.M_ADDR_WIDTH
+                          |vpiDefName:M_ADDR_WIDTH
+                          |vpiConstantSelect:1
+                          |vpiIndexedPartSelectType:1
+                          |vpiBaseExpr:
+                          \_operation: , line:270:105, endln:270:109
+                            |vpiParent:
+                            \_indexed_part_select: M_ADDR_WIDTH (work@axi_interconnect.M_ADDR_WIDTH), line:270:92, endln:270:116
+                            |vpiOpType:25
+                            |vpiOperand:
+                            \_ref_obj: (work@axi_interconnect.M_ADDR_WIDTH.i), line:270:105, endln:270:106
+                              |vpiParent:
+                              \_operation: , line:270:105, endln:270:109
+                              |vpiName:i
+                              |vpiFullName:work@axi_interconnect.M_ADDR_WIDTH.i
+                            |vpiOperand:
+                            \_constant: , line:270:107, endln:270:109
+                              |vpiParent:
+                              \_operation: , line:270:105, endln:270:109
+                              |vpiDecompile:32
+                              |vpiSize:64
+                              |UINT:32
+                              |vpiConstType:9
+                          |vpiWidthExpr:
+                          \_constant: , line:270:113, endln:270:115
+                            |vpiDecompile:32
+                            |vpiSize:64
+                            |UINT:32
+                            |vpiConstType:9
+                    |vpiOperand:
+                    \_operation: , line:270:123, endln:270:232
+                      |vpiParent:
+                      \_operation: , line:270:22, endln:270:233
+                      |vpiOpType:29
+                      |vpiOperand:
+                      \_indexed_part_select: M_BASE_ADDR_INT (work@axi_interconnect.M_BASE_ADDR_INT), line:270:123, endln:270:166
+                        |vpiParent:
+                        \_operation: , line:270:123, endln:270:232
+                        |vpiName:M_BASE_ADDR_INT
+                        |vpiFullName:work@axi_interconnect.M_BASE_ADDR_INT
+                        |vpiDefName:M_BASE_ADDR_INT
+                        |vpiConstantSelect:1
+                        |vpiIndexedPartSelectType:1
+                        |vpiBaseExpr:
+                        \_operation: , line:270:139, endln:270:151
+                          |vpiParent:
+                          \_indexed_part_select: M_BASE_ADDR_INT (work@axi_interconnect.M_BASE_ADDR_INT), line:270:123, endln:270:166
+                          |vpiOpType:25
+                          |vpiOperand:
+                          \_ref_obj: (work@axi_interconnect.M_BASE_ADDR_INT.j), line:270:139, endln:270:140
+                            |vpiParent:
+                            \_operation: , line:270:139, endln:270:151
+                            |vpiName:j
+                            |vpiFullName:work@axi_interconnect.M_BASE_ADDR_INT.j
+                          |vpiOperand:
+                          \_ref_obj: (work@axi_interconnect.M_BASE_ADDR_INT.ADDR_WIDTH), line:270:141, endln:270:151
+                            |vpiParent:
+                            \_operation: , line:270:139, endln:270:151
+                            |vpiName:ADDR_WIDTH
+                            |vpiFullName:work@axi_interconnect.M_BASE_ADDR_INT.ADDR_WIDTH
+                        |vpiWidthExpr:
+                        \_ref_obj: (work@axi_interconnect.ADDR_WIDTH), line:270:155, endln:270:165
+                          |vpiParent:
+                          \_indexed_part_select: M_BASE_ADDR_INT (work@axi_interconnect.M_BASE_ADDR_INT), line:270:123, endln:270:166
+                          |vpiName:ADDR_WIDTH
+                          |vpiFullName:work@axi_interconnect.ADDR_WIDTH
+                      |vpiOperand:
+                      \_operation: , line:270:170, endln:270:231
+                        |vpiParent:
+                        \_operation: , line:270:123, endln:270:232
+                        |vpiOpType:23
+                        |vpiOperand:
+                        \_operation: , line:270:170, endln:270:188
+                          |vpiParent:
+                          \_operation: , line:270:170, endln:270:231
+                          |vpiOpType:34
+                          |vpiOperand:
+                          \_ref_obj: (work@axi_interconnect.ADDR_WIDTH), line:270:171, endln:270:181
+                            |vpiParent:
+                            \_operation: , line:270:170, endln:270:188
+                            |vpiName:ADDR_WIDTH
+                            |vpiFullName:work@axi_interconnect.ADDR_WIDTH
+                          |vpiOperand:
+                          \_operation: , line:270:181, endln:270:187
+                            |vpiParent:
+                            \_operation: , line:270:170, endln:270:188
+                            |vpiOpType:33
+                            |vpiOperand:
+                            \_constant: , line:270:182, endln:270:186
+                              |vpiDecompile:1'b1
+                              |vpiSize:1
+                              |BIN:1
+                              |vpiConstType:3
+                        |vpiOperand:
+                        \_operation: , line:270:193, endln:270:230
+                          |vpiParent:
+                          \_operation: , line:270:170, endln:270:231
+                          |vpiOpType:11
+                          |vpiOperand:
+                          \_ref_obj: (work@axi_interconnect.ADDR_WIDTH), line:270:193, endln:270:203
+                            |vpiParent:
+                            \_operation: , line:270:193, endln:270:230
+                            |vpiName:ADDR_WIDTH
+                            |vpiFullName:work@axi_interconnect.ADDR_WIDTH
+                          |vpiOperand:
+                          \_indexed_part_select: M_ADDR_WIDTH (work@axi_interconnect.M_ADDR_WIDTH), line:270:206, endln:270:230
+                            |vpiParent:
+                            \_operation: , line:270:193, endln:270:230
+                            |vpiName:M_ADDR_WIDTH
+                            |vpiFullName:work@axi_interconnect.M_ADDR_WIDTH
+                            |vpiDefName:M_ADDR_WIDTH
+                            |vpiConstantSelect:1
+                            |vpiIndexedPartSelectType:1
+                            |vpiBaseExpr:
+                            \_operation: , line:270:219, endln:270:223
+                              |vpiParent:
+                              \_indexed_part_select: M_ADDR_WIDTH (work@axi_interconnect.M_ADDR_WIDTH), line:270:206, endln:270:230
+                              |vpiOpType:25
+                              |vpiOperand:
+                              \_ref_obj: (work@axi_interconnect.M_ADDR_WIDTH.j), line:270:219, endln:270:220
+                                |vpiParent:
+                                \_operation: , line:270:219, endln:270:223
+                                |vpiName:j
+                                |vpiFullName:work@axi_interconnect.M_ADDR_WIDTH.j
+                              |vpiOperand:
+                              \_constant: , line:270:221, endln:270:223
+                                |vpiParent:
+                                \_operation: , line:270:219, endln:270:223
+                                |vpiDecompile:32
+                                |vpiSize:64
+                                |UINT:32
+                                |vpiConstType:9
+                            |vpiWidthExpr:
+                            \_constant: , line:270:227, endln:270:229
+                              |vpiDecompile:32
+                              |vpiSize:64
+                              |UINT:32
+                              |vpiConstType:9
+                  |vpiOperand:
+                  \_operation: , line:271:29, endln:271:240
+                    |vpiParent:
+                    \_operation: , line:270:21, endln:271:241
+                    |vpiOpType:21
+                    |vpiOperand:
+                    \_operation: , line:271:30, endln:271:124
+                      |vpiParent:
+                      \_operation: , line:271:29, endln:271:240
+                      |vpiOpType:28
+                      |vpiOperand:
+                      \_indexed_part_select: M_BASE_ADDR_INT (work@axi_interconnect.M_BASE_ADDR_INT), line:271:30, endln:271:73
+                        |vpiParent:
+                        \_operation: , line:271:30, endln:271:124
+                        |vpiName:M_BASE_ADDR_INT
+                        |vpiFullName:work@axi_interconnect.M_BASE_ADDR_INT
+                        |vpiDefName:M_BASE_ADDR_INT
+                        |vpiConstantSelect:1
+                        |vpiIndexedPartSelectType:1
+                        |vpiBaseExpr:
+                        \_operation: , line:271:46, endln:271:58
+                          |vpiParent:
+                          \_indexed_part_select: M_BASE_ADDR_INT (work@axi_interconnect.M_BASE_ADDR_INT), line:271:30, endln:271:73
+                          |vpiOpType:25
+                          |vpiOperand:
+                          \_ref_obj: (work@axi_interconnect.M_BASE_ADDR_INT.j), line:271:46, endln:271:47
+                            |vpiParent:
+                            \_operation: , line:271:46, endln:271:58
+                            |vpiName:j
+                            |vpiFullName:work@axi_interconnect.M_BASE_ADDR_INT.j
+                          |vpiOperand:
+                          \_ref_obj: (work@axi_interconnect.M_BASE_ADDR_INT.ADDR_WIDTH), line:271:48, endln:271:58
+                            |vpiParent:
+                            \_operation: , line:271:46, endln:271:58
+                            |vpiName:ADDR_WIDTH
+                            |vpiFullName:work@axi_interconnect.M_BASE_ADDR_INT.ADDR_WIDTH
+                        |vpiWidthExpr:
+                        \_ref_obj: (work@axi_interconnect.ADDR_WIDTH), line:271:62, endln:271:72
+                          |vpiParent:
+                          \_indexed_part_select: M_BASE_ADDR_INT (work@axi_interconnect.M_BASE_ADDR_INT), line:271:30, endln:271:73
+                          |vpiName:ADDR_WIDTH
+                          |vpiFullName:work@axi_interconnect.ADDR_WIDTH
+                      |vpiOperand:
+                      \_operation: , line:271:77, endln:271:123
+                        |vpiParent:
+                        \_operation: , line:271:30, endln:271:124
+                        |vpiOpType:22
+                        |vpiOperand:
+                        \_operation: , line:271:77, endln:271:95
+                          |vpiParent:
+                          \_operation: , line:271:77, endln:271:123
+                          |vpiOpType:34
+                          |vpiOperand:
+                          \_ref_obj: (work@axi_interconnect.ADDR_WIDTH), line:271:78, endln:271:88
+                            |vpiParent:
+                            \_operation: , line:271:77, endln:271:95
+                            |vpiName:ADDR_WIDTH
+                            |vpiFullName:work@axi_interconnect.ADDR_WIDTH
+                          |vpiOperand:
+                          \_operation: , line:271:88, endln:271:94
+                            |vpiParent:
+                            \_operation: , line:271:77, endln:271:95
+                            |vpiOpType:33
+                            |vpiOperand:
+                            \_constant: , line:271:89, endln:271:93
+                              |vpiDecompile:1'b1
+                              |vpiSize:1
+                              |BIN:1
+                              |vpiConstType:3
+                        |vpiOperand:
+                        \_indexed_part_select: M_ADDR_WIDTH (work@axi_interconnect.M_ADDR_WIDTH), line:271:99, endln:271:123
+                          |vpiParent:
+                          \_operation: , line:271:77, endln:271:123
+                          |vpiName:M_ADDR_WIDTH
+                          |vpiFullName:work@axi_interconnect.M_ADDR_WIDTH
+                          |vpiDefName:M_ADDR_WIDTH
+                          |vpiConstantSelect:1
+                          |vpiIndexedPartSelectType:1
+                          |vpiBaseExpr:
+                          \_operation: , line:271:112, endln:271:116
+                            |vpiParent:
+                            \_indexed_part_select: M_ADDR_WIDTH (work@axi_interconnect.M_ADDR_WIDTH), line:271:99, endln:271:123
+                            |vpiOpType:25
+                            |vpiOperand:
+                            \_ref_obj: (work@axi_interconnect.M_ADDR_WIDTH.j), line:271:112, endln:271:113
+                              |vpiParent:
+                              \_operation: , line:271:112, endln:271:116
+                              |vpiName:j
+                              |vpiFullName:work@axi_interconnect.M_ADDR_WIDTH.j
+                            |vpiOperand:
+                            \_constant: , line:271:114, endln:271:116
+                              |vpiParent:
+                              \_operation: , line:271:112, endln:271:116
+                              |vpiDecompile:32
+                              |vpiSize:64
+                              |UINT:32
+                              |vpiConstType:9
+                          |vpiWidthExpr:
+                          \_constant: , line:271:120, endln:271:122
+                            |vpiDecompile:32
+                            |vpiSize:64
+                            |UINT:32
+                            |vpiConstType:9
+                    |vpiOperand:
+                    \_operation: , line:271:130, endln:271:239
+                      |vpiParent:
+                      \_operation: , line:271:29, endln:271:240
+                      |vpiOpType:29
+                      |vpiOperand:
+                      \_indexed_part_select: M_BASE_ADDR_INT (work@axi_interconnect.M_BASE_ADDR_INT), line:271:130, endln:271:173
+                        |vpiParent:
+                        \_operation: , line:271:130, endln:271:239
+                        |vpiName:M_BASE_ADDR_INT
+                        |vpiFullName:work@axi_interconnect.M_BASE_ADDR_INT
+                        |vpiDefName:M_BASE_ADDR_INT
+                        |vpiConstantSelect:1
+                        |vpiIndexedPartSelectType:1
+                        |vpiBaseExpr:
+                        \_operation: , line:271:146, endln:271:158
+                          |vpiParent:
+                          \_indexed_part_select: M_BASE_ADDR_INT (work@axi_interconnect.M_BASE_ADDR_INT), line:271:130, endln:271:173
+                          |vpiOpType:25
+                          |vpiOperand:
+                          \_ref_obj: (work@axi_interconnect.M_BASE_ADDR_INT.i), line:271:146, endln:271:147
+                            |vpiParent:
+                            \_operation: , line:271:146, endln:271:158
+                            |vpiName:i
+                            |vpiFullName:work@axi_interconnect.M_BASE_ADDR_INT.i
+                          |vpiOperand:
+                          \_ref_obj: (work@axi_interconnect.M_BASE_ADDR_INT.ADDR_WIDTH), line:271:148, endln:271:158
+                            |vpiParent:
+                            \_operation: , line:271:146, endln:271:158
+                            |vpiName:ADDR_WIDTH
+                            |vpiFullName:work@axi_interconnect.M_BASE_ADDR_INT.ADDR_WIDTH
+                        |vpiWidthExpr:
+                        \_ref_obj: (work@axi_interconnect.ADDR_WIDTH), line:271:162, endln:271:172
+                          |vpiParent:
+                          \_indexed_part_select: M_BASE_ADDR_INT (work@axi_interconnect.M_BASE_ADDR_INT), line:271:130, endln:271:173
+                          |vpiName:ADDR_WIDTH
+                          |vpiFullName:work@axi_interconnect.ADDR_WIDTH
+                      |vpiOperand:
+                      \_operation: , line:271:177, endln:271:238
+                        |vpiParent:
+                        \_operation: , line:271:130, endln:271:239
+                        |vpiOpType:23
+                        |vpiOperand:
+                        \_operation: , line:271:177, endln:271:195
+                          |vpiParent:
+                          \_operation: , line:271:177, endln:271:238
+                          |vpiOpType:34
+                          |vpiOperand:
+                          \_ref_obj: (work@axi_interconnect.ADDR_WIDTH), line:271:178, endln:271:188
+                            |vpiParent:
+                            \_operation: , line:271:177, endln:271:195
+                            |vpiName:ADDR_WIDTH
+                            |vpiFullName:work@axi_interconnect.ADDR_WIDTH
+                          |vpiOperand:
+                          \_operation: , line:271:188, endln:271:194
+                            |vpiParent:
+                            \_operation: , line:271:177, endln:271:195
+                            |vpiOpType:33
+                            |vpiOperand:
+                            \_constant: , line:271:189, endln:271:193
+                              |vpiDecompile:1'b1
+                              |vpiSize:1
+                              |BIN:1
+                              |vpiConstType:3
+                        |vpiOperand:
+                        \_operation: , line:271:200, endln:271:237
+                          |vpiParent:
+                          \_operation: , line:271:177, endln:271:238
+                          |vpiOpType:11
+                          |vpiOperand:
+                          \_ref_obj: (work@axi_interconnect.ADDR_WIDTH), line:271:200, endln:271:210
+                            |vpiParent:
+                            \_operation: , line:271:200, endln:271:237
+                            |vpiName:ADDR_WIDTH
+                            |vpiFullName:work@axi_interconnect.ADDR_WIDTH
+                          |vpiOperand:
+                          \_indexed_part_select: M_ADDR_WIDTH (work@axi_interconnect.M_ADDR_WIDTH), line:271:213, endln:271:237
+                            |vpiParent:
+                            \_operation: , line:271:200, endln:271:237
+                            |vpiName:M_ADDR_WIDTH
+                            |vpiFullName:work@axi_interconnect.M_ADDR_WIDTH
+                            |vpiDefName:M_ADDR_WIDTH
+                            |vpiConstantSelect:1
+                            |vpiIndexedPartSelectType:1
+                            |vpiBaseExpr:
+                            \_operation: , line:271:226, endln:271:230
+                              |vpiParent:
+                              \_indexed_part_select: M_ADDR_WIDTH (work@axi_interconnect.M_ADDR_WIDTH), line:271:213, endln:271:237
+                              |vpiOpType:25
+                              |vpiOperand:
+                              \_ref_obj: (work@axi_interconnect.M_ADDR_WIDTH.i), line:271:226, endln:271:227
+                                |vpiParent:
+                                \_operation: , line:271:226, endln:271:230
+                                |vpiName:i
+                                |vpiFullName:work@axi_interconnect.M_ADDR_WIDTH.i
+                              |vpiOperand:
+                              \_constant: , line:271:228, endln:271:230
+                                |vpiParent:
+                                \_operation: , line:271:226, endln:271:230
+                                |vpiDecompile:32
+                                |vpiSize:64
+                                |UINT:32
+                                |vpiConstType:9
+                            |vpiWidthExpr:
+                            \_constant: , line:271:234, endln:271:236
+                              |vpiDecompile:32
+                              |vpiSize:64
+                              |UINT:32
+                              |vpiConstType:9
+                |vpiStmt:
+                \_begin: (work@axi_interconnect)
+                  |vpiParent:
+                  \_gen_if: , line:270:17, endln:270:19
+                  |vpiFullName:work@axi_interconnect
   |vpiGenStmt:
   \_gen_region: 
     |vpiParent:
@@ -23559,6 +24185,181 @@ design: (work@axi_interconnect_wrapper)
       |vpiParent:
       \_gen_region: 
       |vpiFullName:work@axi_interconnect
+      |vpiStmt:
+      \_gen_for: , line:511:1, endln:514:4
+        |vpiParent:
+        \_begin: (work@axi_interconnect)
+        |vpiForInitStmt:
+        \_assignment: , line:511:6, endln:511:11
+          |vpiParent:
+          \_gen_for: , line:511:1, endln:514:4
+          |vpiRhs:
+          \_constant: , line:511:10, endln:511:11
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@axi_interconnect.n), line:511:6, endln:511:7
+            |vpiParent:
+            \_assignment: , line:511:6, endln:511:11
+            |vpiTypespec:
+            \_ref_typespec: (work@axi_interconnect.n)
+              |vpiParent:
+              \_int_var: (work@axi_interconnect.n), line:511:6, endln:511:7
+              |vpiFullName:work@axi_interconnect.n
+              |vpiActual:
+              \_int_typespec: , line:511:6, endln:511:7
+            |vpiName:n
+            |vpiFullName:work@axi_interconnect.n
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:511:13, endln:511:24
+          |vpiParent:
+          \_gen_for: , line:511:1, endln:514:4
+          |vpiOpType:20
+          |vpiOperand:
+          \_ref_obj: (work@axi_interconnect.n), line:511:13, endln:511:14
+            |vpiParent:
+            \_operation: , line:511:13, endln:511:24
+            |vpiName:n
+            |vpiFullName:work@axi_interconnect.n
+          |vpiOperand:
+          \_ref_obj: (work@axi_interconnect.S_COUNT), line:511:17, endln:511:24
+            |vpiParent:
+            \_operation: , line:511:13, endln:511:24
+            |vpiName:S_COUNT
+            |vpiFullName:work@axi_interconnect.S_COUNT
+        |vpiForIncStmt:
+        \_assignment: , line:511:26, endln:511:35
+          |vpiParent:
+          \_gen_for: , line:511:1, endln:514:4
+          |vpiOpType:82
+          |vpiRhs:
+          \_operation: , line:511:30, endln:511:35
+            |vpiParent:
+            \_assignment: , line:511:26, endln:511:35
+            |vpiOpType:24
+            |vpiOperand:
+            \_ref_obj: (work@axi_interconnect.n), line:511:30, endln:511:31
+              |vpiParent:
+              \_operation: , line:511:30, endln:511:35
+              |vpiName:n
+              |vpiFullName:work@axi_interconnect.n
+            |vpiOperand:
+            \_constant: , line:511:34, endln:511:35
+              |vpiParent:
+              \_operation: , line:511:30, endln:511:35
+              |vpiDecompile:1
+              |vpiSize:64
+              |UINT:1
+              |vpiConstType:9
+          |vpiLhs:
+          \_ref_obj: (work@axi_interconnect.n), line:511:26, endln:511:27
+            |vpiParent:
+            \_assignment: , line:511:26, endln:511:35
+            |vpiName:n
+            |vpiFullName:work@axi_interconnect.n
+        |vpiStmt:
+        \_begin: (work@axi_interconnect)
+          |vpiParent:
+          \_gen_for: , line:511:1, endln:514:4
+          |vpiFullName:work@axi_interconnect
+          |vpiStmt:
+          \_cont_assign: , line:512:12, endln:512:45
+            |vpiParent:
+            \_begin: (work@axi_interconnect)
+            |vpiRhs:
+            \_bit_select: (work@axi_interconnect.s_axi_awvalid), line:512:43, endln:512:44
+              |vpiParent:
+              \_cont_assign: , line:512:12, endln:512:45
+              |vpiName:s_axi_awvalid
+              |vpiFullName:work@axi_interconnect.s_axi_awvalid
+              |vpiIndex:
+              \_ref_obj: (work@axi_interconnect.n), line:512:43, endln:512:44
+                |vpiParent:
+                \_bit_select: (work@axi_interconnect.s_axi_awvalid), line:512:43, endln:512:44
+                |vpiName:n
+                |vpiFullName:work@axi_interconnect.n
+            |vpiLhs:
+            \_bit_select: (work@axi_interconnect.request), line:512:12, endln:512:24
+              |vpiParent:
+              \_cont_assign: , line:512:12, endln:512:45
+              |vpiName:request
+              |vpiFullName:work@axi_interconnect.request
+              |vpiIndex:
+              \_operation: , line:512:20, endln:512:23
+                |vpiParent:
+                \_bit_select: (work@axi_interconnect.request), line:512:12, endln:512:24
+                |vpiOpType:25
+                |vpiOperand:
+                \_constant: , line:512:20, endln:512:21
+                  |vpiParent:
+                  \_operation: , line:512:20, endln:512:23
+                  |vpiDecompile:2
+                  |vpiSize:64
+                  |UINT:2
+                  |vpiConstType:9
+                |vpiOperand:
+                \_ref_obj: (work@axi_interconnect.request.n), line:512:22, endln:512:23
+                  |vpiParent:
+                  \_operation: , line:512:20, endln:512:23
+                  |vpiName:n
+                  |vpiFullName:work@axi_interconnect.request.n
+          |vpiStmt:
+          \_cont_assign: , line:513:12, endln:513:45
+            |vpiParent:
+            \_begin: (work@axi_interconnect)
+            |vpiRhs:
+            \_bit_select: (work@axi_interconnect.s_axi_arvalid), line:513:43, endln:513:44
+              |vpiParent:
+              \_cont_assign: , line:513:12, endln:513:45
+              |vpiName:s_axi_arvalid
+              |vpiFullName:work@axi_interconnect.s_axi_arvalid
+              |vpiIndex:
+              \_ref_obj: (work@axi_interconnect.n), line:513:43, endln:513:44
+                |vpiParent:
+                \_bit_select: (work@axi_interconnect.s_axi_arvalid), line:513:43, endln:513:44
+                |vpiName:n
+                |vpiFullName:work@axi_interconnect.n
+            |vpiLhs:
+            \_bit_select: (work@axi_interconnect.request), line:513:12, endln:513:26
+              |vpiParent:
+              \_cont_assign: , line:513:12, endln:513:45
+              |vpiName:request
+              |vpiFullName:work@axi_interconnect.request
+              |vpiIndex:
+              \_operation: , line:513:20, endln:513:25
+                |vpiParent:
+                \_bit_select: (work@axi_interconnect.request), line:513:12, endln:513:26
+                |vpiOpType:24
+                |vpiOperand:
+                \_operation: , line:513:20, endln:513:23
+                  |vpiParent:
+                  \_operation: , line:513:20, endln:513:25
+                  |vpiOpType:25
+                  |vpiOperand:
+                  \_constant: , line:513:20, endln:513:21
+                    |vpiParent:
+                    \_operation: , line:513:20, endln:513:23
+                    |vpiDecompile:2
+                    |vpiSize:64
+                    |UINT:2
+                    |vpiConstType:9
+                  |vpiOperand:
+                  \_ref_obj: (work@axi_interconnect.request.n), line:513:22, endln:513:23
+                    |vpiParent:
+                    \_operation: , line:513:20, endln:513:23
+                    |vpiName:n
+                    |vpiFullName:work@axi_interconnect.request.n
+                |vpiOperand:
+                \_constant: , line:513:24, endln:513:25
+                  |vpiParent:
+                  \_operation: , line:513:20, endln:513:25
+                  |vpiDecompile:1
+                  |vpiSize:64
+                  |UINT:1
+                  |vpiConstType:9
   |vpiGenStmt:
   \_gen_region: 
     |vpiParent:
@@ -23568,6 +24369,305 @@ design: (work@axi_interconnect_wrapper)
       |vpiParent:
       \_gen_region: 
       |vpiFullName:work@axi_interconnect
+      |vpiStmt:
+      \_gen_for: , line:519:1, endln:522:4
+        |vpiParent:
+        \_begin: (work@axi_interconnect)
+        |vpiForInitStmt:
+        \_assignment: , line:519:6, endln:519:11
+          |vpiParent:
+          \_gen_for: , line:519:1, endln:522:4
+          |vpiRhs:
+          \_constant: , line:519:10, endln:519:11
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@axi_interconnect.n), line:519:6, endln:519:7
+            |vpiParent:
+            \_assignment: , line:519:6, endln:519:11
+            |vpiTypespec:
+            \_ref_typespec: (work@axi_interconnect.n)
+              |vpiParent:
+              \_int_var: (work@axi_interconnect.n), line:519:6, endln:519:7
+              |vpiFullName:work@axi_interconnect.n
+              |vpiActual:
+              \_int_typespec: , line:519:6, endln:519:7
+            |vpiName:n
+            |vpiFullName:work@axi_interconnect.n
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:519:13, endln:519:24
+          |vpiParent:
+          \_gen_for: , line:519:1, endln:522:4
+          |vpiOpType:20
+          |vpiOperand:
+          \_ref_obj: (work@axi_interconnect.n), line:519:13, endln:519:14
+            |vpiParent:
+            \_operation: , line:519:13, endln:519:24
+            |vpiName:n
+            |vpiFullName:work@axi_interconnect.n
+          |vpiOperand:
+          \_ref_obj: (work@axi_interconnect.S_COUNT), line:519:17, endln:519:24
+            |vpiParent:
+            \_operation: , line:519:13, endln:519:24
+            |vpiName:S_COUNT
+            |vpiFullName:work@axi_interconnect.S_COUNT
+        |vpiForIncStmt:
+        \_assignment: , line:519:26, endln:519:35
+          |vpiParent:
+          \_gen_for: , line:519:1, endln:522:4
+          |vpiOpType:82
+          |vpiRhs:
+          \_operation: , line:519:30, endln:519:35
+            |vpiParent:
+            \_assignment: , line:519:26, endln:519:35
+            |vpiOpType:24
+            |vpiOperand:
+            \_ref_obj: (work@axi_interconnect.n), line:519:30, endln:519:31
+              |vpiParent:
+              \_operation: , line:519:30, endln:519:35
+              |vpiName:n
+              |vpiFullName:work@axi_interconnect.n
+            |vpiOperand:
+            \_constant: , line:519:34, endln:519:35
+              |vpiParent:
+              \_operation: , line:519:30, endln:519:35
+              |vpiDecompile:1
+              |vpiSize:64
+              |UINT:1
+              |vpiConstType:9
+          |vpiLhs:
+          \_ref_obj: (work@axi_interconnect.n), line:519:26, endln:519:27
+            |vpiParent:
+            \_assignment: , line:519:26, endln:519:35
+            |vpiName:n
+            |vpiFullName:work@axi_interconnect.n
+        |vpiStmt:
+        \_begin: (work@axi_interconnect)
+          |vpiParent:
+          \_gen_for: , line:519:1, endln:522:4
+          |vpiFullName:work@axi_interconnect
+          |vpiStmt:
+          \_cont_assign: , line:520:12, endln:520:83
+            |vpiParent:
+            \_begin: (work@axi_interconnect)
+            |vpiRhs:
+            \_operation: , line:520:33, endln:520:83
+              |vpiParent:
+              \_cont_assign: , line:520:12, endln:520:83
+              |vpiOpType:26
+              |vpiOperand:
+              \_operation: , line:520:33, endln:520:64
+                |vpiParent:
+                \_operation: , line:520:33, endln:520:83
+                |vpiOpType:26
+                |vpiOperand:
+                \_bit_select: (work@axi_interconnect.grant), line:520:39, endln:520:42
+                  |vpiParent:
+                  \_operation: , line:520:33, endln:520:64
+                  |vpiName:grant
+                  |vpiFullName:work@axi_interconnect.grant
+                  |vpiIndex:
+                  \_operation: , line:520:39, endln:520:42
+                    |vpiParent:
+                    \_bit_select: (work@axi_interconnect.grant), line:520:39, endln:520:42
+                    |vpiOpType:25
+                    |vpiOperand:
+                    \_constant: , line:520:39, endln:520:40
+                      |vpiParent:
+                      \_operation: , line:520:39, endln:520:42
+                      |vpiDecompile:2
+                      |vpiSize:64
+                      |UINT:2
+                      |vpiConstType:9
+                    |vpiOperand:
+                    \_ref_obj: (work@axi_interconnect.grant.n), line:520:41, endln:520:42
+                      |vpiParent:
+                      \_operation: , line:520:39, endln:520:42
+                      |vpiName:n
+                      |vpiFullName:work@axi_interconnect.grant.n
+                |vpiOperand:
+                \_bit_select: (work@axi_interconnect.s_axi_bvalid), line:520:62, endln:520:63
+                  |vpiParent:
+                  \_operation: , line:520:33, endln:520:64
+                  |vpiName:s_axi_bvalid
+                  |vpiFullName:work@axi_interconnect.s_axi_bvalid
+                  |vpiIndex:
+                  \_ref_obj: (work@axi_interconnect.n), line:520:62, endln:520:63
+                    |vpiParent:
+                    \_bit_select: (work@axi_interconnect.s_axi_bvalid), line:520:62, endln:520:63
+                    |vpiName:n
+                    |vpiFullName:work@axi_interconnect.n
+              |vpiOperand:
+              \_bit_select: (work@axi_interconnect.s_axi_bready), line:520:81, endln:520:82
+                |vpiParent:
+                \_operation: , line:520:33, endln:520:83
+                |vpiName:s_axi_bready
+                |vpiFullName:work@axi_interconnect.s_axi_bready
+                |vpiIndex:
+                \_ref_obj: (work@axi_interconnect.n), line:520:81, endln:520:82
+                  |vpiParent:
+                  \_bit_select: (work@axi_interconnect.s_axi_bready), line:520:81, endln:520:82
+                  |vpiName:n
+                  |vpiFullName:work@axi_interconnect.n
+            |vpiLhs:
+            \_bit_select: (work@axi_interconnect.acknowledge), line:520:12, endln:520:28
+              |vpiParent:
+              \_cont_assign: , line:520:12, endln:520:83
+              |vpiName:acknowledge
+              |vpiFullName:work@axi_interconnect.acknowledge
+              |vpiIndex:
+              \_operation: , line:520:24, endln:520:27
+                |vpiParent:
+                \_bit_select: (work@axi_interconnect.acknowledge), line:520:12, endln:520:28
+                |vpiOpType:25
+                |vpiOperand:
+                \_constant: , line:520:24, endln:520:25
+                  |vpiParent:
+                  \_operation: , line:520:24, endln:520:27
+                  |vpiDecompile:2
+                  |vpiSize:64
+                  |UINT:2
+                  |vpiConstType:9
+                |vpiOperand:
+                \_ref_obj: (work@axi_interconnect.acknowledge.n), line:520:26, endln:520:27
+                  |vpiParent:
+                  \_operation: , line:520:24, endln:520:27
+                  |vpiName:n
+                  |vpiFullName:work@axi_interconnect.acknowledge.n
+          |vpiStmt:
+          \_cont_assign: , line:521:12, endln:521:101
+            |vpiParent:
+            \_begin: (work@axi_interconnect)
+            |vpiRhs:
+            \_operation: , line:521:33, endln:521:101
+              |vpiParent:
+              \_cont_assign: , line:521:12, endln:521:101
+              |vpiOpType:26
+              |vpiOperand:
+              \_operation: , line:521:33, endln:521:83
+                |vpiParent:
+                \_operation: , line:521:33, endln:521:101
+                |vpiOpType:26
+                |vpiOperand:
+                \_operation: , line:521:33, endln:521:64
+                  |vpiParent:
+                  \_operation: , line:521:33, endln:521:83
+                  |vpiOpType:26
+                  |vpiOperand:
+                  \_bit_select: (work@axi_interconnect.grant), line:521:39, endln:521:44
+                    |vpiParent:
+                    \_operation: , line:521:33, endln:521:64
+                    |vpiName:grant
+                    |vpiFullName:work@axi_interconnect.grant
+                    |vpiIndex:
+                    \_operation: , line:521:39, endln:521:44
+                      |vpiParent:
+                      \_bit_select: (work@axi_interconnect.grant), line:521:39, endln:521:44
+                      |vpiOpType:24
+                      |vpiOperand:
+                      \_operation: , line:521:39, endln:521:42
+                        |vpiParent:
+                        \_operation: , line:521:39, endln:521:44
+                        |vpiOpType:25
+                        |vpiOperand:
+                        \_constant: , line:521:39, endln:521:40
+                          |vpiParent:
+                          \_operation: , line:521:39, endln:521:42
+                          |vpiDecompile:2
+                          |vpiSize:64
+                          |UINT:2
+                          |vpiConstType:9
+                        |vpiOperand:
+                        \_ref_obj: (work@axi_interconnect.grant.n), line:521:41, endln:521:42
+                          |vpiParent:
+                          \_operation: , line:521:39, endln:521:42
+                          |vpiName:n
+                          |vpiFullName:work@axi_interconnect.grant.n
+                      |vpiOperand:
+                      \_constant: , line:521:43, endln:521:44
+                        |vpiParent:
+                        \_operation: , line:521:39, endln:521:44
+                        |vpiDecompile:1
+                        |vpiSize:64
+                        |UINT:1
+                        |vpiConstType:9
+                  |vpiOperand:
+                  \_bit_select: (work@axi_interconnect.s_axi_rvalid), line:521:62, endln:521:63
+                    |vpiParent:
+                    \_operation: , line:521:33, endln:521:64
+                    |vpiName:s_axi_rvalid
+                    |vpiFullName:work@axi_interconnect.s_axi_rvalid
+                    |vpiIndex:
+                    \_ref_obj: (work@axi_interconnect.n), line:521:62, endln:521:63
+                      |vpiParent:
+                      \_bit_select: (work@axi_interconnect.s_axi_rvalid), line:521:62, endln:521:63
+                      |vpiName:n
+                      |vpiFullName:work@axi_interconnect.n
+                |vpiOperand:
+                \_bit_select: (work@axi_interconnect.s_axi_rready), line:521:81, endln:521:82
+                  |vpiParent:
+                  \_operation: , line:521:33, endln:521:83
+                  |vpiName:s_axi_rready
+                  |vpiFullName:work@axi_interconnect.s_axi_rready
+                  |vpiIndex:
+                  \_ref_obj: (work@axi_interconnect.n), line:521:81, endln:521:82
+                    |vpiParent:
+                    \_bit_select: (work@axi_interconnect.s_axi_rready), line:521:81, endln:521:82
+                    |vpiName:n
+                    |vpiFullName:work@axi_interconnect.n
+              |vpiOperand:
+              \_bit_select: (work@axi_interconnect.s_axi_rlast), line:521:99, endln:521:100
+                |vpiParent:
+                \_operation: , line:521:33, endln:521:101
+                |vpiName:s_axi_rlast
+                |vpiFullName:work@axi_interconnect.s_axi_rlast
+                |vpiIndex:
+                \_ref_obj: (work@axi_interconnect.n), line:521:99, endln:521:100
+                  |vpiParent:
+                  \_bit_select: (work@axi_interconnect.s_axi_rlast), line:521:99, endln:521:100
+                  |vpiName:n
+                  |vpiFullName:work@axi_interconnect.n
+            |vpiLhs:
+            \_bit_select: (work@axi_interconnect.acknowledge), line:521:12, endln:521:30
+              |vpiParent:
+              \_cont_assign: , line:521:12, endln:521:101
+              |vpiName:acknowledge
+              |vpiFullName:work@axi_interconnect.acknowledge
+              |vpiIndex:
+              \_operation: , line:521:24, endln:521:29
+                |vpiParent:
+                \_bit_select: (work@axi_interconnect.acknowledge), line:521:12, endln:521:30
+                |vpiOpType:24
+                |vpiOperand:
+                \_operation: , line:521:24, endln:521:27
+                  |vpiParent:
+                  \_operation: , line:521:24, endln:521:29
+                  |vpiOpType:25
+                  |vpiOperand:
+                  \_constant: , line:521:24, endln:521:25
+                    |vpiParent:
+                    \_operation: , line:521:24, endln:521:27
+                    |vpiDecompile:2
+                    |vpiSize:64
+                    |UINT:2
+                    |vpiConstType:9
+                  |vpiOperand:
+                  \_ref_obj: (work@axi_interconnect.acknowledge.n), line:521:26, endln:521:27
+                    |vpiParent:
+                    \_operation: , line:521:24, endln:521:27
+                    |vpiName:n
+                    |vpiFullName:work@axi_interconnect.acknowledge.n
+                |vpiOperand:
+                \_constant: , line:521:28, endln:521:29
+                  |vpiParent:
+                  \_operation: , line:521:24, endln:521:29
+                  |vpiDecompile:1
+                  |vpiSize:64
+                  |UINT:1
+                  |vpiConstType:9
 |uhdmallModules:
 \_module_inst: work@axi_interconnect_wrapper (work@axi_interconnect_wrapper), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect_wrapper.v, line:22:1, endln:1215:10
   |vpiParent:
@@ -49974,6 +51074,1583 @@ design: (work@axi_interconnect_wrapper)
       |vpiParent:
       \_gen_region: 
       |vpiFullName:work@priority_encoder
+      |vpiStmt:
+      \_gen_for: , line:60:5, endln:69:8
+        |vpiParent:
+        \_begin: (work@priority_encoder)
+        |vpiForInitStmt:
+        \_assignment: , line:60:10, endln:60:15
+          |vpiParent:
+          \_gen_for: , line:60:5, endln:69:8
+          |vpiRhs:
+          \_constant: , line:60:14, endln:60:15
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@priority_encoder.n), line:60:10, endln:60:11
+            |vpiParent:
+            \_assignment: , line:60:10, endln:60:15
+            |vpiTypespec:
+            \_ref_typespec: (work@priority_encoder.n)
+              |vpiParent:
+              \_int_var: (work@priority_encoder.n), line:60:10, endln:60:11
+              |vpiFullName:work@priority_encoder.n
+              |vpiActual:
+              \_int_typespec: , line:60:10, endln:60:11
+            |vpiName:n
+            |vpiFullName:work@priority_encoder.n
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:60:17, endln:60:24
+          |vpiParent:
+          \_gen_for: , line:60:5, endln:69:8
+          |vpiOpType:20
+          |vpiOperand:
+          \_ref_obj: (work@priority_encoder.n), line:60:17, endln:60:18
+            |vpiParent:
+            \_operation: , line:60:17, endln:60:24
+            |vpiName:n
+            |vpiFullName:work@priority_encoder.n
+          |vpiOperand:
+          \_operation: , line:60:21, endln:60:24
+            |vpiParent:
+            \_operation: , line:60:17, endln:60:24
+            |vpiOpType:12
+            |vpiOperand:
+            \_ref_obj: (work@priority_encoder.W), line:60:21, endln:60:22
+              |vpiParent:
+              \_operation: , line:60:21, endln:60:24
+              |vpiName:W
+              |vpiFullName:work@priority_encoder.W
+            |vpiOperand:
+            \_constant: , line:60:23, endln:60:24
+              |vpiParent:
+              \_operation: , line:60:21, endln:60:24
+              |vpiDecompile:2
+              |vpiSize:64
+              |UINT:2
+              |vpiConstType:9
+        |vpiForIncStmt:
+        \_assignment: , line:60:26, endln:60:35
+          |vpiParent:
+          \_gen_for: , line:60:5, endln:69:8
+          |vpiOpType:82
+          |vpiRhs:
+          \_operation: , line:60:30, endln:60:35
+            |vpiParent:
+            \_assignment: , line:60:26, endln:60:35
+            |vpiOpType:24
+            |vpiOperand:
+            \_ref_obj: (work@priority_encoder.n), line:60:30, endln:60:31
+              |vpiParent:
+              \_operation: , line:60:30, endln:60:35
+              |vpiName:n
+              |vpiFullName:work@priority_encoder.n
+            |vpiOperand:
+            \_constant: , line:60:34, endln:60:35
+              |vpiParent:
+              \_operation: , line:60:30, endln:60:35
+              |vpiDecompile:1
+              |vpiSize:64
+              |UINT:1
+              |vpiConstType:9
+          |vpiLhs:
+          \_ref_obj: (work@priority_encoder.n), line:60:26, endln:60:27
+            |vpiParent:
+            \_assignment: , line:60:26, endln:60:35
+            |vpiName:n
+            |vpiFullName:work@priority_encoder.n
+        |vpiStmt:
+        \_named_begin: (work@priority_encoder.loop_in)
+          |vpiParent:
+          \_gen_for: , line:60:5, endln:69:8
+          |vpiName:loop_in
+          |vpiFullName:work@priority_encoder.loop_in
+          |vpiStmt:
+          \_cont_assign: , line:61:16, endln:61:60
+            |vpiParent:
+            \_named_begin: (work@priority_encoder.loop_in)
+            |vpiRhs:
+            \_operation: , line:61:36, endln:61:60
+              |vpiParent:
+              \_cont_assign: , line:61:16, endln:61:60
+              |vpiOpType:7
+              |vpiOperand:
+              \_part_select: input_padded (work@priority_encoder.loop_in.input_padded), line:61:37, endln:61:60
+                |vpiParent:
+                \_operation: , line:61:36, endln:61:60
+                |vpiName:input_padded
+                |vpiFullName:work@priority_encoder.loop_in.input_padded
+                |vpiDefName:input_padded
+                |vpiConstantSelect:1
+                |vpiLeftRange:
+                \_operation: , line:61:50, endln:61:55
+                  |vpiParent:
+                  \_part_select: input_padded (work@priority_encoder.loop_in.input_padded), line:61:37, endln:61:60
+                  |vpiOpType:24
+                  |vpiOperand:
+                  \_operation: , line:61:50, endln:61:53
+                    |vpiParent:
+                    \_operation: , line:61:50, endln:61:55
+                    |vpiOpType:25
+                    |vpiOperand:
+                    \_ref_obj: (work@priority_encoder.loop_in.input_padded.n), line:61:50, endln:61:51
+                      |vpiParent:
+                      \_operation: , line:61:50, endln:61:53
+                      |vpiName:n
+                      |vpiFullName:work@priority_encoder.loop_in.input_padded.n
+                    |vpiOperand:
+                    \_constant: , line:61:52, endln:61:53
+                      |vpiParent:
+                      \_operation: , line:61:50, endln:61:53
+                      |vpiDecompile:2
+                      |vpiSize:64
+                      |UINT:2
+                      |vpiConstType:9
+                  |vpiOperand:
+                  \_constant: , line:61:54, endln:61:55
+                    |vpiParent:
+                    \_operation: , line:61:50, endln:61:55
+                    |vpiDecompile:1
+                    |vpiSize:64
+                    |UINT:1
+                    |vpiConstType:9
+                |vpiRightRange:
+                \_operation: , line:61:56, endln:61:59
+                  |vpiParent:
+                  \_part_select: input_padded (work@priority_encoder.loop_in.input_padded), line:61:37, endln:61:60
+                  |vpiOpType:25
+                  |vpiOperand:
+                  \_ref_obj: (work@priority_encoder.loop_in.input_padded.n), line:61:56, endln:61:57
+                    |vpiParent:
+                    \_operation: , line:61:56, endln:61:59
+                    |vpiName:n
+                    |vpiFullName:work@priority_encoder.loop_in.input_padded.n
+                  |vpiOperand:
+                  \_constant: , line:61:58, endln:61:59
+                    |vpiParent:
+                    \_operation: , line:61:56, endln:61:59
+                    |vpiDecompile:2
+                    |vpiSize:64
+                    |UINT:2
+                    |vpiConstType:9
+            |vpiLhs:
+            \_var_select: (work@priority_encoder.loop_in.stage_valid), line:61:16, endln:61:33
+              |vpiParent:
+              \_cont_assign: , line:61:16, endln:61:60
+              |vpiName:stage_valid
+              |vpiFullName:work@priority_encoder.loop_in.stage_valid
+              |vpiIndex:
+              \_constant: , line:61:28, endln:61:29
+                |vpiParent:
+                \_var_select: (work@priority_encoder.loop_in.stage_valid), line:61:16, endln:61:33
+                |vpiDecompile:0
+                |vpiSize:64
+                |UINT:0
+                |vpiConstType:9
+              |vpiIndex:
+              \_ref_obj: (work@priority_encoder.loop_in.stage_valid.n), line:61:31, endln:61:32
+                |vpiParent:
+                \_var_select: (work@priority_encoder.loop_in.stage_valid), line:61:16, endln:61:33
+                |vpiName:n
+                |vpiFullName:work@priority_encoder.loop_in.stage_valid.n
+          |vpiStmt:
+          \_gen_if_else: , line:62:9, endln:68:12
+            |vpiParent:
+            \_named_begin: (work@priority_encoder.loop_in)
+            |vpiCondition:
+            \_ref_obj: (work@priority_encoder.loop_in.LSB_HIGH_PRIORITY), line:62:13, endln:62:30
+              |vpiParent:
+              \_gen_if_else: , line:62:9, endln:68:12
+              |vpiName:LSB_HIGH_PRIORITY
+              |vpiFullName:work@priority_encoder.loop_in.LSB_HIGH_PRIORITY
+            |vpiStmt:
+            \_begin: (work@priority_encoder.loop_in)
+              |vpiParent:
+              \_gen_if_else: , line:62:9, endln:68:12
+              |vpiFullName:work@priority_encoder.loop_in
+              |vpiStmt:
+              \_cont_assign: , line:64:20, endln:64:58
+                |vpiParent:
+                \_begin: (work@priority_encoder.loop_in)
+                |vpiRhs:
+                \_operation: , line:64:38, endln:64:58
+                  |vpiParent:
+                  \_cont_assign: , line:64:20, endln:64:58
+                  |vpiOpType:3
+                  |vpiOperand:
+                  \_bit_select: (work@priority_encoder.loop_in.input_padded), line:64:52, endln:64:57
+                    |vpiParent:
+                    \_operation: , line:64:38, endln:64:58
+                    |vpiName:input_padded
+                    |vpiFullName:work@priority_encoder.loop_in.input_padded
+                    |vpiIndex:
+                    \_operation: , line:64:52, endln:64:57
+                      |vpiParent:
+                      \_bit_select: (work@priority_encoder.loop_in.input_padded), line:64:52, endln:64:57
+                      |vpiOpType:24
+                      |vpiOperand:
+                      \_operation: , line:64:52, endln:64:55
+                        |vpiParent:
+                        \_operation: , line:64:52, endln:64:57
+                        |vpiOpType:25
+                        |vpiOperand:
+                        \_ref_obj: (work@priority_encoder.loop_in.input_padded.n), line:64:52, endln:64:53
+                          |vpiParent:
+                          \_operation: , line:64:52, endln:64:55
+                          |vpiName:n
+                          |vpiFullName:work@priority_encoder.loop_in.input_padded.n
+                        |vpiOperand:
+                        \_constant: , line:64:54, endln:64:55
+                          |vpiParent:
+                          \_operation: , line:64:52, endln:64:55
+                          |vpiDecompile:2
+                          |vpiSize:64
+                          |UINT:2
+                          |vpiConstType:9
+                      |vpiOperand:
+                      \_constant: , line:64:56, endln:64:57
+                        |vpiParent:
+                        \_operation: , line:64:52, endln:64:57
+                        |vpiDecompile:0
+                        |vpiSize:64
+                        |UINT:0
+                        |vpiConstType:9
+                |vpiLhs:
+                \_var_select: (work@priority_encoder.loop_in.stage_enc), line:64:20, endln:64:35
+                  |vpiParent:
+                  \_cont_assign: , line:64:20, endln:64:58
+                  |vpiName:stage_enc
+                  |vpiFullName:work@priority_encoder.loop_in.stage_enc
+                  |vpiIndex:
+                  \_constant: , line:64:30, endln:64:31
+                    |vpiParent:
+                    \_var_select: (work@priority_encoder.loop_in.stage_enc), line:64:20, endln:64:35
+                    |vpiDecompile:0
+                    |vpiSize:64
+                    |UINT:0
+                    |vpiConstType:9
+                  |vpiIndex:
+                  \_ref_obj: (work@priority_encoder.loop_in.stage_enc.n), line:64:33, endln:64:34
+                    |vpiParent:
+                    \_var_select: (work@priority_encoder.loop_in.stage_enc), line:64:20, endln:64:35
+                    |vpiName:n
+                    |vpiFullName:work@priority_encoder.loop_in.stage_enc.n
+            |vpiElseStmt:
+            \_begin: (work@priority_encoder.loop_in)
+              |vpiParent:
+              \_gen_if_else: , line:62:9, endln:68:12
+              |vpiFullName:work@priority_encoder.loop_in
+              |vpiStmt:
+              \_cont_assign: , line:67:20, endln:67:57
+                |vpiParent:
+                \_begin: (work@priority_encoder.loop_in)
+                |vpiRhs:
+                \_bit_select: (work@priority_encoder.loop_in.input_padded), line:67:51, endln:67:56
+                  |vpiParent:
+                  \_cont_assign: , line:67:20, endln:67:57
+                  |vpiName:input_padded
+                  |vpiFullName:work@priority_encoder.loop_in.input_padded
+                  |vpiIndex:
+                  \_operation: , line:67:51, endln:67:56
+                    |vpiParent:
+                    \_bit_select: (work@priority_encoder.loop_in.input_padded), line:67:51, endln:67:56
+                    |vpiOpType:24
+                    |vpiOperand:
+                    \_operation: , line:67:51, endln:67:54
+                      |vpiParent:
+                      \_operation: , line:67:51, endln:67:56
+                      |vpiOpType:25
+                      |vpiOperand:
+                      \_ref_obj: (work@priority_encoder.loop_in.input_padded.n), line:67:51, endln:67:52
+                        |vpiParent:
+                        \_operation: , line:67:51, endln:67:54
+                        |vpiName:n
+                        |vpiFullName:work@priority_encoder.loop_in.input_padded.n
+                      |vpiOperand:
+                      \_constant: , line:67:53, endln:67:54
+                        |vpiParent:
+                        \_operation: , line:67:51, endln:67:54
+                        |vpiDecompile:2
+                        |vpiSize:64
+                        |UINT:2
+                        |vpiConstType:9
+                    |vpiOperand:
+                    \_constant: , line:67:55, endln:67:56
+                      |vpiParent:
+                      \_operation: , line:67:51, endln:67:56
+                      |vpiDecompile:1
+                      |vpiSize:64
+                      |UINT:1
+                      |vpiConstType:9
+                |vpiLhs:
+                \_var_select: (work@priority_encoder.loop_in.stage_enc), line:67:20, endln:67:35
+                  |vpiParent:
+                  \_cont_assign: , line:67:20, endln:67:57
+                  |vpiName:stage_enc
+                  |vpiFullName:work@priority_encoder.loop_in.stage_enc
+                  |vpiIndex:
+                  \_constant: , line:67:30, endln:67:31
+                    |vpiParent:
+                    \_var_select: (work@priority_encoder.loop_in.stage_enc), line:67:20, endln:67:35
+                    |vpiDecompile:0
+                    |vpiSize:64
+                    |UINT:0
+                    |vpiConstType:9
+                  |vpiIndex:
+                  \_ref_obj: (work@priority_encoder.loop_in.stage_enc.n), line:67:33, endln:67:34
+                    |vpiParent:
+                    \_var_select: (work@priority_encoder.loop_in.stage_enc), line:67:20, endln:67:35
+                    |vpiName:n
+                    |vpiFullName:work@priority_encoder.loop_in.stage_enc.n
+      |vpiStmt:
+      \_gen_for: , line:72:5, endln:83:8
+        |vpiParent:
+        \_begin: (work@priority_encoder)
+        |vpiForInitStmt:
+        \_assignment: , line:72:10, endln:72:15
+          |vpiParent:
+          \_gen_for: , line:72:5, endln:83:8
+          |vpiRhs:
+          \_constant: , line:72:14, endln:72:15
+            |vpiDecompile:1
+            |vpiSize:64
+            |UINT:1
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@priority_encoder.l), line:72:10, endln:72:11
+            |vpiParent:
+            \_assignment: , line:72:10, endln:72:15
+            |vpiTypespec:
+            \_ref_typespec: (work@priority_encoder.l)
+              |vpiParent:
+              \_int_var: (work@priority_encoder.l), line:72:10, endln:72:11
+              |vpiFullName:work@priority_encoder.l
+              |vpiActual:
+              \_int_typespec: , line:72:10, endln:72:11
+            |vpiName:l
+            |vpiFullName:work@priority_encoder.l
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:72:17, endln:72:27
+          |vpiParent:
+          \_gen_for: , line:72:5, endln:83:8
+          |vpiOpType:20
+          |vpiOperand:
+          \_ref_obj: (work@priority_encoder.l), line:72:17, endln:72:18
+            |vpiParent:
+            \_operation: , line:72:17, endln:72:27
+            |vpiName:l
+            |vpiFullName:work@priority_encoder.l
+          |vpiOperand:
+          \_ref_obj: (work@priority_encoder.LEVELS), line:72:21, endln:72:27
+            |vpiParent:
+            \_operation: , line:72:17, endln:72:27
+            |vpiName:LEVELS
+            |vpiFullName:work@priority_encoder.LEVELS
+        |vpiForIncStmt:
+        \_assignment: , line:72:29, endln:72:38
+          |vpiParent:
+          \_gen_for: , line:72:5, endln:83:8
+          |vpiOpType:82
+          |vpiRhs:
+          \_operation: , line:72:33, endln:72:38
+            |vpiParent:
+            \_assignment: , line:72:29, endln:72:38
+            |vpiOpType:24
+            |vpiOperand:
+            \_ref_obj: (work@priority_encoder.l), line:72:33, endln:72:34
+              |vpiParent:
+              \_operation: , line:72:33, endln:72:38
+              |vpiName:l
+              |vpiFullName:work@priority_encoder.l
+            |vpiOperand:
+            \_constant: , line:72:37, endln:72:38
+              |vpiParent:
+              \_operation: , line:72:33, endln:72:38
+              |vpiDecompile:1
+              |vpiSize:64
+              |UINT:1
+              |vpiConstType:9
+          |vpiLhs:
+          \_ref_obj: (work@priority_encoder.l), line:72:29, endln:72:30
+            |vpiParent:
+            \_assignment: , line:72:29, endln:72:38
+            |vpiName:l
+            |vpiFullName:work@priority_encoder.l
+        |vpiStmt:
+        \_named_begin: (work@priority_encoder.loop_levels)
+          |vpiParent:
+          \_gen_for: , line:72:5, endln:83:8
+          |vpiName:loop_levels
+          |vpiFullName:work@priority_encoder.loop_levels
+          |vpiStmt:
+          \_gen_for: , line:73:9, endln:82:12
+            |vpiParent:
+            \_named_begin: (work@priority_encoder.loop_levels)
+            |vpiForInitStmt:
+            \_assignment: , line:73:14, endln:73:19
+              |vpiParent:
+              \_gen_for: , line:73:9, endln:82:12
+              |vpiRhs:
+              \_constant: , line:73:18, endln:73:19
+                |vpiDecompile:0
+                |vpiSize:64
+                |UINT:0
+                |vpiConstType:9
+              |vpiLhs:
+              \_int_var: (work@priority_encoder.loop_levels.n), line:73:14, endln:73:15
+                |vpiParent:
+                \_assignment: , line:73:14, endln:73:19
+                |vpiTypespec:
+                \_ref_typespec: (work@priority_encoder.loop_levels.n)
+                  |vpiParent:
+                  \_int_var: (work@priority_encoder.loop_levels.n), line:73:14, endln:73:15
+                  |vpiFullName:work@priority_encoder.loop_levels.n
+                  |vpiActual:
+                  \_int_typespec: , line:73:14, endln:73:15
+                |vpiName:n
+                |vpiFullName:work@priority_encoder.loop_levels.n
+                |vpiSigned:1
+            |vpiCondition:
+            \_operation: , line:73:21, endln:73:35
+              |vpiParent:
+              \_gen_for: , line:73:9, endln:82:12
+              |vpiOpType:20
+              |vpiOperand:
+              \_ref_obj: (work@priority_encoder.loop_levels.n), line:73:21, endln:73:22
+                |vpiParent:
+                \_operation: , line:73:21, endln:73:35
+                |vpiName:n
+                |vpiFullName:work@priority_encoder.loop_levels.n
+              |vpiOperand:
+              \_operation: , line:73:25, endln:73:35
+                |vpiParent:
+                \_operation: , line:73:21, endln:73:35
+                |vpiOpType:12
+                |vpiOperand:
+                \_ref_obj: (work@priority_encoder.loop_levels.W), line:73:25, endln:73:26
+                  |vpiParent:
+                  \_operation: , line:73:25, endln:73:35
+                  |vpiName:W
+                  |vpiFullName:work@priority_encoder.loop_levels.W
+                |vpiOperand:
+                \_operation: , line:73:28, endln:73:34
+                  |vpiParent:
+                  \_operation: , line:73:25, endln:73:35
+                  |vpiOpType:25
+                  |vpiOperand:
+                  \_constant: , line:73:28, endln:73:29
+                    |vpiParent:
+                    \_operation: , line:73:28, endln:73:34
+                    |vpiDecompile:2
+                    |vpiSize:64
+                    |UINT:2
+                    |vpiConstType:9
+                  |vpiOperand:
+                  \_operation: , line:73:30, endln:73:34
+                    |vpiParent:
+                    \_operation: , line:73:28, endln:73:34
+                    |vpiOpType:43
+                    |vpiOperand:
+                    \_constant: , line:73:30, endln:73:31
+                      |vpiParent:
+                      \_operation: , line:73:30, endln:73:34
+                      |vpiDecompile:2
+                      |vpiSize:64
+                      |UINT:2
+                      |vpiConstType:9
+                    |vpiOperand:
+                    \_ref_obj: (work@priority_encoder.loop_levels.l), line:73:33, endln:73:34
+                      |vpiParent:
+                      \_operation: , line:73:30, endln:73:34
+                      |vpiName:l
+                      |vpiFullName:work@priority_encoder.loop_levels.l
+            |vpiForIncStmt:
+            \_assignment: , line:73:37, endln:73:46
+              |vpiParent:
+              \_gen_for: , line:73:9, endln:82:12
+              |vpiOpType:82
+              |vpiRhs:
+              \_operation: , line:73:41, endln:73:46
+                |vpiParent:
+                \_assignment: , line:73:37, endln:73:46
+                |vpiOpType:24
+                |vpiOperand:
+                \_ref_obj: (work@priority_encoder.loop_levels.n), line:73:41, endln:73:42
+                  |vpiParent:
+                  \_operation: , line:73:41, endln:73:46
+                  |vpiName:n
+                  |vpiFullName:work@priority_encoder.loop_levels.n
+                |vpiOperand:
+                \_constant: , line:73:45, endln:73:46
+                  |vpiParent:
+                  \_operation: , line:73:41, endln:73:46
+                  |vpiDecompile:1
+                  |vpiSize:64
+                  |UINT:1
+                  |vpiConstType:9
+              |vpiLhs:
+              \_ref_obj: (work@priority_encoder.loop_levels.n), line:73:37, endln:73:38
+                |vpiParent:
+                \_assignment: , line:73:37, endln:73:46
+                |vpiName:n
+                |vpiFullName:work@priority_encoder.loop_levels.n
+            |vpiStmt:
+            \_named_begin: (work@priority_encoder.loop_levels.loop_compress)
+              |vpiParent:
+              \_gen_for: , line:73:9, endln:82:12
+              |vpiName:loop_compress
+              |vpiFullName:work@priority_encoder.loop_levels.loop_compress
+              |vpiStmt:
+              \_cont_assign: , line:74:20, endln:74:68
+                |vpiParent:
+                \_named_begin: (work@priority_encoder.loop_levels.loop_compress)
+                |vpiRhs:
+                \_operation: , line:74:40, endln:74:68
+                  |vpiParent:
+                  \_cont_assign: , line:74:20, endln:74:68
+                  |vpiOpType:7
+                  |vpiOperand:
+                  \_var_select: (work@priority_encoder.loop_levels.loop_compress.stage_valid), line:74:41, endln:74:68
+                    |vpiParent:
+                    \_operation: , line:74:40, endln:74:68
+                    |vpiName:stage_valid
+                    |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_valid
+                    |vpiIndex:
+                    \_operation: , line:74:53, endln:74:56
+                      |vpiParent:
+                      \_var_select: (work@priority_encoder.loop_levels.loop_compress.stage_valid), line:74:41, endln:74:68
+                      |vpiOpType:11
+                      |vpiOperand:
+                      \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_valid.l), line:74:53, endln:74:54
+                        |vpiParent:
+                        \_operation: , line:74:53, endln:74:56
+                        |vpiName:l
+                        |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_valid.l
+                      |vpiOperand:
+                      \_constant: , line:74:55, endln:74:56
+                        |vpiParent:
+                        \_operation: , line:74:53, endln:74:56
+                        |vpiDecompile:1
+                        |vpiSize:64
+                        |UINT:1
+                        |vpiConstType:9
+                    |vpiIndex:
+                    \_part_select: stage_valid (work@priority_encoder.loop_levels.loop_compress.stage_valid.stage_valid), line:74:58, endln:74:67
+                      |vpiParent:
+                      \_var_select: (work@priority_encoder.loop_levels.loop_compress.stage_valid), line:74:41, endln:74:68
+                      |vpiName:stage_valid
+                      |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_valid.stage_valid
+                      |vpiDefName:stage_valid
+                      |vpiConstantSelect:1
+                      |vpiLeftRange:
+                      \_operation: , line:74:58, endln:74:63
+                        |vpiParent:
+                        \_part_select: stage_valid (work@priority_encoder.loop_levels.loop_compress.stage_valid.stage_valid), line:74:58, endln:74:67
+                        |vpiOpType:24
+                        |vpiOperand:
+                        \_operation: , line:74:58, endln:74:61
+                          |vpiParent:
+                          \_operation: , line:74:58, endln:74:63
+                          |vpiOpType:25
+                          |vpiOperand:
+                          \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_valid.stage_valid.n), line:74:58, endln:74:59
+                            |vpiParent:
+                            \_operation: , line:74:58, endln:74:61
+                            |vpiName:n
+                            |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_valid.stage_valid.n
+                          |vpiOperand:
+                          \_constant: , line:74:60, endln:74:61
+                            |vpiParent:
+                            \_operation: , line:74:58, endln:74:61
+                            |vpiDecompile:2
+                            |vpiSize:64
+                            |UINT:2
+                            |vpiConstType:9
+                        |vpiOperand:
+                        \_constant: , line:74:62, endln:74:63
+                          |vpiParent:
+                          \_operation: , line:74:58, endln:74:63
+                          |vpiDecompile:1
+                          |vpiSize:64
+                          |UINT:1
+                          |vpiConstType:9
+                      |vpiRightRange:
+                      \_operation: , line:74:64, endln:74:67
+                        |vpiParent:
+                        \_part_select: stage_valid (work@priority_encoder.loop_levels.loop_compress.stage_valid.stage_valid), line:74:58, endln:74:67
+                        |vpiOpType:25
+                        |vpiOperand:
+                        \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_valid.stage_valid.n), line:74:64, endln:74:65
+                          |vpiParent:
+                          \_operation: , line:74:64, endln:74:67
+                          |vpiName:n
+                          |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_valid.stage_valid.n
+                        |vpiOperand:
+                        \_constant: , line:74:66, endln:74:67
+                          |vpiParent:
+                          \_operation: , line:74:64, endln:74:67
+                          |vpiDecompile:2
+                          |vpiSize:64
+                          |UINT:2
+                          |vpiConstType:9
+                |vpiLhs:
+                \_var_select: (work@priority_encoder.loop_levels.loop_compress.stage_valid), line:74:20, endln:74:37
+                  |vpiParent:
+                  \_cont_assign: , line:74:20, endln:74:68
+                  |vpiName:stage_valid
+                  |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_valid
+                  |vpiIndex:
+                  \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_valid.l), line:74:32, endln:74:33
+                    |vpiParent:
+                    \_var_select: (work@priority_encoder.loop_levels.loop_compress.stage_valid), line:74:20, endln:74:37
+                    |vpiName:l
+                    |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_valid.l
+                  |vpiIndex:
+                  \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_valid.n), line:74:35, endln:74:36
+                    |vpiParent:
+                    \_var_select: (work@priority_encoder.loop_levels.loop_compress.stage_valid), line:74:20, endln:74:37
+                    |vpiName:n
+                    |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_valid.n
+              |vpiStmt:
+              \_gen_if_else: , line:75:13, endln:81:16
+                |vpiParent:
+                \_named_begin: (work@priority_encoder.loop_levels.loop_compress)
+                |vpiCondition:
+                \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.LSB_HIGH_PRIORITY), line:75:17, endln:75:34
+                  |vpiParent:
+                  \_gen_if_else: , line:75:13, endln:81:16
+                  |vpiName:LSB_HIGH_PRIORITY
+                  |vpiFullName:work@priority_encoder.loop_levels.loop_compress.LSB_HIGH_PRIORITY
+                |vpiStmt:
+                \_begin: (work@priority_encoder.loop_levels.loop_compress)
+                  |vpiParent:
+                  \_gen_if_else: , line:75:13, endln:81:16
+                  |vpiFullName:work@priority_encoder.loop_levels.loop_compress
+                  |vpiStmt:
+                  \_cont_assign: , line:77:24, endln:77:181
+                    |vpiParent:
+                    \_begin: (work@priority_encoder.loop_levels.loop_compress)
+                    |vpiRhs:
+                    \_operation: , line:77:62, endln:77:181
+                      |vpiParent:
+                      \_cont_assign: , line:77:24, endln:77:181
+                      |vpiOpType:32
+                      |vpiOperand:
+                      \_var_select: (work@priority_encoder.loop_levels.loop_compress.stage_valid), line:77:62, endln:77:85
+                        |vpiParent:
+                        \_operation: , line:77:62, endln:77:181
+                        |vpiName:stage_valid
+                        |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_valid
+                        |vpiIndex:
+                        \_operation: , line:77:74, endln:77:77
+                          |vpiParent:
+                          \_var_select: (work@priority_encoder.loop_levels.loop_compress.stage_valid), line:77:62, endln:77:85
+                          |vpiOpType:11
+                          |vpiOperand:
+                          \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_valid.l), line:77:74, endln:77:75
+                            |vpiParent:
+                            \_operation: , line:77:74, endln:77:77
+                            |vpiName:l
+                            |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_valid.l
+                          |vpiOperand:
+                          \_constant: , line:77:76, endln:77:77
+                            |vpiParent:
+                            \_operation: , line:77:74, endln:77:77
+                            |vpiDecompile:1
+                            |vpiSize:64
+                            |UINT:1
+                            |vpiConstType:9
+                        |vpiIndex:
+                        \_operation: , line:77:79, endln:77:84
+                          |vpiParent:
+                          \_var_select: (work@priority_encoder.loop_levels.loop_compress.stage_valid), line:77:62, endln:77:85
+                          |vpiOpType:24
+                          |vpiOperand:
+                          \_operation: , line:77:79, endln:77:82
+                            |vpiParent:
+                            \_operation: , line:77:79, endln:77:84
+                            |vpiOpType:25
+                            |vpiOperand:
+                            \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_valid.n), line:77:79, endln:77:80
+                              |vpiParent:
+                              \_operation: , line:77:79, endln:77:82
+                              |vpiName:n
+                              |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_valid.n
+                            |vpiOperand:
+                            \_constant: , line:77:81, endln:77:82
+                              |vpiParent:
+                              \_operation: , line:77:79, endln:77:82
+                              |vpiDecompile:2
+                              |vpiSize:64
+                              |UINT:2
+                              |vpiConstType:9
+                          |vpiOperand:
+                          \_constant: , line:77:83, endln:77:84
+                            |vpiParent:
+                            \_operation: , line:77:79, endln:77:84
+                            |vpiDecompile:0
+                            |vpiSize:64
+                            |UINT:0
+                            |vpiConstType:9
+                      |vpiOperand:
+                      \_operation: , line:77:88, endln:77:133
+                        |vpiParent:
+                        \_operation: , line:77:62, endln:77:181
+                        |vpiOpType:33
+                        |vpiOperand:
+                        \_constant: , line:77:89, endln:77:93
+                          |vpiDecompile:1'b0
+                          |vpiSize:1
+                          |BIN:0
+                          |vpiConstType:3
+                        |vpiOperand:
+                        \_var_select: (work@priority_encoder.loop_levels.loop_compress.stage_enc), line:77:95, endln:77:132
+                          |vpiParent:
+                          \_operation: , line:77:88, endln:77:133
+                          |vpiName:stage_enc
+                          |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc
+                          |vpiIndex:
+                          \_operation: , line:77:105, endln:77:108
+                            |vpiParent:
+                            \_var_select: (work@priority_encoder.loop_levels.loop_compress.stage_enc), line:77:95, endln:77:132
+                            |vpiOpType:11
+                            |vpiOperand:
+                            \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_enc.l), line:77:105, endln:77:106
+                              |vpiParent:
+                              \_operation: , line:77:105, endln:77:108
+                              |vpiName:l
+                              |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.l
+                            |vpiOperand:
+                            \_constant: , line:77:107, endln:77:108
+                              |vpiParent:
+                              \_operation: , line:77:105, endln:77:108
+                              |vpiDecompile:1
+                              |vpiSize:64
+                              |UINT:1
+                              |vpiConstType:9
+                          |vpiIndex:
+                          \_part_select: stage_enc (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc), line:77:110, endln:77:131
+                            |vpiParent:
+                            \_var_select: (work@priority_encoder.loop_levels.loop_compress.stage_enc), line:77:95, endln:77:132
+                            |vpiName:stage_enc
+                            |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc
+                            |vpiDefName:stage_enc
+                            |vpiConstantSelect:1
+                            |vpiLeftRange:
+                            \_operation: , line:77:110, endln:77:121
+                              |vpiParent:
+                              \_part_select: stage_enc (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc), line:77:110, endln:77:131
+                              |vpiOpType:11
+                              |vpiOperand:
+                              \_operation: , line:77:110, endln:77:119
+                                |vpiParent:
+                                \_operation: , line:77:110, endln:77:121
+                                |vpiOpType:25
+                                |vpiOperand:
+                                \_operation: , line:77:111, endln:77:116
+                                  |vpiParent:
+                                  \_operation: , line:77:110, endln:77:119
+                                  |vpiOpType:24
+                                  |vpiOperand:
+                                  \_operation: , line:77:111, endln:77:114
+                                    |vpiParent:
+                                    \_operation: , line:77:111, endln:77:116
+                                    |vpiOpType:25
+                                    |vpiOperand:
+                                    \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.n), line:77:111, endln:77:112
+                                      |vpiParent:
+                                      \_operation: , line:77:111, endln:77:114
+                                      |vpiName:n
+                                      |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.n
+                                    |vpiOperand:
+                                    \_constant: , line:77:113, endln:77:114
+                                      |vpiParent:
+                                      \_operation: , line:77:111, endln:77:114
+                                      |vpiDecompile:2
+                                      |vpiSize:64
+                                      |UINT:2
+                                      |vpiConstType:9
+                                  |vpiOperand:
+                                  \_constant: , line:77:115, endln:77:116
+                                    |vpiParent:
+                                    \_operation: , line:77:111, endln:77:116
+                                    |vpiDecompile:1
+                                    |vpiSize:64
+                                    |UINT:1
+                                    |vpiConstType:9
+                                |vpiOperand:
+                                \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.l), line:77:118, endln:77:119
+                                  |vpiParent:
+                                  \_operation: , line:77:110, endln:77:119
+                                  |vpiName:l
+                                  |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.l
+                              |vpiOperand:
+                              \_constant: , line:77:120, endln:77:121
+                                |vpiParent:
+                                \_operation: , line:77:110, endln:77:121
+                                |vpiDecompile:1
+                                |vpiSize:64
+                                |UINT:1
+                                |vpiConstType:9
+                            |vpiRightRange:
+                            \_operation: , line:77:122, endln:77:131
+                              |vpiParent:
+                              \_part_select: stage_enc (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc), line:77:110, endln:77:131
+                              |vpiOpType:25
+                              |vpiOperand:
+                              \_operation: , line:77:123, endln:77:128
+                                |vpiParent:
+                                \_operation: , line:77:122, endln:77:131
+                                |vpiOpType:24
+                                |vpiOperand:
+                                \_operation: , line:77:123, endln:77:126
+                                  |vpiParent:
+                                  \_operation: , line:77:123, endln:77:128
+                                  |vpiOpType:25
+                                  |vpiOperand:
+                                  \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.n), line:77:123, endln:77:124
+                                    |vpiParent:
+                                    \_operation: , line:77:123, endln:77:126
+                                    |vpiName:n
+                                    |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.n
+                                  |vpiOperand:
+                                  \_constant: , line:77:125, endln:77:126
+                                    |vpiParent:
+                                    \_operation: , line:77:123, endln:77:126
+                                    |vpiDecompile:2
+                                    |vpiSize:64
+                                    |UINT:2
+                                    |vpiConstType:9
+                                |vpiOperand:
+                                \_constant: , line:77:127, endln:77:128
+                                  |vpiParent:
+                                  \_operation: , line:77:123, endln:77:128
+                                  |vpiDecompile:0
+                                  |vpiSize:64
+                                  |UINT:0
+                                  |vpiConstType:9
+                              |vpiOperand:
+                              \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.l), line:77:130, endln:77:131
+                                |vpiParent:
+                                \_operation: , line:77:122, endln:77:131
+                                |vpiName:l
+                                |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.l
+                      |vpiOperand:
+                      \_operation: , line:77:136, endln:77:181
+                        |vpiParent:
+                        \_operation: , line:77:62, endln:77:181
+                        |vpiOpType:33
+                        |vpiOperand:
+                        \_constant: , line:77:137, endln:77:141
+                          |vpiDecompile:1'b1
+                          |vpiSize:1
+                          |BIN:1
+                          |vpiConstType:3
+                        |vpiOperand:
+                        \_var_select: (work@priority_encoder.loop_levels.loop_compress.stage_enc), line:77:143, endln:77:180
+                          |vpiParent:
+                          \_operation: , line:77:136, endln:77:181
+                          |vpiName:stage_enc
+                          |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc
+                          |vpiIndex:
+                          \_operation: , line:77:153, endln:77:156
+                            |vpiParent:
+                            \_var_select: (work@priority_encoder.loop_levels.loop_compress.stage_enc), line:77:143, endln:77:180
+                            |vpiOpType:11
+                            |vpiOperand:
+                            \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_enc.l), line:77:153, endln:77:154
+                              |vpiParent:
+                              \_operation: , line:77:153, endln:77:156
+                              |vpiName:l
+                              |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.l
+                            |vpiOperand:
+                            \_constant: , line:77:155, endln:77:156
+                              |vpiParent:
+                              \_operation: , line:77:153, endln:77:156
+                              |vpiDecompile:1
+                              |vpiSize:64
+                              |UINT:1
+                              |vpiConstType:9
+                          |vpiIndex:
+                          \_part_select: stage_enc (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc), line:77:158, endln:77:179
+                            |vpiParent:
+                            \_var_select: (work@priority_encoder.loop_levels.loop_compress.stage_enc), line:77:143, endln:77:180
+                            |vpiName:stage_enc
+                            |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc
+                            |vpiDefName:stage_enc
+                            |vpiConstantSelect:1
+                            |vpiLeftRange:
+                            \_operation: , line:77:158, endln:77:169
+                              |vpiParent:
+                              \_part_select: stage_enc (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc), line:77:158, endln:77:179
+                              |vpiOpType:11
+                              |vpiOperand:
+                              \_operation: , line:77:158, endln:77:167
+                                |vpiParent:
+                                \_operation: , line:77:158, endln:77:169
+                                |vpiOpType:25
+                                |vpiOperand:
+                                \_operation: , line:77:159, endln:77:164
+                                  |vpiParent:
+                                  \_operation: , line:77:158, endln:77:167
+                                  |vpiOpType:24
+                                  |vpiOperand:
+                                  \_operation: , line:77:159, endln:77:162
+                                    |vpiParent:
+                                    \_operation: , line:77:159, endln:77:164
+                                    |vpiOpType:25
+                                    |vpiOperand:
+                                    \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.n), line:77:159, endln:77:160
+                                      |vpiParent:
+                                      \_operation: , line:77:159, endln:77:162
+                                      |vpiName:n
+                                      |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.n
+                                    |vpiOperand:
+                                    \_constant: , line:77:161, endln:77:162
+                                      |vpiParent:
+                                      \_operation: , line:77:159, endln:77:162
+                                      |vpiDecompile:2
+                                      |vpiSize:64
+                                      |UINT:2
+                                      |vpiConstType:9
+                                  |vpiOperand:
+                                  \_constant: , line:77:163, endln:77:164
+                                    |vpiParent:
+                                    \_operation: , line:77:159, endln:77:164
+                                    |vpiDecompile:2
+                                    |vpiSize:64
+                                    |UINT:2
+                                    |vpiConstType:9
+                                |vpiOperand:
+                                \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.l), line:77:166, endln:77:167
+                                  |vpiParent:
+                                  \_operation: , line:77:158, endln:77:167
+                                  |vpiName:l
+                                  |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.l
+                              |vpiOperand:
+                              \_constant: , line:77:168, endln:77:169
+                                |vpiParent:
+                                \_operation: , line:77:158, endln:77:169
+                                |vpiDecompile:1
+                                |vpiSize:64
+                                |UINT:1
+                                |vpiConstType:9
+                            |vpiRightRange:
+                            \_operation: , line:77:170, endln:77:179
+                              |vpiParent:
+                              \_part_select: stage_enc (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc), line:77:158, endln:77:179
+                              |vpiOpType:25
+                              |vpiOperand:
+                              \_operation: , line:77:171, endln:77:176
+                                |vpiParent:
+                                \_operation: , line:77:170, endln:77:179
+                                |vpiOpType:24
+                                |vpiOperand:
+                                \_operation: , line:77:171, endln:77:174
+                                  |vpiParent:
+                                  \_operation: , line:77:171, endln:77:176
+                                  |vpiOpType:25
+                                  |vpiOperand:
+                                  \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.n), line:77:171, endln:77:172
+                                    |vpiParent:
+                                    \_operation: , line:77:171, endln:77:174
+                                    |vpiName:n
+                                    |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.n
+                                  |vpiOperand:
+                                  \_constant: , line:77:173, endln:77:174
+                                    |vpiParent:
+                                    \_operation: , line:77:171, endln:77:174
+                                    |vpiDecompile:2
+                                    |vpiSize:64
+                                    |UINT:2
+                                    |vpiConstType:9
+                                |vpiOperand:
+                                \_constant: , line:77:175, endln:77:176
+                                  |vpiParent:
+                                  \_operation: , line:77:171, endln:77:176
+                                  |vpiDecompile:1
+                                  |vpiSize:64
+                                  |UINT:1
+                                  |vpiConstType:9
+                              |vpiOperand:
+                              \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.l), line:77:178, endln:77:179
+                                |vpiParent:
+                                \_operation: , line:77:170, endln:77:179
+                                |vpiName:l
+                                |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.l
+                    |vpiLhs:
+                    \_var_select: (work@priority_encoder.loop_levels.loop_compress.stage_enc), line:77:24, endln:77:59
+                      |vpiParent:
+                      \_cont_assign: , line:77:24, endln:77:181
+                      |vpiName:stage_enc
+                      |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc
+                      |vpiIndex:
+                      \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_enc.l), line:77:34, endln:77:35
+                        |vpiParent:
+                        \_var_select: (work@priority_encoder.loop_levels.loop_compress.stage_enc), line:77:24, endln:77:59
+                        |vpiName:l
+                        |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.l
+                      |vpiIndex:
+                      \_part_select: stage_enc (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc), line:77:37, endln:77:58
+                        |vpiParent:
+                        \_var_select: (work@priority_encoder.loop_levels.loop_compress.stage_enc), line:77:24, endln:77:59
+                        |vpiName:stage_enc
+                        |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc
+                        |vpiDefName:stage_enc
+                        |vpiConstantSelect:1
+                        |vpiLeftRange:
+                        \_operation: , line:77:37, endln:77:50
+                          |vpiParent:
+                          \_part_select: stage_enc (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc), line:77:37, endln:77:58
+                          |vpiOpType:11
+                          |vpiOperand:
+                          \_operation: , line:77:37, endln:77:48
+                            |vpiParent:
+                            \_operation: , line:77:37, endln:77:50
+                            |vpiOpType:25
+                            |vpiOperand:
+                            \_operation: , line:77:38, endln:77:41
+                              |vpiParent:
+                              \_operation: , line:77:37, endln:77:48
+                              |vpiOpType:24
+                              |vpiOperand:
+                              \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.n), line:77:38, endln:77:39
+                                |vpiParent:
+                                \_operation: , line:77:38, endln:77:41
+                                |vpiName:n
+                                |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.n
+                              |vpiOperand:
+                              \_constant: , line:77:40, endln:77:41
+                                |vpiParent:
+                                \_operation: , line:77:38, endln:77:41
+                                |vpiDecompile:1
+                                |vpiSize:64
+                                |UINT:1
+                                |vpiConstType:9
+                            |vpiOperand:
+                            \_operation: , line:77:44, endln:77:47
+                              |vpiParent:
+                              \_operation: , line:77:37, endln:77:48
+                              |vpiOpType:24
+                              |vpiOperand:
+                              \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.l), line:77:44, endln:77:45
+                                |vpiParent:
+                                \_operation: , line:77:44, endln:77:47
+                                |vpiName:l
+                                |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.l
+                              |vpiOperand:
+                              \_constant: , line:77:46, endln:77:47
+                                |vpiParent:
+                                \_operation: , line:77:44, endln:77:47
+                                |vpiDecompile:1
+                                |vpiSize:64
+                                |UINT:1
+                                |vpiConstType:9
+                          |vpiOperand:
+                          \_constant: , line:77:49, endln:77:50
+                            |vpiParent:
+                            \_operation: , line:77:37, endln:77:50
+                            |vpiDecompile:1
+                            |vpiSize:64
+                            |UINT:1
+                            |vpiConstType:9
+                        |vpiRightRange:
+                        \_operation: , line:77:51, endln:77:58
+                          |vpiParent:
+                          \_part_select: stage_enc (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc), line:77:37, endln:77:58
+                          |vpiOpType:25
+                          |vpiOperand:
+                          \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.n), line:77:51, endln:77:52
+                            |vpiParent:
+                            \_operation: , line:77:51, endln:77:58
+                            |vpiName:n
+                            |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.n
+                          |vpiOperand:
+                          \_operation: , line:77:54, endln:77:57
+                            |vpiParent:
+                            \_operation: , line:77:51, endln:77:58
+                            |vpiOpType:24
+                            |vpiOperand:
+                            \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.l), line:77:54, endln:77:55
+                              |vpiParent:
+                              \_operation: , line:77:54, endln:77:57
+                              |vpiName:l
+                              |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.l
+                            |vpiOperand:
+                            \_constant: , line:77:56, endln:77:57
+                              |vpiParent:
+                              \_operation: , line:77:54, endln:77:57
+                              |vpiDecompile:1
+                              |vpiSize:64
+                              |UINT:1
+                              |vpiConstType:9
+                |vpiElseStmt:
+                \_begin: (work@priority_encoder.loop_levels.loop_compress)
+                  |vpiParent:
+                  \_gen_if_else: , line:75:13, endln:81:16
+                  |vpiFullName:work@priority_encoder.loop_levels.loop_compress
+                  |vpiStmt:
+                  \_cont_assign: , line:80:24, endln:80:181
+                    |vpiParent:
+                    \_begin: (work@priority_encoder.loop_levels.loop_compress)
+                    |vpiRhs:
+                    \_operation: , line:80:62, endln:80:181
+                      |vpiParent:
+                      \_cont_assign: , line:80:24, endln:80:181
+                      |vpiOpType:32
+                      |vpiOperand:
+                      \_var_select: (work@priority_encoder.loop_levels.loop_compress.stage_valid), line:80:62, endln:80:85
+                        |vpiParent:
+                        \_operation: , line:80:62, endln:80:181
+                        |vpiName:stage_valid
+                        |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_valid
+                        |vpiIndex:
+                        \_operation: , line:80:74, endln:80:77
+                          |vpiParent:
+                          \_var_select: (work@priority_encoder.loop_levels.loop_compress.stage_valid), line:80:62, endln:80:85
+                          |vpiOpType:11
+                          |vpiOperand:
+                          \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_valid.l), line:80:74, endln:80:75
+                            |vpiParent:
+                            \_operation: , line:80:74, endln:80:77
+                            |vpiName:l
+                            |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_valid.l
+                          |vpiOperand:
+                          \_constant: , line:80:76, endln:80:77
+                            |vpiParent:
+                            \_operation: , line:80:74, endln:80:77
+                            |vpiDecompile:1
+                            |vpiSize:64
+                            |UINT:1
+                            |vpiConstType:9
+                        |vpiIndex:
+                        \_operation: , line:80:79, endln:80:84
+                          |vpiParent:
+                          \_var_select: (work@priority_encoder.loop_levels.loop_compress.stage_valid), line:80:62, endln:80:85
+                          |vpiOpType:24
+                          |vpiOperand:
+                          \_operation: , line:80:79, endln:80:82
+                            |vpiParent:
+                            \_operation: , line:80:79, endln:80:84
+                            |vpiOpType:25
+                            |vpiOperand:
+                            \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_valid.n), line:80:79, endln:80:80
+                              |vpiParent:
+                              \_operation: , line:80:79, endln:80:82
+                              |vpiName:n
+                              |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_valid.n
+                            |vpiOperand:
+                            \_constant: , line:80:81, endln:80:82
+                              |vpiParent:
+                              \_operation: , line:80:79, endln:80:82
+                              |vpiDecompile:2
+                              |vpiSize:64
+                              |UINT:2
+                              |vpiConstType:9
+                          |vpiOperand:
+                          \_constant: , line:80:83, endln:80:84
+                            |vpiParent:
+                            \_operation: , line:80:79, endln:80:84
+                            |vpiDecompile:1
+                            |vpiSize:64
+                            |UINT:1
+                            |vpiConstType:9
+                      |vpiOperand:
+                      \_operation: , line:80:88, endln:80:133
+                        |vpiParent:
+                        \_operation: , line:80:62, endln:80:181
+                        |vpiOpType:33
+                        |vpiOperand:
+                        \_constant: , line:80:89, endln:80:93
+                          |vpiDecompile:1'b1
+                          |vpiSize:1
+                          |BIN:1
+                          |vpiConstType:3
+                        |vpiOperand:
+                        \_var_select: (work@priority_encoder.loop_levels.loop_compress.stage_enc), line:80:95, endln:80:132
+                          |vpiParent:
+                          \_operation: , line:80:88, endln:80:133
+                          |vpiName:stage_enc
+                          |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc
+                          |vpiIndex:
+                          \_operation: , line:80:105, endln:80:108
+                            |vpiParent:
+                            \_var_select: (work@priority_encoder.loop_levels.loop_compress.stage_enc), line:80:95, endln:80:132
+                            |vpiOpType:11
+                            |vpiOperand:
+                            \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_enc.l), line:80:105, endln:80:106
+                              |vpiParent:
+                              \_operation: , line:80:105, endln:80:108
+                              |vpiName:l
+                              |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.l
+                            |vpiOperand:
+                            \_constant: , line:80:107, endln:80:108
+                              |vpiParent:
+                              \_operation: , line:80:105, endln:80:108
+                              |vpiDecompile:1
+                              |vpiSize:64
+                              |UINT:1
+                              |vpiConstType:9
+                          |vpiIndex:
+                          \_part_select: stage_enc (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc), line:80:110, endln:80:131
+                            |vpiParent:
+                            \_var_select: (work@priority_encoder.loop_levels.loop_compress.stage_enc), line:80:95, endln:80:132
+                            |vpiName:stage_enc
+                            |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc
+                            |vpiDefName:stage_enc
+                            |vpiConstantSelect:1
+                            |vpiLeftRange:
+                            \_operation: , line:80:110, endln:80:121
+                              |vpiParent:
+                              \_part_select: stage_enc (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc), line:80:110, endln:80:131
+                              |vpiOpType:11
+                              |vpiOperand:
+                              \_operation: , line:80:110, endln:80:119
+                                |vpiParent:
+                                \_operation: , line:80:110, endln:80:121
+                                |vpiOpType:25
+                                |vpiOperand:
+                                \_operation: , line:80:111, endln:80:116
+                                  |vpiParent:
+                                  \_operation: , line:80:110, endln:80:119
+                                  |vpiOpType:24
+                                  |vpiOperand:
+                                  \_operation: , line:80:111, endln:80:114
+                                    |vpiParent:
+                                    \_operation: , line:80:111, endln:80:116
+                                    |vpiOpType:25
+                                    |vpiOperand:
+                                    \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.n), line:80:111, endln:80:112
+                                      |vpiParent:
+                                      \_operation: , line:80:111, endln:80:114
+                                      |vpiName:n
+                                      |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.n
+                                    |vpiOperand:
+                                    \_constant: , line:80:113, endln:80:114
+                                      |vpiParent:
+                                      \_operation: , line:80:111, endln:80:114
+                                      |vpiDecompile:2
+                                      |vpiSize:64
+                                      |UINT:2
+                                      |vpiConstType:9
+                                  |vpiOperand:
+                                  \_constant: , line:80:115, endln:80:116
+                                    |vpiParent:
+                                    \_operation: , line:80:111, endln:80:116
+                                    |vpiDecompile:2
+                                    |vpiSize:64
+                                    |UINT:2
+                                    |vpiConstType:9
+                                |vpiOperand:
+                                \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.l), line:80:118, endln:80:119
+                                  |vpiParent:
+                                  \_operation: , line:80:110, endln:80:119
+                                  |vpiName:l
+                                  |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.l
+                              |vpiOperand:
+                              \_constant: , line:80:120, endln:80:121
+                                |vpiParent:
+                                \_operation: , line:80:110, endln:80:121
+                                |vpiDecompile:1
+                                |vpiSize:64
+                                |UINT:1
+                                |vpiConstType:9
+                            |vpiRightRange:
+                            \_operation: , line:80:122, endln:80:131
+                              |vpiParent:
+                              \_part_select: stage_enc (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc), line:80:110, endln:80:131
+                              |vpiOpType:25
+                              |vpiOperand:
+                              \_operation: , line:80:123, endln:80:128
+                                |vpiParent:
+                                \_operation: , line:80:122, endln:80:131
+                                |vpiOpType:24
+                                |vpiOperand:
+                                \_operation: , line:80:123, endln:80:126
+                                  |vpiParent:
+                                  \_operation: , line:80:123, endln:80:128
+                                  |vpiOpType:25
+                                  |vpiOperand:
+                                  \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.n), line:80:123, endln:80:124
+                                    |vpiParent:
+                                    \_operation: , line:80:123, endln:80:126
+                                    |vpiName:n
+                                    |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.n
+                                  |vpiOperand:
+                                  \_constant: , line:80:125, endln:80:126
+                                    |vpiParent:
+                                    \_operation: , line:80:123, endln:80:126
+                                    |vpiDecompile:2
+                                    |vpiSize:64
+                                    |UINT:2
+                                    |vpiConstType:9
+                                |vpiOperand:
+                                \_constant: , line:80:127, endln:80:128
+                                  |vpiParent:
+                                  \_operation: , line:80:123, endln:80:128
+                                  |vpiDecompile:1
+                                  |vpiSize:64
+                                  |UINT:1
+                                  |vpiConstType:9
+                              |vpiOperand:
+                              \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.l), line:80:130, endln:80:131
+                                |vpiParent:
+                                \_operation: , line:80:122, endln:80:131
+                                |vpiName:l
+                                |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.l
+                      |vpiOperand:
+                      \_operation: , line:80:136, endln:80:181
+                        |vpiParent:
+                        \_operation: , line:80:62, endln:80:181
+                        |vpiOpType:33
+                        |vpiOperand:
+                        \_constant: , line:80:137, endln:80:141
+                          |vpiDecompile:1'b0
+                          |vpiSize:1
+                          |BIN:0
+                          |vpiConstType:3
+                        |vpiOperand:
+                        \_var_select: (work@priority_encoder.loop_levels.loop_compress.stage_enc), line:80:143, endln:80:180
+                          |vpiParent:
+                          \_operation: , line:80:136, endln:80:181
+                          |vpiName:stage_enc
+                          |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc
+                          |vpiIndex:
+                          \_operation: , line:80:153, endln:80:156
+                            |vpiParent:
+                            \_var_select: (work@priority_encoder.loop_levels.loop_compress.stage_enc), line:80:143, endln:80:180
+                            |vpiOpType:11
+                            |vpiOperand:
+                            \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_enc.l), line:80:153, endln:80:154
+                              |vpiParent:
+                              \_operation: , line:80:153, endln:80:156
+                              |vpiName:l
+                              |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.l
+                            |vpiOperand:
+                            \_constant: , line:80:155, endln:80:156
+                              |vpiParent:
+                              \_operation: , line:80:153, endln:80:156
+                              |vpiDecompile:1
+                              |vpiSize:64
+                              |UINT:1
+                              |vpiConstType:9
+                          |vpiIndex:
+                          \_part_select: stage_enc (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc), line:80:158, endln:80:179
+                            |vpiParent:
+                            \_var_select: (work@priority_encoder.loop_levels.loop_compress.stage_enc), line:80:143, endln:80:180
+                            |vpiName:stage_enc
+                            |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc
+                            |vpiDefName:stage_enc
+                            |vpiConstantSelect:1
+                            |vpiLeftRange:
+                            \_operation: , line:80:158, endln:80:169
+                              |vpiParent:
+                              \_part_select: stage_enc (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc), line:80:158, endln:80:179
+                              |vpiOpType:11
+                              |vpiOperand:
+                              \_operation: , line:80:158, endln:80:167
+                                |vpiParent:
+                                \_operation: , line:80:158, endln:80:169
+                                |vpiOpType:25
+                                |vpiOperand:
+                                \_operation: , line:80:159, endln:80:164
+                                  |vpiParent:
+                                  \_operation: , line:80:158, endln:80:167
+                                  |vpiOpType:24
+                                  |vpiOperand:
+                                  \_operation: , line:80:159, endln:80:162
+                                    |vpiParent:
+                                    \_operation: , line:80:159, endln:80:164
+                                    |vpiOpType:25
+                                    |vpiOperand:
+                                    \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.n), line:80:159, endln:80:160
+                                      |vpiParent:
+                                      \_operation: , line:80:159, endln:80:162
+                                      |vpiName:n
+                                      |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.n
+                                    |vpiOperand:
+                                    \_constant: , line:80:161, endln:80:162
+                                      |vpiParent:
+                                      \_operation: , line:80:159, endln:80:162
+                                      |vpiDecompile:2
+                                      |vpiSize:64
+                                      |UINT:2
+                                      |vpiConstType:9
+                                  |vpiOperand:
+                                  \_constant: , line:80:163, endln:80:164
+                                    |vpiParent:
+                                    \_operation: , line:80:159, endln:80:164
+                                    |vpiDecompile:1
+                                    |vpiSize:64
+                                    |UINT:1
+                                    |vpiConstType:9
+                                |vpiOperand:
+                                \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.l), line:80:166, endln:80:167
+                                  |vpiParent:
+                                  \_operation: , line:80:158, endln:80:167
+                                  |vpiName:l
+                                  |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.l
+                              |vpiOperand:
+                              \_constant: , line:80:168, endln:80:169
+                                |vpiParent:
+                                \_operation: , line:80:158, endln:80:169
+                                |vpiDecompile:1
+                                |vpiSize:64
+                                |UINT:1
+                                |vpiConstType:9
+                            |vpiRightRange:
+                            \_operation: , line:80:170, endln:80:179
+                              |vpiParent:
+                              \_part_select: stage_enc (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc), line:80:158, endln:80:179
+                              |vpiOpType:25
+                              |vpiOperand:
+                              \_operation: , line:80:171, endln:80:176
+                                |vpiParent:
+                                \_operation: , line:80:170, endln:80:179
+                                |vpiOpType:24
+                                |vpiOperand:
+                                \_operation: , line:80:171, endln:80:174
+                                  |vpiParent:
+                                  \_operation: , line:80:171, endln:80:176
+                                  |vpiOpType:25
+                                  |vpiOperand:
+                                  \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.n), line:80:171, endln:80:172
+                                    |vpiParent:
+                                    \_operation: , line:80:171, endln:80:174
+                                    |vpiName:n
+                                    |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.n
+                                  |vpiOperand:
+                                  \_constant: , line:80:173, endln:80:174
+                                    |vpiParent:
+                                    \_operation: , line:80:171, endln:80:174
+                                    |vpiDecompile:2
+                                    |vpiSize:64
+                                    |UINT:2
+                                    |vpiConstType:9
+                                |vpiOperand:
+                                \_constant: , line:80:175, endln:80:176
+                                  |vpiParent:
+                                  \_operation: , line:80:171, endln:80:176
+                                  |vpiDecompile:0
+                                  |vpiSize:64
+                                  |UINT:0
+                                  |vpiConstType:9
+                              |vpiOperand:
+                              \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.l), line:80:178, endln:80:179
+                                |vpiParent:
+                                \_operation: , line:80:170, endln:80:179
+                                |vpiName:l
+                                |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.l
+                    |vpiLhs:
+                    \_var_select: (work@priority_encoder.loop_levels.loop_compress.stage_enc), line:80:24, endln:80:59
+                      |vpiParent:
+                      \_cont_assign: , line:80:24, endln:80:181
+                      |vpiName:stage_enc
+                      |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc
+                      |vpiIndex:
+                      \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_enc.l), line:80:34, endln:80:35
+                        |vpiParent:
+                        \_var_select: (work@priority_encoder.loop_levels.loop_compress.stage_enc), line:80:24, endln:80:59
+                        |vpiName:l
+                        |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.l
+                      |vpiIndex:
+                      \_part_select: stage_enc (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc), line:80:37, endln:80:58
+                        |vpiParent:
+                        \_var_select: (work@priority_encoder.loop_levels.loop_compress.stage_enc), line:80:24, endln:80:59
+                        |vpiName:stage_enc
+                        |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc
+                        |vpiDefName:stage_enc
+                        |vpiConstantSelect:1
+                        |vpiLeftRange:
+                        \_operation: , line:80:37, endln:80:50
+                          |vpiParent:
+                          \_part_select: stage_enc (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc), line:80:37, endln:80:58
+                          |vpiOpType:11
+                          |vpiOperand:
+                          \_operation: , line:80:37, endln:80:48
+                            |vpiParent:
+                            \_operation: , line:80:37, endln:80:50
+                            |vpiOpType:25
+                            |vpiOperand:
+                            \_operation: , line:80:38, endln:80:41
+                              |vpiParent:
+                              \_operation: , line:80:37, endln:80:48
+                              |vpiOpType:24
+                              |vpiOperand:
+                              \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.n), line:80:38, endln:80:39
+                                |vpiParent:
+                                \_operation: , line:80:38, endln:80:41
+                                |vpiName:n
+                                |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.n
+                              |vpiOperand:
+                              \_constant: , line:80:40, endln:80:41
+                                |vpiParent:
+                                \_operation: , line:80:38, endln:80:41
+                                |vpiDecompile:1
+                                |vpiSize:64
+                                |UINT:1
+                                |vpiConstType:9
+                            |vpiOperand:
+                            \_operation: , line:80:44, endln:80:47
+                              |vpiParent:
+                              \_operation: , line:80:37, endln:80:48
+                              |vpiOpType:24
+                              |vpiOperand:
+                              \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.l), line:80:44, endln:80:45
+                                |vpiParent:
+                                \_operation: , line:80:44, endln:80:47
+                                |vpiName:l
+                                |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.l
+                              |vpiOperand:
+                              \_constant: , line:80:46, endln:80:47
+                                |vpiParent:
+                                \_operation: , line:80:44, endln:80:47
+                                |vpiDecompile:1
+                                |vpiSize:64
+                                |UINT:1
+                                |vpiConstType:9
+                          |vpiOperand:
+                          \_constant: , line:80:49, endln:80:50
+                            |vpiParent:
+                            \_operation: , line:80:37, endln:80:50
+                            |vpiDecompile:1
+                            |vpiSize:64
+                            |UINT:1
+                            |vpiConstType:9
+                        |vpiRightRange:
+                        \_operation: , line:80:51, endln:80:58
+                          |vpiParent:
+                          \_part_select: stage_enc (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc), line:80:37, endln:80:58
+                          |vpiOpType:25
+                          |vpiOperand:
+                          \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.n), line:80:51, endln:80:52
+                            |vpiParent:
+                            \_operation: , line:80:51, endln:80:58
+                            |vpiName:n
+                            |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.n
+                          |vpiOperand:
+                          \_operation: , line:80:54, endln:80:57
+                            |vpiParent:
+                            \_operation: , line:80:51, endln:80:58
+                            |vpiOpType:24
+                            |vpiOperand:
+                            \_ref_obj: (work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.l), line:80:54, endln:80:55
+                              |vpiParent:
+                              \_operation: , line:80:54, endln:80:57
+                              |vpiName:l
+                              |vpiFullName:work@priority_encoder.loop_levels.loop_compress.stage_enc.stage_enc.l
+                            |vpiOperand:
+                            \_constant: , line:80:56, endln:80:57
+                              |vpiParent:
+                              \_operation: , line:80:54, endln:80:57
+                              |vpiDecompile:1
+                              |vpiSize:64
+                              |UINT:1
+                              |vpiConstType:9
 |uhdmtopModules:
 \_module_inst: work@axi_interconnect_wrapper (work@axi_interconnect_wrapper), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/axi_interconnect_wrapper.v, line:22:1, endln:1215:10
   |vpiParent:
@@ -107882,8 +110559,14 @@ design: (work@axi_interconnect_wrapper)
 \_int_typespec: , line:240:10, endln:240:11
 \_int_typespec: , line:252:10, endln:252:11
 \_int_typespec: , line:267:10, endln:267:11
+\_int_typespec: , line:268:14, endln:268:15
+\_int_typespec: , line:511:6, endln:511:7
+\_int_typespec: , line:519:6, endln:519:7
 \_int_typespec: , line:36:5, endln:36:24
 \_int_typespec: , line:38:5, endln:38:36
+\_int_typespec: , line:60:10, endln:60:11
+\_int_typespec: , line:72:10, endln:72:11
+\_int_typespec: , line:73:14, endln:73:15
 \_function: (work@mailbox::new), line:3:5, endln:4:16
   |vpiParent:
   \_class_defn: (work@mailbox), file:${SURELOG_DIR}/third_party/tests/AxiInterconnect/builtin.sv, line:1:3, endln:27:11

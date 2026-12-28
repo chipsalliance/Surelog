@@ -742,43 +742,43 @@ Instance tree:
 [NTE:EL0522] ${SURELOG_DIR}/tests/GenerateInterface/top.sv:28:40: Scope "work@top2.intf.each_pin_intf[1]".
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-assignment                                             2
+assignment                                             3
 begin                                                  2
-bit_select                                            15
+bit_select                                            18
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
 clocking_block                                         3
-constant                                              39
-cont_assign                                            4
+constant                                              41
+cont_assign                                            5
 design                                                 1
 enum_const                                             5
 enum_typespec                                          1
 enum_var                                               1
 event_control                                          3
 function                                              10
-gen_for                                                2
+gen_for                                                3
 gen_region                                             1
 gen_scope                                              7
 gen_scope_array                                        7
-int_typespec                                          24
-int_var                                                6
+int_typespec                                          25
+int_var                                                7
 interface_inst                                         4
 io_decl                                               11
 logic_net                                              7
 logic_typespec                                        11
 logic_var                                              4
 module_inst                                            4
-named_begin                                            1
-operation                                             15
+named_begin                                            2
+operation                                             18
 package                                                2
 param_assign                                           7
 parameter                                             14
 port                                                   5
 range                                                 11
 ref_module                                             2
-ref_obj                                               32
-ref_typespec                                          45
+ref_obj                                               38
+ref_typespec                                          46
 task                                                   8
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/GenerateInterface/slpp_unit/surelog.uhdm ...
@@ -1683,6 +1683,121 @@ design: (work@top)
       |vpiParent:
       \_gen_region: 
       |vpiFullName:work@top2
+      |vpiStmt:
+      \_gen_for: , line:38:5, endln:40:8
+        |vpiParent:
+        \_begin: (work@top2)
+        |vpiForInitStmt:
+        \_assignment: , line:38:10, endln:38:22
+          |vpiParent:
+          \_gen_for: , line:38:5, endln:40:8
+          |vpiRhs:
+          \_constant: , line:38:21, endln:38:22
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@top2.i), line:38:17, endln:38:18
+            |vpiParent:
+            \_assignment: , line:38:10, endln:38:22
+            |vpiTypespec:
+            \_ref_typespec: (work@top2.i)
+              |vpiParent:
+              \_int_var: (work@top2.i), line:38:17, endln:38:18
+              |vpiFullName:work@top2.i
+              |vpiActual:
+              \_int_typespec: , line:38:17, endln:38:18
+            |vpiName:i
+            |vpiFullName:work@top2.i
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:38:24, endln:38:33
+          |vpiParent:
+          \_gen_for: , line:38:5, endln:40:8
+          |vpiOpType:20
+          |vpiOperand:
+          \_ref_obj: (work@top2.i), line:38:24, endln:38:25
+            |vpiParent:
+            \_operation: , line:38:24, endln:38:33
+            |vpiName:i
+            |vpiFullName:work@top2.i
+          |vpiOperand:
+          \_ref_obj: (work@top2.Width), line:38:28, endln:38:33
+            |vpiParent:
+            \_operation: , line:38:24, endln:38:33
+            |vpiName:Width
+            |vpiFullName:work@top2.Width
+        |vpiForIncStmt:
+        \_operation: , line:38:35, endln:38:36
+          |vpiParent:
+          \_gen_for: , line:38:5, endln:40:8
+          |vpiOpType:62
+          |vpiOperand:
+          \_ref_obj: (work@top2.i)
+            |vpiParent:
+            \_gen_for: , line:38:5, endln:40:8
+            |vpiName:i
+            |vpiFullName:work@top2.i
+        |vpiStmt:
+        \_named_begin: (work@top2.each_pin)
+          |vpiParent:
+          \_gen_for: , line:38:5, endln:40:8
+          |vpiName:each_pin
+          |vpiFullName:work@top2.each_pin
+          |vpiStmt:
+          \_cont_assign: , line:39:14, endln:39:53
+            |vpiParent:
+            \_named_begin: (work@top2.each_pin)
+            |vpiRhs:
+            \_operation: , line:39:24, endln:39:53
+              |vpiParent:
+              \_cont_assign: , line:39:14, endln:39:53
+              |vpiOpType:32
+              |vpiOperand:
+              \_bit_select: (work@top2.each_pin.pins_oe), line:39:32, endln:39:33
+                |vpiParent:
+                \_operation: , line:39:24, endln:39:53
+                |vpiName:pins_oe
+                |vpiFullName:work@top2.each_pin.pins_oe
+                |vpiIndex:
+                \_ref_obj: (work@top2.each_pin.i), line:39:32, endln:39:33
+                  |vpiParent:
+                  \_bit_select: (work@top2.each_pin.pins_oe), line:39:32, endln:39:33
+                  |vpiName:i
+                  |vpiFullName:work@top2.each_pin.i
+              |vpiOperand:
+              \_bit_select: (work@top2.each_pin.pins_o), line:39:44, endln:39:45
+                |vpiParent:
+                \_operation: , line:39:24, endln:39:53
+                |vpiName:pins_o
+                |vpiFullName:work@top2.each_pin.pins_o
+                |vpiIndex:
+                \_ref_obj: (work@top2.each_pin.i), line:39:44, endln:39:45
+                  |vpiParent:
+                  \_bit_select: (work@top2.each_pin.pins_o), line:39:44, endln:39:45
+                  |vpiName:i
+                  |vpiFullName:work@top2.each_pin.i
+              |vpiOperand:
+              \_constant: , line:39:49, endln:39:53
+                |vpiParent:
+                \_operation: , line:39:24, endln:39:53
+                |vpiDecompile:1'bz
+                |vpiSize:1
+                |BIN:z
+                |vpiConstType:3
+            |vpiLhs:
+            \_bit_select: (work@top2.each_pin.pins), line:39:14, endln:39:21
+              |vpiParent:
+              \_cont_assign: , line:39:14, endln:39:53
+              |vpiName:pins
+              |vpiFullName:work@top2.each_pin.pins
+              |vpiIndex:
+              \_ref_obj: (work@top2.each_pin.i), line:39:19, endln:39:20
+                |vpiParent:
+                \_bit_select: (work@top2.each_pin.pins), line:39:14, endln:39:21
+                |vpiName:i
+                |vpiFullName:work@top2.each_pin.i
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/GenerateInterface/top.sv, line:16:1, endln:19:10
   |vpiParent:
@@ -2437,6 +2552,7 @@ design: (work@top)
   |vpiParent:
   \_parameter: (work@top2.Width), line:34:30, endln:34:35
   |vpiSigned:1
+\_int_typespec: , line:38:17, endln:38:18
 \_class_typespec: 
   |vpiClassDefn:
   \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/GenerateInterface/builtin.sv, line:1:3, endln:27:11

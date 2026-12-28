@@ -22,35 +22,38 @@
 [NTE:EL0511] Nb leaf instances: 0.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
+assignment                                             1
 begin                                                  1
-bit_select                                             8
+bit_select                                            10
 bit_typespec                                           2
-constant                                              41
-cont_assign                                            5
+constant                                              42
+cont_assign                                            6
 design                                                 1
+gen_for                                                1
 gen_if                                                 1
 gen_region                                             1
 gen_scope                                              5
 gen_scope_array                                        5
-hier_path                                              6
+hier_path                                              8
 import_typespec                                        1
-int_typespec                                          17
+int_typespec                                          18
+int_var                                                1
 interface_inst                                         4
 interface_typespec                                     2
 logic_net                                              9
 logic_typespec                                        12
 logic_var                                              2
 module_inst                                            4
-named_begin                                            1
-operation                                             23
+named_begin                                            2
+operation                                             25
 package                                                2
 param_assign                                          14
 parameter                                             19
 port                                                  10
 range                                                 12
 ref_module                                             2
-ref_obj                                               33
-ref_typespec                                          72
+ref_obj                                               40
+ref_typespec                                          73
 string_typespec                                        8
 struct_typespec                                       19
 tagged_pattern                                         8
@@ -58,35 +61,38 @@ typespec_member                                       19
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
+assignment                                             1
 begin                                                  1
-bit_select                                             8
+bit_select                                            10
 bit_typespec                                           2
-constant                                              41
-cont_assign                                            6
+constant                                              42
+cont_assign                                            7
 design                                                 1
+gen_for                                                1
 gen_if                                                 1
 gen_region                                             1
 gen_scope                                              5
 gen_scope_array                                        5
-hier_path                                              7
+hier_path                                              9
 import_typespec                                        1
-int_typespec                                          17
+int_typespec                                          18
+int_var                                                1
 interface_inst                                         3
 interface_typespec                                     2
 logic_net                                              9
 logic_typespec                                        12
 logic_var                                              2
 module_inst                                            4
-named_begin                                            1
-operation                                             23
+named_begin                                            2
+operation                                             25
 package                                                2
 param_assign                                          14
 parameter                                             19
 port                                                  10
 range                                                 12
 ref_module                                             2
-ref_obj                                               36
-ref_typespec                                          72
+ref_obj                                               43
+ref_typespec                                          73
 string_typespec                                        8
 struct_typespec                                       19
 tagged_pattern                                         8
@@ -597,6 +603,115 @@ design: (work@top)
           \_gen_if: , line:20:5, endln:20:7
           |vpiName:aligned
           |vpiFullName:work@child.aligned
+          |vpiStmt:
+          \_gen_for: , line:21:7, endln:23:10
+            |vpiParent:
+            \_named_begin: (work@child.aligned)
+            |vpiForInitStmt:
+            \_assignment: , line:21:12, endln:21:24
+              |vpiParent:
+              \_gen_for: , line:21:7, endln:23:10
+              |vpiRhs:
+              \_constant: , line:21:23, endln:21:24
+                |vpiDecompile:0
+                |vpiSize:64
+                |UINT:0
+                |vpiConstType:9
+              |vpiLhs:
+              \_int_var: (work@child.aligned.i), line:21:19, endln:21:20
+                |vpiParent:
+                \_assignment: , line:21:12, endln:21:24
+                |vpiTypespec:
+                \_ref_typespec: (work@child.aligned.i)
+                  |vpiParent:
+                  \_int_var: (work@child.aligned.i), line:21:19, endln:21:20
+                  |vpiFullName:work@child.aligned.i
+                  |vpiActual:
+                  \_int_typespec: , line:21:19, endln:21:20
+                |vpiName:i
+                |vpiFullName:work@child.aligned.i
+                |vpiSigned:1
+            |vpiCondition:
+            \_operation: , line:21:26, endln:21:37
+              |vpiParent:
+              \_gen_for: , line:21:7, endln:23:10
+              |vpiOpType:20
+              |vpiOperand:
+              \_ref_obj: (work@child.aligned.i), line:21:26, endln:21:27
+                |vpiParent:
+                \_operation: , line:21:26, endln:21:37
+                |vpiName:i
+                |vpiFullName:work@child.aligned.i
+              |vpiOperand:
+              \_hier_path: (sub.BYT), line:21:30, endln:21:37
+                |vpiParent:
+                \_operation: , line:21:26, endln:21:37
+                |vpiActual:
+                \_ref_obj: (sub), line:21:34, endln:21:37
+                  |vpiParent:
+                  \_hier_path: (sub.BYT), line:21:30, endln:21:37
+                  |vpiName:sub
+                |vpiActual:
+                \_ref_obj: (BYT), line:21:34, endln:21:37
+                  |vpiParent:
+                  \_hier_path: (sub.BYT), line:21:30, endln:21:37
+                  |vpiName:BYT
+                |vpiName:sub.BYT
+            |vpiForIncStmt:
+            \_operation: , line:21:39, endln:21:40
+              |vpiParent:
+              \_gen_for: , line:21:7, endln:23:10
+              |vpiOpType:62
+              |vpiOperand:
+              \_ref_obj: (work@child.aligned.i)
+                |vpiParent:
+                \_gen_for: , line:21:7, endln:23:10
+                |vpiName:i
+                |vpiFullName:work@child.aligned.i
+            |vpiStmt:
+            \_named_begin: (work@child.aligned.g)
+              |vpiParent:
+              \_gen_for: , line:21:7, endln:23:10
+              |vpiName:g
+              |vpiFullName:work@child.aligned.g
+              |vpiStmt:
+              \_cont_assign: , line:22:16, endln:22:33
+                |vpiParent:
+                \_named_begin: (work@child.aligned.g)
+                |vpiRhs:
+                \_hier_path: (sub.ben[i]), line:22:23, endln:22:33
+                  |vpiParent:
+                  \_cont_assign: , line:22:16, endln:22:33
+                  |vpiActual:
+                  \_ref_obj: (sub), line:22:23, endln:22:26
+                    |vpiParent:
+                    \_hier_path: (sub.ben[i]), line:22:23, endln:22:33
+                    |vpiName:sub
+                  |vpiActual:
+                  \_bit_select: (work@child.aligned.g.sub.ben[i].ben), line:22:31, endln:22:32
+                    |vpiParent:
+                    \_hier_path: (sub.ben[i]), line:22:23, endln:22:33
+                    |vpiName:ben
+                    |vpiFullName:work@child.aligned.g.sub.ben[i].ben
+                    |vpiIndex:
+                    \_ref_obj: (work@child.aligned.g.sub.ben[i].i), line:22:31, endln:22:32
+                      |vpiParent:
+                      \_bit_select: (work@child.aligned.g.sub.ben[i].ben), line:22:31, endln:22:32
+                      |vpiName:i
+                      |vpiFullName:work@child.aligned.g.sub.ben[i].i
+                  |vpiName:sub.ben[i]
+                |vpiLhs:
+                \_bit_select: (work@child.aligned.g.o), line:22:16, endln:22:20
+                  |vpiParent:
+                  \_cont_assign: , line:22:16, endln:22:33
+                  |vpiName:o
+                  |vpiFullName:work@child.aligned.g.o
+                  |vpiIndex:
+                  \_ref_obj: (work@child.aligned.g.i), line:22:18, endln:22:19
+                    |vpiParent:
+                    \_bit_select: (work@child.aligned.g.o), line:22:16, endln:22:20
+                    |vpiName:i
+                    |vpiFullName:work@child.aligned.g.i
 |uhdmallModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/GenForIfaceLocalparamNestedGen/dut.sv, line:27:1, endln:32:10
   |vpiParent:
@@ -1693,6 +1808,7 @@ design: (work@top)
 \_bit_typespec: , line:18:26, endln:18:29
   |vpiParent:
   \_parameter: (work@child.ALIGNED), line:18:30, endln:18:37
+\_int_typespec: , line:21:19, endln:21:20
 \_struct_typespec: (p::cfg_t), line:11:11, endln:11:39
   |vpiParent:
   \_ref_typespec: (work@top.CFG_DEF)

@@ -426,60 +426,64 @@ AST_DEBUG_END
 [WRN:EL0513] Nb undefined instances: 4.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-begin                                                  1
+assignment                                             1
+begin                                                  2
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              12
+constant                                              13
 design                                                 1
 enum_const                                             5
 enum_typespec                                          1
 enum_var                                               1
 function                                              10
+gen_for                                                1
 gen_region                                             1
 gen_scope                                              4
 gen_scope_array                                        4
-int_typespec                                          19
-int_var                                                4
+int_typespec                                          20
+int_var                                                5
 io_decl                                               11
 logic_var                                              1
 module_inst                                            8
-operation                                              1
+operation                                              3
 package                                                2
 param_assign                                           8
 parameter                                             12
-ref_module                                             1
-ref_obj                                                2
-ref_typespec                                          28
+ref_module                                             2
+ref_obj                                                5
+ref_typespec                                          29
 task                                                   8
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-begin                                                  1
+assignment                                             1
+begin                                                  2
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              12
+constant                                              13
 design                                                 1
 enum_const                                            10
 enum_typespec                                          2
 enum_var                                               1
 function                                              19
+gen_for                                                1
 gen_region                                             1
 gen_scope                                              4
 gen_scope_array                                        4
-int_typespec                                          19
-int_var                                                4
+int_typespec                                          20
+int_var                                                5
 io_decl                                               17
 logic_var                                              1
 module_inst                                            8
-operation                                              1
+operation                                              3
 package                                                2
 param_assign                                           8
 parameter                                             12
-ref_module                                             1
-ref_obj                                                2
-ref_typespec                                          31
+ref_module                                             2
+ref_obj                                                5
+ref_typespec                                          32
 task                                                   8
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/ParamElab/slpp_all/surelog.uhdm ...
@@ -1156,6 +1160,73 @@ design: (work@dut)
       |vpiParent:
       \_gen_region: 
       |vpiFullName:work@test
+      |vpiStmt:
+      \_gen_for: , line:15:4, endln:17:7
+        |vpiParent:
+        \_begin: (work@test)
+        |vpiForInitStmt:
+        \_assignment: , line:15:9, endln:15:14
+          |vpiParent:
+          \_gen_for: , line:15:4, endln:17:7
+          |vpiRhs:
+          \_constant: , line:15:13, endln:15:14
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@test.i), line:15:9, endln:15:10
+            |vpiParent:
+            \_assignment: , line:15:9, endln:15:14
+            |vpiTypespec:
+            \_ref_typespec: (work@test.i)
+              |vpiParent:
+              \_int_var: (work@test.i), line:15:9, endln:15:10
+              |vpiFullName:work@test.i
+              |vpiActual:
+              \_int_typespec: , line:15:9, endln:15:10
+            |vpiName:i
+            |vpiFullName:work@test.i
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:15:16, endln:15:29
+          |vpiParent:
+          \_gen_for: , line:15:4, endln:17:7
+          |vpiOpType:20
+          |vpiOperand:
+          \_ref_obj: (work@test.i), line:15:16, endln:15:17
+            |vpiParent:
+            \_operation: , line:15:16, endln:15:29
+            |vpiName:i
+            |vpiFullName:work@test.i
+          |vpiOperand:
+          \_ref_obj: (work@test.MaskWidth), line:15:20, endln:15:29
+            |vpiParent:
+            \_operation: , line:15:16, endln:15:29
+            |vpiName:MaskWidth
+            |vpiFullName:work@test.MaskWidth
+        |vpiForIncStmt:
+        \_operation: , line:15:31, endln:15:32
+          |vpiParent:
+          \_gen_for: , line:15:4, endln:17:7
+          |vpiOpType:62
+          |vpiOperand:
+          \_ref_obj: (work@test.i)
+            |vpiParent:
+            \_gen_for: , line:15:4, endln:17:7
+            |vpiName:i
+            |vpiFullName:work@test.i
+        |vpiStmt:
+        \_begin: (work@test)
+          |vpiParent:
+          \_gen_for: , line:15:4, endln:17:7
+          |vpiFullName:work@test
+          |vpiStmt:
+          \_ref_module: work@G1 (u), line:16:10, endln:16:11
+            |vpiParent:
+            \_begin: (work@test)
+            |vpiName:u
+            |vpiDefName:work@G1
 |uhdmtopModules:
 \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/ParamElab/dut.sv, line:1:1, endln:6:10
   |vpiParent:
@@ -1430,6 +1501,7 @@ design: (work@dut)
   |vpiParent:
   \_parameter: (work@test.MaskWidth), line:12:24, endln:12:33
   |vpiSigned:1
+\_int_typespec: , line:15:9, endln:15:10
 \_function: (work@mailbox::new), line:3:5, endln:4:16
   |vpiParent:
   \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/ParamElab/builtin.sv, line:1:3, endln:27:11

@@ -463,45 +463,57 @@ there are 1 more instances of this message.
 [NTE:EL0511] Nb leaf instances: 0.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-begin                                                  1
-bit_select                                            24
-constant                                              28
-cont_assign                                            8
+assignment                                             4
+begin                                                  7
+bit_select                                            42
+case_item                                              2
+constant                                              48
+cont_assign                                           14
 design                                                 1
+gen_case                                               1
+gen_for                                                2
+gen_if_else                                            1
 gen_region                                             1
 gen_scope                                              8
 gen_scope_array                                        8
-int_typespec                                           4
+int_typespec                                           6
+int_var                                                2
 logic_net                                             10
 logic_typespec                                        11
 module_inst                                            2
-operation                                              8
+operation                                             19
 parameter                                              4
 port                                                  10
 range                                                  8
-ref_obj                                               30
-ref_typespec                                          19
+ref_obj                                               50
+ref_typespec                                          21
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-begin                                                  1
-bit_select                                            36
-constant                                              28
-cont_assign                                           12
+assignment                                             4
+begin                                                  7
+bit_select                                            54
+case_item                                              2
+constant                                              48
+cont_assign                                           18
 design                                                 1
+gen_case                                               1
+gen_for                                                2
+gen_if_else                                            1
 gen_region                                             1
 gen_scope                                             14
 gen_scope_array                                       14
-int_typespec                                           4
+int_typespec                                           6
+int_var                                                2
 logic_net                                             10
 logic_typespec                                        11
 module_inst                                            2
-operation                                             12
+operation                                             23
 parameter                                              4
 port                                                  10
 range                                                  8
-ref_obj                                               34
-ref_typespec                                          19
+ref_obj                                               54
+ref_typespec                                          21
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/CaseDefault/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/CaseDefault/slpp_all/checker/surelog.chk.html ...
@@ -661,6 +673,555 @@ design: (work@gen_test3)
       |vpiParent:
       \_gen_region: 
       |vpiFullName:work@gen_test3
+      |vpiStmt:
+      \_gen_for: , line:9:2, endln:10:61
+        |vpiParent:
+        \_begin: (work@gen_test3)
+        |vpiForInitStmt:
+        \_assignment: , line:9:7, endln:9:10
+          |vpiParent:
+          \_gen_for: , line:9:2, endln:10:61
+          |vpiRhs:
+          \_constant: , line:9:9, endln:9:10
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@gen_test3.i), line:9:7, endln:9:8
+            |vpiParent:
+            \_assignment: , line:9:7, endln:9:10
+            |vpiTypespec:
+            \_ref_typespec: (work@gen_test3.i)
+              |vpiParent:
+              \_int_var: (work@gen_test3.i), line:9:7, endln:9:8
+              |vpiFullName:work@gen_test3.i
+              |vpiActual:
+              \_int_typespec: , line:9:7, endln:9:8
+            |vpiName:i
+            |vpiFullName:work@gen_test3.i
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:9:12, endln:9:17
+          |vpiParent:
+          \_gen_for: , line:9:2, endln:10:61
+          |vpiOpType:20
+          |vpiOperand:
+          \_ref_obj: (work@gen_test3.i), line:9:12, endln:9:13
+            |vpiParent:
+            \_operation: , line:9:12, endln:9:17
+            |vpiName:i
+            |vpiFullName:work@gen_test3.i
+          |vpiOperand:
+          \_constant: , line:9:16, endln:9:17
+            |vpiParent:
+            \_operation: , line:9:12, endln:9:17
+            |vpiDecompile:2
+            |vpiSize:64
+            |UINT:2
+            |vpiConstType:9
+        |vpiForIncStmt:
+        \_assignment: , line:9:19, endln:9:24
+          |vpiParent:
+          \_gen_for: , line:9:2, endln:10:61
+          |vpiOpType:82
+          |vpiRhs:
+          \_operation: , line:9:21, endln:9:24
+            |vpiParent:
+            \_assignment: , line:9:19, endln:9:24
+            |vpiOpType:24
+            |vpiOperand:
+            \_ref_obj: (work@gen_test3.i), line:9:21, endln:9:22
+              |vpiParent:
+              \_operation: , line:9:21, endln:9:24
+              |vpiName:i
+              |vpiFullName:work@gen_test3.i
+            |vpiOperand:
+            \_constant: , line:9:23, endln:9:24
+              |vpiParent:
+              \_operation: , line:9:21, endln:9:24
+              |vpiDecompile:1
+              |vpiSize:64
+              |UINT:1
+              |vpiConstType:9
+          |vpiLhs:
+          \_ref_obj: (work@gen_test3.i), line:9:19, endln:9:20
+            |vpiParent:
+            \_assignment: , line:9:19, endln:9:24
+            |vpiName:i
+            |vpiFullName:work@gen_test3.i
+        |vpiStmt:
+        \_begin: (work@gen_test3)
+          |vpiParent:
+          \_gen_for: , line:9:2, endln:10:61
+          |vpiFullName:work@gen_test3
+          |vpiStmt:
+          \_cont_assign: , line:10:10, endln:10:60
+            |vpiParent:
+            \_begin: (work@gen_test3)
+            |vpiRhs:
+            \_operation: , line:10:17, endln:10:34
+              |vpiParent:
+              \_cont_assign: , line:10:10, endln:10:60
+              |vpiOpType:32
+              |vpiOperand:
+              \_ref_obj: (work@gen_test3.sel), line:10:17, endln:10:20
+                |vpiParent:
+                \_operation: , line:10:17, endln:10:34
+                |vpiName:sel
+                |vpiFullName:work@gen_test3.sel
+              |vpiOperand:
+              \_bit_select: (work@gen_test3.a), line:10:25, endln:10:26
+                |vpiParent:
+                \_operation: , line:10:17, endln:10:34
+                |vpiName:a
+                |vpiFullName:work@gen_test3.a
+                |vpiIndex:
+                \_ref_obj: (work@gen_test3.i), line:10:25, endln:10:26
+                  |vpiParent:
+                  \_bit_select: (work@gen_test3.a), line:10:25, endln:10:26
+                  |vpiName:i
+                  |vpiFullName:work@gen_test3.i
+              |vpiOperand:
+              \_bit_select: (work@gen_test3.b), line:10:32, endln:10:33
+                |vpiParent:
+                \_operation: , line:10:17, endln:10:34
+                |vpiName:b
+                |vpiFullName:work@gen_test3.b
+                |vpiIndex:
+                \_ref_obj: (work@gen_test3.i), line:10:32, endln:10:33
+                  |vpiParent:
+                  \_bit_select: (work@gen_test3.b), line:10:32, endln:10:33
+                  |vpiName:i
+                  |vpiFullName:work@gen_test3.i
+            |vpiLhs:
+            \_bit_select: (work@gen_test3.y), line:10:10, endln:10:14
+              |vpiParent:
+              \_cont_assign: , line:10:10, endln:10:60
+              |vpiName:y
+              |vpiFullName:work@gen_test3.y
+              |vpiIndex:
+              \_ref_obj: (work@gen_test3.i), line:10:12, endln:10:13
+                |vpiParent:
+                \_bit_select: (work@gen_test3.y), line:10:10, endln:10:14
+                |vpiName:i
+                |vpiFullName:work@gen_test3.i
+          |vpiStmt:
+          \_cont_assign: , line:10:10, endln:10:60
+            |vpiParent:
+            \_begin: (work@gen_test3)
+            |vpiRhs:
+            \_operation: , line:10:43, endln:10:60
+              |vpiParent:
+              \_cont_assign: , line:10:10, endln:10:60
+              |vpiOpType:32
+              |vpiOperand:
+              \_ref_obj: (work@gen_test3.sel), line:10:43, endln:10:46
+                |vpiParent:
+                \_operation: , line:10:43, endln:10:60
+                |vpiName:sel
+                |vpiFullName:work@gen_test3.sel
+              |vpiOperand:
+              \_bit_select: (work@gen_test3.b), line:10:51, endln:10:52
+                |vpiParent:
+                \_operation: , line:10:43, endln:10:60
+                |vpiName:b
+                |vpiFullName:work@gen_test3.b
+                |vpiIndex:
+                \_ref_obj: (work@gen_test3.i), line:10:51, endln:10:52
+                  |vpiParent:
+                  \_bit_select: (work@gen_test3.b), line:10:51, endln:10:52
+                  |vpiName:i
+                  |vpiFullName:work@gen_test3.i
+              |vpiOperand:
+              \_bit_select: (work@gen_test3.a), line:10:58, endln:10:59
+                |vpiParent:
+                \_operation: , line:10:43, endln:10:60
+                |vpiName:a
+                |vpiFullName:work@gen_test3.a
+                |vpiIndex:
+                \_ref_obj: (work@gen_test3.i), line:10:58, endln:10:59
+                  |vpiParent:
+                  \_bit_select: (work@gen_test3.a), line:10:58, endln:10:59
+                  |vpiName:i
+                  |vpiFullName:work@gen_test3.i
+            |vpiLhs:
+            \_bit_select: (work@gen_test3.z), line:10:36, endln:10:40
+              |vpiParent:
+              \_cont_assign: , line:10:10, endln:10:60
+              |vpiName:z
+              |vpiFullName:work@gen_test3.z
+              |vpiIndex:
+              \_ref_obj: (work@gen_test3.i), line:10:38, endln:10:39
+                |vpiParent:
+                \_bit_select: (work@gen_test3.z), line:10:36, endln:10:40
+                |vpiName:i
+                |vpiFullName:work@gen_test3.i
+      |vpiStmt:
+      \_gen_for: , line:11:2, endln:22:5
+        |vpiParent:
+        \_begin: (work@gen_test3)
+        |vpiForInitStmt:
+        \_assignment: , line:11:7, endln:11:10
+          |vpiParent:
+          \_gen_for: , line:11:2, endln:22:5
+          |vpiRhs:
+          \_constant: , line:11:9, endln:11:10
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@gen_test3.i), line:11:7, endln:11:8
+            |vpiParent:
+            \_assignment: , line:11:7, endln:11:10
+            |vpiTypespec:
+            \_ref_typespec: (work@gen_test3.i)
+              |vpiParent:
+              \_int_var: (work@gen_test3.i), line:11:7, endln:11:8
+              |vpiFullName:work@gen_test3.i
+              |vpiActual:
+              \_int_typespec: , line:11:7, endln:11:8
+            |vpiName:i
+            |vpiFullName:work@gen_test3.i
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:11:12, endln:11:17
+          |vpiParent:
+          \_gen_for: , line:11:2, endln:22:5
+          |vpiOpType:20
+          |vpiOperand:
+          \_ref_obj: (work@gen_test3.i), line:11:12, endln:11:13
+            |vpiParent:
+            \_operation: , line:11:12, endln:11:17
+            |vpiName:i
+            |vpiFullName:work@gen_test3.i
+          |vpiOperand:
+          \_constant: , line:11:16, endln:11:17
+            |vpiParent:
+            \_operation: , line:11:12, endln:11:17
+            |vpiDecompile:2
+            |vpiSize:64
+            |UINT:2
+            |vpiConstType:9
+        |vpiForIncStmt:
+        \_assignment: , line:11:19, endln:11:24
+          |vpiParent:
+          \_gen_for: , line:11:2, endln:22:5
+          |vpiOpType:82
+          |vpiRhs:
+          \_operation: , line:11:21, endln:11:24
+            |vpiParent:
+            \_assignment: , line:11:19, endln:11:24
+            |vpiOpType:24
+            |vpiOperand:
+            \_ref_obj: (work@gen_test3.i), line:11:21, endln:11:22
+              |vpiParent:
+              \_operation: , line:11:21, endln:11:24
+              |vpiName:i
+              |vpiFullName:work@gen_test3.i
+            |vpiOperand:
+            \_constant: , line:11:23, endln:11:24
+              |vpiParent:
+              \_operation: , line:11:21, endln:11:24
+              |vpiDecompile:1
+              |vpiSize:64
+              |UINT:1
+              |vpiConstType:9
+          |vpiLhs:
+          \_ref_obj: (work@gen_test3.i), line:11:19, endln:11:20
+            |vpiParent:
+            \_assignment: , line:11:19, endln:11:24
+            |vpiName:i
+            |vpiFullName:work@gen_test3.i
+        |vpiStmt:
+        \_begin: (work@gen_test3)
+          |vpiParent:
+          \_gen_for: , line:11:2, endln:22:5
+          |vpiFullName:work@gen_test3
+          |vpiStmt:
+          \_gen_if_else: , line:12:3, endln:15:36
+            |vpiParent:
+            \_begin: (work@gen_test3)
+            |vpiCondition:
+            \_operation: , line:12:7, endln:12:13
+              |vpiParent:
+              \_gen_if_else: , line:12:3, endln:15:36
+              |vpiOpType:14
+              |vpiOperand:
+              \_ref_obj: (work@gen_test3.i), line:12:7, endln:12:8
+                |vpiParent:
+                \_operation: , line:12:7, endln:12:13
+                |vpiName:i
+                |vpiFullName:work@gen_test3.i
+              |vpiOperand:
+              \_constant: , line:12:12, endln:12:13
+                |vpiParent:
+                \_operation: , line:12:7, endln:12:13
+                |vpiDecompile:0
+                |vpiSize:64
+                |UINT:0
+                |vpiConstType:9
+            |vpiStmt:
+            \_begin: (work@gen_test3)
+              |vpiParent:
+              \_gen_if_else: , line:12:3, endln:15:36
+              |vpiFullName:work@gen_test3
+              |vpiStmt:
+              \_cont_assign: , line:13:11, endln:13:35
+                |vpiParent:
+                \_begin: (work@gen_test3)
+                |vpiRhs:
+                \_operation: , line:13:18, endln:13:35
+                  |vpiParent:
+                  \_cont_assign: , line:13:11, endln:13:35
+                  |vpiOpType:32
+                  |vpiOperand:
+                  \_ref_obj: (work@gen_test3.sel), line:13:18, endln:13:21
+                    |vpiParent:
+                    \_operation: , line:13:18, endln:13:35
+                    |vpiName:sel
+                    |vpiFullName:work@gen_test3.sel
+                  |vpiOperand:
+                  \_bit_select: (work@gen_test3.a), line:13:26, endln:13:27
+                    |vpiParent:
+                    \_operation: , line:13:18, endln:13:35
+                    |vpiName:a
+                    |vpiFullName:work@gen_test3.a
+                    |vpiIndex:
+                    \_constant: , line:13:26, endln:13:27
+                      |vpiParent:
+                      \_bit_select: (work@gen_test3.a), line:13:26, endln:13:27
+                      |vpiDecompile:2
+                      |vpiSize:64
+                      |UINT:2
+                      |vpiConstType:9
+                  |vpiOperand:
+                  \_bit_select: (work@gen_test3.b), line:13:33, endln:13:34
+                    |vpiParent:
+                    \_operation: , line:13:18, endln:13:35
+                    |vpiName:b
+                    |vpiFullName:work@gen_test3.b
+                    |vpiIndex:
+                    \_constant: , line:13:33, endln:13:34
+                      |vpiParent:
+                      \_bit_select: (work@gen_test3.b), line:13:33, endln:13:34
+                      |vpiDecompile:2
+                      |vpiSize:64
+                      |UINT:2
+                      |vpiConstType:9
+                |vpiLhs:
+                \_bit_select: (work@gen_test3.y), line:13:11, endln:13:15
+                  |vpiParent:
+                  \_cont_assign: , line:13:11, endln:13:35
+                  |vpiName:y
+                  |vpiFullName:work@gen_test3.y
+                  |vpiIndex:
+                  \_constant: , line:13:13, endln:13:14
+                    |vpiParent:
+                    \_bit_select: (work@gen_test3.y), line:13:11, endln:13:15
+                    |vpiDecompile:2
+                    |vpiSize:64
+                    |UINT:2
+                    |vpiConstType:9
+            |vpiElseStmt:
+            \_begin: (work@gen_test3)
+              |vpiParent:
+              \_gen_if_else: , line:12:3, endln:15:36
+              |vpiFullName:work@gen_test3
+              |vpiStmt:
+              \_cont_assign: , line:15:11, endln:15:35
+                |vpiParent:
+                \_begin: (work@gen_test3)
+                |vpiRhs:
+                \_operation: , line:15:18, endln:15:35
+                  |vpiParent:
+                  \_cont_assign: , line:15:11, endln:15:35
+                  |vpiOpType:32
+                  |vpiOperand:
+                  \_ref_obj: (work@gen_test3.sel), line:15:18, endln:15:21
+                    |vpiParent:
+                    \_operation: , line:15:18, endln:15:35
+                    |vpiName:sel
+                    |vpiFullName:work@gen_test3.sel
+                  |vpiOperand:
+                  \_bit_select: (work@gen_test3.a), line:15:26, endln:15:27
+                    |vpiParent:
+                    \_operation: , line:15:18, endln:15:35
+                    |vpiName:a
+                    |vpiFullName:work@gen_test3.a
+                    |vpiIndex:
+                    \_constant: , line:15:26, endln:15:27
+                      |vpiParent:
+                      \_bit_select: (work@gen_test3.a), line:15:26, endln:15:27
+                      |vpiDecompile:2
+                      |vpiSize:64
+                      |UINT:2
+                      |vpiConstType:9
+                  |vpiOperand:
+                  \_bit_select: (work@gen_test3.b), line:15:33, endln:15:34
+                    |vpiParent:
+                    \_operation: , line:15:18, endln:15:35
+                    |vpiName:b
+                    |vpiFullName:work@gen_test3.b
+                    |vpiIndex:
+                    \_constant: , line:15:33, endln:15:34
+                      |vpiParent:
+                      \_bit_select: (work@gen_test3.b), line:15:33, endln:15:34
+                      |vpiDecompile:2
+                      |vpiSize:64
+                      |UINT:2
+                      |vpiConstType:9
+                |vpiLhs:
+                \_bit_select: (work@gen_test3.z), line:15:11, endln:15:15
+                  |vpiParent:
+                  \_cont_assign: , line:15:11, endln:15:35
+                  |vpiName:z
+                  |vpiFullName:work@gen_test3.z
+                  |vpiIndex:
+                  \_constant: , line:15:13, endln:15:14
+                    |vpiParent:
+                    \_bit_select: (work@gen_test3.z), line:15:11, endln:15:15
+                    |vpiDecompile:2
+                    |vpiSize:64
+                    |UINT:2
+                    |vpiConstType:9
+          |vpiStmt:
+          \_gen_case: , line:16:3, endln:21:10
+            |vpiParent:
+            \_begin: (work@gen_test3)
+            |vpiCondition:
+            \_ref_obj: (work@gen_test3.i), line:16:9, endln:16:10
+              |vpiParent:
+              \_gen_case: , line:16:3, endln:21:10
+              |vpiName:i
+              |vpiFullName:work@gen_test3.i
+            |vpiCaseItem:
+            \_case_item: 
+              |vpiStmt:
+              \_begin: 
+                |vpiParent:
+                \_case_item: 
+                |vpiStmt:
+                \_cont_assign: , line:18:11, endln:18:35
+                  |vpiParent:
+                  \_begin: 
+                  |vpiRhs:
+                  \_operation: , line:18:18, endln:18:35
+                    |vpiParent:
+                    \_cont_assign: , line:18:11, endln:18:35
+                    |vpiOpType:32
+                    |vpiOperand:
+                    \_ref_obj: (sel), line:18:18, endln:18:21
+                      |vpiParent:
+                      \_operation: , line:18:18, endln:18:35
+                      |vpiName:sel
+                    |vpiOperand:
+                    \_bit_select: (a), line:18:26, endln:18:27
+                      |vpiParent:
+                      \_operation: , line:18:18, endln:18:35
+                      |vpiName:a
+                      |vpiIndex:
+                      \_constant: , line:18:26, endln:18:27
+                        |vpiParent:
+                        \_bit_select: (a), line:18:26, endln:18:27
+                        |vpiDecompile:3
+                        |vpiSize:64
+                        |UINT:3
+                        |vpiConstType:9
+                    |vpiOperand:
+                    \_bit_select: (b), line:18:33, endln:18:34
+                      |vpiParent:
+                      \_operation: , line:18:18, endln:18:35
+                      |vpiName:b
+                      |vpiIndex:
+                      \_constant: , line:18:33, endln:18:34
+                        |vpiParent:
+                        \_bit_select: (b), line:18:33, endln:18:34
+                        |vpiDecompile:3
+                        |vpiSize:64
+                        |UINT:3
+                        |vpiConstType:9
+                  |vpiLhs:
+                  \_bit_select: (z), line:18:11, endln:18:15
+                    |vpiParent:
+                    \_cont_assign: , line:18:11, endln:18:35
+                    |vpiName:z
+                    |vpiIndex:
+                    \_constant: , line:18:13, endln:18:14
+                      |vpiParent:
+                      \_bit_select: (z), line:18:11, endln:18:15
+                      |vpiDecompile:3
+                      |vpiSize:64
+                      |UINT:3
+                      |vpiConstType:9
+            |vpiCaseItem:
+            \_case_item: 
+              |vpiExpr:
+              \_constant: , line:19:3, endln:19:4
+                |vpiParent:
+                \_case_item: 
+                |vpiDecompile:0
+                |vpiSize:64
+                |UINT:0
+                |vpiConstType:9
+              |vpiStmt:
+              \_begin: 
+                |vpiParent:
+                \_case_item: 
+                |vpiStmt:
+                \_cont_assign: , line:20:11, endln:20:35
+                  |vpiParent:
+                  \_begin: 
+                  |vpiRhs:
+                  \_operation: , line:20:18, endln:20:35
+                    |vpiParent:
+                    \_cont_assign: , line:20:11, endln:20:35
+                    |vpiOpType:32
+                    |vpiOperand:
+                    \_ref_obj: (sel), line:20:18, endln:20:21
+                      |vpiParent:
+                      \_operation: , line:20:18, endln:20:35
+                      |vpiName:sel
+                    |vpiOperand:
+                    \_bit_select: (a), line:20:26, endln:20:27
+                      |vpiParent:
+                      \_operation: , line:20:18, endln:20:35
+                      |vpiName:a
+                      |vpiIndex:
+                      \_constant: , line:20:26, endln:20:27
+                        |vpiParent:
+                        \_bit_select: (a), line:20:26, endln:20:27
+                        |vpiDecompile:3
+                        |vpiSize:64
+                        |UINT:3
+                        |vpiConstType:9
+                    |vpiOperand:
+                    \_bit_select: (b), line:20:33, endln:20:34
+                      |vpiParent:
+                      \_operation: , line:20:18, endln:20:35
+                      |vpiName:b
+                      |vpiIndex:
+                      \_constant: , line:20:33, endln:20:34
+                        |vpiParent:
+                        \_bit_select: (b), line:20:33, endln:20:34
+                        |vpiDecompile:3
+                        |vpiSize:64
+                        |UINT:3
+                        |vpiConstType:9
+                  |vpiLhs:
+                  \_bit_select: (y), line:20:11, endln:20:15
+                    |vpiParent:
+                    \_cont_assign: , line:20:11, endln:20:35
+                    |vpiName:y
+                    |vpiIndex:
+                    \_constant: , line:20:13, endln:20:14
+                      |vpiParent:
+                      \_bit_select: (y), line:20:11, endln:20:15
+                      |vpiDecompile:3
+                      |vpiSize:64
+                      |UINT:3
+                      |vpiConstType:9
 |uhdmtopModules:
 \_module_inst: work@gen_test3 (work@gen_test3), file:${SURELOG_DIR}/tests/CaseDefault/dut.sv, line:1:1, endln:24:10
   |vpiParent:
@@ -1518,6 +2079,8 @@ design: (work@gen_test3)
                 |UINT:3
                 |vpiConstType:9
 \_weaklyReferenced:
+\_int_typespec: , line:9:7, endln:9:8
+\_int_typespec: , line:11:7, endln:11:8
 \_logic_typespec: , line:3:7, endln:3:12
   |vpiRange:
   \_range: , line:3:7, endln:3:12
