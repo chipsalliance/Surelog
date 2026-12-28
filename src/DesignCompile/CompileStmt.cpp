@@ -190,6 +190,10 @@ VectorOfany* CompileHelper::compileStmt(DesignComponent* component,
       }
       break;
     }
+    // A generate loop as an item of a generate region or of a generate
+    // block: no case for it dropped the loop from the definition (the
+    // elaborated model, built apart, kept it), with no error (#4956).
+    case VObjectType::paLoop_generate_construct:
     case VObjectType::paConditional_generate_construct: {
       NodeId child = fC->Child(the_stmt);
       if (!child) {
