@@ -67,7 +67,7 @@ array_typespec                                         3
 array_var                                              4
 assignment                                             8
 begin                                                  3
-bit_select                                            52
+bit_select                                            56
 constant                                             207
 cont_assign                                           15
 design                                                 1
@@ -93,12 +93,12 @@ port                                                  77
 range                                                 86
 ref_module                                             3
 ref_obj                                              174
-ref_typespec                                         187
+ref_typespec                                         191
 string_typespec                                       15
 struct_typespec                                        2
 struct_var                                             4
 sys_func_call                                          1
-tagged_pattern                                        15
+tagged_pattern                                        19
 type_parameter                                         4
 typespec_member                                       10
 === UHDM Object Stats End ===
@@ -4313,7 +4313,7 @@ design: (work@top)
               |vpiPattern:
               \_bit_select: (work@top.u.g[0].wtag), line:33:36, endln:33:37
                 |vpiParent:
-                \_operation: , line:33:24, endln:33:96
+                \_tagged_pattern: , line:33:31, endln:33:38
                 |vpiName:wtag
                 |vpiFullName:work@top.u.g[0].wtag
                 |vpiActual:
@@ -4338,11 +4338,11 @@ design: (work@top)
               |vpiParent:
               \_operation: , line:33:24, endln:33:96
               |vpiPattern:
-              \_bit_select: (work@top.u.g[0].wvalid), line:33:54, endln:33:55
+              \_bit_select: (work@top.u.wvalid), line:33:54, endln:33:55
                 |vpiParent:
-                \_operation: , line:33:24, endln:33:96
+                \_tagged_pattern: , line:33:47, endln:33:56
                 |vpiName:wvalid
-                |vpiFullName:work@top.u.g[0].wvalid
+                |vpiFullName:work@top.u.wvalid
                 |vpiActual:
                 \_logic_net: (work@top.u.wvalid), line:28:57, endln:28:63
                 |vpiIndex:
@@ -4518,7 +4518,7 @@ design: (work@top)
               |vpiPattern:
               \_bit_select: (work@top.u.g[1].wtag), line:33:36, endln:33:37
                 |vpiParent:
-                \_operation: , line:33:24, endln:33:96
+                \_tagged_pattern: , line:33:31, endln:33:38
                 |vpiName:wtag
                 |vpiFullName:work@top.u.g[1].wtag
                 |vpiActual:
@@ -4543,11 +4543,11 @@ design: (work@top)
               |vpiParent:
               \_operation: , line:33:24, endln:33:96
               |vpiPattern:
-              \_bit_select: (work@top.u.g[1].wvalid), line:33:54, endln:33:55
+              \_bit_select: (work@top.u.wvalid), line:33:54, endln:33:55
                 |vpiParent:
-                \_operation: , line:33:24, endln:33:96
+                \_tagged_pattern: , line:33:47, endln:33:56
                 |vpiName:wvalid
-                |vpiFullName:work@top.u.g[1].wvalid
+                |vpiFullName:work@top.u.wvalid
                 |vpiActual:
                 \_logic_net: (work@top.u.wvalid), line:28:57, endln:28:63
                 |vpiIndex:
@@ -5356,8 +5356,42 @@ design: (work@top)
   |vpiOpType:75
   |vpiOperand:
   \_tagged_pattern: , line:33:31, endln:33:38
+    |vpiParent:
+    \_operation: , line:33:24, endln:33:96
+    |vpiPattern:
+    \_bit_select: (work@top.u.g[0].wtag), line:33:36, endln:33:37
+      |vpiParent:
+      \_operation: , line:33:24, endln:33:96
+      |vpiName:wtag
+      |vpiFullName:work@top.u.g[0].wtag
+      |vpiIndex:
+      \_constant: , line:33:36, endln:33:37
+    |vpiTypespec:
+    \_ref_typespec: (work@top.u.g[0])
+      |vpiParent:
+      \_tagged_pattern: , line:33:31, endln:33:38
+      |vpiFullName:work@top.u.g[0]
+      |vpiActual:
+      \_string_typespec: (tag), line:33:26, endln:33:29
   |vpiOperand:
   \_tagged_pattern: , line:33:47, endln:33:56
+    |vpiParent:
+    \_operation: , line:33:24, endln:33:96
+    |vpiPattern:
+    \_bit_select: (work@top.u.g[0].wvalid), line:33:54, endln:33:55
+      |vpiParent:
+      \_operation: , line:33:24, endln:33:96
+      |vpiName:wvalid
+      |vpiFullName:work@top.u.g[0].wvalid
+      |vpiIndex:
+      \_constant: , line:33:54, endln:33:55
+    |vpiTypespec:
+    \_ref_typespec: (work@top.u.g[0])
+      |vpiParent:
+      \_tagged_pattern: , line:33:47, endln:33:56
+      |vpiFullName:work@top.u.g[0]
+      |vpiActual:
+      \_string_typespec: (valid), line:33:40, endln:33:45
   |vpiOperand:
   \_tagged_pattern: , line:33:65, endln:33:69
   |vpiOperand:
@@ -5407,8 +5441,42 @@ design: (work@top)
   |vpiOpType:75
   |vpiOperand:
   \_tagged_pattern: , line:33:31, endln:33:38
+    |vpiParent:
+    \_operation: , line:33:24, endln:33:96
+    |vpiPattern:
+    \_bit_select: (work@top.u.g[1].wtag), line:33:36, endln:33:37
+      |vpiParent:
+      \_operation: , line:33:24, endln:33:96
+      |vpiName:wtag
+      |vpiFullName:work@top.u.g[1].wtag
+      |vpiIndex:
+      \_constant: , line:33:36, endln:33:37
+    |vpiTypespec:
+    \_ref_typespec: (work@top.u.g[1])
+      |vpiParent:
+      \_tagged_pattern: , line:33:31, endln:33:38
+      |vpiFullName:work@top.u.g[1]
+      |vpiActual:
+      \_string_typespec: (tag), line:33:26, endln:33:29
   |vpiOperand:
   \_tagged_pattern: , line:33:47, endln:33:56
+    |vpiParent:
+    \_operation: , line:33:24, endln:33:96
+    |vpiPattern:
+    \_bit_select: (work@top.u.g[1].wvalid), line:33:54, endln:33:55
+      |vpiParent:
+      \_operation: , line:33:24, endln:33:96
+      |vpiName:wvalid
+      |vpiFullName:work@top.u.g[1].wvalid
+      |vpiIndex:
+      \_constant: , line:33:54, endln:33:55
+    |vpiTypespec:
+    \_ref_typespec: (work@top.u.g[1])
+      |vpiParent:
+      \_tagged_pattern: , line:33:47, endln:33:56
+      |vpiFullName:work@top.u.g[1]
+      |vpiActual:
+      \_string_typespec: (valid), line:33:40, endln:33:45
   |vpiOperand:
   \_tagged_pattern: , line:33:65, endln:33:69
   |vpiOperand:

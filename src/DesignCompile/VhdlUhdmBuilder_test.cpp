@@ -655,6 +655,88 @@ endmodule
   EXPECT_EQ(scopes.size(), 8u);
 }
 
+// Each copy of a package function has its own `(others => x(x'left))`:
+// the aggregate's tagged_pattern is cloned with the operation, and `x` in
+// it is the formal of the copy whose statement reads it, not that of
+// another copy (#4946).
+TEST(VhdlUhdmBuilder, ClonedFunctionAggregatePatternBindsOwnFormal) {
+  VhdlDesign::Options options;
+  options.args.push_back("-elabuhdm");
+  VhdlDesign d({{"pk.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+package pk is
+  function sb(x, n : unsigned) return unsigned;
+end package;
+package body pk is
+  function sb(x, n : unsigned) return unsigned is
+    variable r : unsigned(x'length - 1 downto 0);
+  begin
+    if n < x'length then
+      r := unsigned(shift_right(signed(x), to_integer(n)));
+    else
+      r := (others => x(x'left));
+    end if;
+    return r;
+  end function;
+end package body;
+)"},
+                {"rc.vhd", R"(
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+use work.pk.all;
+entity rc is
+  port (n : in std_logic_vector(3 downto 0);
+        y2 : out std_logic_vector(7 downto 0));
+end entity;
+architecture rtl of rc is
+begin
+  y2 <= std_logic_vector(sb(unsigned'(x"F8"), unsigned(n)));
+end architecture;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  Serializer r;
+  const std::vector<vpiHandle> restored = r.Restore(d.uhdm());
+  ASSERT_FALSE(restored.empty());
+  const design* rd = UhdmDesignFromVpiHandle(restored[0]);
+  ASSERT_NE(rd, nullptr);
+  struct Patterns : public UhdmListener {
+    // Per tagged_pattern: the function it is in, and the function of each
+    // formal its pattern names.
+    std::set<const any*> seen;
+    size_t patterns = 0;
+    std::vector<std::pair<const any*, const any*>> bound;
+    static const function* enclosing(const any* o) {
+      for (const any* p = o ? o->VpiParent() : nullptr; p; p = p->VpiParent())
+        if (const function* f = any_cast<const function*>(p)) return f;
+      return nullptr;
+    }
+    void enterTagged_pattern(const tagged_pattern* tp) override {
+      if (!seen.insert(tp).second) return;
+      const function* f = enclosing(tp);
+      if (f == nullptr) return;
+      patterns++;
+      const bit_select* bs = any_cast<const bit_select*>(tp->Pattern());
+      if (bs == nullptr) return;
+      if (const io_decl* io = any_cast<const io_decl*>(bs->Actual_group()))
+        bound.emplace_back(f, io->VpiParent());
+      if (const attribute_name* an =
+              any_cast<const attribute_name*>(bs->VpiIndex()))
+        if (const ref_obj* ro = any_cast<const ref_obj*>(an->Prefix()))
+          if (const io_decl* io = any_cast<const io_decl*>(ro->Actual_group()))
+            bound.emplace_back(f, io->VpiParent());
+    }
+  } pats;
+  pats.listenAny(rd);
+  EXPECT_GE(pats.patterns, 2u);
+  EXPECT_FALSE(pats.bound.empty());
+  for (const auto& [f, owner] : pats.bound) EXPECT_EQ(owner, f);
+}
+
 std::string lower(std::string_view s) {
   std::string out(s);
   for (char& c : out) c = static_cast<char>(std::tolower((unsigned char)c));

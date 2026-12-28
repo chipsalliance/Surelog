@@ -58,9 +58,9 @@ type_parameter                                         2
 array_typespec                                         4
 array_var                                              8
 assignment                                             3
-attribute_name                                         4
+attribute_name                                         6
 begin                                                 14
-bit_select                                             1
+bit_select                                             3
 bit_typespec                                          11
 class_defn                                             8
 class_typespec                                         3
@@ -89,11 +89,11 @@ part_select                                            3
 port                                                  16
 range                                                 18
 ref_module                                             1
-ref_obj                                               66
-ref_typespec                                          98
+ref_obj                                               68
+ref_typespec                                         100
 return_stmt                                           14
 string_typespec                                        2
-tagged_pattern                                         2
+tagged_pattern                                         4
 task                                                   8
 type_parameter                                         2
 === UHDM Object Stats End ===
@@ -3387,6 +3387,37 @@ design: (top)
       |vpiOpType:75
       |vpiOperand:
       \_tagged_pattern: , line:52:41, endln:52:47
+        |vpiParent:
+        \_operation: , line:52:40, endln:52:61
+        |vpiPattern:
+        \_bit_select: (work@rsz_pkg.rsz.a), line:52:51, endln:52:60
+          |vpiParent:
+          \_tagged_pattern: , line:52:41, endln:52:47
+          |vpiName:a
+          |vpiFullName:work@rsz_pkg.rsz.a
+          |vpiActual:
+          \_io_decl: (a), line:51:17, endln:51:18
+          |vpiIndex:
+          \_attribute_name: (left), line:52:53, endln:52:59
+            |vpiParent:
+            \_bit_select: (work@rsz_pkg.rsz.a), line:52:51, endln:52:60
+            |vpiName:left
+            |vpiPrefix:
+            \_ref_obj: (work@rsz_pkg.rsz.a), line:52:53, endln:52:54
+              |vpiParent:
+              \_attribute_name: (left), line:52:53, endln:52:59
+              |vpiName:a
+              |vpiFullName:work@rsz_pkg.rsz.a
+              |vpiActual:
+              \_io_decl: (a), line:51:17, endln:51:18
+        |vpiTypespec:
+        \_ref_typespec: (rsz_pkg::rsz::r::default)
+          |vpiParent:
+          \_tagged_pattern: , line:52:41, endln:52:47
+          |vpiName:default
+          |vpiFullName:rsz_pkg::rsz::r::default
+          |vpiActual:
+          \_string_typespec: (default), line:52:41, endln:52:47
     |vpiRange:
     \_range: , line:52:21, endln:52:35
   |vpiReturn:
@@ -3673,6 +3704,37 @@ design: (top)
       |vpiOpType:75
       |vpiOperand:
       \_tagged_pattern: , line:52:41, endln:52:47
+        |vpiParent:
+        \_operation: , line:52:40, endln:52:61
+        |vpiPattern:
+        \_bit_select: (work@rsz_pkg.rsz.a), line:52:51, endln:52:60
+          |vpiParent:
+          \_tagged_pattern: , line:52:41, endln:52:47
+          |vpiName:a
+          |vpiFullName:work@rsz_pkg.rsz.a
+          |vpiActual:
+          \_io_decl: (a), line:51:17, endln:51:18
+          |vpiIndex:
+          \_attribute_name: (left), line:52:53, endln:52:59
+            |vpiParent:
+            \_bit_select: (work@rsz_pkg.rsz.a), line:52:51, endln:52:60
+            |vpiName:left
+            |vpiPrefix:
+            \_ref_obj: (work@rsz_pkg.rsz.a), line:52:53, endln:52:54
+              |vpiParent:
+              \_attribute_name: (left), line:52:53, endln:52:59
+              |vpiName:a
+              |vpiFullName:work@rsz_pkg.rsz.a
+              |vpiActual:
+              \_io_decl: (a), line:51:17, endln:51:18
+        |vpiTypespec:
+        \_ref_typespec: (rsz_pkg::rsz::r::default)
+          |vpiParent:
+          \_tagged_pattern: , line:52:41, endln:52:47
+          |vpiName:default
+          |vpiFullName:rsz_pkg::rsz::r::default
+          |vpiActual:
+          \_string_typespec: (default), line:52:41, endln:52:47
     |vpiRange:
     \_range: , line:52:21, endln:52:35
       |vpiParent:

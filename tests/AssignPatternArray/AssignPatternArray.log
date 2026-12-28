@@ -388,7 +388,7 @@ int_typespec                                          60
 logic_net                                              1
 logic_typespec                                        42
 module_inst                                            4
-operation                                             56
+operation                                             58
 package                                                4
 param_assign                                          34
 parameter                                             44
@@ -396,11 +396,11 @@ port                                                   4
 range                                                 59
 ref_module                                             1
 ref_obj                                                8
-ref_typespec                                         250
+ref_typespec                                         252
 string_typespec                                       42
 struct_typespec                                       22
 struct_var                                             1
-tagged_pattern                                        42
+tagged_pattern                                        44
 typespec_member                                       33
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/AssignPatternArray/slpp_all/surelog.uhdm ...
@@ -6525,6 +6525,22 @@ design: (work@top)
     \_tagged_pattern: , line:30:15, endln:30:24
     |vpiOperand:
     \_tagged_pattern: , line:31:15, endln:31:42
+      |vpiParent:
+      \_operation: , line:29:5, endln:32:7
+      |vpiPattern:
+      \_operation: , line:31:15, endln:31:42
+        |vpiParent:
+        \_tagged_pattern: , line:31:15, endln:31:42
+        |vpiOpType:75
+        |vpiOperand:
+        \_tagged_pattern: , line:31:31, endln:31:40
+      |vpiTypespec:
+      \_ref_typespec: (work@top.f.DATA_REG)
+        |vpiParent:
+        \_tagged_pattern: , line:31:15, endln:31:42
+        |vpiFullName:work@top.f.DATA_REG
+        |vpiActual:
+        \_string_typespec: (cfg), line:31:8, endln:31:11
   |vpiOperand:
   \_operation: , line:33:5, endln:36:7
     |vpiParent:
@@ -6534,6 +6550,22 @@ design: (work@top)
     \_tagged_pattern: , line:34:15, endln:34:24
     |vpiOperand:
     \_tagged_pattern: , line:35:15, endln:35:42
+      |vpiParent:
+      \_operation: , line:33:5, endln:36:7
+      |vpiPattern:
+      \_operation: , line:35:15, endln:35:42
+        |vpiParent:
+        \_tagged_pattern: , line:35:15, endln:35:42
+        |vpiOpType:75
+        |vpiOperand:
+        \_tagged_pattern: , line:35:31, endln:35:40
+      |vpiTypespec:
+      \_ref_typespec: (work@top.f.DATA_REG)
+        |vpiParent:
+        \_tagged_pattern: , line:35:15, endln:35:42
+        |vpiFullName:work@top.f.DATA_REG
+        |vpiActual:
+        \_string_typespec: (cfg), line:35:8, endln:35:11
 \_port: (DATA_REG), line:44:28, endln:44:36
   |vpiParent:
   \_module_inst: work@foo (work@top.f), file:${SURELOG_DIR}/tests/AssignPatternArray/dut.sv, line:48:1, endln:48:30

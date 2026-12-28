@@ -76,9 +76,9 @@ array_net                                              4
 array_typespec                                        97
 array_var                                            298
 assignment                                           414
-attribute_name                                       897
+attribute_name                                       902
 begin                                               1148
-bit_select                                           158
+bit_select                                           164
 bit_typespec                                          44
 bit_var                                              159
 break_stmt                                             2
@@ -116,12 +116,12 @@ part_select                                          104
 port                                                  14
 range                                                236
 real_typespec                                          1
-ref_obj                                             3646
-ref_typespec                                        2408
+ref_obj                                             3652
+ref_typespec                                        2415
 return_stmt                                          802
 string_typespec                                       28
 sys_func_call                                        112
-tagged_pattern                                        58
+tagged_pattern                                        64
 task                                                  46
 task_call                                             48
 time_typespec                                          1
@@ -9344,6 +9344,13 @@ design: (top)
       \_operation: , line:198:34, endln:198:46
         |vpiParent:
         \_param_assign: , line:198:14, endln:198:19
+        |vpiTypespec:
+        \_ref_typespec: (numeric_bit::xsra)
+          |vpiParent:
+          \_operation: , line:198:34, endln:198:46
+          |vpiFullName:numeric_bit::xsra
+          |vpiActual:
+          \_int_typespec: (integer)
         |vpiOpType:11
         |vpiOperand:
         \_attribute_name: (length), line:198:34, endln:198:44
@@ -70848,6 +70855,32 @@ design: (top)
             |vpiOpType:75
             |vpiOperand:
             \_tagged_pattern: , line:208:53, endln:208:59
+              |vpiParent:
+              \_operation: , line:208:52, endln:208:75
+              |vpiPattern:
+              \_bit_select: (ieee@numeric_bit.xsra.xarg), line:208:63, endln:208:74
+                |vpiParent:
+                \_tagged_pattern: , line:208:53, endln:208:59
+                |vpiName:xarg
+                |vpiFullName:ieee@numeric_bit.xsra.xarg
+                |vpiActual:
+                \_parameter: (ieee@numeric_bit.xsra.xarg), line:199:5, endln:199:57
+                |vpiIndex:
+                \_ref_obj: (ieee@numeric_bit.xsra.arg_l), line:208:68, endln:208:73
+                  |vpiParent:
+                  \_bit_select: (ieee@numeric_bit.xsra.xarg), line:208:63, endln:208:74
+                  |vpiName:arg_l
+                  |vpiFullName:ieee@numeric_bit.xsra.arg_l
+                  |vpiActual:
+                  \_parameter: (ieee@numeric_bit.xsra.arg_l), line:198:14, endln:198:19
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::xsra::default)
+                |vpiParent:
+                \_tagged_pattern: , line:208:53, endln:208:59
+                |vpiName:default
+                |vpiFullName:numeric_bit::xsra::default
+                |vpiActual:
+                \_string_typespec: (default), line:208:53, endln:208:59
           |vpiLhs:
           \_part_select: (ieee@numeric_bit.xsra.result), line:208:7, endln:208:48
             |vpiParent:
@@ -103791,6 +103824,37 @@ design: (top)
         |vpiOpType:75
         |vpiOperand:
         \_tagged_pattern: , line:2283:16, endln:2283:22
+          |vpiParent:
+          \_operation: , line:2283:15, endln:2283:40
+          |vpiPattern:
+          \_bit_select: (ieee@numeric_bit.resize.arg), line:2283:26, endln:2283:39
+            |vpiParent:
+            \_tagged_pattern: , line:2283:16, endln:2283:22
+            |vpiName:arg
+            |vpiFullName:ieee@numeric_bit.resize.arg
+            |vpiActual:
+            \_io_decl: (arg), line:2274:20, endln:2274:23
+            |vpiIndex:
+            \_attribute_name: (left), line:2283:30, endln:2283:38
+              |vpiParent:
+              \_bit_select: (ieee@numeric_bit.resize.arg), line:2283:26, endln:2283:39
+              |vpiName:left
+              |vpiPrefix:
+              \_ref_obj: (ieee@numeric_bit.resize.arg), line:2283:30, endln:2283:33
+                |vpiParent:
+                \_attribute_name: (left), line:2283:30, endln:2283:38
+                |vpiName:arg
+                |vpiFullName:ieee@numeric_bit.resize.arg
+                |vpiActual:
+                \_io_decl: (arg), line:2274:20, endln:2274:23
+          |vpiTypespec:
+          \_ref_typespec: (numeric_bit::resize::default)
+            |vpiParent:
+            \_tagged_pattern: , line:2283:16, endln:2283:22
+            |vpiName:default
+            |vpiFullName:numeric_bit::resize::default
+            |vpiActual:
+            \_string_typespec: (default), line:2283:16, endln:2283:22
       |vpiLhs:
       \_ref_obj: (ieee@numeric_bit.resize.result), line:2283:5, endln:2283:11
         |vpiParent:
@@ -109506,6 +109570,37 @@ design: (top)
       |vpiOpType:75
       |vpiOperand:
       \_tagged_pattern: , line:2748:11, endln:2748:17
+        |vpiParent:
+        \_operation: , line:2748:10, endln:2748:40
+        |vpiPattern:
+        \_bit_select: (ieee@numeric_bit.to_ostring.value), line:2748:21, endln:2748:39
+          |vpiParent:
+          \_tagged_pattern: , line:2748:11, endln:2748:17
+          |vpiName:value
+          |vpiFullName:ieee@numeric_bit.to_ostring.value
+          |vpiActual:
+          \_io_decl: (value), line:2745:24, endln:2745:29
+          |vpiIndex:
+          \_attribute_name: (left), line:2748:28, endln:2748:38
+            |vpiParent:
+            \_bit_select: (ieee@numeric_bit.to_ostring.value), line:2748:21, endln:2748:39
+            |vpiName:left
+            |vpiPrefix:
+            \_ref_obj: (ieee@numeric_bit.to_ostring.value), line:2748:28, endln:2748:33
+              |vpiParent:
+              \_attribute_name: (left), line:2748:28, endln:2748:38
+              |vpiName:value
+              |vpiFullName:ieee@numeric_bit.to_ostring.value
+              |vpiActual:
+              \_io_decl: (value), line:2745:24, endln:2745:29
+        |vpiTypespec:
+        \_ref_typespec: (numeric_bit::to_ostring::default)
+          |vpiParent:
+          \_tagged_pattern: , line:2748:11, endln:2748:17
+          |vpiName:default
+          |vpiFullName:numeric_bit::to_ostring::default
+          |vpiActual:
+          \_string_typespec: (default), line:2748:11, endln:2748:17
     |vpiLhs:
     \_parameter: (ieee@numeric_bit.to_ostring.pad), line:2747:14, endln:2747:17
   |vpiReturn:
@@ -109719,6 +109814,37 @@ design: (top)
       |vpiOpType:75
       |vpiOperand:
       \_tagged_pattern: , line:2761:11, endln:2761:17
+        |vpiParent:
+        \_operation: , line:2761:10, endln:2761:40
+        |vpiPattern:
+        \_bit_select: (ieee@numeric_bit.to_hstring.value), line:2761:21, endln:2761:39
+          |vpiParent:
+          \_tagged_pattern: , line:2761:11, endln:2761:17
+          |vpiName:value
+          |vpiFullName:ieee@numeric_bit.to_hstring.value
+          |vpiActual:
+          \_io_decl: (value), line:2758:24, endln:2758:29
+          |vpiIndex:
+          \_attribute_name: (left), line:2761:28, endln:2761:38
+            |vpiParent:
+            \_bit_select: (ieee@numeric_bit.to_hstring.value), line:2761:21, endln:2761:39
+            |vpiName:left
+            |vpiPrefix:
+            \_ref_obj: (ieee@numeric_bit.to_hstring.value), line:2761:28, endln:2761:33
+              |vpiParent:
+              \_attribute_name: (left), line:2761:28, endln:2761:38
+              |vpiName:value
+              |vpiFullName:ieee@numeric_bit.to_hstring.value
+              |vpiActual:
+              \_io_decl: (value), line:2758:24, endln:2758:29
+        |vpiTypespec:
+        \_ref_typespec: (numeric_bit::to_hstring::default)
+          |vpiParent:
+          \_tagged_pattern: , line:2761:11, endln:2761:17
+          |vpiName:default
+          |vpiFullName:numeric_bit::to_hstring::default
+          |vpiActual:
+          \_string_typespec: (default), line:2761:11, endln:2761:17
     |vpiLhs:
     \_parameter: (ieee@numeric_bit.to_hstring.pad), line:2760:14, endln:2760:17
   |vpiReturn:
@@ -113773,6 +113899,37 @@ design: (top)
       |vpiOpType:75
       |vpiOperand:
       \_tagged_pattern: , line:3002:11, endln:3002:17
+        |vpiParent:
+        \_operation: , line:3002:10, endln:3002:40
+        |vpiPattern:
+        \_bit_select: (ieee@numeric_bit.owrite.value), line:3002:21, endln:3002:39
+          |vpiParent:
+          \_tagged_pattern: , line:3002:11, endln:3002:17
+          |vpiName:value
+          |vpiFullName:ieee@numeric_bit.owrite.value
+          |vpiActual:
+          \_io_decl: (value), line:2998:45, endln:2998:50
+          |vpiIndex:
+          \_attribute_name: (left), line:3002:28, endln:3002:38
+            |vpiParent:
+            \_bit_select: (ieee@numeric_bit.owrite.value), line:3002:21, endln:3002:39
+            |vpiName:left
+            |vpiPrefix:
+            \_ref_obj: (ieee@numeric_bit.owrite.value), line:3002:28, endln:3002:33
+              |vpiParent:
+              \_attribute_name: (left), line:3002:28, endln:3002:38
+              |vpiName:value
+              |vpiFullName:ieee@numeric_bit.owrite.value
+              |vpiActual:
+              \_io_decl: (value), line:2998:45, endln:2998:50
+        |vpiTypespec:
+        \_ref_typespec: (numeric_bit::owrite::default)
+          |vpiParent:
+          \_tagged_pattern: , line:3002:11, endln:3002:17
+          |vpiName:default
+          |vpiFullName:numeric_bit::owrite::default
+          |vpiActual:
+          \_string_typespec: (default), line:3002:11, endln:3002:17
     |vpiLhs:
     \_parameter: (ieee@numeric_bit.owrite.pad), line:3001:14, endln:3001:17
   |vpiIODecl:
@@ -114220,6 +114377,37 @@ design: (top)
       |vpiOpType:75
       |vpiOperand:
       \_tagged_pattern: , line:3028:11, endln:3028:17
+        |vpiParent:
+        \_operation: , line:3028:10, endln:3028:39
+        |vpiPattern:
+        \_bit_select: (ieee@numeric_bit.hwrite.value), line:3028:21, endln:3028:38
+          |vpiParent:
+          \_tagged_pattern: , line:3028:11, endln:3028:17
+          |vpiName:value
+          |vpiFullName:ieee@numeric_bit.hwrite.value
+          |vpiActual:
+          \_io_decl: (value), line:3023:45, endln:3023:50
+          |vpiIndex:
+          \_attribute_name: (left), line:3028:27, endln:3028:37
+            |vpiParent:
+            \_bit_select: (ieee@numeric_bit.hwrite.value), line:3028:21, endln:3028:38
+            |vpiName:left
+            |vpiPrefix:
+            \_ref_obj: (ieee@numeric_bit.hwrite.value), line:3028:27, endln:3028:32
+              |vpiParent:
+              \_attribute_name: (left), line:3028:27, endln:3028:37
+              |vpiName:value
+              |vpiFullName:ieee@numeric_bit.hwrite.value
+              |vpiActual:
+              \_io_decl: (value), line:3023:45, endln:3023:50
+        |vpiTypespec:
+        \_ref_typespec: (numeric_bit::hwrite::default)
+          |vpiParent:
+          \_tagged_pattern: , line:3028:11, endln:3028:17
+          |vpiName:default
+          |vpiFullName:numeric_bit::hwrite::default
+          |vpiActual:
+          \_string_typespec: (default), line:3028:11, endln:3028:17
     |vpiLhs:
     \_parameter: (ieee@numeric_bit.hwrite.pad), line:3027:14, endln:3027:17
   |vpiIODecl:

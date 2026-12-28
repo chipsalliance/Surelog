@@ -954,7 +954,7 @@ gen_if_else                                            2
 gen_region                                             1
 gen_scope                                              3
 gen_scope_array                                        3
-hier_path                                              4
+hier_path                                              7
 indexed_part_select                                    4
 int_typespec                                          24
 logic_net                                             25
@@ -968,11 +968,14 @@ part_select                                            3
 port                                                  15
 range                                                 12
 ref_module                                             5
-ref_obj                                               75
-ref_typespec                                          67
+ref_obj                                               81
+ref_typespec                                          70
 string_typespec                                        3
-tagged_pattern                                         3
+tagged_pattern                                         6
 === UHDM Object Stats End ===
+[ERR:UH0725] ${SURELOG_DIR}/tests/UhdmCoverage/dut.sv:102:51: Unresolved hierarchical reference "resp_concentrated_link_lo.data".
+[ERR:UH0725] ${SURELOG_DIR}/tests/UhdmCoverage/dut.sv:103:57: Unresolved hierarchical reference "resp_concentrated_link_lo.v".
+[ERR:UH0725] ${SURELOG_DIR}/tests/UhdmCoverage/dut.sv:104:53: Unresolved hierarchical reference "cce_lce_resp_link_lo.ready_and_rev".
 [ERR:UH0737] ${SURELOG_DIR}/tests/UhdmCoverage/dut.sv:6:25: Use of undeclared identifier "dirs_lp".
 [ERR:UH0737] ${SURELOG_DIR}/tests/UhdmCoverage/dut.sv:4:28: Use of undeclared identifier "dims_p".
 [ERR:UH0737] ${SURELOG_DIR}/tests/UhdmCoverage/dut.sv:6:87: Use of undeclared identifier "StrictXY".
@@ -3205,10 +3208,85 @@ design: (work@divSqrtRecFNToRaw_small)
       |vpiOpType:75
       |vpiOperand:
       \_tagged_pattern: , line:102:51, endln:102:81
+        |vpiParent:
+        \_operation: , line:102:33, endln:105:38
+        |vpiPattern:
+        \_hier_path: (resp_concentrated_link_lo.data), line:102:51, endln:102:81
+          |vpiParent:
+          \_tagged_pattern: , line:102:51, endln:102:81
+          |vpiActual:
+          \_ref_obj: (resp_concentrated_link_lo), line:102:51, endln:102:76
+            |vpiParent:
+            \_hier_path: (resp_concentrated_link_lo.data), line:102:51, endln:102:81
+            |vpiName:resp_concentrated_link_lo
+          |vpiActual:
+          \_ref_obj: (work@e.data), line:102:77, endln:102:81
+            |vpiParent:
+            \_hier_path: (resp_concentrated_link_lo.data), line:102:51, endln:102:81
+            |vpiName:data
+            |vpiFullName:work@e.data
+          |vpiName:resp_concentrated_link_lo.data
+        |vpiTypespec:
+        \_ref_typespec: (work@e)
+          |vpiParent:
+          \_tagged_pattern: , line:102:51, endln:102:81
+          |vpiFullName:work@e
+          |vpiActual:
+          \_string_typespec: (data), line:102:35, endln:102:39
       |vpiOperand:
       \_tagged_pattern: , line:103:57, endln:103:84
+        |vpiParent:
+        \_operation: , line:102:33, endln:105:38
+        |vpiPattern:
+        \_hier_path: (resp_concentrated_link_lo.v), line:103:57, endln:103:84
+          |vpiParent:
+          \_tagged_pattern: , line:103:57, endln:103:84
+          |vpiActual:
+          \_ref_obj: (resp_concentrated_link_lo), line:103:57, endln:103:82
+            |vpiParent:
+            \_hier_path: (resp_concentrated_link_lo.v), line:103:57, endln:103:84
+            |vpiName:resp_concentrated_link_lo
+          |vpiActual:
+          \_ref_obj: (work@e.v), line:103:83, endln:103:84
+            |vpiParent:
+            \_hier_path: (resp_concentrated_link_lo.v), line:103:57, endln:103:84
+            |vpiName:v
+            |vpiFullName:work@e.v
+          |vpiName:resp_concentrated_link_lo.v
+        |vpiTypespec:
+        \_ref_typespec: (work@e)
+          |vpiParent:
+          \_tagged_pattern: , line:103:57, endln:103:84
+          |vpiFullName:work@e
+          |vpiActual:
+          \_string_typespec: (v), line:103:42, endln:103:43
       |vpiOperand:
       \_tagged_pattern: , line:104:53, endln:104:87
+        |vpiParent:
+        \_operation: , line:102:33, endln:105:38
+        |vpiPattern:
+        \_hier_path: (cce_lce_resp_link_lo.ready_and_rev), line:104:53, endln:104:87
+          |vpiParent:
+          \_tagged_pattern: , line:104:53, endln:104:87
+          |vpiActual:
+          \_ref_obj: (cce_lce_resp_link_lo), line:104:53, endln:104:73
+            |vpiParent:
+            \_hier_path: (cce_lce_resp_link_lo.ready_and_rev), line:104:53, endln:104:87
+            |vpiName:cce_lce_resp_link_lo
+          |vpiActual:
+          \_ref_obj: (work@e.ready_and_rev), line:104:74, endln:104:87
+            |vpiParent:
+            \_hier_path: (cce_lce_resp_link_lo.ready_and_rev), line:104:53, endln:104:87
+            |vpiName:ready_and_rev
+            |vpiFullName:work@e.ready_and_rev
+          |vpiName:cce_lce_resp_link_lo.ready_and_rev
+        |vpiTypespec:
+        \_ref_typespec: (work@e)
+          |vpiParent:
+          \_tagged_pattern: , line:104:53, endln:104:87
+          |vpiFullName:work@e
+          |vpiActual:
+          \_string_typespec: (ready_and_rev), line:104:38, endln:104:51
     |vpiLhs:
     \_ref_obj: (work@e.lce_resp_link_cast_o), line:102:10, endln:102:30
       |vpiParent:
@@ -3807,7 +3885,7 @@ design: (work@divSqrtRecFNToRaw_small)
 ===================
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 7
+[  ERROR] : 10
 [WARNING] : 14
 [   NOTE] : 14
 
