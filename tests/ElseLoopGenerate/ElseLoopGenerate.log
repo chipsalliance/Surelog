@@ -269,7 +269,7 @@ AST_DEBUG_END
 [INF:CP0335] ${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv:14:7: Compile generate block "work@dut.genblk1.arr[1]".
 [NTE:EL0503] ${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv:9:1: Top level module "work@dut".
 [NTE:EL0508] Nb Top level modules: 1.
-[NTE:EL0509] Max instance depth: 3.
+[NTE:EL0509] Max instance depth: 4.
 [NTE:EL0510] Nb instances: 3.
 [NTE:EL0511] Nb leaf instances: 2.
 [INF:UH0706] Creating UHDM Model...
@@ -284,8 +284,8 @@ design                                                 1
 event_control                                          1
 gen_for                                                1
 gen_if_else                                            1
-gen_scope                                              2
-gen_scope_array                                        2
+gen_scope                                              3
+gen_scope_array                                        3
 int_typespec                                           5
 int_var                                                1
 logic_net                                             15
@@ -313,8 +313,8 @@ design                                                 1
 event_control                                          3
 gen_for                                                1
 gen_if_else                                            1
-gen_scope                                              4
-gen_scope_array                                        4
+gen_scope                                              6
+gen_scope_array                                        6
 int_typespec                                           5
 int_var                                                1
 logic_net                                             15
@@ -903,443 +903,454 @@ design: (work@dut)
     |vpiInstance:
     \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:9:1, endln:17:10
   |vpiGenScopeArray:
-  \_gen_scope_array: (work@dut.arr[0]), line:14:7, endln:16:10
+  \_gen_scope_array: (work@dut.genblk1), line:13:5, endln:16:10
     |vpiParent:
     \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:9:1, endln:17:10
-    |vpiName:arr[0]
-    |vpiFullName:work@dut.arr[0]
+    |vpiName:genblk1
+    |vpiFullName:work@dut.genblk1
     |vpiGenScope:
-    \_gen_scope: (work@dut.arr[0]), line:14:7, endln:16:10
+    \_gen_scope: (work@dut.genblk1), line:13:5, endln:16:10
       |vpiParent:
-      \_gen_scope_array: (work@dut.arr[0]), line:14:7, endln:16:10
-      |vpiFullName:work@dut.arr[0]
-      |vpiParameter:
-      \_parameter: (work@dut.arr[0].i), line:13:0
+      \_gen_scope_array: (work@dut.genblk1), line:13:5, endln:16:10
+      |vpiFullName:work@dut.genblk1
+      |vpiGenScopeArray:
+      \_gen_scope_array: (work@dut.genblk1.arr[0]), line:14:7, endln:16:10
         |vpiParent:
-        \_gen_scope: (work@dut.arr[0]), line:14:7, endln:16:10
-        |UINT:0
-        |vpiTypespec:
-        \_ref_typespec: (work@dut.arr[0].i)
+        \_gen_scope: (work@dut.genblk1), line:13:5, endln:16:10
+        |vpiName:arr[0]
+        |vpiFullName:work@dut.genblk1.arr[0]
+        |vpiGenScope:
+        \_gen_scope: (work@dut.genblk1.arr[0]), line:14:7, endln:16:10
           |vpiParent:
-          \_parameter: (work@dut.arr[0].i), line:13:0
-          |vpiFullName:work@dut.arr[0].i
-          |vpiActual:
-          \_int_typespec: 
-        |vpiLocalParam:1
-        |vpiName:i
-        |vpiFullName:work@dut.arr[0].i
-      |vpiModule:
-      \_module_inst: work@dff (work@dut.arr[0].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
-        |vpiParent:
-        \_gen_scope: (work@dut.arr[0]), line:14:7, endln:16:10
-        |vpiName:r
-        |vpiFullName:work@dut.arr[0].r
-        |vpiDefName:work@dff
-        |vpiDefFile:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv
-        |vpiDefLineNo:5
-        |vpiNet:
-        \_logic_net: (work@dut.arr[0].r.clk), line:5:18, endln:5:21
-          |vpiParent:
-          \_module_inst: work@dff (work@dut.arr[0].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
-          |vpiTypespec:
-          \_ref_typespec: (work@dut.arr[0].r.clk)
+          \_gen_scope_array: (work@dut.genblk1.arr[0]), line:14:7, endln:16:10
+          |vpiFullName:work@dut.genblk1.arr[0]
+          |vpiParameter:
+          \_parameter: (work@dut.genblk1.arr[0].i), line:13:0
             |vpiParent:
-            \_logic_net: (work@dut.arr[0].r.clk), line:5:18, endln:5:21
-            |vpiFullName:work@dut.arr[0].r.clk
-            |vpiActual:
-            \_logic_typespec: , line:5:18, endln:5:18
-          |vpiName:clk
-          |vpiFullName:work@dut.arr[0].r.clk
-        |vpiNet:
-        \_logic_net: (work@dut.arr[0].r.d), line:5:35, endln:5:36
-          |vpiParent:
-          \_module_inst: work@dff (work@dut.arr[0].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
-          |vpiTypespec:
-          \_ref_typespec: (work@dut.arr[0].r.d)
-            |vpiParent:
-            \_logic_net: (work@dut.arr[0].r.d), line:5:35, endln:5:36
-            |vpiFullName:work@dut.arr[0].r.d
-            |vpiActual:
-            \_logic_typespec: , line:5:29, endln:5:34
-          |vpiName:d
-          |vpiFullName:work@dut.arr[0].r.d
-        |vpiNet:
-        \_logic_net: (work@dut.arr[0].r.q), line:5:57, endln:5:58
-          |vpiParent:
-          \_module_inst: work@dff (work@dut.arr[0].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
-          |vpiTypespec:
-          \_ref_typespec: (work@dut.arr[0].r.q)
-            |vpiParent:
-            \_logic_net: (work@dut.arr[0].r.q), line:5:57, endln:5:58
-            |vpiFullName:work@dut.arr[0].r.q
-            |vpiActual:
-            \_logic_typespec: , line:5:45, endln:5:56
-          |vpiName:q
-          |vpiFullName:work@dut.arr[0].r.q
-          |vpiNetType:36
-        |vpiPort:
-        \_port: (clk), line:5:18, endln:5:21
-          |vpiParent:
-          \_module_inst: work@dff (work@dut.arr[0].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
-          |vpiName:clk
-          |vpiDirection:1
-          |vpiHighConn:
-          \_ref_obj: (work@dut.genblk1.arr[0].clk), line:15:20, endln:15:23
-            |vpiParent:
-            \_port: (clk), line:5:18, endln:5:21
-            |vpiName:clk
-            |vpiFullName:work@dut.genblk1.arr[0].clk
-            |vpiActual:
-            \_logic_net: (work@dut.clk), line:9:38, endln:9:41
-          |vpiLowConn:
-          \_ref_obj: (work@dut.genblk1.arr[0].r.clk), line:15:16, endln:15:19
-            |vpiParent:
-            \_port: (clk), line:5:18, endln:5:21
-            |vpiName:clk
-            |vpiFullName:work@dut.genblk1.arr[0].r.clk
-            |vpiActual:
-            \_logic_net: (work@dut.arr[0].r.clk), line:5:18, endln:5:21
-          |vpiTypedef:
-          \_ref_typespec: (work@dut.arr[0].r.clk)
-            |vpiParent:
-            \_port: (clk), line:5:18, endln:5:21
-            |vpiFullName:work@dut.arr[0].r.clk
-            |vpiActual:
-            \_logic_typespec: , line:5:18, endln:5:18
-          |vpiInstance:
-          \_module_inst: work@dff (work@dut.arr[0].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
-        |vpiPort:
-        \_port: (d), line:5:35, endln:5:36
-          |vpiParent:
-          \_module_inst: work@dff (work@dut.arr[0].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
-          |vpiName:d
-          |vpiDirection:1
-          |vpiHighConn:
-          \_ref_obj: (work@dut.genblk1.arr[0].d), line:15:29, endln:15:30
-            |vpiParent:
-            \_port: (d), line:5:35, endln:5:36
-            |vpiName:d
-            |vpiFullName:work@dut.genblk1.arr[0].d
-            |vpiActual:
-            \_logic_net: (work@dut.d), line:9:55, endln:9:56
-          |vpiLowConn:
-          \_ref_obj: (work@dut.genblk1.arr[0].r.d), line:15:27, endln:15:28
-            |vpiParent:
-            \_port: (d), line:5:35, endln:5:36
-            |vpiName:d
-            |vpiFullName:work@dut.genblk1.arr[0].r.d
-            |vpiActual:
-            \_logic_net: (work@dut.arr[0].r.d), line:5:35, endln:5:36
-          |vpiTypedef:
-          \_ref_typespec: (work@dut.arr[0].r.d)
-            |vpiParent:
-            \_port: (d), line:5:35, endln:5:36
-            |vpiFullName:work@dut.arr[0].r.d
-            |vpiActual:
-            \_logic_typespec: , line:5:29, endln:5:34
-          |vpiInstance:
-          \_module_inst: work@dff (work@dut.arr[0].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
-        |vpiPort:
-        \_port: (q), line:5:57, endln:5:58
-          |vpiParent:
-          \_module_inst: work@dff (work@dut.arr[0].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
-          |vpiName:q
-          |vpiDirection:2
-          |vpiHighConn:
-          \_bit_select: (work@dut.q), line:15:38, endln:15:39
-            |vpiParent:
-            \_port: (q), line:5:57, endln:5:58
-            |vpiName:q
-            |vpiFullName:work@dut.q
-            |vpiActual:
-            \_logic_net: (work@dut.q), line:10:52, endln:10:53
-            |vpiIndex:
-            \_constant: , line:15:38, endln:15:39
+            \_gen_scope: (work@dut.genblk1.arr[0]), line:14:7, endln:16:10
+            |UINT:0
+            |vpiTypespec:
+            \_ref_typespec: (work@dut.genblk1.arr[0].i)
               |vpiParent:
-              \_bit_select: (work@dut.arr[0].r.q), line:15:38, endln:15:39
-              |vpiDecompile:0
-              |vpiSize:64
-              |UINT:0
-              |vpiConstType:9
-          |vpiLowConn:
-          \_ref_obj: (work@dut.genblk1.arr[0].r.q), line:15:34, endln:15:35
+              \_parameter: (work@dut.genblk1.arr[0].i), line:13:0
+              |vpiFullName:work@dut.genblk1.arr[0].i
+              |vpiActual:
+              \_int_typespec: 
+            |vpiLocalParam:1
+            |vpiName:i
+            |vpiFullName:work@dut.genblk1.arr[0].i
+          |vpiModule:
+          \_module_inst: work@dff (work@dut.genblk1.arr[0].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
             |vpiParent:
-            \_port: (q), line:5:57, endln:5:58
-            |vpiName:q
-            |vpiFullName:work@dut.genblk1.arr[0].r.q
-            |vpiActual:
-            \_logic_net: (work@dut.arr[0].r.q), line:5:57, endln:5:58
-          |vpiTypedef:
-          \_ref_typespec: (work@dut.arr[0].r.q)
-            |vpiParent:
-            \_port: (q), line:5:57, endln:5:58
-            |vpiFullName:work@dut.arr[0].r.q
-            |vpiActual:
-            \_logic_typespec: , line:5:45, endln:5:56
-          |vpiInstance:
-          \_module_inst: work@dff (work@dut.arr[0].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
-        |vpiProcess:
-        \_always: , line:6:3, endln:6:35
-          |vpiParent:
-          \_module_inst: work@dff (work@dut.arr[0].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
-          |vpiStmt:
-          \_event_control: , line:6:13, endln:6:27
-            |vpiParent:
-            \_always: , line:6:3, endln:6:35
-            |vpiCondition:
-            \_operation: , line:6:15, endln:6:26
+            \_gen_scope: (work@dut.genblk1.arr[0]), line:14:7, endln:16:10
+            |vpiName:r
+            |vpiFullName:work@dut.genblk1.arr[0].r
+            |vpiDefName:work@dff
+            |vpiDefFile:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv
+            |vpiDefLineNo:5
+            |vpiNet:
+            \_logic_net: (work@dut.genblk1.arr[0].r.clk), line:5:18, endln:5:21
               |vpiParent:
-              \_event_control: , line:6:13, endln:6:27
-              |vpiOpType:39
-              |vpiOperand:
-              \_ref_obj: (work@dut.arr[0].r.clk), line:6:23, endln:6:26
+              \_module_inst: work@dff (work@dut.genblk1.arr[0].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
+              |vpiTypespec:
+              \_ref_typespec: (work@dut.genblk1.arr[0].r.clk)
                 |vpiParent:
-                \_operation: , line:6:15, endln:6:26
+                \_logic_net: (work@dut.genblk1.arr[0].r.clk), line:5:18, endln:5:21
+                |vpiFullName:work@dut.genblk1.arr[0].r.clk
+                |vpiActual:
+                \_logic_typespec: , line:5:18, endln:5:18
+              |vpiName:clk
+              |vpiFullName:work@dut.genblk1.arr[0].r.clk
+            |vpiNet:
+            \_logic_net: (work@dut.genblk1.arr[0].r.d), line:5:35, endln:5:36
+              |vpiParent:
+              \_module_inst: work@dff (work@dut.genblk1.arr[0].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
+              |vpiTypespec:
+              \_ref_typespec: (work@dut.genblk1.arr[0].r.d)
+                |vpiParent:
+                \_logic_net: (work@dut.genblk1.arr[0].r.d), line:5:35, endln:5:36
+                |vpiFullName:work@dut.genblk1.arr[0].r.d
+                |vpiActual:
+                \_logic_typespec: , line:5:29, endln:5:34
+              |vpiName:d
+              |vpiFullName:work@dut.genblk1.arr[0].r.d
+            |vpiNet:
+            \_logic_net: (work@dut.genblk1.arr[0].r.q), line:5:57, endln:5:58
+              |vpiParent:
+              \_module_inst: work@dff (work@dut.genblk1.arr[0].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
+              |vpiTypespec:
+              \_ref_typespec: (work@dut.genblk1.arr[0].r.q)
+                |vpiParent:
+                \_logic_net: (work@dut.genblk1.arr[0].r.q), line:5:57, endln:5:58
+                |vpiFullName:work@dut.genblk1.arr[0].r.q
+                |vpiActual:
+                \_logic_typespec: , line:5:45, endln:5:56
+              |vpiName:q
+              |vpiFullName:work@dut.genblk1.arr[0].r.q
+              |vpiNetType:36
+            |vpiPort:
+            \_port: (clk), line:5:18, endln:5:21
+              |vpiParent:
+              \_module_inst: work@dff (work@dut.genblk1.arr[0].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
+              |vpiName:clk
+              |vpiDirection:1
+              |vpiHighConn:
+              \_ref_obj: (work@dut.genblk1.arr[0].clk), line:15:20, endln:15:23
+                |vpiParent:
+                \_port: (clk), line:5:18, endln:5:21
                 |vpiName:clk
-                |vpiFullName:work@dut.arr[0].r.clk
+                |vpiFullName:work@dut.genblk1.arr[0].clk
                 |vpiActual:
-                \_logic_net: (work@dut.arr[0].r.clk), line:5:18, endln:5:21
-            |vpiStmt:
-            \_assignment: , line:6:28, endln:6:34
-              |vpiParent:
-              \_event_control: , line:6:13, endln:6:27
-              |vpiOpType:82
-              |vpiRhs:
-              \_ref_obj: (work@dut.arr[0].r.d), line:6:33, endln:6:34
+                \_logic_net: (work@dut.clk), line:9:38, endln:9:41
+              |vpiLowConn:
+              \_ref_obj: (work@dut.genblk1.arr[0].r.clk), line:15:16, endln:15:19
                 |vpiParent:
-                \_assignment: , line:6:28, endln:6:34
-                |vpiName:d
-                |vpiFullName:work@dut.arr[0].r.d
-                |vpiActual:
-                \_logic_net: (work@dut.arr[0].r.d), line:5:35, endln:5:36
-              |vpiLhs:
-              \_ref_obj: (work@dut.arr[0].r.q), line:6:28, endln:6:29
-                |vpiParent:
-                \_assignment: , line:6:28, endln:6:34
-                |vpiName:q
-                |vpiFullName:work@dut.arr[0].r.q
-                |vpiActual:
-                \_logic_net: (work@dut.arr[0].r.q), line:5:57, endln:5:58
-          |vpiAlwaysType:3
-  |vpiGenScopeArray:
-  \_gen_scope_array: (work@dut.arr[1]), line:14:7, endln:16:10
-    |vpiParent:
-    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:9:1, endln:17:10
-    |vpiName:arr[1]
-    |vpiFullName:work@dut.arr[1]
-    |vpiGenScope:
-    \_gen_scope: (work@dut.arr[1]), line:14:7, endln:16:10
-      |vpiParent:
-      \_gen_scope_array: (work@dut.arr[1]), line:14:7, endln:16:10
-      |vpiFullName:work@dut.arr[1]
-      |vpiParameter:
-      \_parameter: (work@dut.arr[1].i), line:13:0
-        |vpiParent:
-        \_gen_scope: (work@dut.arr[1]), line:14:7, endln:16:10
-        |UINT:1
-        |vpiTypespec:
-        \_ref_typespec: (work@dut.arr[1].i)
-          |vpiParent:
-          \_parameter: (work@dut.arr[1].i), line:13:0
-          |vpiFullName:work@dut.arr[1].i
-          |vpiActual:
-          \_int_typespec: 
-        |vpiLocalParam:1
-        |vpiName:i
-        |vpiFullName:work@dut.arr[1].i
-      |vpiModule:
-      \_module_inst: work@dff (work@dut.arr[1].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
-        |vpiParent:
-        \_gen_scope: (work@dut.arr[1]), line:14:7, endln:16:10
-        |vpiName:r
-        |vpiFullName:work@dut.arr[1].r
-        |vpiDefName:work@dff
-        |vpiDefFile:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv
-        |vpiDefLineNo:5
-        |vpiNet:
-        \_logic_net: (work@dut.arr[1].r.clk), line:5:18, endln:5:21
-          |vpiParent:
-          \_module_inst: work@dff (work@dut.arr[1].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
-          |vpiTypespec:
-          \_ref_typespec: (work@dut.arr[1].r.clk)
-            |vpiParent:
-            \_logic_net: (work@dut.arr[1].r.clk), line:5:18, endln:5:21
-            |vpiFullName:work@dut.arr[1].r.clk
-            |vpiActual:
-            \_logic_typespec: , line:5:18, endln:5:18
-          |vpiName:clk
-          |vpiFullName:work@dut.arr[1].r.clk
-        |vpiNet:
-        \_logic_net: (work@dut.arr[1].r.d), line:5:35, endln:5:36
-          |vpiParent:
-          \_module_inst: work@dff (work@dut.arr[1].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
-          |vpiTypespec:
-          \_ref_typespec: (work@dut.arr[1].r.d)
-            |vpiParent:
-            \_logic_net: (work@dut.arr[1].r.d), line:5:35, endln:5:36
-            |vpiFullName:work@dut.arr[1].r.d
-            |vpiActual:
-            \_logic_typespec: , line:5:29, endln:5:34
-          |vpiName:d
-          |vpiFullName:work@dut.arr[1].r.d
-        |vpiNet:
-        \_logic_net: (work@dut.arr[1].r.q), line:5:57, endln:5:58
-          |vpiParent:
-          \_module_inst: work@dff (work@dut.arr[1].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
-          |vpiTypespec:
-          \_ref_typespec: (work@dut.arr[1].r.q)
-            |vpiParent:
-            \_logic_net: (work@dut.arr[1].r.q), line:5:57, endln:5:58
-            |vpiFullName:work@dut.arr[1].r.q
-            |vpiActual:
-            \_logic_typespec: , line:5:45, endln:5:56
-          |vpiName:q
-          |vpiFullName:work@dut.arr[1].r.q
-          |vpiNetType:36
-        |vpiPort:
-        \_port: (clk), line:5:18, endln:5:21
-          |vpiParent:
-          \_module_inst: work@dff (work@dut.arr[1].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
-          |vpiName:clk
-          |vpiDirection:1
-          |vpiHighConn:
-          \_ref_obj: (work@dut.genblk1.arr[1].clk), line:15:20, endln:15:23
-            |vpiParent:
-            \_port: (clk), line:5:18, endln:5:21
-            |vpiName:clk
-            |vpiFullName:work@dut.genblk1.arr[1].clk
-            |vpiActual:
-            \_logic_net: (work@dut.clk), line:9:38, endln:9:41
-          |vpiLowConn:
-          \_ref_obj: (work@dut.genblk1.arr[1].r.clk), line:15:16, endln:15:19
-            |vpiParent:
-            \_port: (clk), line:5:18, endln:5:21
-            |vpiName:clk
-            |vpiFullName:work@dut.genblk1.arr[1].r.clk
-            |vpiActual:
-            \_logic_net: (work@dut.arr[1].r.clk), line:5:18, endln:5:21
-          |vpiTypedef:
-          \_ref_typespec: (work@dut.arr[1].r.clk)
-            |vpiParent:
-            \_port: (clk), line:5:18, endln:5:21
-            |vpiFullName:work@dut.arr[1].r.clk
-            |vpiActual:
-            \_logic_typespec: , line:5:18, endln:5:18
-          |vpiInstance:
-          \_module_inst: work@dff (work@dut.arr[1].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
-        |vpiPort:
-        \_port: (d), line:5:35, endln:5:36
-          |vpiParent:
-          \_module_inst: work@dff (work@dut.arr[1].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
-          |vpiName:d
-          |vpiDirection:1
-          |vpiHighConn:
-          \_ref_obj: (work@dut.genblk1.arr[1].d), line:15:29, endln:15:30
-            |vpiParent:
-            \_port: (d), line:5:35, endln:5:36
-            |vpiName:d
-            |vpiFullName:work@dut.genblk1.arr[1].d
-            |vpiActual:
-            \_logic_net: (work@dut.d), line:9:55, endln:9:56
-          |vpiLowConn:
-          \_ref_obj: (work@dut.genblk1.arr[1].r.d), line:15:27, endln:15:28
-            |vpiParent:
-            \_port: (d), line:5:35, endln:5:36
-            |vpiName:d
-            |vpiFullName:work@dut.genblk1.arr[1].r.d
-            |vpiActual:
-            \_logic_net: (work@dut.arr[1].r.d), line:5:35, endln:5:36
-          |vpiTypedef:
-          \_ref_typespec: (work@dut.arr[1].r.d)
-            |vpiParent:
-            \_port: (d), line:5:35, endln:5:36
-            |vpiFullName:work@dut.arr[1].r.d
-            |vpiActual:
-            \_logic_typespec: , line:5:29, endln:5:34
-          |vpiInstance:
-          \_module_inst: work@dff (work@dut.arr[1].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
-        |vpiPort:
-        \_port: (q), line:5:57, endln:5:58
-          |vpiParent:
-          \_module_inst: work@dff (work@dut.arr[1].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
-          |vpiName:q
-          |vpiDirection:2
-          |vpiHighConn:
-          \_bit_select: (work@dut.q), line:15:38, endln:15:39
-            |vpiParent:
-            \_port: (q), line:5:57, endln:5:58
-            |vpiName:q
-            |vpiFullName:work@dut.q
-            |vpiActual:
-            \_logic_net: (work@dut.q), line:10:52, endln:10:53
-            |vpiIndex:
-            \_constant: , line:15:38, endln:15:39
-              |vpiParent:
-              \_bit_select: (work@dut.arr[1].r.q), line:15:38, endln:15:39
-              |vpiDecompile:1
-              |vpiSize:64
-              |UINT:1
-              |vpiConstType:9
-          |vpiLowConn:
-          \_ref_obj: (work@dut.genblk1.arr[1].r.q), line:15:34, endln:15:35
-            |vpiParent:
-            \_port: (q), line:5:57, endln:5:58
-            |vpiName:q
-            |vpiFullName:work@dut.genblk1.arr[1].r.q
-            |vpiActual:
-            \_logic_net: (work@dut.arr[1].r.q), line:5:57, endln:5:58
-          |vpiTypedef:
-          \_ref_typespec: (work@dut.arr[1].r.q)
-            |vpiParent:
-            \_port: (q), line:5:57, endln:5:58
-            |vpiFullName:work@dut.arr[1].r.q
-            |vpiActual:
-            \_logic_typespec: , line:5:45, endln:5:56
-          |vpiInstance:
-          \_module_inst: work@dff (work@dut.arr[1].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
-        |vpiProcess:
-        \_always: , line:6:3, endln:6:35
-          |vpiParent:
-          \_module_inst: work@dff (work@dut.arr[1].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
-          |vpiStmt:
-          \_event_control: , line:6:13, endln:6:27
-            |vpiParent:
-            \_always: , line:6:3, endln:6:35
-            |vpiCondition:
-            \_operation: , line:6:15, endln:6:26
-              |vpiParent:
-              \_event_control: , line:6:13, endln:6:27
-              |vpiOpType:39
-              |vpiOperand:
-              \_ref_obj: (work@dut.arr[1].r.clk), line:6:23, endln:6:26
-                |vpiParent:
-                \_operation: , line:6:15, endln:6:26
+                \_port: (clk), line:5:18, endln:5:21
                 |vpiName:clk
-                |vpiFullName:work@dut.arr[1].r.clk
+                |vpiFullName:work@dut.genblk1.arr[0].r.clk
                 |vpiActual:
-                \_logic_net: (work@dut.arr[1].r.clk), line:5:18, endln:5:21
-            |vpiStmt:
-            \_assignment: , line:6:28, endln:6:34
+                \_logic_net: (work@dut.genblk1.arr[0].r.clk), line:5:18, endln:5:21
+              |vpiTypedef:
+              \_ref_typespec: (work@dut.genblk1.arr[0].r.clk)
+                |vpiParent:
+                \_port: (clk), line:5:18, endln:5:21
+                |vpiFullName:work@dut.genblk1.arr[0].r.clk
+                |vpiActual:
+                \_logic_typespec: , line:5:18, endln:5:18
+              |vpiInstance:
+              \_module_inst: work@dff (work@dut.genblk1.arr[0].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
+            |vpiPort:
+            \_port: (d), line:5:35, endln:5:36
               |vpiParent:
-              \_event_control: , line:6:13, endln:6:27
-              |vpiOpType:82
-              |vpiRhs:
-              \_ref_obj: (work@dut.arr[1].r.d), line:6:33, endln:6:34
+              \_module_inst: work@dff (work@dut.genblk1.arr[0].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
+              |vpiName:d
+              |vpiDirection:1
+              |vpiHighConn:
+              \_ref_obj: (work@dut.genblk1.arr[0].d), line:15:29, endln:15:30
                 |vpiParent:
-                \_assignment: , line:6:28, endln:6:34
+                \_port: (d), line:5:35, endln:5:36
                 |vpiName:d
-                |vpiFullName:work@dut.arr[1].r.d
+                |vpiFullName:work@dut.genblk1.arr[0].d
                 |vpiActual:
-                \_logic_net: (work@dut.arr[1].r.d), line:5:35, endln:5:36
-              |vpiLhs:
-              \_ref_obj: (work@dut.arr[1].r.q), line:6:28, endln:6:29
+                \_logic_net: (work@dut.d), line:9:55, endln:9:56
+              |vpiLowConn:
+              \_ref_obj: (work@dut.genblk1.arr[0].r.d), line:15:27, endln:15:28
                 |vpiParent:
-                \_assignment: , line:6:28, endln:6:34
-                |vpiName:q
-                |vpiFullName:work@dut.arr[1].r.q
+                \_port: (d), line:5:35, endln:5:36
+                |vpiName:d
+                |vpiFullName:work@dut.genblk1.arr[0].r.d
                 |vpiActual:
-                \_logic_net: (work@dut.arr[1].r.q), line:5:57, endln:5:58
-          |vpiAlwaysType:3
+                \_logic_net: (work@dut.genblk1.arr[0].r.d), line:5:35, endln:5:36
+              |vpiTypedef:
+              \_ref_typespec: (work@dut.genblk1.arr[0].r.d)
+                |vpiParent:
+                \_port: (d), line:5:35, endln:5:36
+                |vpiFullName:work@dut.genblk1.arr[0].r.d
+                |vpiActual:
+                \_logic_typespec: , line:5:29, endln:5:34
+              |vpiInstance:
+              \_module_inst: work@dff (work@dut.genblk1.arr[0].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
+            |vpiPort:
+            \_port: (q), line:5:57, endln:5:58
+              |vpiParent:
+              \_module_inst: work@dff (work@dut.genblk1.arr[0].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
+              |vpiName:q
+              |vpiDirection:2
+              |vpiHighConn:
+              \_bit_select: (work@dut.q), line:15:38, endln:15:39
+                |vpiParent:
+                \_port: (q), line:5:57, endln:5:58
+                |vpiName:q
+                |vpiFullName:work@dut.q
+                |vpiActual:
+                \_logic_net: (work@dut.q), line:10:52, endln:10:53
+                |vpiIndex:
+                \_constant: , line:15:38, endln:15:39
+                  |vpiParent:
+                  \_bit_select: (work@dut.genblk1.arr[0].r.q), line:15:38, endln:15:39
+                  |vpiDecompile:0
+                  |vpiSize:64
+                  |UINT:0
+                  |vpiConstType:9
+              |vpiLowConn:
+              \_ref_obj: (work@dut.genblk1.arr[0].r.q), line:15:34, endln:15:35
+                |vpiParent:
+                \_port: (q), line:5:57, endln:5:58
+                |vpiName:q
+                |vpiFullName:work@dut.genblk1.arr[0].r.q
+                |vpiActual:
+                \_logic_net: (work@dut.genblk1.arr[0].r.q), line:5:57, endln:5:58
+              |vpiTypedef:
+              \_ref_typespec: (work@dut.genblk1.arr[0].r.q)
+                |vpiParent:
+                \_port: (q), line:5:57, endln:5:58
+                |vpiFullName:work@dut.genblk1.arr[0].r.q
+                |vpiActual:
+                \_logic_typespec: , line:5:45, endln:5:56
+              |vpiInstance:
+              \_module_inst: work@dff (work@dut.genblk1.arr[0].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
+            |vpiProcess:
+            \_always: , line:6:3, endln:6:35
+              |vpiParent:
+              \_module_inst: work@dff (work@dut.genblk1.arr[0].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
+              |vpiStmt:
+              \_event_control: , line:6:13, endln:6:27
+                |vpiParent:
+                \_always: , line:6:3, endln:6:35
+                |vpiCondition:
+                \_operation: , line:6:15, endln:6:26
+                  |vpiParent:
+                  \_event_control: , line:6:13, endln:6:27
+                  |vpiOpType:39
+                  |vpiOperand:
+                  \_ref_obj: (work@dut.genblk1.arr[0].r.clk), line:6:23, endln:6:26
+                    |vpiParent:
+                    \_operation: , line:6:15, endln:6:26
+                    |vpiName:clk
+                    |vpiFullName:work@dut.genblk1.arr[0].r.clk
+                    |vpiActual:
+                    \_logic_net: (work@dut.genblk1.arr[0].r.clk), line:5:18, endln:5:21
+                |vpiStmt:
+                \_assignment: , line:6:28, endln:6:34
+                  |vpiParent:
+                  \_event_control: , line:6:13, endln:6:27
+                  |vpiOpType:82
+                  |vpiRhs:
+                  \_ref_obj: (work@dut.genblk1.arr[0].r.d), line:6:33, endln:6:34
+                    |vpiParent:
+                    \_assignment: , line:6:28, endln:6:34
+                    |vpiName:d
+                    |vpiFullName:work@dut.genblk1.arr[0].r.d
+                    |vpiActual:
+                    \_logic_net: (work@dut.genblk1.arr[0].r.d), line:5:35, endln:5:36
+                  |vpiLhs:
+                  \_ref_obj: (work@dut.genblk1.arr[0].r.q), line:6:28, endln:6:29
+                    |vpiParent:
+                    \_assignment: , line:6:28, endln:6:34
+                    |vpiName:q
+                    |vpiFullName:work@dut.genblk1.arr[0].r.q
+                    |vpiActual:
+                    \_logic_net: (work@dut.genblk1.arr[0].r.q), line:5:57, endln:5:58
+              |vpiAlwaysType:3
+      |vpiGenScopeArray:
+      \_gen_scope_array: (work@dut.genblk1.arr[1]), line:14:7, endln:16:10
+        |vpiParent:
+        \_gen_scope: (work@dut.genblk1), line:13:5, endln:16:10
+        |vpiName:arr[1]
+        |vpiFullName:work@dut.genblk1.arr[1]
+        |vpiGenScope:
+        \_gen_scope: (work@dut.genblk1.arr[1]), line:14:7, endln:16:10
+          |vpiParent:
+          \_gen_scope_array: (work@dut.genblk1.arr[1]), line:14:7, endln:16:10
+          |vpiFullName:work@dut.genblk1.arr[1]
+          |vpiParameter:
+          \_parameter: (work@dut.genblk1.arr[1].i), line:13:0
+            |vpiParent:
+            \_gen_scope: (work@dut.genblk1.arr[1]), line:14:7, endln:16:10
+            |UINT:1
+            |vpiTypespec:
+            \_ref_typespec: (work@dut.genblk1.arr[1].i)
+              |vpiParent:
+              \_parameter: (work@dut.genblk1.arr[1].i), line:13:0
+              |vpiFullName:work@dut.genblk1.arr[1].i
+              |vpiActual:
+              \_int_typespec: 
+            |vpiLocalParam:1
+            |vpiName:i
+            |vpiFullName:work@dut.genblk1.arr[1].i
+          |vpiModule:
+          \_module_inst: work@dff (work@dut.genblk1.arr[1].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
+            |vpiParent:
+            \_gen_scope: (work@dut.genblk1.arr[1]), line:14:7, endln:16:10
+            |vpiName:r
+            |vpiFullName:work@dut.genblk1.arr[1].r
+            |vpiDefName:work@dff
+            |vpiDefFile:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv
+            |vpiDefLineNo:5
+            |vpiNet:
+            \_logic_net: (work@dut.genblk1.arr[1].r.clk), line:5:18, endln:5:21
+              |vpiParent:
+              \_module_inst: work@dff (work@dut.genblk1.arr[1].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
+              |vpiTypespec:
+              \_ref_typespec: (work@dut.genblk1.arr[1].r.clk)
+                |vpiParent:
+                \_logic_net: (work@dut.genblk1.arr[1].r.clk), line:5:18, endln:5:21
+                |vpiFullName:work@dut.genblk1.arr[1].r.clk
+                |vpiActual:
+                \_logic_typespec: , line:5:18, endln:5:18
+              |vpiName:clk
+              |vpiFullName:work@dut.genblk1.arr[1].r.clk
+            |vpiNet:
+            \_logic_net: (work@dut.genblk1.arr[1].r.d), line:5:35, endln:5:36
+              |vpiParent:
+              \_module_inst: work@dff (work@dut.genblk1.arr[1].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
+              |vpiTypespec:
+              \_ref_typespec: (work@dut.genblk1.arr[1].r.d)
+                |vpiParent:
+                \_logic_net: (work@dut.genblk1.arr[1].r.d), line:5:35, endln:5:36
+                |vpiFullName:work@dut.genblk1.arr[1].r.d
+                |vpiActual:
+                \_logic_typespec: , line:5:29, endln:5:34
+              |vpiName:d
+              |vpiFullName:work@dut.genblk1.arr[1].r.d
+            |vpiNet:
+            \_logic_net: (work@dut.genblk1.arr[1].r.q), line:5:57, endln:5:58
+              |vpiParent:
+              \_module_inst: work@dff (work@dut.genblk1.arr[1].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
+              |vpiTypespec:
+              \_ref_typespec: (work@dut.genblk1.arr[1].r.q)
+                |vpiParent:
+                \_logic_net: (work@dut.genblk1.arr[1].r.q), line:5:57, endln:5:58
+                |vpiFullName:work@dut.genblk1.arr[1].r.q
+                |vpiActual:
+                \_logic_typespec: , line:5:45, endln:5:56
+              |vpiName:q
+              |vpiFullName:work@dut.genblk1.arr[1].r.q
+              |vpiNetType:36
+            |vpiPort:
+            \_port: (clk), line:5:18, endln:5:21
+              |vpiParent:
+              \_module_inst: work@dff (work@dut.genblk1.arr[1].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
+              |vpiName:clk
+              |vpiDirection:1
+              |vpiHighConn:
+              \_ref_obj: (work@dut.genblk1.arr[1].clk), line:15:20, endln:15:23
+                |vpiParent:
+                \_port: (clk), line:5:18, endln:5:21
+                |vpiName:clk
+                |vpiFullName:work@dut.genblk1.arr[1].clk
+                |vpiActual:
+                \_logic_net: (work@dut.clk), line:9:38, endln:9:41
+              |vpiLowConn:
+              \_ref_obj: (work@dut.genblk1.arr[1].r.clk), line:15:16, endln:15:19
+                |vpiParent:
+                \_port: (clk), line:5:18, endln:5:21
+                |vpiName:clk
+                |vpiFullName:work@dut.genblk1.arr[1].r.clk
+                |vpiActual:
+                \_logic_net: (work@dut.genblk1.arr[1].r.clk), line:5:18, endln:5:21
+              |vpiTypedef:
+              \_ref_typespec: (work@dut.genblk1.arr[1].r.clk)
+                |vpiParent:
+                \_port: (clk), line:5:18, endln:5:21
+                |vpiFullName:work@dut.genblk1.arr[1].r.clk
+                |vpiActual:
+                \_logic_typespec: , line:5:18, endln:5:18
+              |vpiInstance:
+              \_module_inst: work@dff (work@dut.genblk1.arr[1].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
+            |vpiPort:
+            \_port: (d), line:5:35, endln:5:36
+              |vpiParent:
+              \_module_inst: work@dff (work@dut.genblk1.arr[1].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
+              |vpiName:d
+              |vpiDirection:1
+              |vpiHighConn:
+              \_ref_obj: (work@dut.genblk1.arr[1].d), line:15:29, endln:15:30
+                |vpiParent:
+                \_port: (d), line:5:35, endln:5:36
+                |vpiName:d
+                |vpiFullName:work@dut.genblk1.arr[1].d
+                |vpiActual:
+                \_logic_net: (work@dut.d), line:9:55, endln:9:56
+              |vpiLowConn:
+              \_ref_obj: (work@dut.genblk1.arr[1].r.d), line:15:27, endln:15:28
+                |vpiParent:
+                \_port: (d), line:5:35, endln:5:36
+                |vpiName:d
+                |vpiFullName:work@dut.genblk1.arr[1].r.d
+                |vpiActual:
+                \_logic_net: (work@dut.genblk1.arr[1].r.d), line:5:35, endln:5:36
+              |vpiTypedef:
+              \_ref_typespec: (work@dut.genblk1.arr[1].r.d)
+                |vpiParent:
+                \_port: (d), line:5:35, endln:5:36
+                |vpiFullName:work@dut.genblk1.arr[1].r.d
+                |vpiActual:
+                \_logic_typespec: , line:5:29, endln:5:34
+              |vpiInstance:
+              \_module_inst: work@dff (work@dut.genblk1.arr[1].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
+            |vpiPort:
+            \_port: (q), line:5:57, endln:5:58
+              |vpiParent:
+              \_module_inst: work@dff (work@dut.genblk1.arr[1].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
+              |vpiName:q
+              |vpiDirection:2
+              |vpiHighConn:
+              \_bit_select: (work@dut.q), line:15:38, endln:15:39
+                |vpiParent:
+                \_port: (q), line:5:57, endln:5:58
+                |vpiName:q
+                |vpiFullName:work@dut.q
+                |vpiActual:
+                \_logic_net: (work@dut.q), line:10:52, endln:10:53
+                |vpiIndex:
+                \_constant: , line:15:38, endln:15:39
+                  |vpiParent:
+                  \_bit_select: (work@dut.genblk1.arr[1].r.q), line:15:38, endln:15:39
+                  |vpiDecompile:1
+                  |vpiSize:64
+                  |UINT:1
+                  |vpiConstType:9
+              |vpiLowConn:
+              \_ref_obj: (work@dut.genblk1.arr[1].r.q), line:15:34, endln:15:35
+                |vpiParent:
+                \_port: (q), line:5:57, endln:5:58
+                |vpiName:q
+                |vpiFullName:work@dut.genblk1.arr[1].r.q
+                |vpiActual:
+                \_logic_net: (work@dut.genblk1.arr[1].r.q), line:5:57, endln:5:58
+              |vpiTypedef:
+              \_ref_typespec: (work@dut.genblk1.arr[1].r.q)
+                |vpiParent:
+                \_port: (q), line:5:57, endln:5:58
+                |vpiFullName:work@dut.genblk1.arr[1].r.q
+                |vpiActual:
+                \_logic_typespec: , line:5:45, endln:5:56
+              |vpiInstance:
+              \_module_inst: work@dff (work@dut.genblk1.arr[1].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
+            |vpiProcess:
+            \_always: , line:6:3, endln:6:35
+              |vpiParent:
+              \_module_inst: work@dff (work@dut.genblk1.arr[1].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
+              |vpiStmt:
+              \_event_control: , line:6:13, endln:6:27
+                |vpiParent:
+                \_always: , line:6:3, endln:6:35
+                |vpiCondition:
+                \_operation: , line:6:15, endln:6:26
+                  |vpiParent:
+                  \_event_control: , line:6:13, endln:6:27
+                  |vpiOpType:39
+                  |vpiOperand:
+                  \_ref_obj: (work@dut.genblk1.arr[1].r.clk), line:6:23, endln:6:26
+                    |vpiParent:
+                    \_operation: , line:6:15, endln:6:26
+                    |vpiName:clk
+                    |vpiFullName:work@dut.genblk1.arr[1].r.clk
+                    |vpiActual:
+                    \_logic_net: (work@dut.genblk1.arr[1].r.clk), line:5:18, endln:5:21
+                |vpiStmt:
+                \_assignment: , line:6:28, endln:6:34
+                  |vpiParent:
+                  \_event_control: , line:6:13, endln:6:27
+                  |vpiOpType:82
+                  |vpiRhs:
+                  \_ref_obj: (work@dut.genblk1.arr[1].r.d), line:6:33, endln:6:34
+                    |vpiParent:
+                    \_assignment: , line:6:28, endln:6:34
+                    |vpiName:d
+                    |vpiFullName:work@dut.genblk1.arr[1].r.d
+                    |vpiActual:
+                    \_logic_net: (work@dut.genblk1.arr[1].r.d), line:5:35, endln:5:36
+                  |vpiLhs:
+                  \_ref_obj: (work@dut.genblk1.arr[1].r.q), line:6:28, endln:6:29
+                    |vpiParent:
+                    \_assignment: , line:6:28, endln:6:34
+                    |vpiName:q
+                    |vpiFullName:work@dut.genblk1.arr[1].r.q
+                    |vpiActual:
+                    \_logic_net: (work@dut.genblk1.arr[1].r.q), line:5:57, endln:5:58
+              |vpiAlwaysType:3
 \_weaklyReferenced:
 \_int_typespec: , line:9:14, endln:9:29
 \_int_typespec: , line:13:17, endln:13:18
@@ -1520,10 +1531,10 @@ design: (work@dut)
       |vpiConstType:9
 \_logic_typespec: , line:5:18, endln:5:18
   |vpiParent:
-  \_logic_net: (work@dut.arr[0].r.clk), line:5:18, endln:5:21
+  \_logic_net: (work@dut.genblk1.arr[0].r.clk), line:5:18, endln:5:21
 \_logic_typespec: , line:5:29, endln:5:34
   |vpiParent:
-  \_logic_net: (work@dut.arr[0].r.d), line:5:35, endln:5:36
+  \_logic_net: (work@dut.genblk1.arr[0].r.d), line:5:35, endln:5:36
   |vpiRange:
   \_range: , line:5:29, endln:5:34
     |vpiParent:
@@ -1546,7 +1557,7 @@ design: (work@dut)
       |vpiConstType:9
 \_logic_typespec: , line:5:45, endln:5:56
   |vpiParent:
-  \_logic_net: (work@dut.arr[0].r.q), line:5:57, endln:5:58
+  \_logic_net: (work@dut.genblk1.arr[0].r.q), line:5:57, endln:5:58
   |vpiRange:
   \_range: , line:5:51, endln:5:56
     |vpiParent:
@@ -1567,20 +1578,20 @@ design: (work@dut)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
-\_bit_select: (work@dut.arr[0].r.q), line:15:38, endln:15:39
+\_bit_select: (work@dut.genblk1.arr[0].r.q), line:15:38, endln:15:39
   |vpiParent:
   \_port: (q), line:5:57, endln:5:58
   |vpiName:q
-  |vpiFullName:work@dut.arr[0].r.q
+  |vpiFullName:work@dut.genblk1.arr[0].r.q
   |vpiIndex:
   \_constant: , line:15:38, endln:15:39
 \_port: (q), line:5:57, endln:5:58
   |vpiParent:
-  \_module_inst: work@dff (work@dut.arr[0].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
+  \_module_inst: work@dff (work@dut.genblk1.arr[0].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
   |vpiName:q
   |vpiDirection:2
   |vpiHighConn:
-  \_bit_select: (work@dut.arr[0].r.q), line:15:38, endln:15:39
+  \_bit_select: (work@dut.genblk1.arr[0].r.q), line:15:38, endln:15:39
   |vpiLowConn:
   \_ref_obj: (work@dut.genblk1.arr[0].r.q), line:15:34, endln:15:35
     |vpiParent:
@@ -1588,12 +1599,12 @@ design: (work@dut)
     |vpiName:q
     |vpiFullName:work@dut.genblk1.arr[0].r.q
     |vpiActual:
-    \_logic_net: (work@dut.arr[0].r.q), line:5:57, endln:5:58
+    \_logic_net: (work@dut.genblk1.arr[0].r.q), line:5:57, endln:5:58
   |vpiTypedef:
-  \_ref_typespec: (work@dut.arr[0].r.q)
+  \_ref_typespec: (work@dut.genblk1.arr[0].r.q)
     |vpiParent:
     \_port: (q), line:5:57, endln:5:58
-    |vpiFullName:work@dut.arr[0].r.q
+    |vpiFullName:work@dut.genblk1.arr[0].r.q
     |vpiActual:
     \_logic_typespec: , line:5:45, endln:5:56
 \_logic_typespec: , line:5:18, endln:5:18
@@ -1641,10 +1652,10 @@ design: (work@dut)
       |vpiConstType:9
 \_logic_typespec: , line:5:18, endln:5:18
   |vpiParent:
-  \_logic_net: (work@dut.arr[1].r.clk), line:5:18, endln:5:21
+  \_logic_net: (work@dut.genblk1.arr[1].r.clk), line:5:18, endln:5:21
 \_logic_typespec: , line:5:29, endln:5:34
   |vpiParent:
-  \_logic_net: (work@dut.arr[1].r.d), line:5:35, endln:5:36
+  \_logic_net: (work@dut.genblk1.arr[1].r.d), line:5:35, endln:5:36
   |vpiRange:
   \_range: , line:5:29, endln:5:34
     |vpiParent:
@@ -1667,7 +1678,7 @@ design: (work@dut)
       |vpiConstType:9
 \_logic_typespec: , line:5:45, endln:5:56
   |vpiParent:
-  \_logic_net: (work@dut.arr[1].r.q), line:5:57, endln:5:58
+  \_logic_net: (work@dut.genblk1.arr[1].r.q), line:5:57, endln:5:58
   |vpiRange:
   \_range: , line:5:51, endln:5:56
     |vpiParent:
@@ -1688,20 +1699,20 @@ design: (work@dut)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
-\_bit_select: (work@dut.arr[1].r.q), line:15:38, endln:15:39
+\_bit_select: (work@dut.genblk1.arr[1].r.q), line:15:38, endln:15:39
   |vpiParent:
   \_port: (q), line:5:57, endln:5:58
   |vpiName:q
-  |vpiFullName:work@dut.arr[1].r.q
+  |vpiFullName:work@dut.genblk1.arr[1].r.q
   |vpiIndex:
   \_constant: , line:15:38, endln:15:39
 \_port: (q), line:5:57, endln:5:58
   |vpiParent:
-  \_module_inst: work@dff (work@dut.arr[1].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
+  \_module_inst: work@dff (work@dut.genblk1.arr[1].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
   |vpiName:q
   |vpiDirection:2
   |vpiHighConn:
-  \_bit_select: (work@dut.arr[1].r.q), line:15:38, endln:15:39
+  \_bit_select: (work@dut.genblk1.arr[1].r.q), line:15:38, endln:15:39
   |vpiLowConn:
   \_ref_obj: (work@dut.genblk1.arr[1].r.q), line:15:34, endln:15:35
     |vpiParent:
@@ -1709,12 +1720,12 @@ design: (work@dut)
     |vpiName:q
     |vpiFullName:work@dut.genblk1.arr[1].r.q
     |vpiActual:
-    \_logic_net: (work@dut.arr[1].r.q), line:5:57, endln:5:58
+    \_logic_net: (work@dut.genblk1.arr[1].r.q), line:5:57, endln:5:58
   |vpiTypedef:
-  \_ref_typespec: (work@dut.arr[1].r.q)
+  \_ref_typespec: (work@dut.genblk1.arr[1].r.q)
     |vpiParent:
     \_port: (q), line:5:57, endln:5:58
-    |vpiFullName:work@dut.arr[1].r.q
+    |vpiFullName:work@dut.genblk1.arr[1].r.q
     |vpiActual:
     \_logic_typespec: , line:5:45, endln:5:56
 \_logic_typespec: , line:5:18, endln:5:18
@@ -1839,24 +1850,24 @@ design: (work@dut)
   |vpiParent:
   \_ref_typespec: (work@dut.N)
 \_int_typespec: 
-\_module_inst: work@dff (work@dut.arr[0].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
+\_module_inst: work@dff (work@dut.genblk1.arr[0].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
   |vpiParent:
-  \_gen_scope: (work@dut.arr[0]), line:14:7, endln:16:10
+  \_gen_scope: (work@dut.genblk1.arr[0]), line:14:7, endln:16:10
   |vpiName:r
-  |vpiFullName:work@dut.arr[0].r
+  |vpiFullName:work@dut.genblk1.arr[0].r
   |vpiDefName:work@dff
   |vpiDefFile:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv
   |vpiDefLineNo:5
   |vpiNet:
-  \_logic_net: (work@dut.arr[0].r.clk), line:5:18, endln:5:21
+  \_logic_net: (work@dut.genblk1.arr[0].r.clk), line:5:18, endln:5:21
   |vpiNet:
-  \_logic_net: (work@dut.arr[0].r.d), line:5:35, endln:5:36
+  \_logic_net: (work@dut.genblk1.arr[0].r.d), line:5:35, endln:5:36
   |vpiNet:
-  \_logic_net: (work@dut.arr[0].r.q), line:5:57, endln:5:58
+  \_logic_net: (work@dut.genblk1.arr[0].r.q), line:5:57, endln:5:58
   |vpiPort:
   \_port: (clk), line:5:18, endln:5:21
     |vpiParent:
-    \_module_inst: work@dff (work@dut.arr[0].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
+    \_module_inst: work@dff (work@dut.genblk1.arr[0].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
     |vpiName:clk
     |vpiDirection:1
     |vpiHighConn:
@@ -1874,18 +1885,18 @@ design: (work@dut)
       |vpiName:clk
       |vpiFullName:work@dut.genblk1.arr[0].r.clk
       |vpiActual:
-      \_logic_net: (work@dut.arr[0].r.clk), line:5:18, endln:5:21
+      \_logic_net: (work@dut.genblk1.arr[0].r.clk), line:5:18, endln:5:21
     |vpiTypedef:
-    \_ref_typespec: (work@dut.arr[0].r.clk)
+    \_ref_typespec: (work@dut.genblk1.arr[0].r.clk)
       |vpiParent:
       \_port: (clk), line:5:18, endln:5:21
-      |vpiFullName:work@dut.arr[0].r.clk
+      |vpiFullName:work@dut.genblk1.arr[0].r.clk
       |vpiActual:
       \_logic_typespec: , line:5:18, endln:5:18
   |vpiPort:
   \_port: (d), line:5:35, endln:5:36
     |vpiParent:
-    \_module_inst: work@dff (work@dut.arr[0].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
+    \_module_inst: work@dff (work@dut.genblk1.arr[0].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
     |vpiName:d
     |vpiDirection:1
     |vpiHighConn:
@@ -1903,125 +1914,137 @@ design: (work@dut)
       |vpiName:d
       |vpiFullName:work@dut.genblk1.arr[0].r.d
       |vpiActual:
-      \_logic_net: (work@dut.arr[0].r.d), line:5:35, endln:5:36
+      \_logic_net: (work@dut.genblk1.arr[0].r.d), line:5:35, endln:5:36
     |vpiTypedef:
-    \_ref_typespec: (work@dut.arr[0].r.d)
+    \_ref_typespec: (work@dut.genblk1.arr[0].r.d)
       |vpiParent:
       \_port: (d), line:5:35, endln:5:36
-      |vpiFullName:work@dut.arr[0].r.d
+      |vpiFullName:work@dut.genblk1.arr[0].r.d
       |vpiActual:
       \_logic_typespec: , line:5:29, endln:5:34
   |vpiPort:
   \_port: (q), line:5:57, endln:5:58
   |vpiProcess:
   \_always: , line:6:3, endln:6:35
-\_gen_scope: (work@dut.arr[0]), line:14:7, endln:16:10
+\_gen_scope: (work@dut.genblk1.arr[0]), line:14:7, endln:16:10
   |vpiParent:
-  \_gen_scope_array: (work@dut.arr[0]), line:14:7, endln:16:10
-  |vpiFullName:work@dut.arr[0]
+  \_gen_scope_array: (work@dut.genblk1.arr[0]), line:14:7, endln:16:10
+  |vpiFullName:work@dut.genblk1.arr[0]
   |vpiParameter:
-  \_parameter: (work@dut.arr[0].i), line:13:0
+  \_parameter: (work@dut.genblk1.arr[0].i), line:13:0
   |vpiModule:
-  \_module_inst: work@dff (work@dut.arr[0].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
-\_gen_scope_array: (work@dut.arr[0]), line:14:7, endln:16:10
+  \_module_inst: work@dff (work@dut.genblk1.arr[0].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
+\_gen_scope_array: (work@dut.genblk1.arr[0]), line:14:7, endln:16:10
   |vpiParent:
-  \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:9:1, endln:17:10
+  \_gen_scope: (work@dut.genblk1), line:13:5, endln:16:10
   |vpiName:arr[0]
-  |vpiFullName:work@dut.arr[0]
+  |vpiFullName:work@dut.genblk1.arr[0]
   |vpiGenScope:
-  \_gen_scope: (work@dut.arr[0]), line:14:7, endln:16:10
-\_int_typespec: 
-\_module_inst: work@dff (work@dut.arr[1].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
+  \_gen_scope: (work@dut.genblk1.arr[0]), line:14:7, endln:16:10
+\_gen_scope: (work@dut.genblk1), line:13:5, endln:16:10
   |vpiParent:
-  \_gen_scope: (work@dut.arr[1]), line:14:7, endln:16:10
-  |vpiName:r
-  |vpiFullName:work@dut.arr[1].r
-  |vpiDefName:work@dff
-  |vpiDefFile:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv
-  |vpiDefLineNo:5
-  |vpiNet:
-  \_logic_net: (work@dut.arr[1].r.clk), line:5:18, endln:5:21
-  |vpiNet:
-  \_logic_net: (work@dut.arr[1].r.d), line:5:35, endln:5:36
-  |vpiNet:
-  \_logic_net: (work@dut.arr[1].r.q), line:5:57, endln:5:58
-  |vpiPort:
-  \_port: (clk), line:5:18, endln:5:21
+  \_gen_scope_array: (work@dut.genblk1), line:13:5, endln:16:10
+  |vpiFullName:work@dut.genblk1
+  |vpiGenScopeArray:
+  \_gen_scope_array: (work@dut.genblk1.arr[0]), line:14:7, endln:16:10
+  |vpiGenScopeArray:
+  \_gen_scope_array: (work@dut.genblk1.arr[1]), line:14:7, endln:16:10
     |vpiParent:
-    \_module_inst: work@dff (work@dut.arr[1].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
-    |vpiName:clk
-    |vpiDirection:1
-    |vpiHighConn:
-    \_ref_obj: (work@dut.genblk1.arr[1].clk), line:15:20, endln:15:23
+    \_gen_scope: (work@dut.genblk1), line:13:5, endln:16:10
+    |vpiName:arr[1]
+    |vpiFullName:work@dut.genblk1.arr[1]
+    |vpiGenScope:
+    \_gen_scope: (work@dut.genblk1.arr[1]), line:14:7, endln:16:10
       |vpiParent:
-      \_port: (clk), line:5:18, endln:5:21
-      |vpiName:clk
-      |vpiFullName:work@dut.genblk1.arr[1].clk
-      |vpiActual:
-      \_logic_net: (work@dut.clk), line:9:38, endln:9:41
-    |vpiLowConn:
-    \_ref_obj: (work@dut.genblk1.arr[1].r.clk), line:15:16, endln:15:19
-      |vpiParent:
-      \_port: (clk), line:5:18, endln:5:21
-      |vpiName:clk
-      |vpiFullName:work@dut.genblk1.arr[1].r.clk
-      |vpiActual:
-      \_logic_net: (work@dut.arr[1].r.clk), line:5:18, endln:5:21
-    |vpiTypedef:
-    \_ref_typespec: (work@dut.arr[1].r.clk)
-      |vpiParent:
-      \_port: (clk), line:5:18, endln:5:21
-      |vpiFullName:work@dut.arr[1].r.clk
-      |vpiActual:
-      \_logic_typespec: , line:5:18, endln:5:18
-  |vpiPort:
-  \_port: (d), line:5:35, endln:5:36
-    |vpiParent:
-    \_module_inst: work@dff (work@dut.arr[1].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
-    |vpiName:d
-    |vpiDirection:1
-    |vpiHighConn:
-    \_ref_obj: (work@dut.genblk1.arr[1].d), line:15:29, endln:15:30
-      |vpiParent:
-      \_port: (d), line:5:35, endln:5:36
-      |vpiName:d
-      |vpiFullName:work@dut.genblk1.arr[1].d
-      |vpiActual:
-      \_logic_net: (work@dut.d), line:9:55, endln:9:56
-    |vpiLowConn:
-    \_ref_obj: (work@dut.genblk1.arr[1].r.d), line:15:27, endln:15:28
-      |vpiParent:
-      \_port: (d), line:5:35, endln:5:36
-      |vpiName:d
-      |vpiFullName:work@dut.genblk1.arr[1].r.d
-      |vpiActual:
-      \_logic_net: (work@dut.arr[1].r.d), line:5:35, endln:5:36
-    |vpiTypedef:
-    \_ref_typespec: (work@dut.arr[1].r.d)
-      |vpiParent:
-      \_port: (d), line:5:35, endln:5:36
-      |vpiFullName:work@dut.arr[1].r.d
-      |vpiActual:
-      \_logic_typespec: , line:5:29, endln:5:34
-  |vpiPort:
-  \_port: (q), line:5:57, endln:5:58
-  |vpiProcess:
-  \_always: , line:6:3, endln:6:35
-\_gen_scope: (work@dut.arr[1]), line:14:7, endln:16:10
-  |vpiParent:
-  \_gen_scope_array: (work@dut.arr[1]), line:14:7, endln:16:10
-  |vpiFullName:work@dut.arr[1]
-  |vpiParameter:
-  \_parameter: (work@dut.arr[1].i), line:13:0
-  |vpiModule:
-  \_module_inst: work@dff (work@dut.arr[1].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
-\_gen_scope_array: (work@dut.arr[1]), line:14:7, endln:16:10
+      \_gen_scope_array: (work@dut.genblk1.arr[1]), line:14:7, endln:16:10
+      |vpiFullName:work@dut.genblk1.arr[1]
+      |vpiParameter:
+      \_parameter: (work@dut.genblk1.arr[1].i), line:13:0
+      |vpiModule:
+      \_module_inst: work@dff (work@dut.genblk1.arr[1].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
+        |vpiParent:
+        \_gen_scope: (work@dut.genblk1.arr[1]), line:14:7, endln:16:10
+        |vpiName:r
+        |vpiFullName:work@dut.genblk1.arr[1].r
+        |vpiDefName:work@dff
+        |vpiDefFile:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv
+        |vpiDefLineNo:5
+        |vpiNet:
+        \_logic_net: (work@dut.genblk1.arr[1].r.clk), line:5:18, endln:5:21
+        |vpiNet:
+        \_logic_net: (work@dut.genblk1.arr[1].r.d), line:5:35, endln:5:36
+        |vpiNet:
+        \_logic_net: (work@dut.genblk1.arr[1].r.q), line:5:57, endln:5:58
+        |vpiPort:
+        \_port: (clk), line:5:18, endln:5:21
+          |vpiParent:
+          \_module_inst: work@dff (work@dut.genblk1.arr[1].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
+          |vpiName:clk
+          |vpiDirection:1
+          |vpiHighConn:
+          \_ref_obj: (work@dut.genblk1.arr[1].clk), line:15:20, endln:15:23
+            |vpiParent:
+            \_port: (clk), line:5:18, endln:5:21
+            |vpiName:clk
+            |vpiFullName:work@dut.genblk1.arr[1].clk
+            |vpiActual:
+            \_logic_net: (work@dut.clk), line:9:38, endln:9:41
+          |vpiLowConn:
+          \_ref_obj: (work@dut.genblk1.arr[1].r.clk), line:15:16, endln:15:19
+            |vpiParent:
+            \_port: (clk), line:5:18, endln:5:21
+            |vpiName:clk
+            |vpiFullName:work@dut.genblk1.arr[1].r.clk
+            |vpiActual:
+            \_logic_net: (work@dut.genblk1.arr[1].r.clk), line:5:18, endln:5:21
+          |vpiTypedef:
+          \_ref_typespec: (work@dut.genblk1.arr[1].r.clk)
+            |vpiParent:
+            \_port: (clk), line:5:18, endln:5:21
+            |vpiFullName:work@dut.genblk1.arr[1].r.clk
+            |vpiActual:
+            \_logic_typespec: , line:5:18, endln:5:18
+        |vpiPort:
+        \_port: (d), line:5:35, endln:5:36
+          |vpiParent:
+          \_module_inst: work@dff (work@dut.genblk1.arr[1].r), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:15:9, endln:15:43
+          |vpiName:d
+          |vpiDirection:1
+          |vpiHighConn:
+          \_ref_obj: (work@dut.genblk1.arr[1].d), line:15:29, endln:15:30
+            |vpiParent:
+            \_port: (d), line:5:35, endln:5:36
+            |vpiName:d
+            |vpiFullName:work@dut.genblk1.arr[1].d
+            |vpiActual:
+            \_logic_net: (work@dut.d), line:9:55, endln:9:56
+          |vpiLowConn:
+          \_ref_obj: (work@dut.genblk1.arr[1].r.d), line:15:27, endln:15:28
+            |vpiParent:
+            \_port: (d), line:5:35, endln:5:36
+            |vpiName:d
+            |vpiFullName:work@dut.genblk1.arr[1].r.d
+            |vpiActual:
+            \_logic_net: (work@dut.genblk1.arr[1].r.d), line:5:35, endln:5:36
+          |vpiTypedef:
+          \_ref_typespec: (work@dut.genblk1.arr[1].r.d)
+            |vpiParent:
+            \_port: (d), line:5:35, endln:5:36
+            |vpiFullName:work@dut.genblk1.arr[1].r.d
+            |vpiActual:
+            \_logic_typespec: , line:5:29, endln:5:34
+        |vpiPort:
+        \_port: (q), line:5:57, endln:5:58
+        |vpiProcess:
+        \_always: , line:6:3, endln:6:35
+\_gen_scope_array: (work@dut.genblk1), line:13:5, endln:16:10
   |vpiParent:
   \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/ElseLoopGenerate/dut.sv, line:9:1, endln:17:10
-  |vpiName:arr[1]
-  |vpiFullName:work@dut.arr[1]
+  |vpiName:genblk1
+  |vpiFullName:work@dut.genblk1
   |vpiGenScope:
-  \_gen_scope: (work@dut.arr[1]), line:14:7, endln:16:10
+  \_gen_scope: (work@dut.genblk1), line:13:5, endln:16:10
+\_int_typespec: 
 ===================
 [  FATAL] : 0
 [ SYNTAX] : 0
