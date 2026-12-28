@@ -17,7 +17,7 @@ bit_select                                             2
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              24
+constant                                              25
 cont_assign                                           23
 design                                                 1
 enum_const                                             5
@@ -45,7 +45,7 @@ bit_select                                             3
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              24
+constant                                              25
 cont_assign                                           25
 design                                                 1
 enum_const                                            10
@@ -1176,6 +1176,8 @@ design: (work@top)
     |vpiParent:
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiNetDeclAssign:1
+    |vpiStrength0:64
+    |vpiStrength1:8
     |vpiRhs:
     \_ref_obj: (work@top.x), line:11:29, endln:11:30
       |vpiParent:
@@ -1197,6 +1199,8 @@ design: (work@top)
     |vpiParent:
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiNetDeclAssign:1
+    |vpiStrength0:11
+    |vpiStrength1:32
     |vpiRhs:
     \_ref_obj: (work@top.a), line:14:35, endln:14:36
       |vpiParent:
@@ -1218,6 +1222,14 @@ design: (work@top)
     |vpiParent:
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiNetDeclAssign:1
+    |vpiStrength0:8
+    |vpiStrength1:8
+    |vpiDelay:
+    \_constant: , line:16:23, endln:16:25
+      |vpiDecompile:#2
+      |vpiSize:64
+      |UINT:2
+      |vpiConstType:9
     |vpiRhs:
     \_ref_obj: (work@top.y), line:16:30, endln:16:31
       |vpiParent:
@@ -1239,6 +1251,8 @@ design: (work@top)
     |vpiParent:
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiNetDeclAssign:1
+    |vpiStrength0:64
+    |vpiStrength1:64
     |vpiRhs:
     \_operation: , line:18:31, endln:18:36
       |vpiParent:
@@ -1273,6 +1287,8 @@ design: (work@top)
     |vpiParent:
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiNetDeclAssign:1
+    |vpiStrength0:64
+    |vpiStrength1:64
     |vpiRhs:
     \_operation: , line:18:42, endln:18:47
       |vpiParent:
@@ -1307,6 +1323,8 @@ design: (work@top)
     |vpiParent:
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NetDeclStrength/dut.sv, line:6:1, endln:28:10
     |vpiNetDeclAssign:1
+    |vpiStrength0:64
+    |vpiStrength1:64
     |vpiRhs:
     \_ref_obj: (work@top.a), line:20:45, endln:20:46
       |vpiParent:

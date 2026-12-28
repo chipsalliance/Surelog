@@ -274,6 +274,40 @@ endmodule
 // A definition's reference to its parameter is bound to it, unless an
 // instance holds the same reference; an instance's copy is never bound to
 // the definition's parameter.
+// A net declaration assignment of a definition keeps its drive strength
+// and its delay, as the elaborated instance does.
+TEST(Uhdm, DefinitionNetDeclAssignStrengthDelay) {
+  ElaboratorHarness eharness;
+  Design* design;
+  FileContent* fC;
+  CompileDesign* compileDesign;
+  std::tie(design, fC, compileDesign) = eharness.elaborate(R"(
+module top(input wire y, output wire z);
+  wire (strong0, weak1) #2 d = y;
+  assign z = d;
+endmodule
+)");
+  Compiler* compiler = compileDesign->getCompiler();
+  UHDM::design* udesign = UhdmDesignFromVpiHandle(compiler->getUhdmDesign());
+  auto declAssign = [](const UHDM::module_inst* m) {
+    const UHDM::cont_assign* r = nullptr;
+    if (m->Cont_assigns())
+      for (const UHDM::cont_assign* ca : *m->Cont_assigns())
+        if (ca->VpiNetDeclAssign()) r = ca;
+    return r;
+  };
+  ASSERT_NE(udesign->AllModules(), nullptr);
+  ASSERT_NE(udesign->TopModules(), nullptr);
+  for (const UHDM::module_inst* m :
+       {udesign->AllModules()->front(), udesign->TopModules()->front()}) {
+    const UHDM::cont_assign* ca = declAssign(m);
+    ASSERT_NE(ca, nullptr);
+    EXPECT_EQ(ca->VpiStrength0(), vpiStrongDrive);
+    EXPECT_EQ(ca->VpiStrength1(), vpiWeakDrive);
+    EXPECT_NE(ca->Delay(), nullptr);
+  }
+}
+
 TEST(Uhdm, DefinitionParameterReferences) {
   ElaboratorHarness eharness;
   Design* design;
