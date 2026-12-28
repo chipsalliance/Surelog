@@ -1,0 +1,5014 @@
+[INF:CM0023] Creating log file "${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/surelog.log".
+[INF:CP0300] Compilation...
+[INF:CP0302] Compile class "work@mailbox".
+[INF:CP0302] Compile class "work@process".
+[INF:CP0302] Compile class "work@semaphore".
+[INF:EL0526] Design Elaboration...
+[NTE:EL0503] Top level module "work@dut".
+[NTE:EL0508] Nb Top level modules: 1.
+[NTE:EL0509] Max instance depth: 0.
+[NTE:EL0510] Nb instances: 0.
+[NTE:EL0511] Nb leaf instances: 0.
+[INF:UH0706] Creating UHDM Model...
+=== UHDM Object Stats Begin (Non-Elaborated Model) ===
+always                                                 2
+array_net                                              2
+array_typespec                                        12
+array_var                                             10
+assignment                                            27
+begin                                                  5
+bit_select                                             4
+bit_typespec                                          22
+class_defn                                             8
+class_typespec                                         3
+class_var                                              3
+constant                                             139
+cont_assign                                           12
+design                                                 1
+enum_const                                             5
+enum_typespec                                          1
+enum_var                                               1
+for_stmt                                               2
+func_call                                              2
+function                                              11
+hier_path                                              4
+import_typespec                                        2
+int_typespec                                          11
+int_var                                                6
+integer_net                                           12
+io_decl                                               12
+logic_net                                             16
+logic_var                                              1
+module_inst                                            2
+operation                                              8
+package                                                3
+port                                                  26
+range                                                 34
+ref_obj                                               77
+ref_typespec                                         107
+return_stmt                                            1
+struct_typespec                                        2
+task                                                   8
+typespec_member                                        4
+var_select                                            18
+=== UHDM Object Stats End ===
+[INF:UH0707] Elaborating UHDM...
+=== UHDM Object Stats Begin (Elaborated Model) ===
+always                                                 2
+array_net                                              2
+array_typespec                                        12
+array_var                                             11
+assignment                                            32
+begin                                                  8
+bit_select                                             4
+bit_typespec                                          22
+class_defn                                             8
+class_typespec                                         3
+class_var                                              3
+constant                                             139
+cont_assign                                           12
+design                                                 1
+enum_const                                            10
+enum_typespec                                          2
+enum_var                                               1
+for_stmt                                               4
+func_call                                              2
+function                                              21
+hier_path                                              4
+import_typespec                                        2
+int_typespec                                          11
+int_var                                                8
+integer_net                                           12
+io_decl                                               19
+logic_net                                             16
+logic_var                                              1
+module_inst                                            2
+operation                                             12
+package                                                3
+port                                                  26
+range                                                 38
+ref_obj                                               88
+ref_typespec                                         114
+return_stmt                                            2
+struct_typespec                                        2
+task                                                   8
+typespec_member                                        4
+var_select                                            20
+=== UHDM Object Stats End ===
+[INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/surelog.uhdm ...
+[INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/checker/surelog.chk.html ...
+[INF:UH0710] Loading UHDM DB: ${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/surelog.uhdm ...
+[INF:UH0711] Decompiling UHDM...
+====== UHDM =======
+design: (dut)
+|vpiElaborated:1
+|vpiName:dut
+|uhdmallPackages:
+\_package: builtin (builtin::)
+  |vpiParent:
+  \_design: (dut)
+  |vpiName:builtin
+  |vpiFullName:builtin::
+  |vpiDefName:builtin
+|uhdmallPackages:
+\_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:5:1, endln:30:13
+  |vpiParent:
+  \_design: (dut)
+  |vpiName:p
+  |vpiFullName:work@p
+  |vpiTypedef:
+  \_array_typespec: (slv_1_t), line:6:3, endln:6:58
+    |vpiParent:
+    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:5:1, endln:30:13
+    |vpiName:slv_1_t
+    |vpiArrayType:1
+    |vpiElemTypespec:
+    \_ref_typespec: (p::slv_1_t::bit_vector)
+      |vpiParent:
+      \_array_typespec: (slv_1_t), line:6:3, endln:6:58
+      |vpiName:bit_vector
+      |vpiFullName:p::slv_1_t::bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector)
+    |vhpiIsUnconstrainedP:1
+    |vpiIndexTypespecs:
+    \_ref_typespec: (p::slv_1_t::natural)
+      |vpiParent:
+      \_array_typespec: (slv_1_t), line:6:3, endln:6:58
+      |vpiName:natural
+      |vpiFullName:p::slv_1_t::natural
+      |vpiActual:
+      \_int_typespec: (natural)
+  |vpiTypedef:
+  \_array_typespec: (slv_2_t), line:7:3, endln:7:76
+    |vpiParent:
+    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:5:1, endln:30:13
+    |vpiName:slv_2_t
+    |vpiArrayType:1
+    |vpiElemTypespec:
+    \_ref_typespec: (p::slv_2_t::bit_vector)
+      |vpiParent:
+      \_array_typespec: (slv_2_t), line:7:3, endln:7:76
+      |vpiName:bit_vector
+      |vpiFullName:p::slv_2_t::bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector)
+    |vhpiIsUnconstrainedP:1
+    |vpiIndexTypespecs:
+    \_ref_typespec: (p::slv_2_t::natural)
+      |vpiParent:
+      \_array_typespec: (slv_2_t), line:7:3, endln:7:76
+      |vpiName:natural
+      |vpiFullName:p::slv_2_t::natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vpiIndexTypespecs:
+    \_ref_typespec: (p::slv_2_t::natural)
+      |vpiParent:
+      \_array_typespec: (slv_2_t), line:7:3, endln:7:76
+      |vpiName:natural
+      |vpiFullName:p::slv_2_t::natural
+      |vpiActual:
+      \_int_typespec: (natural)
+  |vpiTypedef:
+  \_array_typespec: (slv_3_t), line:8:3, endln:9:58
+    |vpiParent:
+    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:5:1, endln:30:13
+    |vpiName:slv_3_t
+    |vpiArrayType:1
+    |vpiElemTypespec:
+    \_ref_typespec: (p::slv_3_t::bit_vector)
+      |vpiParent:
+      \_array_typespec: (slv_3_t), line:8:3, endln:9:58
+      |vpiName:bit_vector
+      |vpiFullName:p::slv_3_t::bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector)
+    |vhpiIsUnconstrainedP:1
+    |vpiIndexTypespecs:
+    \_ref_typespec: (p::slv_3_t::natural)
+      |vpiParent:
+      \_array_typespec: (slv_3_t), line:8:3, endln:9:58
+      |vpiName:natural
+      |vpiFullName:p::slv_3_t::natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vpiIndexTypespecs:
+    \_ref_typespec: (p::slv_3_t::natural)
+      |vpiParent:
+      \_array_typespec: (slv_3_t), line:8:3, endln:9:58
+      |vpiName:natural
+      |vpiFullName:p::slv_3_t::natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vpiIndexTypespecs:
+    \_ref_typespec: (p::slv_3_t::natural)
+      |vpiParent:
+      \_array_typespec: (slv_3_t), line:8:3, endln:9:58
+      |vpiName:natural
+      |vpiFullName:p::slv_3_t::natural
+      |vpiActual:
+      \_int_typespec: (natural)
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:11:18, endln:11:45
+    |vpiParent:
+    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:5:1, endln:30:13
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:11:34, endln:11:44
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:11:18, endln:11:45
+      |vpiSize:4
+      |vpiLeftRange:
+      \_constant: , line:11:34, endln:11:35
+        |vpiParent:
+        \_range: , line:11:34, endln:11:44
+        |vpiDecompile:3
+        |vpiSize:64
+        |UINT:3
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:11:43, endln:11:44
+        |vpiParent:
+        \_range: , line:11:34, endln:11:44
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_array_typespec: (v_t), line:11:3, endln:11:46
+    |vpiParent:
+    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:5:1, endln:30:13
+    |vpiName:v_t
+    |vpiArrayType:1
+    |vpiRange:
+    \_range: , line:11:26, endln:11:32
+      |vpiParent:
+      \_array_typespec: (v_t), line:11:3, endln:11:46
+      |vpiSize:2
+      |vpiLeftRange:
+      \_constant: , line:11:26, endln:11:27
+        |vpiParent:
+        \_range: , line:11:26, endln:11:32
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:11:31, endln:11:32
+        |vpiParent:
+        \_range: , line:11:26, endln:11:32
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vhpiIsUpP:1
+    |vpiElemTypespec:
+    \_ref_typespec: (p::v_t::bit_vector)
+      |vpiParent:
+      \_array_typespec: (v_t), line:11:3, endln:11:46
+      |vpiName:bit_vector
+      |vpiFullName:p::v_t::bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:11:18, endln:11:45
+  |vpiTypedef:
+  \_array_typespec: (v_t), line:11:3, endln:11:46
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:13:18, endln:13:53
+    |vpiParent:
+    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:5:1, endln:30:13
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:13:42, endln:13:52
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:13:18, endln:13:53
+      |vpiSize:4
+      |vpiLeftRange:
+      \_constant: , line:13:42, endln:13:43
+        |vpiParent:
+        \_range: , line:13:42, endln:13:52
+        |vpiDecompile:3
+        |vpiSize:64
+        |UINT:3
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:13:51, endln:13:52
+        |vpiParent:
+        \_range: , line:13:42, endln:13:52
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_array_typespec: (m_t), line:13:3, endln:13:54
+    |vpiParent:
+    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:5:1, endln:30:13
+    |vpiName:m_t
+    |vpiArrayType:1
+    |vpiRange:
+    \_range: , line:13:26, endln:13:32
+      |vpiParent:
+      \_array_typespec: (m_t), line:13:3, endln:13:54
+      |vpiSize:2
+      |vpiLeftRange:
+      \_constant: , line:13:26, endln:13:27
+        |vpiParent:
+        \_range: , line:13:26, endln:13:32
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:13:31, endln:13:32
+        |vpiParent:
+        \_range: , line:13:26, endln:13:32
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vhpiIsUpP:1
+    |vpiRange:
+    \_range: , line:13:34, endln:13:40
+      |vpiParent:
+      \_array_typespec: (m_t), line:13:3, endln:13:54
+      |vpiSize:2
+      |vpiLeftRange:
+      \_constant: , line:13:34, endln:13:35
+        |vpiParent:
+        \_range: , line:13:34, endln:13:40
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:13:39, endln:13:40
+        |vpiParent:
+        \_range: , line:13:34, endln:13:40
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vhpiIsUpP:1
+    |vpiElemTypespec:
+    \_ref_typespec: (p::m_t::bit_vector)
+      |vpiParent:
+      \_array_typespec: (m_t), line:13:3, endln:13:54
+      |vpiName:bit_vector
+      |vpiFullName:p::m_t::bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:13:18, endln:13:53
+  |vpiTypedef:
+  \_array_typespec: (m_t), line:13:3, endln:13:54
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:14:18, endln:14:61
+    |vpiParent:
+    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:5:1, endln:30:13
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:14:50, endln:14:60
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:14:18, endln:14:61
+      |vpiSize:6
+      |vpiLeftRange:
+      \_constant: , line:14:50, endln:14:51
+        |vpiParent:
+        \_range: , line:14:50, endln:14:60
+        |vpiDecompile:5
+        |vpiSize:64
+        |UINT:5
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:14:59, endln:14:60
+        |vpiParent:
+        \_range: , line:14:50, endln:14:60
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_array_typespec: (c_t), line:14:3, endln:14:62
+    |vpiParent:
+    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:5:1, endln:30:13
+    |vpiName:c_t
+    |vpiArrayType:1
+    |vpiRange:
+    \_range: , line:14:26, endln:14:32
+      |vpiParent:
+      \_array_typespec: (c_t), line:14:3, endln:14:62
+      |vpiSize:2
+      |vpiLeftRange:
+      \_constant: , line:14:26, endln:14:27
+        |vpiParent:
+        \_range: , line:14:26, endln:14:32
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:14:31, endln:14:32
+        |vpiParent:
+        \_range: , line:14:26, endln:14:32
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vhpiIsUpP:1
+    |vpiRange:
+    \_range: , line:14:34, endln:14:40
+      |vpiParent:
+      \_array_typespec: (c_t), line:14:3, endln:14:62
+      |vpiSize:2
+      |vpiLeftRange:
+      \_constant: , line:14:34, endln:14:35
+        |vpiParent:
+        \_range: , line:14:34, endln:14:40
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:14:39, endln:14:40
+        |vpiParent:
+        \_range: , line:14:34, endln:14:40
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vhpiIsUpP:1
+    |vpiRange:
+    \_range: , line:14:42, endln:14:48
+      |vpiParent:
+      \_array_typespec: (c_t), line:14:3, endln:14:62
+      |vpiSize:2
+      |vpiLeftRange:
+      \_constant: , line:14:42, endln:14:43
+        |vpiParent:
+        \_range: , line:14:42, endln:14:48
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:14:47, endln:14:48
+        |vpiParent:
+        \_range: , line:14:42, endln:14:48
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vhpiIsUpP:1
+    |vpiElemTypespec:
+    \_ref_typespec: (p::c_t::bit_vector)
+      |vpiParent:
+      \_array_typespec: (c_t), line:14:3, endln:14:62
+      |vpiName:bit_vector
+      |vpiFullName:p::c_t::bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:14:18, endln:14:61
+  |vpiTypedef:
+  \_array_typespec: (c_t), line:14:3, endln:14:62
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:16:18, endln:16:43
+    |vpiParent:
+    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:5:1, endln:30:13
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:16:32, endln:16:42
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:16:18, endln:16:43
+      |vpiSize:3
+      |vpiLeftRange:
+      \_constant: , line:16:32, endln:16:33
+        |vpiParent:
+        \_range: , line:16:32, endln:16:42
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:16:41, endln:16:42
+        |vpiParent:
+        \_range: , line:16:32, endln:16:42
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_array_typespec: (o_t), line:16:3, endln:16:44
+    |vpiParent:
+    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:5:1, endln:30:13
+    |vpiName:o_t
+    |vpiArrayType:1
+    |vpiElemTypespec:
+    \_ref_typespec: (p::o_t::bit_vector)
+      |vpiParent:
+      \_array_typespec: (o_t), line:16:3, endln:16:44
+      |vpiName:bit_vector
+      |vpiFullName:p::o_t::bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:16:18, endln:16:43
+  |vpiTypedef:
+  \_array_typespec: (o_t), line:16:3, endln:16:44
+  |vpiTypedef:
+  \_array_typespec: (mats_t), line:19:3, endln:19:54
+    |vpiParent:
+    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:5:1, endln:30:13
+    |vpiName:mats_t
+    |vpiArrayType:1
+    |vpiElemTypespec:
+    \_ref_typespec: (p::mats_t::slv_2_t)
+      |vpiParent:
+      \_array_typespec: (mats_t), line:19:3, endln:19:54
+      |vpiName:slv_2_t
+      |vpiFullName:p::mats_t::slv_2_t
+      |vpiActual:
+      \_array_typespec: (slv_2_t), line:7:3, endln:7:76
+    |vhpiIsUnconstrainedP:1
+    |vpiIndexTypespecs:
+    \_ref_typespec: (p::mats_t::natural)
+      |vpiParent:
+      \_array_typespec: (mats_t), line:19:3, endln:19:54
+      |vpiName:natural
+      |vpiFullName:p::mats_t::natural
+      |vpiActual:
+      \_int_typespec: (natural)
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:20:19, endln:20:61
+    |vpiParent:
+    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:5:1, endln:30:13
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:20:50, endln:20:60
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:20:19, endln:20:61
+      |vpiSize:8
+      |vpiLeftRange:
+      \_constant: , line:20:50, endln:20:51
+        |vpiParent:
+        \_range: , line:20:50, endln:20:60
+        |vpiDecompile:7
+        |vpiSize:64
+        |UINT:7
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:20:59, endln:20:60
+        |vpiParent:
+        \_range: , line:20:50, endln:20:60
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_array_typespec: (slv_2_t), line:20:19, endln:20:61
+    |vpiParent:
+    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:5:1, endln:30:13
+    |vpiName:slv_2_t
+    |vpiArrayType:1
+    |vpiRange:
+    \_range: , line:20:34, endln:20:40
+      |vpiParent:
+      \_array_typespec: (slv_2_t), line:20:19, endln:20:61
+      |vpiSize:2
+      |vpiLeftRange:
+      \_constant: , line:20:34, endln:20:35
+        |vpiParent:
+        \_range: , line:20:34, endln:20:40
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:20:39, endln:20:40
+        |vpiParent:
+        \_range: , line:20:34, endln:20:40
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vhpiIsUpP:1
+    |vpiRange:
+    \_range: , line:20:42, endln:20:48
+      |vpiParent:
+      \_array_typespec: (slv_2_t), line:20:19, endln:20:61
+      |vpiSize:3
+      |vpiLeftRange:
+      \_constant: , line:20:42, endln:20:43
+        |vpiParent:
+        \_range: , line:20:42, endln:20:48
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:20:47, endln:20:48
+        |vpiParent:
+        \_range: , line:20:42, endln:20:48
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+      |vhpiIsUpP:1
+    |vpiElemTypespec:
+    \_ref_typespec: (p::slv_2_t::bit_vector)
+      |vpiParent:
+      \_array_typespec: (slv_2_t), line:20:19, endln:20:61
+      |vpiName:bit_vector
+      |vpiFullName:p::slv_2_t::bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:20:19, endln:20:61
+  |vpiTypedef:
+  \_array_typespec: (ms_t), line:20:3, endln:20:62
+    |vpiParent:
+    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:5:1, endln:30:13
+    |vpiName:ms_t
+    |vpiArrayType:1
+    |vpiRange:
+    \_range: , line:20:26, endln:20:32
+      |vpiParent:
+      \_array_typespec: (ms_t), line:20:3, endln:20:62
+      |vpiSize:2
+      |vpiLeftRange:
+      \_constant: , line:20:26, endln:20:27
+        |vpiParent:
+        \_range: , line:20:26, endln:20:32
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:20:31, endln:20:32
+        |vpiParent:
+        \_range: , line:20:26, endln:20:32
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vhpiIsUpP:1
+    |vpiElemTypespec:
+    \_ref_typespec: (p::ms_t::slv_2_t)
+      |vpiParent:
+      \_array_typespec: (ms_t), line:20:3, endln:20:62
+      |vpiName:slv_2_t
+      |vpiFullName:p::ms_t::slv_2_t
+      |vpiActual:
+      \_array_typespec: (slv_2_t), line:20:19, endln:20:61
+  |vpiTypedef:
+  \_array_typespec: (ms_t), line:20:3, endln:20:62
+  |vpiTypedef:
+  \_struct_typespec: (rec_t), line:23:3, endln:26:14
+    |vpiParent:
+    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:5:1, endln:30:13
+    |vpiName:rec_t
+    |vpiPacked:1
+    |vpiTypespecMember:
+    \_typespec_member: (value), line:24:5, endln:24:10
+      |vpiParent:
+      \_struct_typespec: (rec_t), line:23:3, endln:26:14
+      |vpiName:value
+      |vpiTypespec:
+      \_ref_typespec: (p::rec_t::value::bit_vector)
+        |vpiParent:
+        \_typespec_member: (value), line:24:5, endln:24:10
+        |vpiName:bit_vector
+        |vpiFullName:p::rec_t::value::bit_vector
+        |vpiActual:
+        \_bit_typespec: (bit_vector)
+    |vpiTypespecMember:
+    \_typespec_member: (tag), line:25:5, endln:25:8
+      |vpiParent:
+      \_struct_typespec: (rec_t), line:23:3, endln:26:14
+      |vpiName:tag
+      |vpiTypespec:
+      \_ref_typespec: (p::rec_t::tag::bit_vector)
+        |vpiParent:
+        \_typespec_member: (tag), line:25:5, endln:25:8
+        |vpiName:bit_vector
+        |vpiFullName:p::rec_t::tag::bit_vector
+        |vpiActual:
+        \_bit_typespec: (bit_vector)
+  |vpiTypedef:
+  \_array_typespec: (rtab_t), line:27:3, endln:27:70
+    |vpiParent:
+    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:5:1, endln:30:13
+    |vpiName:rtab_t
+    |vpiArrayType:1
+    |vpiElemTypespec:
+    \_ref_typespec: (p::rtab_t::rec_t)
+      |vpiParent:
+      \_array_typespec: (rtab_t), line:27:3, endln:27:70
+      |vpiName:rec_t
+      |vpiFullName:p::rtab_t::rec_t
+      |vpiActual:
+      \_struct_typespec: (rec_t), line:23:3, endln:26:14
+    |vhpiIsUnconstrainedP:1
+    |vpiIndexTypespecs:
+    \_ref_typespec: (p::rtab_t::natural)
+      |vpiParent:
+      \_array_typespec: (rtab_t), line:27:3, endln:27:70
+      |vpiName:natural
+      |vpiFullName:p::rtab_t::natural
+      |vpiActual:
+      \_int_typespec: (natural)
+    |vpiIndexTypespecs:
+    \_ref_typespec: (p::rtab_t::natural)
+      |vpiParent:
+      \_array_typespec: (rtab_t), line:27:3, endln:27:70
+      |vpiName:natural
+      |vpiFullName:p::rtab_t::natural
+      |vpiActual:
+      \_int_typespec: (natural)
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:28:42, endln:28:59
+    |vpiParent:
+    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:5:1, endln:30:13
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:28:48, endln:28:58
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:28:42, endln:28:59
+      |vpiSize:4
+      |vpiLeftRange:
+      \_constant: , line:28:48, endln:28:49
+        |vpiParent:
+        \_range: , line:28:48, endln:28:58
+        |vpiDecompile:3
+        |vpiSize:64
+        |UINT:3
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:28:57, endln:28:58
+        |vpiParent:
+        \_range: , line:28:48, endln:28:58
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:28:61, endln:28:72
+    |vpiParent:
+    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:5:1, endln:30:13
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:28:65, endln:28:71
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:28:61, endln:28:72
+      |vpiSize:2
+      |vpiLeftRange:
+      \_constant: , line:28:65, endln:28:66
+        |vpiParent:
+        \_range: , line:28:65, endln:28:71
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:28:70, endln:28:71
+        |vpiParent:
+        \_range: , line:28:65, endln:28:71
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_struct_typespec: (rec_t), line:28:41, endln:28:73
+    |vpiParent:
+    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:5:1, endln:30:13
+    |vpiName:rec_t
+    |vpiPacked:1
+    |vpiTypespecMember:
+    \_typespec_member: (value), line:24:5, endln:24:10
+      |vpiParent:
+      \_struct_typespec: (rec_t), line:28:41, endln:28:73
+      |vpiName:value
+      |vpiTypespec:
+      \_ref_typespec: (p::rec_t::value::bit_vector)
+        |vpiParent:
+        \_typespec_member: (value), line:24:5, endln:24:10
+        |vpiName:bit_vector
+        |vpiFullName:p::rec_t::value::bit_vector
+        |vpiActual:
+        \_bit_typespec: (bit_vector), line:28:42, endln:28:59
+    |vpiTypespecMember:
+    \_typespec_member: (tag), line:25:5, endln:25:8
+      |vpiParent:
+      \_struct_typespec: (rec_t), line:28:41, endln:28:73
+      |vpiName:tag
+      |vpiTypespec:
+      \_ref_typespec: (p::rec_t::tag::bit_vector)
+        |vpiParent:
+        \_typespec_member: (tag), line:25:5, endln:25:8
+        |vpiName:bit_vector
+        |vpiFullName:p::rec_t::tag::bit_vector
+        |vpiActual:
+        \_bit_typespec: (bit_vector), line:28:61, endln:28:72
+  |vpiTypedef:
+  \_array_typespec: (rt_t), line:28:3, endln:28:74
+    |vpiParent:
+    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:5:1, endln:30:13
+    |vpiName:rt_t
+    |vpiArrayType:1
+    |vpiRange:
+    \_range: , line:28:26, endln:28:32
+      |vpiParent:
+      \_array_typespec: (rt_t), line:28:3, endln:28:74
+      |vpiSize:2
+      |vpiLeftRange:
+      \_constant: , line:28:26, endln:28:27
+        |vpiParent:
+        \_range: , line:28:26, endln:28:32
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:28:31, endln:28:32
+        |vpiParent:
+        \_range: , line:28:26, endln:28:32
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vhpiIsUpP:1
+    |vpiRange:
+    \_range: , line:28:34, endln:28:40
+      |vpiParent:
+      \_array_typespec: (rt_t), line:28:3, endln:28:74
+      |vpiSize:2
+      |vpiLeftRange:
+      \_constant: , line:28:34, endln:28:35
+        |vpiParent:
+        \_range: , line:28:34, endln:28:40
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:28:39, endln:28:40
+        |vpiParent:
+        \_range: , line:28:34, endln:28:40
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vhpiIsUpP:1
+    |vpiElemTypespec:
+    \_ref_typespec: (p::rt_t::rec_t)
+      |vpiParent:
+      \_array_typespec: (rt_t), line:28:3, endln:28:74
+      |vpiName:rec_t
+      |vpiFullName:p::rt_t::rec_t
+      |vpiActual:
+      \_struct_typespec: (rec_t), line:28:41, endln:28:73
+  |vpiTypedef:
+  \_array_typespec: (rt_t), line:28:3, endln:28:74
+  |vpiDefName:work@p
+  |vpiLibrary:work
+  |vpiTaskFunc:
+  \_function: (work@p.first_of), line:34:3, endln:43:16
+    |vpiParent:
+    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:5:1, endln:30:13
+    |vpiName:first_of
+    |vpiFullName:work@p.first_of
+    |vpiVariables:
+    \_array_var: (work@p.first_of.retval), line:35:14, endln:35:20
+      |vpiParent:
+      \_function: (work@p.first_of), line:34:3, endln:43:16
+      |vpiTypespec:
+      \_ref_typespec: (p::first_of::retval::m_t)
+        |vpiParent:
+        \_array_var: (work@p.first_of.retval), line:35:14, endln:35:20
+        |vpiName:m_t
+        |vpiFullName:p::first_of::retval::m_t
+        |vpiActual:
+        \_array_typespec: (m_t), line:13:3, endln:13:54
+      |vpiName:retval
+      |vpiFullName:work@p.first_of.retval
+      |vpiRange:
+      \_range: , line:13:26, endln:13:32
+        |vpiParent:
+        \_array_var: (work@p.first_of.retval), line:35:14, endln:35:20
+        |vpiSize:2
+        |vpiLeftRange:
+        \_constant: , line:13:26, endln:13:27
+        |vpiRightRange:
+        \_constant: , line:13:31, endln:13:32
+        |vhpiIsUpP:1
+      |vpiRange:
+      \_range: , line:13:34, endln:13:40
+        |vpiParent:
+        \_array_var: (work@p.first_of.retval), line:35:14, endln:35:20
+        |vpiSize:2
+        |vpiLeftRange:
+        \_constant: , line:13:34, endln:13:35
+        |vpiRightRange:
+        \_constant: , line:13:39, endln:13:40
+        |vhpiIsUpP:1
+    |vpiReturn:
+    \_array_var: (work@p.first_of.first_of), line:34:3, endln:34:44
+      |vpiParent:
+      \_function: (work@p.first_of), line:34:3, endln:43:16
+      |vpiTypespec:
+      \_ref_typespec: (p::first_of::first_of::m_t)
+        |vpiParent:
+        \_array_var: (work@p.first_of.first_of), line:34:3, endln:34:44
+        |vpiName:m_t
+        |vpiFullName:p::first_of::first_of::m_t
+        |vpiActual:
+        \_array_typespec: (m_t), line:13:3, endln:13:54
+      |vpiName:first_of
+      |vpiFullName:work@p.first_of.first_of
+      |vpiRange:
+      \_range: , line:13:26, endln:13:32
+      |vpiRange:
+      \_range: , line:13:34, endln:13:40
+    |vpiIODecl:
+    \_io_decl: (arg0), line:34:22, endln:34:26
+      |vpiParent:
+      \_function: (work@p.first_of), line:34:3, endln:43:16
+      |vpiDirection:1
+      |vpiName:arg0
+      |vpiTypedef:
+      \_ref_typespec: (p::first_of::arg0::m_t)
+        |vpiParent:
+        \_io_decl: (arg0), line:34:22, endln:34:26
+        |vpiName:m_t
+        |vpiFullName:p::first_of::arg0::m_t
+        |vpiActual:
+        \_array_typespec: (m_t), line:13:3, endln:13:54
+      |vpiObjectClass:1
+    |vpiStmt:
+    \_begin: (work@p.first_of), line:34:3, endln:43:16
+      |vpiParent:
+      \_function: (work@p.first_of), line:34:3, endln:43:16
+      |vpiFullName:work@p.first_of
+      |vpiStmt:
+      \_for_stmt: (p::first_of), line:37:5, endln:41:14
+        |vpiParent:
+        \_begin: (work@p.first_of), line:34:3, endln:43:16
+        |vpiFullName:p::first_of
+        |vpiForInitStmt:
+        \_assignment: , line:37:9, endln:37:29
+          |vpiParent:
+          \_for_stmt: (p::first_of), line:37:5, endln:41:14
+          |vpiOpType:82
+          |vpiBlocking:1
+          |vpiRhs:
+          \_constant: , line:13:26, endln:13:27
+            |vpiParent:
+            \_assignment: , line:37:9, endln:37:29
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiLhs:
+          \_ref_obj: (work@p.first_of.i), line:37:9, endln:37:10
+            |vpiParent:
+            \_assignment: , line:37:9, endln:37:29
+            |vpiName:i
+            |vpiFullName:work@p.first_of.i
+            |vpiActual:
+            \_int_var: (work@p.first_of.i), line:37:9, endln:37:10
+        |vpiCondition:
+        \_operation: , line:37:9, endln:37:29
+          |vpiParent:
+          \_for_stmt: (p::first_of), line:37:5, endln:41:14
+          |vpiOpType:21
+          |vpiOperand:
+          \_ref_obj: (work@p.first_of.i), line:37:9, endln:37:10
+            |vpiParent:
+            \_operation: , line:37:9, endln:37:29
+            |vpiName:i
+            |vpiFullName:work@p.first_of.i
+            |vpiActual:
+            \_int_var: (work@p.first_of.i), line:37:9, endln:37:10
+          |vpiOperand:
+          \_constant: , line:13:31, endln:13:32
+            |vpiParent:
+            \_operation: , line:37:9, endln:37:29
+            |vpiDecompile:1
+            |vpiSize:64
+            |UINT:1
+            |vpiConstType:9
+        |vpiForIncStmt:
+        \_assignment: , line:37:9, endln:37:29
+          |vpiParent:
+          \_for_stmt: (p::first_of), line:37:5, endln:41:14
+          |vpiOpType:82
+          |vpiBlocking:1
+          |vpiRhs:
+          \_operation: , line:37:9, endln:37:29
+            |vpiParent:
+            \_assignment: , line:37:9, endln:37:29
+            |vpiOpType:24
+            |vpiOperand:
+            \_ref_obj: (work@p.first_of.i), line:37:9, endln:37:10
+              |vpiParent:
+              \_operation: , line:37:9, endln:37:29
+              |vpiName:i
+              |vpiFullName:work@p.first_of.i
+              |vpiActual:
+              \_int_var: (work@p.first_of.i), line:37:9, endln:37:10
+            |vpiOperand:
+            \_constant: , line:37:9, endln:37:29
+              |vpiParent:
+              \_operation: , line:37:9, endln:37:29
+              |vpiDecompile:1
+              |vpiSize:64
+              |UINT:1
+              |vpiConstType:9
+          |vpiLhs:
+          \_ref_obj: (work@p.first_of.i), line:37:9, endln:37:10
+            |vpiParent:
+            \_assignment: , line:37:9, endln:37:29
+            |vpiName:i
+            |vpiFullName:work@p.first_of.i
+            |vpiActual:
+            \_int_var: (work@p.first_of.i), line:37:9, endln:37:10
+        |vpiStmt:
+        \_begin: (work@p.first_of), line:38:7, endln:40:16
+          |vpiParent:
+          \_for_stmt: (p::first_of), line:37:5, endln:41:14
+          |vpiFullName:work@p.first_of
+          |vpiStmt:
+          \_for_stmt: (p::first_of), line:38:7, endln:40:16
+            |vpiParent:
+            \_begin: (work@p.first_of), line:38:7, endln:40:16
+            |vpiFullName:p::first_of
+            |vpiForInitStmt:
+            \_assignment: , line:38:11, endln:38:31
+              |vpiParent:
+              \_for_stmt: (p::first_of), line:38:7, endln:40:16
+              |vpiOpType:82
+              |vpiBlocking:1
+              |vpiRhs:
+              \_constant: , line:13:34, endln:13:35
+                |vpiParent:
+                \_assignment: , line:38:11, endln:38:31
+                |vpiDecompile:0
+                |vpiSize:64
+                |UINT:0
+                |vpiConstType:9
+              |vpiLhs:
+              \_ref_obj: (work@p.first_of.j), line:38:11, endln:38:12
+                |vpiParent:
+                \_assignment: , line:38:11, endln:38:31
+                |vpiName:j
+                |vpiFullName:work@p.first_of.j
+                |vpiActual:
+                \_int_var: (work@p.first_of.j), line:38:11, endln:38:12
+            |vpiCondition:
+            \_operation: , line:38:11, endln:38:31
+              |vpiParent:
+              \_for_stmt: (p::first_of), line:38:7, endln:40:16
+              |vpiOpType:21
+              |vpiOperand:
+              \_ref_obj: (work@p.first_of.j), line:38:11, endln:38:12
+                |vpiParent:
+                \_operation: , line:38:11, endln:38:31
+                |vpiName:j
+                |vpiFullName:work@p.first_of.j
+                |vpiActual:
+                \_int_var: (work@p.first_of.j), line:38:11, endln:38:12
+              |vpiOperand:
+              \_constant: , line:13:39, endln:13:40
+                |vpiParent:
+                \_operation: , line:38:11, endln:38:31
+                |vpiDecompile:1
+                |vpiSize:64
+                |UINT:1
+                |vpiConstType:9
+            |vpiForIncStmt:
+            \_assignment: , line:38:11, endln:38:31
+              |vpiParent:
+              \_for_stmt: (p::first_of), line:38:7, endln:40:16
+              |vpiOpType:82
+              |vpiBlocking:1
+              |vpiRhs:
+              \_operation: , line:38:11, endln:38:31
+                |vpiParent:
+                \_assignment: , line:38:11, endln:38:31
+                |vpiOpType:24
+                |vpiOperand:
+                \_ref_obj: (work@p.first_of.j), line:38:11, endln:38:12
+                  |vpiParent:
+                  \_operation: , line:38:11, endln:38:31
+                  |vpiName:j
+                  |vpiFullName:work@p.first_of.j
+                  |vpiActual:
+                  \_int_var: (work@p.first_of.j), line:38:11, endln:38:12
+                |vpiOperand:
+                \_constant: , line:38:11, endln:38:31
+                  |vpiParent:
+                  \_operation: , line:38:11, endln:38:31
+                  |vpiDecompile:1
+                  |vpiSize:64
+                  |UINT:1
+                  |vpiConstType:9
+              |vpiLhs:
+              \_ref_obj: (work@p.first_of.j), line:38:11, endln:38:12
+                |vpiParent:
+                \_assignment: , line:38:11, endln:38:31
+                |vpiName:j
+                |vpiFullName:work@p.first_of.j
+                |vpiActual:
+                \_int_var: (work@p.first_of.j), line:38:11, endln:38:12
+            |vpiStmt:
+            \_begin: (work@p.first_of), line:39:9, endln:39:36
+              |vpiParent:
+              \_for_stmt: (p::first_of), line:38:7, endln:40:16
+              |vpiFullName:work@p.first_of
+              |vpiStmt:
+              \_assignment: , line:39:9, endln:39:36
+                |vpiParent:
+                \_begin: (work@p.first_of), line:39:9, endln:39:36
+                |vpiOpType:82
+                |vpiBlocking:1
+                |vpiRhs:
+                \_var_select: (work@p.first_of.arg0), line:39:25, endln:39:35
+                  |vpiParent:
+                  \_assignment: , line:39:9, endln:39:36
+                  |vpiName:arg0
+                  |vpiFullName:work@p.first_of.arg0
+                  |vpiActual:
+                  \_io_decl: (arg0), line:34:22, endln:34:26
+                  |vpiIndex:
+                  \_constant: , line:39:30, endln:39:31
+                    |vpiParent:
+                    \_var_select: (work@p.first_of.arg0), line:39:25, endln:39:35
+                    |vpiDecompile:0
+                    |vpiSize:64
+                    |UINT:0
+                    |vpiConstType:9
+                  |vpiIndex:
+                  \_constant: , line:39:33, endln:39:34
+                    |vpiParent:
+                    \_var_select: (work@p.first_of.arg0), line:39:25, endln:39:35
+                    |vpiDecompile:0
+                    |vpiSize:64
+                    |UINT:0
+                    |vpiConstType:9
+                |vpiLhs:
+                \_var_select: (work@p.first_of.retval), line:39:9, endln:39:21
+                  |vpiParent:
+                  \_assignment: , line:39:9, endln:39:36
+                  |vpiName:retval
+                  |vpiFullName:work@p.first_of.retval
+                  |vpiActual:
+                  \_array_var: (work@p.first_of.retval), line:35:14, endln:35:20
+                  |vpiIndex:
+                  \_ref_obj: (work@p.first_of.i), line:39:16, endln:39:17
+                    |vpiParent:
+                    \_var_select: (work@p.first_of.retval), line:39:9, endln:39:21
+                    |vpiName:i
+                    |vpiFullName:work@p.first_of.i
+                    |vpiActual:
+                    \_int_var: (work@p.first_of.i), line:37:9, endln:37:10
+                  |vpiIndex:
+                  \_ref_obj: (work@p.first_of.j), line:39:19, endln:39:20
+                    |vpiParent:
+                    \_var_select: (work@p.first_of.retval), line:39:9, endln:39:21
+                    |vpiName:j
+                    |vpiFullName:work@p.first_of.j
+                    |vpiActual:
+                    \_int_var: (work@p.first_of.j), line:38:11, endln:38:12
+            |vpiLoopVars:
+            \_int_var: (work@p.first_of.j), line:38:11, endln:38:12
+              |vpiParent:
+              \_for_stmt: (p::first_of), line:38:7, endln:40:16
+              |vpiTypespec:
+              \_ref_typespec: (p::first_of::j::integer)
+                |vpiParent:
+                \_int_var: (work@p.first_of.j), line:38:11, endln:38:12
+                |vpiName:integer
+                |vpiFullName:p::first_of::j::integer
+                |vpiActual:
+                \_int_typespec: (integer)
+              |vpiName:j
+              |vpiFullName:work@p.first_of.j
+            |vpiRange:
+            \_range: , line:38:16, endln:38:31
+              |vpiParent:
+              \_for_stmt: (p::first_of), line:38:7, endln:40:16
+              |vpiSize:2
+              |vpiLeftRange:
+              \_constant: , line:13:34, endln:13:35
+                |vpiParent:
+                \_range: , line:38:16, endln:38:31
+                |vpiDecompile:0
+                |vpiSize:64
+                |UINT:0
+                |vpiConstType:9
+              |vpiRightRange:
+              \_constant: , line:13:39, endln:13:40
+                |vpiParent:
+                \_range: , line:38:16, endln:38:31
+                |vpiDecompile:1
+                |vpiSize:64
+                |UINT:1
+                |vpiConstType:9
+              |vhpiIsUpP:1
+        |vpiLoopVars:
+        \_int_var: (work@p.first_of.i), line:37:9, endln:37:10
+          |vpiParent:
+          \_for_stmt: (p::first_of), line:37:5, endln:41:14
+          |vpiTypespec:
+          \_ref_typespec: (p::first_of::i::integer)
+            |vpiParent:
+            \_int_var: (work@p.first_of.i), line:37:9, endln:37:10
+            |vpiName:integer
+            |vpiFullName:p::first_of::i::integer
+            |vpiActual:
+            \_int_typespec: (integer)
+          |vpiName:i
+          |vpiFullName:work@p.first_of.i
+        |vpiRange:
+        \_range: , line:37:14, endln:37:29
+          |vpiParent:
+          \_for_stmt: (p::first_of), line:37:5, endln:41:14
+          |vpiSize:2
+          |vpiLeftRange:
+          \_constant: , line:13:26, endln:13:27
+            |vpiParent:
+            \_range: , line:37:14, endln:37:29
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiRightRange:
+          \_constant: , line:13:31, endln:13:32
+            |vpiParent:
+            \_range: , line:37:14, endln:37:29
+            |vpiDecompile:1
+            |vpiSize:64
+            |UINT:1
+            |vpiConstType:9
+          |vhpiIsUpP:1
+      |vpiStmt:
+      \_return_stmt: , line:42:5, endln:42:19
+        |vpiParent:
+        \_begin: (work@p.first_of), line:34:3, endln:43:16
+        |vpiCondition:
+        \_ref_obj: (work@p.first_of.retval), line:42:12, endln:42:18
+          |vpiParent:
+          \_return_stmt: , line:42:5, endln:42:19
+          |vpiName:retval
+          |vpiFullName:work@p.first_of.retval
+          |vpiActual:
+          \_array_var: (work@p.first_of.retval), line:35:14, endln:35:20
+    |vpiInstance:
+    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:5:1, endln:30:13
+    |vhpiIsPureP:1
+  |vpiLanguage:1
+  |vhpiLibLogicalNameP:work
+|uhdmtopPackages:
+\_package: builtin (builtin::)
+  |vpiParent:
+  \_design: (dut)
+  |vpiName:builtin
+  |vpiFullName:builtin::
+  |vpiDefName:builtin
+  |vpiTop:1
+  |vpiClassDefn:
+  \_class_defn: (builtin::any_sverilog_class)
+    |vpiParent:
+    \_package: builtin (builtin::)
+    |vpiName:any_sverilog_class
+    |vpiFullName:builtin::any_sverilog_class
+  |vpiClassDefn:
+  \_class_defn: (builtin::array)
+    |vpiParent:
+    \_package: builtin (builtin::)
+    |vpiName:array
+    |vpiFullName:builtin::array
+  |vpiClassDefn:
+  \_class_defn: (builtin::queue)
+    |vpiParent:
+    \_package: builtin (builtin::)
+    |vpiName:queue
+    |vpiFullName:builtin::queue
+  |vpiClassDefn:
+  \_class_defn: (builtin::string)
+    |vpiParent:
+    \_package: builtin (builtin::)
+    |vpiName:string
+    |vpiFullName:builtin::string
+  |vpiClassDefn:
+  \_class_defn: (builtin::system)
+    |vpiParent:
+    \_package: builtin (builtin::)
+    |vpiName:system
+    |vpiFullName:builtin::system
+|uhdmtopPackages:
+\_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:5:1, endln:30:13
+|uhdmallClasses:
+\_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:1:3, endln:27:11
+  |vpiParent:
+  \_design: (dut)
+  |vpiName:work@mailbox
+  |vpiMethod:
+  \_function: (work@mailbox::new), line:3:5, endln:4:16
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:1:3, endln:27:11
+    |vpiName:new
+    |vpiFullName:work@mailbox::new
+    |vpiMethod:1
+    |vpiReturn:
+    \_class_var: (work@mailbox::new), line:3:23, endln:3:28
+      |vpiParent:
+      \_function: (work@mailbox::new), line:3:5, endln:4:16
+      |vpiTypespec:
+      \_ref_typespec: (work@mailbox::new)
+        |vpiParent:
+        \_class_var: (work@mailbox::new), line:3:23, endln:3:28
+        |vpiFullName:work@mailbox::new
+        |vpiActual:
+        \_class_typespec: 
+      |vpiFullName:work@mailbox::new
+    |vpiIODecl:
+    \_io_decl: (bound), line:3:23, endln:3:28
+      |vpiParent:
+      \_function: (work@mailbox::new), line:3:5, endln:4:16
+      |vpiDirection:1
+      |vpiName:bound
+      |vpiExpr:
+      \_constant: , line:3:31, endln:3:32
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiTypedef:
+      \_ref_typespec: (work@mailbox::new::bound)
+        |vpiParent:
+        \_io_decl: (bound), line:3:23, endln:3:28
+        |vpiFullName:work@mailbox::new::bound
+        |vpiActual:
+        \_int_typespec: , line:3:19, endln:3:22
+  |vpiMethod:
+  \_function: (work@mailbox::num), line:6:5, endln:7:16
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:1:3, endln:27:11
+    |vpiName:num
+    |vpiFullName:work@mailbox::num
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_int_var: (work@mailbox::num), line:6:14, endln:6:17
+      |vpiParent:
+      \_function: (work@mailbox::num), line:6:5, endln:7:16
+      |vpiTypespec:
+      \_ref_typespec: (work@mailbox::num)
+        |vpiParent:
+        \_int_var: (work@mailbox::num), line:6:14, endln:6:17
+        |vpiFullName:work@mailbox::num
+        |vpiActual:
+        \_int_typespec: , line:6:14, endln:6:17
+      |vpiFullName:work@mailbox::num
+      |vpiSigned:1
+  |vpiMethod:
+  \_task: (work@mailbox::put), line:9:5, endln:10:12
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:1:3, endln:27:11
+    |vpiName:put
+    |vpiFullName:work@mailbox::put
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiIODecl:
+    \_io_decl: (message), line:9:15, endln:9:22
+      |vpiParent:
+      \_task: (work@mailbox::put), line:9:5, endln:10:12
+      |vpiDirection:1
+      |vpiName:message
+  |vpiMethod:
+  \_function: (work@mailbox::try_put), line:12:5, endln:13:16
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:1:3, endln:27:11
+    |vpiName:try_put
+    |vpiFullName:work@mailbox::try_put
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_logic_var: (work@mailbox::try_put)
+      |vpiParent:
+      \_function: (work@mailbox::try_put), line:12:5, endln:13:16
+      |vpiFullName:work@mailbox::try_put
+    |vpiIODecl:
+    \_io_decl: (message), line:12:23, endln:12:30
+      |vpiParent:
+      \_function: (work@mailbox::try_put), line:12:5, endln:13:16
+      |vpiDirection:1
+      |vpiName:message
+  |vpiMethod:
+  \_task: (work@mailbox::get), line:15:5, endln:16:12
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:1:3, endln:27:11
+    |vpiName:get
+    |vpiFullName:work@mailbox::get
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiIODecl:
+    \_io_decl: (message), line:15:19, endln:15:26
+      |vpiParent:
+      \_task: (work@mailbox::get), line:15:5, endln:16:12
+      |vpiDirection:6
+      |vpiName:message
+  |vpiMethod:
+  \_function: (work@mailbox::try_get), line:18:5, endln:19:16
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:1:3, endln:27:11
+    |vpiName:try_get
+    |vpiFullName:work@mailbox::try_get
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_int_var: (work@mailbox::try_get), line:18:14, endln:18:17
+      |vpiParent:
+      \_function: (work@mailbox::try_get), line:18:5, endln:19:16
+      |vpiTypespec:
+      \_ref_typespec: (work@mailbox::try_get)
+        |vpiParent:
+        \_int_var: (work@mailbox::try_get), line:18:14, endln:18:17
+        |vpiFullName:work@mailbox::try_get
+        |vpiActual:
+        \_int_typespec: , line:18:14, endln:18:17
+      |vpiFullName:work@mailbox::try_get
+      |vpiSigned:1
+    |vpiIODecl:
+    \_io_decl: (message), line:18:31, endln:18:38
+      |vpiParent:
+      \_function: (work@mailbox::try_get), line:18:5, endln:19:16
+      |vpiDirection:6
+      |vpiName:message
+  |vpiMethod:
+  \_task: (work@mailbox::peek), line:21:5, endln:22:12
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:1:3, endln:27:11
+    |vpiName:peek
+    |vpiFullName:work@mailbox::peek
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiIODecl:
+    \_io_decl: (message), line:21:20, endln:21:27
+      |vpiParent:
+      \_task: (work@mailbox::peek), line:21:5, endln:22:12
+      |vpiDirection:6
+      |vpiName:message
+  |vpiMethod:
+  \_function: (work@mailbox::try_peek), line:24:5, endln:25:16
+    |vpiParent:
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:1:3, endln:27:11
+    |vpiName:try_peek
+    |vpiFullName:work@mailbox::try_peek
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_int_var: (work@mailbox::try_peek), line:24:14, endln:24:17
+      |vpiParent:
+      \_function: (work@mailbox::try_peek), line:24:5, endln:25:16
+      |vpiTypespec:
+      \_ref_typespec: (work@mailbox::try_peek)
+        |vpiParent:
+        \_int_var: (work@mailbox::try_peek), line:24:14, endln:24:17
+        |vpiFullName:work@mailbox::try_peek
+        |vpiActual:
+        \_int_typespec: , line:24:14, endln:24:17
+      |vpiFullName:work@mailbox::try_peek
+      |vpiSigned:1
+    |vpiIODecl:
+    \_io_decl: (message), line:24:31, endln:24:38
+      |vpiParent:
+      \_function: (work@mailbox::try_peek), line:24:5, endln:25:16
+      |vpiDirection:6
+      |vpiName:message
+|uhdmallClasses:
+\_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:30:3, endln:52:11
+  |vpiParent:
+  \_design: (dut)
+  |vpiName:work@process
+  |vpiTypedef:
+  \_enum_typespec: (state), line:32:5, endln:32:74
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:30:3, endln:52:11
+    |vpiName:state
+    |vpiEnumConst:
+    \_enum_const: (FINISHED), line:32:20, endln:32:28
+      |vpiParent:
+      \_enum_typespec: (state), line:32:5, endln:32:74
+      |vpiName:FINISHED
+      |INT:0
+      |vpiDecompile:0
+      |vpiSize:64
+    |vpiEnumConst:
+    \_enum_const: (RUNNING), line:32:30, endln:32:37
+      |vpiParent:
+      \_enum_typespec: (state), line:32:5, endln:32:74
+      |vpiName:RUNNING
+      |INT:1
+      |vpiDecompile:1
+      |vpiSize:64
+    |vpiEnumConst:
+    \_enum_const: (WAITING), line:32:39, endln:32:46
+      |vpiParent:
+      \_enum_typespec: (state), line:32:5, endln:32:74
+      |vpiName:WAITING
+      |INT:2
+      |vpiDecompile:2
+      |vpiSize:64
+    |vpiEnumConst:
+    \_enum_const: (SUSPENDED), line:32:48, endln:32:57
+      |vpiParent:
+      \_enum_typespec: (state), line:32:5, endln:32:74
+      |vpiName:SUSPENDED
+      |INT:3
+      |vpiDecompile:3
+      |vpiSize:64
+    |vpiEnumConst:
+    \_enum_const: (KILLED), line:32:59, endln:32:65
+      |vpiParent:
+      \_enum_typespec: (state), line:32:5, endln:32:74
+      |vpiName:KILLED
+      |INT:4
+      |vpiDecompile:4
+      |vpiSize:64
+  |vpiMethod:
+  \_function: (work@process::self), line:34:5, endln:34:11
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:30:3, endln:52:11
+    |vpiName:self
+    |vpiFullName:work@process::self
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_class_var: (work@process::self), line:34:21, endln:34:28
+      |vpiParent:
+      \_function: (work@process::self), line:34:5, endln:34:11
+      |vpiTypespec:
+      \_ref_typespec: (work@process::self)
+        |vpiParent:
+        \_class_var: (work@process::self), line:34:21, endln:34:28
+        |vpiFullName:work@process::self
+        |vpiActual:
+        \_class_typespec: , line:34:21, endln:34:28
+      |vpiFullName:work@process::self
+  |vpiMethod:
+  \_function: (work@process::status), line:37:5, endln:38:16
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:30:3, endln:52:11
+    |vpiName:status
+    |vpiFullName:work@process::status
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_enum_var: (work@process::status), line:37:14, endln:37:19
+      |vpiParent:
+      \_function: (work@process::status), line:37:5, endln:38:16
+      |vpiTypespec:
+      \_ref_typespec: (work@process::status)
+        |vpiParent:
+        \_enum_var: (work@process::status), line:37:14, endln:37:19
+        |vpiFullName:work@process::status
+        |vpiActual:
+        \_enum_typespec: (state), line:32:5, endln:32:74
+      |vpiFullName:work@process::status
+  |vpiMethod:
+  \_task: (work@process::kill), line:40:5, endln:41:12
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:30:3, endln:52:11
+    |vpiName:kill
+    |vpiFullName:work@process::kill
+    |vpiMethod:1
+    |vpiVisibility:1
+  |vpiMethod:
+  \_task: (work@process::await), line:43:5, endln:44:12
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:30:3, endln:52:11
+    |vpiName:await
+    |vpiFullName:work@process::await
+    |vpiMethod:1
+    |vpiVisibility:1
+  |vpiMethod:
+  \_task: (work@process::suspend), line:46:5, endln:47:12
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:30:3, endln:52:11
+    |vpiName:suspend
+    |vpiFullName:work@process::suspend
+    |vpiMethod:1
+    |vpiVisibility:1
+  |vpiMethod:
+  \_task: (work@process::resume), line:49:5, endln:50:12
+    |vpiParent:
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:30:3, endln:52:11
+    |vpiName:resume
+    |vpiFullName:work@process::resume
+    |vpiMethod:1
+    |vpiVisibility:1
+|uhdmallClasses:
+\_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:55:3, endln:69:11
+  |vpiParent:
+  \_design: (dut)
+  |vpiName:work@semaphore
+  |vpiMethod:
+  \_function: (work@semaphore::new), line:57:5, endln:58:16
+    |vpiParent:
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:55:3, endln:69:11
+    |vpiName:new
+    |vpiFullName:work@semaphore::new
+    |vpiMethod:1
+    |vpiReturn:
+    \_class_var: (work@semaphore::new), line:57:22, endln:57:30
+      |vpiParent:
+      \_function: (work@semaphore::new), line:57:5, endln:58:16
+      |vpiTypespec:
+      \_ref_typespec: (work@semaphore::new)
+        |vpiParent:
+        \_class_var: (work@semaphore::new), line:57:22, endln:57:30
+        |vpiFullName:work@semaphore::new
+        |vpiActual:
+        \_class_typespec: 
+      |vpiFullName:work@semaphore::new
+    |vpiIODecl:
+    \_io_decl: (keyCount), line:57:22, endln:57:30
+      |vpiParent:
+      \_function: (work@semaphore::new), line:57:5, endln:58:16
+      |vpiDirection:1
+      |vpiName:keyCount
+      |vpiExpr:
+      \_constant: , line:57:33, endln:57:34
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiTypedef:
+      \_ref_typespec: (work@semaphore::new::keyCount)
+        |vpiParent:
+        \_io_decl: (keyCount), line:57:22, endln:57:30
+        |vpiFullName:work@semaphore::new::keyCount
+        |vpiActual:
+        \_int_typespec: , line:57:18, endln:57:21
+  |vpiMethod:
+  \_function: (work@semaphore::put), line:60:5, endln:61:16
+    |vpiParent:
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:55:3, endln:69:11
+    |vpiName:put
+    |vpiFullName:work@semaphore::put
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiIODecl:
+    \_io_decl: (keyCount), line:60:27, endln:60:35
+      |vpiParent:
+      \_function: (work@semaphore::put), line:60:5, endln:61:16
+      |vpiDirection:1
+      |vpiName:keyCount
+      |vpiExpr:
+      \_constant: , line:60:38, endln:60:39
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiTypedef:
+      \_ref_typespec: (work@semaphore::put::keyCount)
+        |vpiParent:
+        \_io_decl: (keyCount), line:60:27, endln:60:35
+        |vpiFullName:work@semaphore::put::keyCount
+        |vpiActual:
+        \_int_typespec: , line:60:23, endln:60:26
+  |vpiMethod:
+  \_task: (work@semaphore::get), line:63:5, endln:64:12
+    |vpiParent:
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:55:3, endln:69:11
+    |vpiName:get
+    |vpiFullName:work@semaphore::get
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiIODecl:
+    \_io_decl: (keyCount), line:63:18, endln:63:26
+      |vpiParent:
+      \_task: (work@semaphore::get), line:63:5, endln:64:12
+      |vpiDirection:1
+      |vpiName:keyCount
+      |vpiExpr:
+      \_constant: , line:63:29, endln:63:30
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiTypedef:
+      \_ref_typespec: (work@semaphore::get::keyCount)
+        |vpiParent:
+        \_io_decl: (keyCount), line:63:18, endln:63:26
+        |vpiFullName:work@semaphore::get::keyCount
+        |vpiActual:
+        \_int_typespec: , line:63:14, endln:63:17
+  |vpiMethod:
+  \_function: (work@semaphore::try_get), line:66:5, endln:67:16
+    |vpiParent:
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:55:3, endln:69:11
+    |vpiName:try_get
+    |vpiFullName:work@semaphore::try_get
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiReturn:
+    \_int_var: (work@semaphore::try_get), line:66:14, endln:66:17
+      |vpiParent:
+      \_function: (work@semaphore::try_get), line:66:5, endln:67:16
+      |vpiTypespec:
+      \_ref_typespec: (work@semaphore::try_get)
+        |vpiParent:
+        \_int_var: (work@semaphore::try_get), line:66:14, endln:66:17
+        |vpiFullName:work@semaphore::try_get
+        |vpiActual:
+        \_int_typespec: , line:66:14, endln:66:17
+      |vpiFullName:work@semaphore::try_get
+      |vpiSigned:1
+    |vpiIODecl:
+    \_io_decl: (keyCount), line:66:30, endln:66:38
+      |vpiParent:
+      \_function: (work@semaphore::try_get), line:66:5, endln:67:16
+      |vpiDirection:1
+      |vpiName:keyCount
+      |vpiExpr:
+      \_constant: , line:66:41, endln:66:42
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiTypedef:
+      \_ref_typespec: (work@semaphore::try_get::keyCount)
+        |vpiParent:
+        \_io_decl: (keyCount), line:66:30, endln:66:38
+        |vpiFullName:work@semaphore::try_get::keyCount
+        |vpiActual:
+        \_int_typespec: , line:66:26, endln:66:29
+|uhdmallModules:
+\_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+  |vpiParent:
+  \_design: (dut)
+  |vpiName:work@dut
+  |vpiTypedef:
+  \_import_typespec: (work.p), line:46:5, endln:46:15
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:50:14, endln:50:36
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:50:25, endln:50:35
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:50:14, endln:50:36
+      |vpiSize:4
+      |vpiLeftRange:
+      \_constant: , line:50:25, endln:50:26
+        |vpiParent:
+        \_range: , line:50:25, endln:50:35
+        |vpiDecompile:3
+        |vpiSize:64
+        |UINT:3
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:50:34, endln:50:35
+        |vpiParent:
+        \_range: , line:50:25, endln:50:35
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:51:14, endln:51:36
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:51:25, endln:51:35
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:51:14, endln:51:36
+      |vpiSize:6
+      |vpiLeftRange:
+      \_constant: , line:51:25, endln:51:26
+        |vpiParent:
+        \_range: , line:51:25, endln:51:35
+        |vpiDecompile:5
+        |vpiSize:64
+        |UINT:5
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:51:34, endln:51:35
+        |vpiParent:
+        \_range: , line:51:25, endln:51:35
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:52:14, endln:52:36
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:52:25, endln:52:35
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:52:14, endln:52:36
+      |vpiSize:4
+      |vpiLeftRange:
+      \_constant: , line:52:25, endln:52:26
+        |vpiParent:
+        \_range: , line:52:25, endln:52:35
+        |vpiDecompile:3
+        |vpiSize:64
+        |UINT:3
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:52:34, endln:52:35
+        |vpiParent:
+        \_range: , line:52:25, endln:52:35
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:53:14, endln:53:36
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:53:25, endln:53:35
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:53:14, endln:53:36
+      |vpiSize:4
+      |vpiLeftRange:
+      \_constant: , line:53:25, endln:53:26
+        |vpiParent:
+        \_range: , line:53:25, endln:53:35
+        |vpiDecompile:3
+        |vpiSize:64
+        |UINT:3
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:53:34, endln:53:35
+        |vpiParent:
+        \_range: , line:53:25, endln:53:35
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:54:14, endln:54:36
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:54:25, endln:54:35
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:54:14, endln:54:36
+      |vpiSize:6
+      |vpiLeftRange:
+      \_constant: , line:54:25, endln:54:26
+        |vpiParent:
+        \_range: , line:54:25, endln:54:35
+        |vpiDecompile:5
+        |vpiSize:64
+        |UINT:5
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:54:34, endln:54:35
+        |vpiParent:
+        \_range: , line:54:25, endln:54:35
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:55:14, endln:55:36
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:55:25, endln:55:35
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:55:14, endln:55:36
+      |vpiSize:4
+      |vpiLeftRange:
+      \_constant: , line:55:25, endln:55:26
+        |vpiParent:
+        \_range: , line:55:25, endln:55:35
+        |vpiDecompile:3
+        |vpiSize:64
+        |UINT:3
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:55:34, endln:55:35
+        |vpiParent:
+        \_range: , line:55:25, endln:55:35
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:56:14, endln:56:36
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:56:25, endln:56:35
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:56:14, endln:56:36
+      |vpiSize:4
+      |vpiLeftRange:
+      \_constant: , line:56:25, endln:56:26
+        |vpiParent:
+        \_range: , line:56:25, endln:56:35
+        |vpiDecompile:3
+        |vpiSize:64
+        |UINT:3
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:56:34, endln:56:35
+        |vpiParent:
+        \_range: , line:56:25, endln:56:35
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+  |vpiDefName:work@dut
+  |vpiLibrary:work
+  |vpiNet:
+  \_logic_net: (work@dut.a), line:50:5, endln:50:6
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.a.bit_vector)
+      |vpiParent:
+      \_logic_net: (work@dut.a), line:50:5, endln:50:6
+      |vpiName:bit_vector
+      |vpiFullName:work@dut.a.bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:50:14, endln:50:36
+    |vpiName:a
+    |vpiFullName:work@dut.a
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.b), line:51:5, endln:51:6
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.b.bit_vector)
+      |vpiParent:
+      \_logic_net: (work@dut.b), line:51:5, endln:51:6
+      |vpiName:bit_vector
+      |vpiFullName:work@dut.b.bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:51:14, endln:51:36
+    |vpiName:b
+    |vpiFullName:work@dut.b
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.y1), line:52:5, endln:52:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.y1.bit_vector)
+      |vpiParent:
+      \_logic_net: (work@dut.y1), line:52:5, endln:52:7
+      |vpiName:bit_vector
+      |vpiFullName:work@dut.y1.bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:52:14, endln:52:36
+    |vpiName:y1
+    |vpiFullName:work@dut.y1
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.y2), line:53:5, endln:53:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.y2.bit_vector)
+      |vpiParent:
+      \_logic_net: (work@dut.y2), line:53:5, endln:53:7
+      |vpiName:bit_vector
+      |vpiFullName:work@dut.y2.bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:53:14, endln:53:36
+    |vpiName:y2
+    |vpiFullName:work@dut.y2
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.y3), line:54:5, endln:54:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.y3.bit_vector)
+      |vpiParent:
+      \_logic_net: (work@dut.y3), line:54:5, endln:54:7
+      |vpiName:bit_vector
+      |vpiFullName:work@dut.y3.bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:54:14, endln:54:36
+    |vpiName:y3
+    |vpiFullName:work@dut.y3
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.y4), line:55:5, endln:55:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.y4.bit_vector)
+      |vpiParent:
+      \_logic_net: (work@dut.y4), line:55:5, endln:55:7
+      |vpiName:bit_vector
+      |vpiFullName:work@dut.y4.bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:55:14, endln:55:36
+    |vpiName:y4
+    |vpiFullName:work@dut.y4
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.y5), line:56:5, endln:56:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.y5.bit_vector)
+      |vpiParent:
+      \_logic_net: (work@dut.y5), line:56:5, endln:56:7
+      |vpiName:bit_vector
+      |vpiFullName:work@dut.y5.bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:56:14, endln:56:36
+    |vpiName:y5
+    |vpiFullName:work@dut.y5
+    |vpiNetType:36
+  |vpiNet:
+  \_integer_net: (work@dut.l1), line:57:5, endln:57:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.l1.integer)
+      |vpiParent:
+      \_integer_net: (work@dut.l1), line:57:5, endln:57:7
+      |vpiName:integer
+      |vpiFullName:work@dut.l1.integer
+      |vpiActual:
+      \_int_typespec: (integer)
+    |vpiName:l1
+    |vpiFullName:work@dut.l1
+  |vpiNet:
+  \_integer_net: (work@dut.l2), line:58:5, endln:58:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.l2.integer)
+      |vpiParent:
+      \_integer_net: (work@dut.l2), line:58:5, endln:58:7
+      |vpiName:integer
+      |vpiFullName:work@dut.l2.integer
+      |vpiActual:
+      \_int_typespec: (integer)
+    |vpiName:l2
+    |vpiFullName:work@dut.l2
+  |vpiNet:
+  \_integer_net: (work@dut.l3), line:59:5, endln:59:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.l3.integer)
+      |vpiParent:
+      \_integer_net: (work@dut.l3), line:59:5, endln:59:7
+      |vpiName:integer
+      |vpiFullName:work@dut.l3.integer
+      |vpiActual:
+      \_int_typespec: (integer)
+    |vpiName:l3
+    |vpiFullName:work@dut.l3
+  |vpiNet:
+  \_integer_net: (work@dut.l4), line:60:5, endln:60:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.l4.integer)
+      |vpiParent:
+      \_integer_net: (work@dut.l4), line:60:5, endln:60:7
+      |vpiName:integer
+      |vpiFullName:work@dut.l4.integer
+      |vpiActual:
+      \_int_typespec: (integer)
+    |vpiName:l4
+    |vpiFullName:work@dut.l4
+  |vpiNet:
+  \_integer_net: (work@dut.l5), line:61:5, endln:61:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.l5.integer)
+      |vpiParent:
+      \_integer_net: (work@dut.l5), line:61:5, endln:61:7
+      |vpiName:integer
+      |vpiFullName:work@dut.l5.integer
+      |vpiActual:
+      \_int_typespec: (integer)
+    |vpiName:l5
+    |vpiFullName:work@dut.l5
+  |vpiNet:
+  \_integer_net: (work@dut.l6), line:62:5, endln:62:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.l6.integer)
+      |vpiParent:
+      \_integer_net: (work@dut.l6), line:62:5, endln:62:7
+      |vpiName:integer
+      |vpiFullName:work@dut.l6.integer
+      |vpiActual:
+      \_int_typespec: (integer)
+    |vpiName:l6
+    |vpiFullName:work@dut.l6
+  |vpiArrayNet:
+  \_array_net: (work@dut.rs), line:66:10, endln:66:12
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.rs.rt_t)
+      |vpiParent:
+      \_array_net: (work@dut.rs), line:66:10, endln:66:12
+      |vpiName:rt_t
+      |vpiFullName:work@dut.rs.rt_t
+      |vpiActual:
+      \_array_typespec: (rt_t), line:28:3, endln:28:74
+    |vpiName:rs
+    |vpiFullName:work@dut.rs
+    |vpiRange:
+    \_range: , line:28:26, endln:28:32
+    |vpiRange:
+    \_range: , line:28:34, endln:28:40
+    |vpiNet:
+    \_logic_net: (work@dut.rs), line:66:10, endln:66:12
+      |vpiParent:
+      \_array_net: (work@dut.rs), line:66:10, endln:66:12
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.rs.rs.rec_t)
+        |vpiParent:
+        \_logic_net: (work@dut.rs), line:66:10, endln:66:12
+        |vpiName:rec_t
+        |vpiFullName:work@dut.rs.rs.rec_t
+        |vpiActual:
+        \_struct_typespec: (rec_t), line:28:41, endln:28:73
+      |vpiName:rs
+      |vpiFullName:work@dut.rs
+  |vpiLanguage:1
+  |vhpiLibLogicalNameP:work
+  |vpiPort:
+  \_port: (a), line:50:5, endln:50:6
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:a
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@dut.a), line:50:5, endln:50:6
+      |vpiParent:
+      \_port: (a), line:50:5, endln:50:6
+      |vpiName:a
+      |vpiFullName:work@dut.a
+      |vpiActual:
+      \_logic_net: (work@dut.a), line:50:5, endln:50:6
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.a.bit_vector)
+      |vpiParent:
+      \_port: (a), line:50:5, endln:50:6
+      |vpiName:bit_vector
+      |vpiFullName:work@dut.a.bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:50:14, endln:50:36
+    |vhpiModeP:1001
+  |vpiPort:
+  \_port: (b), line:51:5, endln:51:6
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:b
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@dut.b), line:51:5, endln:51:6
+      |vpiParent:
+      \_port: (b), line:51:5, endln:51:6
+      |vpiName:b
+      |vpiFullName:work@dut.b
+      |vpiActual:
+      \_logic_net: (work@dut.b), line:51:5, endln:51:6
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.b.bit_vector)
+      |vpiParent:
+      \_port: (b), line:51:5, endln:51:6
+      |vpiName:bit_vector
+      |vpiFullName:work@dut.b.bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:51:14, endln:51:36
+    |vhpiModeP:1001
+  |vpiPort:
+  \_port: (y1), line:52:5, endln:52:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:y1
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.y1), line:52:5, endln:52:7
+      |vpiParent:
+      \_port: (y1), line:52:5, endln:52:7
+      |vpiName:y1
+      |vpiFullName:work@dut.y1
+      |vpiActual:
+      \_logic_net: (work@dut.y1), line:52:5, endln:52:7
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.y1.bit_vector)
+      |vpiParent:
+      \_port: (y1), line:52:5, endln:52:7
+      |vpiName:bit_vector
+      |vpiFullName:work@dut.y1.bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:52:14, endln:52:36
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (y2), line:53:5, endln:53:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:y2
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.y2), line:53:5, endln:53:7
+      |vpiParent:
+      \_port: (y2), line:53:5, endln:53:7
+      |vpiName:y2
+      |vpiFullName:work@dut.y2
+      |vpiActual:
+      \_logic_net: (work@dut.y2), line:53:5, endln:53:7
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.y2.bit_vector)
+      |vpiParent:
+      \_port: (y2), line:53:5, endln:53:7
+      |vpiName:bit_vector
+      |vpiFullName:work@dut.y2.bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:53:14, endln:53:36
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (y3), line:54:5, endln:54:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:y3
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.y3), line:54:5, endln:54:7
+      |vpiParent:
+      \_port: (y3), line:54:5, endln:54:7
+      |vpiName:y3
+      |vpiFullName:work@dut.y3
+      |vpiActual:
+      \_logic_net: (work@dut.y3), line:54:5, endln:54:7
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.y3.bit_vector)
+      |vpiParent:
+      \_port: (y3), line:54:5, endln:54:7
+      |vpiName:bit_vector
+      |vpiFullName:work@dut.y3.bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:54:14, endln:54:36
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (y4), line:55:5, endln:55:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:y4
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.y4), line:55:5, endln:55:7
+      |vpiParent:
+      \_port: (y4), line:55:5, endln:55:7
+      |vpiName:y4
+      |vpiFullName:work@dut.y4
+      |vpiActual:
+      \_logic_net: (work@dut.y4), line:55:5, endln:55:7
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.y4.bit_vector)
+      |vpiParent:
+      \_port: (y4), line:55:5, endln:55:7
+      |vpiName:bit_vector
+      |vpiFullName:work@dut.y4.bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:55:14, endln:55:36
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (y5), line:56:5, endln:56:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:y5
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.y5), line:56:5, endln:56:7
+      |vpiParent:
+      \_port: (y5), line:56:5, endln:56:7
+      |vpiName:y5
+      |vpiFullName:work@dut.y5
+      |vpiActual:
+      \_logic_net: (work@dut.y5), line:56:5, endln:56:7
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.y5.bit_vector)
+      |vpiParent:
+      \_port: (y5), line:56:5, endln:56:7
+      |vpiName:bit_vector
+      |vpiFullName:work@dut.y5.bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:56:14, endln:56:36
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (l1), line:57:5, endln:57:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:l1
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.l1), line:57:5, endln:57:7
+      |vpiParent:
+      \_port: (l1), line:57:5, endln:57:7
+      |vpiName:l1
+      |vpiFullName:work@dut.l1
+      |vpiActual:
+      \_integer_net: (work@dut.l1), line:57:5, endln:57:7
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.l1.integer)
+      |vpiParent:
+      \_port: (l1), line:57:5, endln:57:7
+      |vpiName:integer
+      |vpiFullName:work@dut.l1.integer
+      |vpiActual:
+      \_int_typespec: (integer)
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (l2), line:58:5, endln:58:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:l2
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.l2), line:58:5, endln:58:7
+      |vpiParent:
+      \_port: (l2), line:58:5, endln:58:7
+      |vpiName:l2
+      |vpiFullName:work@dut.l2
+      |vpiActual:
+      \_integer_net: (work@dut.l2), line:58:5, endln:58:7
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.l2.integer)
+      |vpiParent:
+      \_port: (l2), line:58:5, endln:58:7
+      |vpiName:integer
+      |vpiFullName:work@dut.l2.integer
+      |vpiActual:
+      \_int_typespec: (integer)
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (l3), line:59:5, endln:59:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:l3
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.l3), line:59:5, endln:59:7
+      |vpiParent:
+      \_port: (l3), line:59:5, endln:59:7
+      |vpiName:l3
+      |vpiFullName:work@dut.l3
+      |vpiActual:
+      \_integer_net: (work@dut.l3), line:59:5, endln:59:7
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.l3.integer)
+      |vpiParent:
+      \_port: (l3), line:59:5, endln:59:7
+      |vpiName:integer
+      |vpiFullName:work@dut.l3.integer
+      |vpiActual:
+      \_int_typespec: (integer)
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (l4), line:60:5, endln:60:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:l4
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.l4), line:60:5, endln:60:7
+      |vpiParent:
+      \_port: (l4), line:60:5, endln:60:7
+      |vpiName:l4
+      |vpiFullName:work@dut.l4
+      |vpiActual:
+      \_integer_net: (work@dut.l4), line:60:5, endln:60:7
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.l4.integer)
+      |vpiParent:
+      \_port: (l4), line:60:5, endln:60:7
+      |vpiName:integer
+      |vpiFullName:work@dut.l4.integer
+      |vpiActual:
+      \_int_typespec: (integer)
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (l5), line:61:5, endln:61:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:l5
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.l5), line:61:5, endln:61:7
+      |vpiParent:
+      \_port: (l5), line:61:5, endln:61:7
+      |vpiName:l5
+      |vpiFullName:work@dut.l5
+      |vpiActual:
+      \_integer_net: (work@dut.l5), line:61:5, endln:61:7
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.l5.integer)
+      |vpiParent:
+      \_port: (l5), line:61:5, endln:61:7
+      |vpiName:integer
+      |vpiFullName:work@dut.l5.integer
+      |vpiActual:
+      \_int_typespec: (integer)
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (l6), line:62:5, endln:62:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:l6
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.l6), line:62:5, endln:62:7
+      |vpiParent:
+      \_port: (l6), line:62:5, endln:62:7
+      |vpiName:l6
+      |vpiFullName:work@dut.l6
+      |vpiActual:
+      \_integer_net: (work@dut.l6), line:62:5, endln:62:7
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.l6.integer)
+      |vpiParent:
+      \_port: (l6), line:62:5, endln:62:7
+      |vpiName:integer
+      |vpiFullName:work@dut.l6.integer
+      |vpiActual:
+      \_int_typespec: (integer)
+    |vhpiModeP:1002
+  |vpiProcess:
+  \_always: , line:68:3, endln:85:15
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiStmt:
+    \_begin: (work@dut), line:68:3, endln:85:15
+      |vpiParent:
+      \_always: , line:68:3, endln:85:15
+      |vpiFullName:work@dut
+      |vpiVariables:
+      \_array_var: (work@dut.v), line:69:14, endln:69:15
+        |vpiParent:
+        \_begin: (work@dut), line:68:3, endln:85:15
+        |vpiTypespec:
+        \_ref_typespec: (work@dut.v.v_t)
+          |vpiParent:
+          \_array_var: (work@dut.v), line:69:14, endln:69:15
+          |vpiName:v_t
+          |vpiFullName:work@dut.v.v_t
+          |vpiActual:
+          \_array_typespec: (v_t), line:11:3, endln:11:46
+        |vpiName:v
+        |vpiFullName:work@dut.v
+        |vpiRange:
+        \_range: , line:11:26, endln:11:32
+      |vpiVariables:
+      \_array_var: (work@dut.m), line:70:14, endln:70:15
+        |vpiParent:
+        \_begin: (work@dut), line:68:3, endln:85:15
+        |vpiTypespec:
+        \_ref_typespec: (work@dut.m.m_t)
+          |vpiParent:
+          \_array_var: (work@dut.m), line:70:14, endln:70:15
+          |vpiName:m_t
+          |vpiFullName:work@dut.m.m_t
+          |vpiActual:
+          \_array_typespec: (m_t), line:13:3, endln:13:54
+        |vpiName:m
+        |vpiFullName:work@dut.m
+        |vpiRange:
+        \_range: , line:13:26, endln:13:32
+        |vpiRange:
+        \_range: , line:13:34, endln:13:40
+      |vpiVariables:
+      \_array_var: (work@dut.c), line:71:14, endln:71:15
+        |vpiParent:
+        \_begin: (work@dut), line:68:3, endln:85:15
+        |vpiTypespec:
+        \_ref_typespec: (work@dut.c.c_t)
+          |vpiParent:
+          \_array_var: (work@dut.c), line:71:14, endln:71:15
+          |vpiName:c_t
+          |vpiFullName:work@dut.c.c_t
+          |vpiActual:
+          \_array_typespec: (c_t), line:14:3, endln:14:62
+        |vpiName:c
+        |vpiFullName:work@dut.c
+        |vpiRange:
+        \_range: , line:14:26, endln:14:32
+        |vpiRange:
+        \_range: , line:14:34, endln:14:40
+        |vpiRange:
+        \_range: , line:14:42, endln:14:48
+      |vpiVariables:
+      \_array_var: (work@dut.r), line:72:14, endln:72:15
+        |vpiParent:
+        \_begin: (work@dut), line:68:3, endln:85:15
+        |vpiTypespec:
+        \_ref_typespec: (work@dut.r.rt_t)
+          |vpiParent:
+          \_array_var: (work@dut.r), line:72:14, endln:72:15
+          |vpiName:rt_t
+          |vpiFullName:work@dut.r.rt_t
+          |vpiActual:
+          \_array_typespec: (rt_t), line:28:3, endln:28:74
+        |vpiName:r
+        |vpiFullName:work@dut.r
+        |vpiRange:
+        \_range: , line:28:26, endln:28:32
+        |vpiRange:
+        \_range: , line:28:34, endln:28:40
+      |vpiStmt:
+      \_assignment: , line:74:5, endln:74:15
+        |vpiParent:
+        \_begin: (work@dut), line:68:3, endln:85:15
+        |vpiOpType:82
+        |vpiBlocking:1
+        |vpiRhs:
+        \_ref_obj: (work@dut.a), line:74:13, endln:74:14
+          |vpiParent:
+          \_assignment: , line:74:5, endln:74:15
+          |vpiName:a
+          |vpiFullName:work@dut.a
+          |vpiActual:
+          \_logic_net: (work@dut.a), line:50:5, endln:50:6
+        |vpiLhs:
+        \_bit_select: (work@dut.v), line:74:5, endln:74:9
+          |vpiParent:
+          \_assignment: , line:74:5, endln:74:15
+          |vpiName:v
+          |vpiFullName:work@dut.v
+          |vpiActual:
+          \_array_var: (work@dut.v), line:69:14, endln:69:15
+          |vpiConstantSelect:1
+          |vpiIndex:
+          \_constant: , line:74:7, endln:74:8
+            |vpiParent:
+            \_bit_select: (work@dut.v), line:74:5, endln:74:9
+            |vpiDecompile:1
+            |vpiSize:64
+            |UINT:1
+            |vpiConstType:9
+      |vpiStmt:
+      \_assignment: , line:75:5, endln:75:16
+        |vpiParent:
+        \_begin: (work@dut), line:68:3, endln:85:15
+        |vpiOpType:82
+        |vpiRhs:
+        \_bit_select: (work@dut.v), line:75:11, endln:75:15
+          |vpiParent:
+          \_assignment: , line:75:5, endln:75:16
+          |vpiName:v
+          |vpiFullName:work@dut.v
+          |vpiActual:
+          \_array_var: (work@dut.v), line:69:14, endln:69:15
+          |vpiConstantSelect:1
+          |vpiIndex:
+          \_constant: , line:75:13, endln:75:14
+            |vpiParent:
+            \_bit_select: (work@dut.v), line:75:11, endln:75:15
+            |vpiDecompile:1
+            |vpiSize:64
+            |UINT:1
+            |vpiConstType:9
+        |vpiLhs:
+        \_ref_obj: (work@dut.y1), line:75:5, endln:75:7
+          |vpiParent:
+          \_assignment: , line:75:5, endln:75:16
+          |vpiName:y1
+          |vpiFullName:work@dut.y1
+          |vpiActual:
+          \_logic_net: (work@dut.y1), line:52:5, endln:52:7
+      |vpiStmt:
+      \_assignment: , line:76:5, endln:76:18
+        |vpiParent:
+        \_begin: (work@dut), line:68:3, endln:85:15
+        |vpiOpType:82
+        |vpiBlocking:1
+        |vpiRhs:
+        \_ref_obj: (work@dut.a), line:76:16, endln:76:17
+          |vpiParent:
+          \_assignment: , line:76:5, endln:76:18
+          |vpiName:a
+          |vpiFullName:work@dut.a
+          |vpiActual:
+          \_logic_net: (work@dut.a), line:50:5, endln:50:6
+        |vpiLhs:
+        \_var_select: (work@dut.m), line:76:5, endln:76:12
+          |vpiParent:
+          \_assignment: , line:76:5, endln:76:18
+          |vpiName:m
+          |vpiFullName:work@dut.m
+          |vpiActual:
+          \_array_var: (work@dut.m), line:70:14, endln:70:15
+          |vpiIndex:
+          \_constant: , line:76:7, endln:76:8
+            |vpiParent:
+            \_var_select: (work@dut.m), line:76:5, endln:76:12
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiIndex:
+          \_constant: , line:76:10, endln:76:11
+            |vpiParent:
+            \_var_select: (work@dut.m), line:76:5, endln:76:12
+            |vpiDecompile:1
+            |vpiSize:64
+            |UINT:1
+            |vpiConstType:9
+      |vpiStmt:
+      \_assignment: , line:77:5, endln:77:19
+        |vpiParent:
+        \_begin: (work@dut), line:68:3, endln:85:15
+        |vpiOpType:82
+        |vpiRhs:
+        \_var_select: (work@dut.m), line:77:11, endln:77:18
+          |vpiParent:
+          \_assignment: , line:77:5, endln:77:19
+          |vpiName:m
+          |vpiFullName:work@dut.m
+          |vpiActual:
+          \_array_var: (work@dut.m), line:70:14, endln:70:15
+          |vpiIndex:
+          \_constant: , line:77:13, endln:77:14
+            |vpiParent:
+            \_var_select: (work@dut.m), line:77:11, endln:77:18
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiIndex:
+          \_constant: , line:77:16, endln:77:17
+            |vpiParent:
+            \_var_select: (work@dut.m), line:77:11, endln:77:18
+            |vpiDecompile:1
+            |vpiSize:64
+            |UINT:1
+            |vpiConstType:9
+        |vpiLhs:
+        \_ref_obj: (work@dut.y2), line:77:5, endln:77:7
+          |vpiParent:
+          \_assignment: , line:77:5, endln:77:19
+          |vpiName:y2
+          |vpiFullName:work@dut.y2
+          |vpiActual:
+          \_logic_net: (work@dut.y2), line:53:5, endln:53:7
+      |vpiStmt:
+      \_assignment: , line:78:5, endln:78:21
+        |vpiParent:
+        \_begin: (work@dut), line:68:3, endln:85:15
+        |vpiOpType:82
+        |vpiBlocking:1
+        |vpiRhs:
+        \_ref_obj: (work@dut.b), line:78:19, endln:78:20
+          |vpiParent:
+          \_assignment: , line:78:5, endln:78:21
+          |vpiName:b
+          |vpiFullName:work@dut.b
+          |vpiActual:
+          \_logic_net: (work@dut.b), line:51:5, endln:51:6
+        |vpiLhs:
+        \_var_select: (work@dut.c), line:78:5, endln:78:15
+          |vpiParent:
+          \_assignment: , line:78:5, endln:78:21
+          |vpiName:c
+          |vpiFullName:work@dut.c
+          |vpiActual:
+          \_array_var: (work@dut.c), line:71:14, endln:71:15
+          |vpiIndex:
+          \_constant: , line:78:7, endln:78:8
+            |vpiParent:
+            \_var_select: (work@dut.c), line:78:5, endln:78:15
+            |vpiDecompile:1
+            |vpiSize:64
+            |UINT:1
+            |vpiConstType:9
+          |vpiIndex:
+          \_constant: , line:78:10, endln:78:11
+            |vpiParent:
+            \_var_select: (work@dut.c), line:78:5, endln:78:15
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiIndex:
+          \_constant: , line:78:13, endln:78:14
+            |vpiParent:
+            \_var_select: (work@dut.c), line:78:5, endln:78:15
+            |vpiDecompile:1
+            |vpiSize:64
+            |UINT:1
+            |vpiConstType:9
+      |vpiStmt:
+      \_assignment: , line:79:5, endln:79:22
+        |vpiParent:
+        \_begin: (work@dut), line:68:3, endln:85:15
+        |vpiOpType:82
+        |vpiRhs:
+        \_var_select: (work@dut.c), line:79:11, endln:79:21
+          |vpiParent:
+          \_assignment: , line:79:5, endln:79:22
+          |vpiName:c
+          |vpiFullName:work@dut.c
+          |vpiActual:
+          \_array_var: (work@dut.c), line:71:14, endln:71:15
+          |vpiIndex:
+          \_constant: , line:79:13, endln:79:14
+            |vpiParent:
+            \_var_select: (work@dut.c), line:79:11, endln:79:21
+            |vpiDecompile:1
+            |vpiSize:64
+            |UINT:1
+            |vpiConstType:9
+          |vpiIndex:
+          \_constant: , line:79:16, endln:79:17
+            |vpiParent:
+            \_var_select: (work@dut.c), line:79:11, endln:79:21
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiIndex:
+          \_constant: , line:79:19, endln:79:20
+            |vpiParent:
+            \_var_select: (work@dut.c), line:79:11, endln:79:21
+            |vpiDecompile:1
+            |vpiSize:64
+            |UINT:1
+            |vpiConstType:9
+        |vpiLhs:
+        \_ref_obj: (work@dut.y3), line:79:5, endln:79:7
+          |vpiParent:
+          \_assignment: , line:79:5, endln:79:22
+          |vpiName:y3
+          |vpiFullName:work@dut.y3
+          |vpiActual:
+          \_logic_net: (work@dut.y3), line:54:5, endln:54:7
+      |vpiStmt:
+      \_assignment: , line:80:5, endln:80:18
+        |vpiParent:
+        \_begin: (work@dut), line:68:3, endln:85:15
+        |vpiOpType:82
+        |vpiBlocking:1
+        |vpiRhs:
+        \_ref_obj: (work@dut.a), line:80:16, endln:80:17
+          |vpiParent:
+          \_assignment: , line:80:5, endln:80:18
+          |vpiName:a
+          |vpiFullName:work@dut.a
+          |vpiActual:
+          \_logic_net: (work@dut.a), line:50:5, endln:50:6
+        |vpiLhs:
+        \_var_select: (work@dut.m), line:80:5, endln:80:12
+          |vpiParent:
+          \_assignment: , line:80:5, endln:80:18
+          |vpiName:m
+          |vpiFullName:work@dut.m
+          |vpiActual:
+          \_array_var: (work@dut.m), line:70:14, endln:70:15
+          |vpiIndex:
+          \_constant: , line:80:7, endln:80:8
+            |vpiParent:
+            \_var_select: (work@dut.m), line:80:5, endln:80:12
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiIndex:
+          \_constant: , line:80:10, endln:80:11
+            |vpiParent:
+            \_var_select: (work@dut.m), line:80:5, endln:80:12
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+      |vpiStmt:
+      \_assignment: , line:81:5, endln:81:22
+        |vpiParent:
+        \_begin: (work@dut), line:68:3, endln:85:15
+        |vpiOpType:82
+        |vpiBlocking:1
+        |vpiRhs:
+        \_func_call: (first_of), line:81:10, endln:81:21
+          |vpiParent:
+          \_assignment: , line:81:5, endln:81:22
+          |vpiArgument:
+          \_ref_obj: (work@dut.m), line:81:19, endln:81:20
+            |vpiParent:
+            \_func_call: (first_of), line:81:10, endln:81:21
+            |vpiName:m
+            |vpiFullName:work@dut.m
+            |vpiActual:
+            \_array_var: (work@dut.m), line:70:14, endln:70:15
+          |vpiName:first_of
+          |vpiFunction:
+          \_function: (work@p.first_of), line:34:3, endln:43:16
+        |vpiLhs:
+        \_ref_obj: (work@dut.m), line:81:5, endln:81:6
+          |vpiParent:
+          \_assignment: , line:81:5, endln:81:22
+          |vpiName:m
+          |vpiFullName:work@dut.m
+          |vpiActual:
+          \_array_var: (work@dut.m), line:70:14, endln:70:15
+      |vpiStmt:
+      \_assignment: , line:82:5, endln:82:19
+        |vpiParent:
+        \_begin: (work@dut), line:68:3, endln:85:15
+        |vpiOpType:82
+        |vpiRhs:
+        \_var_select: (work@dut.m), line:82:11, endln:82:18
+          |vpiParent:
+          \_assignment: , line:82:5, endln:82:19
+          |vpiName:m
+          |vpiFullName:work@dut.m
+          |vpiActual:
+          \_array_var: (work@dut.m), line:70:14, endln:70:15
+          |vpiIndex:
+          \_constant: , line:82:13, endln:82:14
+            |vpiParent:
+            \_var_select: (work@dut.m), line:82:11, endln:82:18
+            |vpiDecompile:1
+            |vpiSize:64
+            |UINT:1
+            |vpiConstType:9
+          |vpiIndex:
+          \_constant: , line:82:16, endln:82:17
+            |vpiParent:
+            \_var_select: (work@dut.m), line:82:11, endln:82:18
+            |vpiDecompile:1
+            |vpiSize:64
+            |UINT:1
+            |vpiConstType:9
+        |vpiLhs:
+        \_ref_obj: (work@dut.y4), line:82:5, endln:82:7
+          |vpiParent:
+          \_assignment: , line:82:5, endln:82:19
+          |vpiName:y4
+          |vpiFullName:work@dut.y4
+          |vpiActual:
+          \_logic_net: (work@dut.y4), line:55:5, endln:55:7
+      |vpiStmt:
+      \_assignment: , line:83:5, endln:83:24
+        |vpiParent:
+        \_begin: (work@dut), line:68:3, endln:85:15
+        |vpiOpType:82
+        |vpiBlocking:1
+        |vpiRhs:
+        \_ref_obj: (work@dut.a), line:83:22, endln:83:23
+          |vpiParent:
+          \_assignment: , line:83:5, endln:83:24
+          |vpiName:a
+          |vpiFullName:work@dut.a
+          |vpiActual:
+          \_logic_net: (work@dut.a), line:50:5, endln:50:6
+        |vpiLhs:
+        \_hier_path: (work@dut.r.value), line:83:5, endln:83:18
+          |vpiParent:
+          \_assignment: , line:83:5, endln:83:24
+          |vpiActual:
+          \_var_select: (work@dut.r), line:83:5, endln:83:12
+            |vpiParent:
+            \_hier_path: (work@dut.r.value), line:83:5, endln:83:18
+            |vpiName:r
+            |vpiFullName:work@dut.r
+            |vpiActual:
+            \_array_var: (work@dut.r), line:72:14, endln:72:15
+            |vpiIndex:
+            \_constant: , line:83:7, endln:83:8
+              |vpiParent:
+              \_var_select: (work@dut.r), line:83:5, endln:83:12
+              |vpiDecompile:1
+              |vpiSize:64
+              |UINT:1
+              |vpiConstType:9
+            |vpiIndex:
+            \_constant: , line:83:10, endln:83:11
+              |vpiParent:
+              \_var_select: (work@dut.r), line:83:5, endln:83:12
+              |vpiDecompile:0
+              |vpiSize:64
+              |UINT:0
+              |vpiConstType:9
+          |vpiActual:
+          \_ref_obj: (work@dut.value), line:83:13, endln:83:18
+            |vpiParent:
+            \_hier_path: (work@dut.r.value), line:83:5, endln:83:18
+            |vpiName:value
+            |vpiFullName:work@dut.value
+            |vpiActual:
+            \_typespec_member: (value), line:24:5, endln:24:10
+          |vpiName:r.value
+          |vpiFullName:work@dut.r.value
+      |vpiStmt:
+      \_assignment: , line:84:5, endln:84:25
+        |vpiParent:
+        \_begin: (work@dut), line:68:3, endln:85:15
+        |vpiOpType:82
+        |vpiRhs:
+        \_hier_path: (work@dut.r.value), line:84:11, endln:84:24
+          |vpiParent:
+          \_assignment: , line:84:5, endln:84:25
+          |vpiActual:
+          \_var_select: (work@dut.r), line:84:11, endln:84:18
+            |vpiParent:
+            \_hier_path: (work@dut.r.value), line:84:11, endln:84:24
+            |vpiName:r
+            |vpiFullName:work@dut.r
+            |vpiActual:
+            \_array_var: (work@dut.r), line:72:14, endln:72:15
+            |vpiIndex:
+            \_constant: , line:84:13, endln:84:14
+              |vpiParent:
+              \_var_select: (work@dut.r), line:84:11, endln:84:18
+              |vpiDecompile:1
+              |vpiSize:64
+              |UINT:1
+              |vpiConstType:9
+            |vpiIndex:
+            \_constant: , line:84:16, endln:84:17
+              |vpiParent:
+              \_var_select: (work@dut.r), line:84:11, endln:84:18
+              |vpiDecompile:0
+              |vpiSize:64
+              |UINT:0
+              |vpiConstType:9
+          |vpiActual:
+          \_ref_obj: (work@dut.value), line:84:19, endln:84:24
+            |vpiParent:
+            \_hier_path: (work@dut.r.value), line:84:11, endln:84:24
+            |vpiName:value
+            |vpiFullName:work@dut.value
+            |vpiActual:
+            \_typespec_member: (value), line:24:5, endln:24:10
+          |vpiName:r.value
+          |vpiFullName:work@dut.r.value
+        |vpiLhs:
+        \_ref_obj: (work@dut.y5), line:84:5, endln:84:7
+          |vpiParent:
+          \_assignment: , line:84:5, endln:84:25
+          |vpiName:y5
+          |vpiFullName:work@dut.y5
+          |vpiActual:
+          \_logic_net: (work@dut.y5), line:56:5, endln:56:7
+    |vpiAlwaysType:2
+  |vpiContAssign:
+  \_cont_assign: , line:86:3, endln:86:28
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiRhs:
+    \_constant: , line:86:9, endln:86:27
+      |vpiParent:
+      \_cont_assign: , line:86:3, endln:86:28
+      |vpiDecompile:4
+      |vpiSize:64
+      |UINT:4
+      |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@dut.l1), line:86:3, endln:86:5
+      |vpiParent:
+      \_cont_assign: , line:86:3, endln:86:28
+      |vpiName:l1
+      |vpiFullName:work@dut.l1
+      |vpiActual:
+      \_integer_net: (work@dut.l1), line:57:5, endln:57:7
+  |vpiContAssign:
+  \_cont_assign: , line:87:3, endln:87:28
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiRhs:
+    \_constant: , line:87:9, endln:87:27
+      |vpiParent:
+      \_cont_assign: , line:87:3, endln:87:28
+      |vpiDecompile:4
+      |vpiSize:64
+      |UINT:4
+      |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@dut.l2), line:87:3, endln:87:5
+      |vpiParent:
+      \_cont_assign: , line:87:3, endln:87:28
+      |vpiName:l2
+      |vpiFullName:work@dut.l2
+      |vpiActual:
+      \_integer_net: (work@dut.l2), line:58:5, endln:58:7
+  |vpiContAssign:
+  \_cont_assign: , line:88:3, endln:88:28
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiRhs:
+    \_constant: , line:88:9, endln:88:27
+      |vpiParent:
+      \_cont_assign: , line:88:3, endln:88:28
+      |vpiDecompile:6
+      |vpiSize:64
+      |UINT:6
+      |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@dut.l3), line:88:3, endln:88:5
+      |vpiParent:
+      \_cont_assign: , line:88:3, endln:88:28
+      |vpiName:l3
+      |vpiFullName:work@dut.l3
+      |vpiActual:
+      \_integer_net: (work@dut.l3), line:59:5, endln:59:7
+  |vpiContAssign:
+  \_cont_assign: , line:89:3, endln:89:28
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiRhs:
+    \_constant: , line:89:9, endln:89:27
+      |vpiParent:
+      \_cont_assign: , line:89:3, endln:89:28
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@dut.l4), line:89:3, endln:89:5
+      |vpiParent:
+      \_cont_assign: , line:89:3, endln:89:28
+      |vpiName:l4
+      |vpiFullName:work@dut.l4
+      |vpiActual:
+      \_integer_net: (work@dut.l4), line:60:5, endln:60:7
+  |vpiContAssign:
+  \_cont_assign: , line:90:3, endln:90:37
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiRhs:
+    \_constant: , line:90:9, endln:90:36
+      |vpiParent:
+      \_cont_assign: , line:90:3, endln:90:37
+      |vpiDecompile:8
+      |vpiSize:64
+      |UINT:8
+      |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@dut.l5), line:90:3, endln:90:5
+      |vpiParent:
+      \_cont_assign: , line:90:3, endln:90:37
+      |vpiName:l5
+      |vpiFullName:work@dut.l5
+      |vpiActual:
+      \_integer_net: (work@dut.l5), line:61:5, endln:61:7
+  |vpiContAssign:
+  \_cont_assign: , line:91:3, endln:91:58
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiRhs:
+    \_operation: , line:91:9, endln:91:57
+      |vpiParent:
+      \_cont_assign: , line:91:3, endln:91:58
+      |vpiOpType:24
+      |vpiOperand:
+      \_constant: , line:91:9, endln:91:30
+        |vpiParent:
+        \_operation: , line:91:9, endln:91:57
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+      |vpiOperand:
+      \_operation: , line:91:33, endln:91:57
+        |vpiParent:
+        \_operation: , line:91:9, endln:91:57
+        |vpiOpType:25
+        |vpiOperand:
+        \_constant: , line:91:33, endln:91:35
+          |vpiParent:
+          \_operation: , line:91:33, endln:91:57
+          |vpiDecompile:10
+          |vpiSize:64
+          |UINT:10
+          |vpiConstType:9
+        |vpiOperand:
+        \_constant: , line:91:38, endln:91:57
+          |vpiParent:
+          \_operation: , line:91:33, endln:91:57
+          |vpiDecompile:2
+          |vpiSize:64
+          |UINT:2
+          |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@dut.l6), line:91:3, endln:91:5
+      |vpiParent:
+      \_cont_assign: , line:91:3, endln:91:58
+      |vpiName:l6
+      |vpiFullName:work@dut.l6
+      |vpiActual:
+      \_integer_net: (work@dut.l6), line:62:5, endln:62:7
+  |vpiArchitectureName:rtl
+|vpiTypedef:
+\_int_typespec: (natural)
+  |vpiParent:
+  \_design: (dut)
+  |vpiName:natural
+  |vpiSigned:1
+|vpiTypedef:
+\_bit_typespec: (bit_vector)
+  |vpiParent:
+  \_design: (dut)
+  |vpiName:bit_vector
+  |vpiVector:1
+|vpiTypedef:
+\_int_typespec: (integer)
+  |vpiParent:
+  \_design: (dut)
+  |vpiName:integer
+  |vpiSigned:1
+|uhdmtopModules:
+\_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+  |vpiParent:
+  \_design: (dut)
+  |vpiName:work@dut
+  |vpiTypedef:
+  \_import_typespec: (work.p), line:46:5, endln:46:15
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:50:14, endln:50:36
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:50:25, endln:50:35
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:50:14, endln:50:36
+      |vpiSize:4
+      |vpiLeftRange:
+      \_constant: , line:50:25, endln:50:26
+        |vpiParent:
+        \_range: , line:50:25, endln:50:35
+        |vpiDecompile:3
+        |vpiSize:64
+        |UINT:3
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:50:34, endln:50:35
+        |vpiParent:
+        \_range: , line:50:25, endln:50:35
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:51:14, endln:51:36
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:51:25, endln:51:35
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:51:14, endln:51:36
+      |vpiSize:6
+      |vpiLeftRange:
+      \_constant: , line:51:25, endln:51:26
+        |vpiParent:
+        \_range: , line:51:25, endln:51:35
+        |vpiDecompile:5
+        |vpiSize:64
+        |UINT:5
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:51:34, endln:51:35
+        |vpiParent:
+        \_range: , line:51:25, endln:51:35
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:52:14, endln:52:36
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:52:25, endln:52:35
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:52:14, endln:52:36
+      |vpiSize:4
+      |vpiLeftRange:
+      \_constant: , line:52:25, endln:52:26
+        |vpiParent:
+        \_range: , line:52:25, endln:52:35
+        |vpiDecompile:3
+        |vpiSize:64
+        |UINT:3
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:52:34, endln:52:35
+        |vpiParent:
+        \_range: , line:52:25, endln:52:35
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:53:14, endln:53:36
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:53:25, endln:53:35
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:53:14, endln:53:36
+      |vpiSize:4
+      |vpiLeftRange:
+      \_constant: , line:53:25, endln:53:26
+        |vpiParent:
+        \_range: , line:53:25, endln:53:35
+        |vpiDecompile:3
+        |vpiSize:64
+        |UINT:3
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:53:34, endln:53:35
+        |vpiParent:
+        \_range: , line:53:25, endln:53:35
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:54:14, endln:54:36
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:54:25, endln:54:35
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:54:14, endln:54:36
+      |vpiSize:6
+      |vpiLeftRange:
+      \_constant: , line:54:25, endln:54:26
+        |vpiParent:
+        \_range: , line:54:25, endln:54:35
+        |vpiDecompile:5
+        |vpiSize:64
+        |UINT:5
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:54:34, endln:54:35
+        |vpiParent:
+        \_range: , line:54:25, endln:54:35
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:55:14, endln:55:36
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:55:25, endln:55:35
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:55:14, endln:55:36
+      |vpiSize:4
+      |vpiLeftRange:
+      \_constant: , line:55:25, endln:55:26
+        |vpiParent:
+        \_range: , line:55:25, endln:55:35
+        |vpiDecompile:3
+        |vpiSize:64
+        |UINT:3
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:55:34, endln:55:35
+        |vpiParent:
+        \_range: , line:55:25, endln:55:35
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:56:14, endln:56:36
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:56:25, endln:56:35
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:56:14, endln:56:36
+      |vpiSize:4
+      |vpiLeftRange:
+      \_constant: , line:56:25, endln:56:26
+        |vpiParent:
+        \_range: , line:56:25, endln:56:35
+        |vpiDecompile:3
+        |vpiSize:64
+        |UINT:3
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:56:34, endln:56:35
+        |vpiParent:
+        \_range: , line:56:25, endln:56:35
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+  |vpiDefName:work@dut
+  |vpiLibrary:work
+  |vpiTop:1
+  |vpiNet:
+  \_logic_net: (work@dut.a), line:50:5, endln:50:6
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.a.bit_vector)
+      |vpiParent:
+      \_logic_net: (work@dut.a), line:50:5, endln:50:6
+      |vpiName:bit_vector
+      |vpiFullName:work@dut.a.bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:50:14, endln:50:36
+    |vpiName:a
+    |vpiFullName:work@dut.a
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.b), line:51:5, endln:51:6
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.b.bit_vector)
+      |vpiParent:
+      \_logic_net: (work@dut.b), line:51:5, endln:51:6
+      |vpiName:bit_vector
+      |vpiFullName:work@dut.b.bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:51:14, endln:51:36
+    |vpiName:b
+    |vpiFullName:work@dut.b
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.y1), line:52:5, endln:52:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.y1.bit_vector)
+      |vpiParent:
+      \_logic_net: (work@dut.y1), line:52:5, endln:52:7
+      |vpiName:bit_vector
+      |vpiFullName:work@dut.y1.bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:52:14, endln:52:36
+    |vpiName:y1
+    |vpiFullName:work@dut.y1
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.y2), line:53:5, endln:53:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.y2.bit_vector)
+      |vpiParent:
+      \_logic_net: (work@dut.y2), line:53:5, endln:53:7
+      |vpiName:bit_vector
+      |vpiFullName:work@dut.y2.bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:53:14, endln:53:36
+    |vpiName:y2
+    |vpiFullName:work@dut.y2
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.y3), line:54:5, endln:54:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.y3.bit_vector)
+      |vpiParent:
+      \_logic_net: (work@dut.y3), line:54:5, endln:54:7
+      |vpiName:bit_vector
+      |vpiFullName:work@dut.y3.bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:54:14, endln:54:36
+    |vpiName:y3
+    |vpiFullName:work@dut.y3
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.y4), line:55:5, endln:55:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.y4.bit_vector)
+      |vpiParent:
+      \_logic_net: (work@dut.y4), line:55:5, endln:55:7
+      |vpiName:bit_vector
+      |vpiFullName:work@dut.y4.bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:55:14, endln:55:36
+    |vpiName:y4
+    |vpiFullName:work@dut.y4
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.y5), line:56:5, endln:56:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.y5.bit_vector)
+      |vpiParent:
+      \_logic_net: (work@dut.y5), line:56:5, endln:56:7
+      |vpiName:bit_vector
+      |vpiFullName:work@dut.y5.bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:56:14, endln:56:36
+    |vpiName:y5
+    |vpiFullName:work@dut.y5
+    |vpiNetType:36
+  |vpiNet:
+  \_integer_net: (work@dut.l1), line:57:5, endln:57:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.l1.integer)
+      |vpiParent:
+      \_integer_net: (work@dut.l1), line:57:5, endln:57:7
+      |vpiName:integer
+      |vpiFullName:work@dut.l1.integer
+      |vpiActual:
+      \_int_typespec: (integer)
+    |vpiName:l1
+    |vpiFullName:work@dut.l1
+  |vpiNet:
+  \_integer_net: (work@dut.l2), line:58:5, endln:58:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.l2.integer)
+      |vpiParent:
+      \_integer_net: (work@dut.l2), line:58:5, endln:58:7
+      |vpiName:integer
+      |vpiFullName:work@dut.l2.integer
+      |vpiActual:
+      \_int_typespec: (integer)
+    |vpiName:l2
+    |vpiFullName:work@dut.l2
+  |vpiNet:
+  \_integer_net: (work@dut.l3), line:59:5, endln:59:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.l3.integer)
+      |vpiParent:
+      \_integer_net: (work@dut.l3), line:59:5, endln:59:7
+      |vpiName:integer
+      |vpiFullName:work@dut.l3.integer
+      |vpiActual:
+      \_int_typespec: (integer)
+    |vpiName:l3
+    |vpiFullName:work@dut.l3
+  |vpiNet:
+  \_integer_net: (work@dut.l4), line:60:5, endln:60:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.l4.integer)
+      |vpiParent:
+      \_integer_net: (work@dut.l4), line:60:5, endln:60:7
+      |vpiName:integer
+      |vpiFullName:work@dut.l4.integer
+      |vpiActual:
+      \_int_typespec: (integer)
+    |vpiName:l4
+    |vpiFullName:work@dut.l4
+  |vpiNet:
+  \_integer_net: (work@dut.l5), line:61:5, endln:61:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.l5.integer)
+      |vpiParent:
+      \_integer_net: (work@dut.l5), line:61:5, endln:61:7
+      |vpiName:integer
+      |vpiFullName:work@dut.l5.integer
+      |vpiActual:
+      \_int_typespec: (integer)
+    |vpiName:l5
+    |vpiFullName:work@dut.l5
+  |vpiNet:
+  \_integer_net: (work@dut.l6), line:62:5, endln:62:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.l6.integer)
+      |vpiParent:
+      \_integer_net: (work@dut.l6), line:62:5, endln:62:7
+      |vpiName:integer
+      |vpiFullName:work@dut.l6.integer
+      |vpiActual:
+      \_int_typespec: (integer)
+    |vpiName:l6
+    |vpiFullName:work@dut.l6
+  |vpiArrayNet:
+  \_array_net: (work@dut.rs), line:66:10, endln:66:12
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.rs.rt_t)
+      |vpiParent:
+      \_array_net: (work@dut.rs), line:66:10, endln:66:12
+      |vpiName:rt_t
+      |vpiFullName:work@dut.rs.rt_t
+      |vpiActual:
+      \_array_typespec: (rt_t), line:28:3, endln:28:74
+    |vpiName:rs
+    |vpiFullName:work@dut.rs
+    |vpiRange:
+    \_range: , line:28:26, endln:28:32
+    |vpiRange:
+    \_range: , line:28:34, endln:28:40
+    |vpiNet:
+    \_logic_net: (work@dut.rs), line:66:10, endln:66:12
+      |vpiParent:
+      \_array_net: (work@dut.rs), line:66:10, endln:66:12
+      |vpiTypespec:
+      \_ref_typespec: (work@dut.rs.rs.rec_t)
+        |vpiParent:
+        \_logic_net: (work@dut.rs), line:66:10, endln:66:12
+        |vpiName:rec_t
+        |vpiFullName:work@dut.rs.rs.rec_t
+        |vpiActual:
+        \_struct_typespec: (rec_t), line:28:41, endln:28:73
+      |vpiName:rs
+      |vpiFullName:work@dut.rs
+  |vpiLanguage:1
+  |vhpiLibLogicalNameP:work
+  |vpiTopModule:1
+  |vpiPort:
+  \_port: (a), line:50:5, endln:50:6
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:a
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@dut.a), line:50:5, endln:50:6
+      |vpiParent:
+      \_port: (a), line:50:5, endln:50:6
+      |vpiName:a
+      |vpiFullName:work@dut.a
+      |vpiActual:
+      \_logic_net: (work@dut.a), line:50:5, endln:50:6
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.a.bit_vector)
+      |vpiParent:
+      \_port: (a), line:50:5, endln:50:6
+      |vpiName:bit_vector
+      |vpiFullName:work@dut.a.bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:50:14, endln:50:36
+    |vhpiModeP:1001
+  |vpiPort:
+  \_port: (b), line:51:5, endln:51:6
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:b
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@dut.b), line:51:5, endln:51:6
+      |vpiParent:
+      \_port: (b), line:51:5, endln:51:6
+      |vpiName:b
+      |vpiFullName:work@dut.b
+      |vpiActual:
+      \_logic_net: (work@dut.b), line:51:5, endln:51:6
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.b.bit_vector)
+      |vpiParent:
+      \_port: (b), line:51:5, endln:51:6
+      |vpiName:bit_vector
+      |vpiFullName:work@dut.b.bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:51:14, endln:51:36
+    |vhpiModeP:1001
+  |vpiPort:
+  \_port: (y1), line:52:5, endln:52:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:y1
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.y1), line:52:5, endln:52:7
+      |vpiParent:
+      \_port: (y1), line:52:5, endln:52:7
+      |vpiName:y1
+      |vpiFullName:work@dut.y1
+      |vpiActual:
+      \_logic_net: (work@dut.y1), line:52:5, endln:52:7
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.y1.bit_vector)
+      |vpiParent:
+      \_port: (y1), line:52:5, endln:52:7
+      |vpiName:bit_vector
+      |vpiFullName:work@dut.y1.bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:52:14, endln:52:36
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (y2), line:53:5, endln:53:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:y2
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.y2), line:53:5, endln:53:7
+      |vpiParent:
+      \_port: (y2), line:53:5, endln:53:7
+      |vpiName:y2
+      |vpiFullName:work@dut.y2
+      |vpiActual:
+      \_logic_net: (work@dut.y2), line:53:5, endln:53:7
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.y2.bit_vector)
+      |vpiParent:
+      \_port: (y2), line:53:5, endln:53:7
+      |vpiName:bit_vector
+      |vpiFullName:work@dut.y2.bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:53:14, endln:53:36
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (y3), line:54:5, endln:54:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:y3
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.y3), line:54:5, endln:54:7
+      |vpiParent:
+      \_port: (y3), line:54:5, endln:54:7
+      |vpiName:y3
+      |vpiFullName:work@dut.y3
+      |vpiActual:
+      \_logic_net: (work@dut.y3), line:54:5, endln:54:7
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.y3.bit_vector)
+      |vpiParent:
+      \_port: (y3), line:54:5, endln:54:7
+      |vpiName:bit_vector
+      |vpiFullName:work@dut.y3.bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:54:14, endln:54:36
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (y4), line:55:5, endln:55:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:y4
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.y4), line:55:5, endln:55:7
+      |vpiParent:
+      \_port: (y4), line:55:5, endln:55:7
+      |vpiName:y4
+      |vpiFullName:work@dut.y4
+      |vpiActual:
+      \_logic_net: (work@dut.y4), line:55:5, endln:55:7
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.y4.bit_vector)
+      |vpiParent:
+      \_port: (y4), line:55:5, endln:55:7
+      |vpiName:bit_vector
+      |vpiFullName:work@dut.y4.bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:55:14, endln:55:36
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (y5), line:56:5, endln:56:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:y5
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.y5), line:56:5, endln:56:7
+      |vpiParent:
+      \_port: (y5), line:56:5, endln:56:7
+      |vpiName:y5
+      |vpiFullName:work@dut.y5
+      |vpiActual:
+      \_logic_net: (work@dut.y5), line:56:5, endln:56:7
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.y5.bit_vector)
+      |vpiParent:
+      \_port: (y5), line:56:5, endln:56:7
+      |vpiName:bit_vector
+      |vpiFullName:work@dut.y5.bit_vector
+      |vpiActual:
+      \_bit_typespec: (bit_vector), line:56:14, endln:56:36
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (l1), line:57:5, endln:57:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:l1
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.l1), line:57:5, endln:57:7
+      |vpiParent:
+      \_port: (l1), line:57:5, endln:57:7
+      |vpiName:l1
+      |vpiFullName:work@dut.l1
+      |vpiActual:
+      \_integer_net: (work@dut.l1), line:57:5, endln:57:7
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.l1.integer)
+      |vpiParent:
+      \_port: (l1), line:57:5, endln:57:7
+      |vpiName:integer
+      |vpiFullName:work@dut.l1.integer
+      |vpiActual:
+      \_int_typespec: (integer)
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (l2), line:58:5, endln:58:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:l2
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.l2), line:58:5, endln:58:7
+      |vpiParent:
+      \_port: (l2), line:58:5, endln:58:7
+      |vpiName:l2
+      |vpiFullName:work@dut.l2
+      |vpiActual:
+      \_integer_net: (work@dut.l2), line:58:5, endln:58:7
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.l2.integer)
+      |vpiParent:
+      \_port: (l2), line:58:5, endln:58:7
+      |vpiName:integer
+      |vpiFullName:work@dut.l2.integer
+      |vpiActual:
+      \_int_typespec: (integer)
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (l3), line:59:5, endln:59:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:l3
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.l3), line:59:5, endln:59:7
+      |vpiParent:
+      \_port: (l3), line:59:5, endln:59:7
+      |vpiName:l3
+      |vpiFullName:work@dut.l3
+      |vpiActual:
+      \_integer_net: (work@dut.l3), line:59:5, endln:59:7
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.l3.integer)
+      |vpiParent:
+      \_port: (l3), line:59:5, endln:59:7
+      |vpiName:integer
+      |vpiFullName:work@dut.l3.integer
+      |vpiActual:
+      \_int_typespec: (integer)
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (l4), line:60:5, endln:60:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:l4
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.l4), line:60:5, endln:60:7
+      |vpiParent:
+      \_port: (l4), line:60:5, endln:60:7
+      |vpiName:l4
+      |vpiFullName:work@dut.l4
+      |vpiActual:
+      \_integer_net: (work@dut.l4), line:60:5, endln:60:7
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.l4.integer)
+      |vpiParent:
+      \_port: (l4), line:60:5, endln:60:7
+      |vpiName:integer
+      |vpiFullName:work@dut.l4.integer
+      |vpiActual:
+      \_int_typespec: (integer)
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (l5), line:61:5, endln:61:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:l5
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.l5), line:61:5, endln:61:7
+      |vpiParent:
+      \_port: (l5), line:61:5, endln:61:7
+      |vpiName:l5
+      |vpiFullName:work@dut.l5
+      |vpiActual:
+      \_integer_net: (work@dut.l5), line:61:5, endln:61:7
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.l5.integer)
+      |vpiParent:
+      \_port: (l5), line:61:5, endln:61:7
+      |vpiName:integer
+      |vpiFullName:work@dut.l5.integer
+      |vpiActual:
+      \_int_typespec: (integer)
+    |vhpiModeP:1002
+  |vpiPort:
+  \_port: (l6), line:62:5, endln:62:7
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiName:l6
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.l6), line:62:5, endln:62:7
+      |vpiParent:
+      \_port: (l6), line:62:5, endln:62:7
+      |vpiName:l6
+      |vpiFullName:work@dut.l6
+      |vpiActual:
+      \_integer_net: (work@dut.l6), line:62:5, endln:62:7
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.l6.integer)
+      |vpiParent:
+      \_port: (l6), line:62:5, endln:62:7
+      |vpiName:integer
+      |vpiFullName:work@dut.l6.integer
+      |vpiActual:
+      \_int_typespec: (integer)
+    |vhpiModeP:1002
+  |vpiProcess:
+  \_always: , line:68:3, endln:85:15
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiStmt:
+    \_begin: (work@dut), line:68:3, endln:85:15
+      |vpiParent:
+      \_always: , line:68:3, endln:85:15
+      |vpiFullName:work@dut
+      |vpiVariables:
+      \_array_var: (work@dut.v), line:69:14, endln:69:15
+        |vpiParent:
+        \_begin: (work@dut), line:68:3, endln:85:15
+        |vpiTypespec:
+        \_ref_typespec: (work@dut.v.v_t)
+          |vpiParent:
+          \_array_var: (work@dut.v), line:69:14, endln:69:15
+          |vpiName:v_t
+          |vpiFullName:work@dut.v.v_t
+          |vpiActual:
+          \_array_typespec: (v_t), line:11:3, endln:11:46
+        |vpiName:v
+        |vpiFullName:work@dut.v
+        |vpiRange:
+        \_range: , line:11:26, endln:11:32
+      |vpiVariables:
+      \_array_var: (work@dut.m), line:70:14, endln:70:15
+        |vpiParent:
+        \_begin: (work@dut), line:68:3, endln:85:15
+        |vpiTypespec:
+        \_ref_typespec: (work@dut.m.m_t)
+          |vpiParent:
+          \_array_var: (work@dut.m), line:70:14, endln:70:15
+          |vpiName:m_t
+          |vpiFullName:work@dut.m.m_t
+          |vpiActual:
+          \_array_typespec: (m_t), line:13:3, endln:13:54
+        |vpiName:m
+        |vpiFullName:work@dut.m
+        |vpiRange:
+        \_range: , line:13:26, endln:13:32
+        |vpiRange:
+        \_range: , line:13:34, endln:13:40
+      |vpiVariables:
+      \_array_var: (work@dut.c), line:71:14, endln:71:15
+        |vpiParent:
+        \_begin: (work@dut), line:68:3, endln:85:15
+        |vpiTypespec:
+        \_ref_typespec: (work@dut.c.c_t)
+          |vpiParent:
+          \_array_var: (work@dut.c), line:71:14, endln:71:15
+          |vpiName:c_t
+          |vpiFullName:work@dut.c.c_t
+          |vpiActual:
+          \_array_typespec: (c_t), line:14:3, endln:14:62
+        |vpiName:c
+        |vpiFullName:work@dut.c
+        |vpiRange:
+        \_range: , line:14:26, endln:14:32
+        |vpiRange:
+        \_range: , line:14:34, endln:14:40
+        |vpiRange:
+        \_range: , line:14:42, endln:14:48
+      |vpiVariables:
+      \_array_var: (work@dut.r), line:72:14, endln:72:15
+        |vpiParent:
+        \_begin: (work@dut), line:68:3, endln:85:15
+        |vpiTypespec:
+        \_ref_typespec: (work@dut.r.rt_t)
+          |vpiParent:
+          \_array_var: (work@dut.r), line:72:14, endln:72:15
+          |vpiName:rt_t
+          |vpiFullName:work@dut.r.rt_t
+          |vpiActual:
+          \_array_typespec: (rt_t), line:28:3, endln:28:74
+        |vpiName:r
+        |vpiFullName:work@dut.r
+        |vpiRange:
+        \_range: , line:28:26, endln:28:32
+        |vpiRange:
+        \_range: , line:28:34, endln:28:40
+      |vpiStmt:
+      \_assignment: , line:74:5, endln:74:15
+        |vpiParent:
+        \_begin: (work@dut), line:68:3, endln:85:15
+        |vpiOpType:82
+        |vpiBlocking:1
+        |vpiRhs:
+        \_ref_obj: (work@dut.a), line:74:13, endln:74:14
+          |vpiParent:
+          \_assignment: , line:74:5, endln:74:15
+          |vpiName:a
+          |vpiFullName:work@dut.a
+          |vpiActual:
+          \_logic_net: (work@dut.a), line:50:5, endln:50:6
+        |vpiLhs:
+        \_bit_select: (work@dut.v), line:74:5, endln:74:9
+          |vpiParent:
+          \_assignment: , line:74:5, endln:74:15
+          |vpiName:v
+          |vpiFullName:work@dut.v
+          |vpiActual:
+          \_array_var: (work@dut.v), line:69:14, endln:69:15
+          |vpiConstantSelect:1
+          |vpiIndex:
+          \_constant: , line:74:7, endln:74:8
+            |vpiParent:
+            \_bit_select: (work@dut.v), line:74:5, endln:74:9
+            |vpiDecompile:1
+            |vpiSize:64
+            |UINT:1
+            |vpiConstType:9
+      |vpiStmt:
+      \_assignment: , line:75:5, endln:75:16
+        |vpiParent:
+        \_begin: (work@dut), line:68:3, endln:85:15
+        |vpiOpType:82
+        |vpiRhs:
+        \_bit_select: (work@dut.v), line:75:11, endln:75:15
+          |vpiParent:
+          \_assignment: , line:75:5, endln:75:16
+          |vpiName:v
+          |vpiFullName:work@dut.v
+          |vpiActual:
+          \_array_var: (work@dut.v), line:69:14, endln:69:15
+          |vpiConstantSelect:1
+          |vpiIndex:
+          \_constant: , line:75:13, endln:75:14
+            |vpiParent:
+            \_bit_select: (work@dut.v), line:75:11, endln:75:15
+            |vpiDecompile:1
+            |vpiSize:64
+            |UINT:1
+            |vpiConstType:9
+        |vpiLhs:
+        \_ref_obj: (work@dut.y1), line:75:5, endln:75:7
+          |vpiParent:
+          \_assignment: , line:75:5, endln:75:16
+          |vpiName:y1
+          |vpiFullName:work@dut.y1
+          |vpiActual:
+          \_logic_net: (work@dut.y1), line:52:5, endln:52:7
+      |vpiStmt:
+      \_assignment: , line:76:5, endln:76:18
+        |vpiParent:
+        \_begin: (work@dut), line:68:3, endln:85:15
+        |vpiOpType:82
+        |vpiBlocking:1
+        |vpiRhs:
+        \_ref_obj: (work@dut.a), line:76:16, endln:76:17
+          |vpiParent:
+          \_assignment: , line:76:5, endln:76:18
+          |vpiName:a
+          |vpiFullName:work@dut.a
+          |vpiActual:
+          \_logic_net: (work@dut.a), line:50:5, endln:50:6
+        |vpiLhs:
+        \_var_select: (work@dut.m), line:76:5, endln:76:12
+          |vpiParent:
+          \_assignment: , line:76:5, endln:76:18
+          |vpiName:m
+          |vpiFullName:work@dut.m
+          |vpiActual:
+          \_array_var: (work@dut.m), line:70:14, endln:70:15
+          |vpiIndex:
+          \_constant: , line:76:7, endln:76:8
+            |vpiParent:
+            \_var_select: (work@dut.m), line:76:5, endln:76:12
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiIndex:
+          \_constant: , line:76:10, endln:76:11
+            |vpiParent:
+            \_var_select: (work@dut.m), line:76:5, endln:76:12
+            |vpiDecompile:1
+            |vpiSize:64
+            |UINT:1
+            |vpiConstType:9
+      |vpiStmt:
+      \_assignment: , line:77:5, endln:77:19
+        |vpiParent:
+        \_begin: (work@dut), line:68:3, endln:85:15
+        |vpiOpType:82
+        |vpiRhs:
+        \_var_select: (work@dut.m), line:77:11, endln:77:18
+          |vpiParent:
+          \_assignment: , line:77:5, endln:77:19
+          |vpiName:m
+          |vpiFullName:work@dut.m
+          |vpiActual:
+          \_array_var: (work@dut.m), line:70:14, endln:70:15
+          |vpiIndex:
+          \_constant: , line:77:13, endln:77:14
+            |vpiParent:
+            \_var_select: (work@dut.m), line:77:11, endln:77:18
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiIndex:
+          \_constant: , line:77:16, endln:77:17
+            |vpiParent:
+            \_var_select: (work@dut.m), line:77:11, endln:77:18
+            |vpiDecompile:1
+            |vpiSize:64
+            |UINT:1
+            |vpiConstType:9
+        |vpiLhs:
+        \_ref_obj: (work@dut.y2), line:77:5, endln:77:7
+          |vpiParent:
+          \_assignment: , line:77:5, endln:77:19
+          |vpiName:y2
+          |vpiFullName:work@dut.y2
+          |vpiActual:
+          \_logic_net: (work@dut.y2), line:53:5, endln:53:7
+      |vpiStmt:
+      \_assignment: , line:78:5, endln:78:21
+        |vpiParent:
+        \_begin: (work@dut), line:68:3, endln:85:15
+        |vpiOpType:82
+        |vpiBlocking:1
+        |vpiRhs:
+        \_ref_obj: (work@dut.b), line:78:19, endln:78:20
+          |vpiParent:
+          \_assignment: , line:78:5, endln:78:21
+          |vpiName:b
+          |vpiFullName:work@dut.b
+          |vpiActual:
+          \_logic_net: (work@dut.b), line:51:5, endln:51:6
+        |vpiLhs:
+        \_var_select: (work@dut.c), line:78:5, endln:78:15
+          |vpiParent:
+          \_assignment: , line:78:5, endln:78:21
+          |vpiName:c
+          |vpiFullName:work@dut.c
+          |vpiActual:
+          \_array_var: (work@dut.c), line:71:14, endln:71:15
+          |vpiIndex:
+          \_constant: , line:78:7, endln:78:8
+            |vpiParent:
+            \_var_select: (work@dut.c), line:78:5, endln:78:15
+            |vpiDecompile:1
+            |vpiSize:64
+            |UINT:1
+            |vpiConstType:9
+          |vpiIndex:
+          \_constant: , line:78:10, endln:78:11
+            |vpiParent:
+            \_var_select: (work@dut.c), line:78:5, endln:78:15
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiIndex:
+          \_constant: , line:78:13, endln:78:14
+            |vpiParent:
+            \_var_select: (work@dut.c), line:78:5, endln:78:15
+            |vpiDecompile:1
+            |vpiSize:64
+            |UINT:1
+            |vpiConstType:9
+      |vpiStmt:
+      \_assignment: , line:79:5, endln:79:22
+        |vpiParent:
+        \_begin: (work@dut), line:68:3, endln:85:15
+        |vpiOpType:82
+        |vpiRhs:
+        \_var_select: (work@dut.c), line:79:11, endln:79:21
+          |vpiParent:
+          \_assignment: , line:79:5, endln:79:22
+          |vpiName:c
+          |vpiFullName:work@dut.c
+          |vpiActual:
+          \_array_var: (work@dut.c), line:71:14, endln:71:15
+          |vpiIndex:
+          \_constant: , line:79:13, endln:79:14
+            |vpiParent:
+            \_var_select: (work@dut.c), line:79:11, endln:79:21
+            |vpiDecompile:1
+            |vpiSize:64
+            |UINT:1
+            |vpiConstType:9
+          |vpiIndex:
+          \_constant: , line:79:16, endln:79:17
+            |vpiParent:
+            \_var_select: (work@dut.c), line:79:11, endln:79:21
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiIndex:
+          \_constant: , line:79:19, endln:79:20
+            |vpiParent:
+            \_var_select: (work@dut.c), line:79:11, endln:79:21
+            |vpiDecompile:1
+            |vpiSize:64
+            |UINT:1
+            |vpiConstType:9
+        |vpiLhs:
+        \_ref_obj: (work@dut.y3), line:79:5, endln:79:7
+          |vpiParent:
+          \_assignment: , line:79:5, endln:79:22
+          |vpiName:y3
+          |vpiFullName:work@dut.y3
+          |vpiActual:
+          \_logic_net: (work@dut.y3), line:54:5, endln:54:7
+      |vpiStmt:
+      \_assignment: , line:80:5, endln:80:18
+        |vpiParent:
+        \_begin: (work@dut), line:68:3, endln:85:15
+        |vpiOpType:82
+        |vpiBlocking:1
+        |vpiRhs:
+        \_ref_obj: (work@dut.a), line:80:16, endln:80:17
+          |vpiParent:
+          \_assignment: , line:80:5, endln:80:18
+          |vpiName:a
+          |vpiFullName:work@dut.a
+          |vpiActual:
+          \_logic_net: (work@dut.a), line:50:5, endln:50:6
+        |vpiLhs:
+        \_var_select: (work@dut.m), line:80:5, endln:80:12
+          |vpiParent:
+          \_assignment: , line:80:5, endln:80:18
+          |vpiName:m
+          |vpiFullName:work@dut.m
+          |vpiActual:
+          \_array_var: (work@dut.m), line:70:14, endln:70:15
+          |vpiIndex:
+          \_constant: , line:80:7, endln:80:8
+            |vpiParent:
+            \_var_select: (work@dut.m), line:80:5, endln:80:12
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiIndex:
+          \_constant: , line:80:10, endln:80:11
+            |vpiParent:
+            \_var_select: (work@dut.m), line:80:5, endln:80:12
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+      |vpiStmt:
+      \_assignment: , line:81:5, endln:81:22
+        |vpiParent:
+        \_begin: (work@dut), line:68:3, endln:85:15
+        |vpiOpType:82
+        |vpiBlocking:1
+        |vpiRhs:
+        \_func_call: (first_of), line:81:10, endln:81:21
+          |vpiParent:
+          \_assignment: , line:81:5, endln:81:22
+          |vpiArgument:
+          \_ref_obj: (work@dut.m), line:81:19, endln:81:20
+            |vpiParent:
+            \_func_call: (first_of), line:81:10, endln:81:21
+            |vpiName:m
+            |vpiFullName:work@dut.m
+            |vpiActual:
+            \_array_var: (work@dut.m), line:70:14, endln:70:15
+          |vpiName:first_of
+          |vpiFunction:
+          \_function: (work@p.first_of), line:34:3, endln:43:16
+        |vpiLhs:
+        \_ref_obj: (work@dut.m), line:81:5, endln:81:6
+          |vpiParent:
+          \_assignment: , line:81:5, endln:81:22
+          |vpiName:m
+          |vpiFullName:work@dut.m
+          |vpiActual:
+          \_array_var: (work@dut.m), line:70:14, endln:70:15
+      |vpiStmt:
+      \_assignment: , line:82:5, endln:82:19
+        |vpiParent:
+        \_begin: (work@dut), line:68:3, endln:85:15
+        |vpiOpType:82
+        |vpiRhs:
+        \_var_select: (work@dut.m), line:82:11, endln:82:18
+          |vpiParent:
+          \_assignment: , line:82:5, endln:82:19
+          |vpiName:m
+          |vpiFullName:work@dut.m
+          |vpiActual:
+          \_array_var: (work@dut.m), line:70:14, endln:70:15
+          |vpiIndex:
+          \_constant: , line:82:13, endln:82:14
+            |vpiParent:
+            \_var_select: (work@dut.m), line:82:11, endln:82:18
+            |vpiDecompile:1
+            |vpiSize:64
+            |UINT:1
+            |vpiConstType:9
+          |vpiIndex:
+          \_constant: , line:82:16, endln:82:17
+            |vpiParent:
+            \_var_select: (work@dut.m), line:82:11, endln:82:18
+            |vpiDecompile:1
+            |vpiSize:64
+            |UINT:1
+            |vpiConstType:9
+        |vpiLhs:
+        \_ref_obj: (work@dut.y4), line:82:5, endln:82:7
+          |vpiParent:
+          \_assignment: , line:82:5, endln:82:19
+          |vpiName:y4
+          |vpiFullName:work@dut.y4
+          |vpiActual:
+          \_logic_net: (work@dut.y4), line:55:5, endln:55:7
+      |vpiStmt:
+      \_assignment: , line:83:5, endln:83:24
+        |vpiParent:
+        \_begin: (work@dut), line:68:3, endln:85:15
+        |vpiOpType:82
+        |vpiBlocking:1
+        |vpiRhs:
+        \_ref_obj: (work@dut.a), line:83:22, endln:83:23
+          |vpiParent:
+          \_assignment: , line:83:5, endln:83:24
+          |vpiName:a
+          |vpiFullName:work@dut.a
+          |vpiActual:
+          \_logic_net: (work@dut.a), line:50:5, endln:50:6
+        |vpiLhs:
+        \_hier_path: (work@dut.r.value), line:83:5, endln:83:18
+          |vpiParent:
+          \_assignment: , line:83:5, endln:83:24
+          |vpiActual:
+          \_var_select: (work@dut.r), line:83:5, endln:83:12
+            |vpiParent:
+            \_hier_path: (work@dut.r.value), line:83:5, endln:83:18
+            |vpiName:r
+            |vpiFullName:work@dut.r
+            |vpiActual:
+            \_array_var: (work@dut.r), line:72:14, endln:72:15
+            |vpiIndex:
+            \_constant: , line:83:7, endln:83:8
+              |vpiParent:
+              \_var_select: (work@dut.r), line:83:5, endln:83:12
+              |vpiDecompile:1
+              |vpiSize:64
+              |UINT:1
+              |vpiConstType:9
+            |vpiIndex:
+            \_constant: , line:83:10, endln:83:11
+              |vpiParent:
+              \_var_select: (work@dut.r), line:83:5, endln:83:12
+              |vpiDecompile:0
+              |vpiSize:64
+              |UINT:0
+              |vpiConstType:9
+          |vpiActual:
+          \_ref_obj: (work@dut.value), line:83:13, endln:83:18
+            |vpiParent:
+            \_hier_path: (work@dut.r.value), line:83:5, endln:83:18
+            |vpiName:value
+            |vpiFullName:work@dut.value
+            |vpiActual:
+            \_typespec_member: (value), line:24:5, endln:24:10
+          |vpiName:r.value
+          |vpiFullName:work@dut.r.value
+      |vpiStmt:
+      \_assignment: , line:84:5, endln:84:25
+        |vpiParent:
+        \_begin: (work@dut), line:68:3, endln:85:15
+        |vpiOpType:82
+        |vpiRhs:
+        \_hier_path: (work@dut.r.value), line:84:11, endln:84:24
+          |vpiParent:
+          \_assignment: , line:84:5, endln:84:25
+          |vpiActual:
+          \_var_select: (work@dut.r), line:84:11, endln:84:18
+            |vpiParent:
+            \_hier_path: (work@dut.r.value), line:84:11, endln:84:24
+            |vpiName:r
+            |vpiFullName:work@dut.r
+            |vpiActual:
+            \_array_var: (work@dut.r), line:72:14, endln:72:15
+            |vpiIndex:
+            \_constant: , line:84:13, endln:84:14
+              |vpiParent:
+              \_var_select: (work@dut.r), line:84:11, endln:84:18
+              |vpiDecompile:1
+              |vpiSize:64
+              |UINT:1
+              |vpiConstType:9
+            |vpiIndex:
+            \_constant: , line:84:16, endln:84:17
+              |vpiParent:
+              \_var_select: (work@dut.r), line:84:11, endln:84:18
+              |vpiDecompile:0
+              |vpiSize:64
+              |UINT:0
+              |vpiConstType:9
+          |vpiActual:
+          \_ref_obj: (work@dut.value), line:84:19, endln:84:24
+            |vpiParent:
+            \_hier_path: (work@dut.r.value), line:84:11, endln:84:24
+            |vpiName:value
+            |vpiFullName:work@dut.value
+            |vpiActual:
+            \_typespec_member: (value), line:24:5, endln:24:10
+          |vpiName:r.value
+          |vpiFullName:work@dut.r.value
+        |vpiLhs:
+        \_ref_obj: (work@dut.y5), line:84:5, endln:84:7
+          |vpiParent:
+          \_assignment: , line:84:5, endln:84:25
+          |vpiName:y5
+          |vpiFullName:work@dut.y5
+          |vpiActual:
+          \_logic_net: (work@dut.y5), line:56:5, endln:56:7
+    |vpiAlwaysType:2
+  |vpiContAssign:
+  \_cont_assign: , line:86:3, endln:86:28
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiRhs:
+    \_constant: , line:86:9, endln:86:27
+      |vpiParent:
+      \_cont_assign: , line:86:3, endln:86:28
+      |vpiDecompile:4
+      |vpiSize:64
+      |UINT:4
+      |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@dut.l1), line:86:3, endln:86:5
+      |vpiParent:
+      \_cont_assign: , line:86:3, endln:86:28
+      |vpiName:l1
+      |vpiFullName:work@dut.l1
+      |vpiActual:
+      \_integer_net: (work@dut.l1), line:57:5, endln:57:7
+  |vpiContAssign:
+  \_cont_assign: , line:87:3, endln:87:28
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiRhs:
+    \_constant: , line:87:9, endln:87:27
+      |vpiParent:
+      \_cont_assign: , line:87:3, endln:87:28
+      |vpiDecompile:4
+      |vpiSize:64
+      |UINT:4
+      |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@dut.l2), line:87:3, endln:87:5
+      |vpiParent:
+      \_cont_assign: , line:87:3, endln:87:28
+      |vpiName:l2
+      |vpiFullName:work@dut.l2
+      |vpiActual:
+      \_integer_net: (work@dut.l2), line:58:5, endln:58:7
+  |vpiContAssign:
+  \_cont_assign: , line:88:3, endln:88:28
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiRhs:
+    \_constant: , line:88:9, endln:88:27
+      |vpiParent:
+      \_cont_assign: , line:88:3, endln:88:28
+      |vpiDecompile:6
+      |vpiSize:64
+      |UINT:6
+      |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@dut.l3), line:88:3, endln:88:5
+      |vpiParent:
+      \_cont_assign: , line:88:3, endln:88:28
+      |vpiName:l3
+      |vpiFullName:work@dut.l3
+      |vpiActual:
+      \_integer_net: (work@dut.l3), line:59:5, endln:59:7
+  |vpiContAssign:
+  \_cont_assign: , line:89:3, endln:89:28
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiRhs:
+    \_constant: , line:89:9, endln:89:27
+      |vpiParent:
+      \_cont_assign: , line:89:3, endln:89:28
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@dut.l4), line:89:3, endln:89:5
+      |vpiParent:
+      \_cont_assign: , line:89:3, endln:89:28
+      |vpiName:l4
+      |vpiFullName:work@dut.l4
+      |vpiActual:
+      \_integer_net: (work@dut.l4), line:60:5, endln:60:7
+  |vpiContAssign:
+  \_cont_assign: , line:90:3, endln:90:37
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiRhs:
+    \_constant: , line:90:9, endln:90:36
+      |vpiParent:
+      \_cont_assign: , line:90:3, endln:90:37
+      |vpiDecompile:8
+      |vpiSize:64
+      |UINT:8
+      |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@dut.l5), line:90:3, endln:90:5
+      |vpiParent:
+      \_cont_assign: , line:90:3, endln:90:37
+      |vpiName:l5
+      |vpiFullName:work@dut.l5
+      |vpiActual:
+      \_integer_net: (work@dut.l5), line:61:5, endln:61:7
+  |vpiContAssign:
+  \_cont_assign: , line:91:3, endln:91:58
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:48:1, endln:63:12
+    |vpiRhs:
+    \_constant: , line:91:9, endln:91:57
+      |vpiDecompile:24
+      |vpiSize:64
+      |INT:24
+      |vpiConstType:7
+    |vpiLhs:
+    \_ref_obj: (work@dut.l6), line:91:3, endln:91:5
+      |vpiParent:
+      \_cont_assign: , line:91:3, endln:91:58
+      |vpiName:l6
+      |vpiFullName:work@dut.l6
+      |vpiActual:
+      \_integer_net: (work@dut.l6), line:62:5, endln:62:7
+  |vpiArchitectureName:rtl
+\_weaklyReferenced:
+\_function: (work@mailbox::new), line:3:5, endln:4:16
+  |vpiParent:
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:1:3, endln:27:11
+  |vpiName:new
+  |vpiFullName:work@mailbox::new
+  |vpiMethod:1
+  |vpiReturn:
+  \_class_var: (work@mailbox::new), line:3:23, endln:3:28
+  |vpiIODecl:
+  \_io_decl: (bound), line:3:23, endln:3:28
+    |vpiParent:
+    \_function: (work@mailbox::new), line:3:5, endln:4:16
+    |vpiDirection:1
+    |vpiName:bound
+    |vpiExpr:
+    \_constant: , line:3:31, endln:3:32
+    |vpiTypedef:
+    \_ref_typespec: (work@mailbox::new::bound)
+      |vpiParent:
+      \_io_decl: (bound), line:3:23, endln:3:28
+      |vpiFullName:work@mailbox::new::bound
+      |vpiActual:
+      \_int_typespec: , line:3:19, endln:3:22
+\_class_typespec: 
+  |vpiClassDefn:
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:1:3, endln:27:11
+\_int_typespec: , line:3:19, endln:3:22
+  |vpiSigned:1
+\_function: (work@mailbox::num), line:6:5, endln:7:16
+  |vpiParent:
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:1:3, endln:27:11
+  |vpiName:num
+  |vpiFullName:work@mailbox::num
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_int_var: (work@mailbox::num), line:6:14, endln:6:17
+\_int_typespec: , line:6:14, endln:6:17
+  |vpiSigned:1
+\_function: (work@mailbox::try_put), line:12:5, endln:13:16
+  |vpiParent:
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:1:3, endln:27:11
+  |vpiName:try_put
+  |vpiFullName:work@mailbox::try_put
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_logic_var: (work@mailbox::try_put)
+  |vpiIODecl:
+  \_io_decl: (message), line:12:23, endln:12:30
+    |vpiParent:
+    \_function: (work@mailbox::try_put), line:12:5, endln:13:16
+    |vpiDirection:1
+    |vpiName:message
+\_function: (work@mailbox::try_get), line:18:5, endln:19:16
+  |vpiParent:
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:1:3, endln:27:11
+  |vpiName:try_get
+  |vpiFullName:work@mailbox::try_get
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_int_var: (work@mailbox::try_get), line:18:14, endln:18:17
+  |vpiIODecl:
+  \_io_decl: (message), line:18:31, endln:18:38
+    |vpiParent:
+    \_function: (work@mailbox::try_get), line:18:5, endln:19:16
+    |vpiDirection:6
+    |vpiName:message
+\_int_typespec: , line:18:14, endln:18:17
+  |vpiSigned:1
+\_function: (work@mailbox::try_peek), line:24:5, endln:25:16
+  |vpiParent:
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:1:3, endln:27:11
+  |vpiName:try_peek
+  |vpiFullName:work@mailbox::try_peek
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_int_var: (work@mailbox::try_peek), line:24:14, endln:24:17
+  |vpiIODecl:
+  \_io_decl: (message), line:24:31, endln:24:38
+    |vpiParent:
+    \_function: (work@mailbox::try_peek), line:24:5, endln:25:16
+    |vpiDirection:6
+    |vpiName:message
+\_int_typespec: , line:24:14, endln:24:17
+  |vpiSigned:1
+\_enum_typespec: (state), line:32:5, endln:32:74
+  |vpiParent:
+  \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:30:3, endln:52:11
+  |vpiName:state
+  |vpiEnumConst:
+  \_enum_const: (FINISHED), line:32:20, endln:32:28
+    |vpiParent:
+    \_enum_typespec: (state), line:32:5, endln:32:74
+    |vpiName:FINISHED
+    |INT:0
+    |vpiDecompile:0
+    |vpiSize:64
+  |vpiEnumConst:
+  \_enum_const: (RUNNING), line:32:30, endln:32:37
+    |vpiParent:
+    \_enum_typespec: (state), line:32:5, endln:32:74
+    |vpiName:RUNNING
+    |INT:1
+    |vpiDecompile:1
+    |vpiSize:64
+  |vpiEnumConst:
+  \_enum_const: (WAITING), line:32:39, endln:32:46
+    |vpiParent:
+    \_enum_typespec: (state), line:32:5, endln:32:74
+    |vpiName:WAITING
+    |INT:2
+    |vpiDecompile:2
+    |vpiSize:64
+  |vpiEnumConst:
+  \_enum_const: (SUSPENDED), line:32:48, endln:32:57
+    |vpiParent:
+    \_enum_typespec: (state), line:32:5, endln:32:74
+    |vpiName:SUSPENDED
+    |INT:3
+    |vpiDecompile:3
+    |vpiSize:64
+  |vpiEnumConst:
+  \_enum_const: (KILLED), line:32:59, endln:32:65
+    |vpiParent:
+    \_enum_typespec: (state), line:32:5, endln:32:74
+    |vpiName:KILLED
+    |INT:4
+    |vpiDecompile:4
+    |vpiSize:64
+\_function: (work@process::self), line:34:5, endln:34:11
+  |vpiParent:
+  \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:30:3, endln:52:11
+  |vpiName:self
+  |vpiFullName:work@process::self
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_class_var: (work@process::self), line:34:21, endln:34:28
+\_class_typespec: , line:34:21, endln:34:28
+  |vpiClassDefn:
+  \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:30:3, endln:52:11
+\_function: (work@process::status), line:37:5, endln:38:16
+  |vpiParent:
+  \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:30:3, endln:52:11
+  |vpiName:status
+  |vpiFullName:work@process::status
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_enum_var: (work@process::status), line:37:14, endln:37:19
+\_function: (work@semaphore::new), line:57:5, endln:58:16
+  |vpiParent:
+  \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:55:3, endln:69:11
+  |vpiName:new
+  |vpiFullName:work@semaphore::new
+  |vpiMethod:1
+  |vpiReturn:
+  \_class_var: (work@semaphore::new), line:57:22, endln:57:30
+  |vpiIODecl:
+  \_io_decl: (keyCount), line:57:22, endln:57:30
+    |vpiParent:
+    \_function: (work@semaphore::new), line:57:5, endln:58:16
+    |vpiDirection:1
+    |vpiName:keyCount
+    |vpiExpr:
+    \_constant: , line:57:33, endln:57:34
+    |vpiTypedef:
+    \_ref_typespec: (work@semaphore::new::keyCount)
+      |vpiParent:
+      \_io_decl: (keyCount), line:57:22, endln:57:30
+      |vpiFullName:work@semaphore::new::keyCount
+      |vpiActual:
+      \_int_typespec: , line:57:18, endln:57:21
+\_class_typespec: 
+  |vpiClassDefn:
+  \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:55:3, endln:69:11
+\_int_typespec: , line:57:18, endln:57:21
+  |vpiSigned:1
+\_int_typespec: , line:60:23, endln:60:26
+  |vpiSigned:1
+\_int_typespec: , line:63:14, endln:63:17
+  |vpiSigned:1
+\_function: (work@semaphore::try_get), line:66:5, endln:67:16
+  |vpiParent:
+  \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/VhdlArrayElementConstraint/slpp_all/builtin.sv, line:55:3, endln:69:11
+  |vpiName:try_get
+  |vpiFullName:work@semaphore::try_get
+  |vpiMethod:1
+  |vpiVisibility:1
+  |vpiReturn:
+  \_int_var: (work@semaphore::try_get), line:66:14, endln:66:17
+  |vpiIODecl:
+  \_io_decl: (keyCount), line:66:30, endln:66:38
+    |vpiParent:
+    \_function: (work@semaphore::try_get), line:66:5, endln:67:16
+    |vpiDirection:1
+    |vpiName:keyCount
+    |vpiExpr:
+    \_constant: , line:66:41, endln:66:42
+    |vpiTypedef:
+    \_ref_typespec: (work@semaphore::try_get::keyCount)
+      |vpiParent:
+      \_io_decl: (keyCount), line:66:30, endln:66:38
+      |vpiFullName:work@semaphore::try_get::keyCount
+      |vpiActual:
+      \_int_typespec: , line:66:26, endln:66:29
+\_int_typespec: , line:66:14, endln:66:17
+  |vpiSigned:1
+\_int_typespec: , line:66:26, endln:66:29
+  |vpiSigned:1
+\_function: (work@p.first_of), line:34:3, endln:43:16
+  |vpiParent:
+  \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlArrayElementConstraint/dut.vhd, line:5:1, endln:30:13
+  |vpiName:first_of
+  |vpiFullName:work@p.first_of
+  |vpiVariables:
+  \_array_var: (work@p.first_of.retval), line:35:14, endln:35:20
+    |vpiParent:
+    \_function: (work@p.first_of), line:34:3, endln:43:16
+    |vpiTypespec:
+    \_ref_typespec: (p::first_of::retval::m_t)
+      |vpiParent:
+      \_array_var: (work@p.first_of.retval), line:35:14, endln:35:20
+      |vpiName:m_t
+      |vpiFullName:p::first_of::retval::m_t
+      |vpiActual:
+      \_array_typespec: (m_t), line:13:3, endln:13:54
+    |vpiName:retval
+    |vpiFullName:work@p.first_of.retval
+    |vpiRange:
+    \_range: , line:13:26, endln:13:32
+    |vpiRange:
+    \_range: , line:13:34, endln:13:40
+  |vpiReturn:
+  \_array_var: (work@p.first_of.first_of), line:34:3, endln:34:44
+  |vpiIODecl:
+  \_io_decl: (arg0), line:34:22, endln:34:26
+    |vpiParent:
+    \_function: (work@p.first_of), line:34:3, endln:43:16
+    |vpiDirection:1
+    |vpiName:arg0
+    |vpiTypedef:
+    \_ref_typespec: (p::first_of::arg0::m_t)
+      |vpiParent:
+      \_io_decl: (arg0), line:34:22, endln:34:26
+      |vpiName:m_t
+      |vpiFullName:p::first_of::arg0::m_t
+      |vpiActual:
+      \_array_typespec: (m_t), line:13:3, endln:13:54
+    |vpiObjectClass:1
+  |vpiStmt:
+  \_begin: (work@p.first_of), line:34:3, endln:43:16
+    |vpiParent:
+    \_function: (work@p.first_of), line:34:3, endln:43:16
+    |vpiFullName:work@p.first_of
+    |vpiStmt:
+    \_for_stmt: (p::first_of), line:37:5, endln:41:14
+      |vpiParent:
+      \_begin: (work@p.first_of), line:34:3, endln:43:16
+      |vpiFullName:p::first_of
+      |vpiForInitStmt:
+      \_assignment: , line:37:9, endln:37:29
+        |vpiParent:
+        \_for_stmt: (p::first_of), line:37:5, endln:41:14
+        |vpiOpType:82
+        |vpiBlocking:1
+        |vpiRhs:
+        \_constant: , line:13:26, endln:13:27
+        |vpiLhs:
+        \_ref_obj: (work@p.first_of.i), line:37:9, endln:37:10
+          |vpiParent:
+          \_assignment: , line:37:9, endln:37:29
+          |vpiName:i
+          |vpiFullName:work@p.first_of.i
+          |vpiActual:
+          \_int_var: (work@p.first_of.i), line:37:9, endln:37:10
+      |vpiCondition:
+      \_operation: , line:37:9, endln:37:29
+        |vpiParent:
+        \_for_stmt: (p::first_of), line:37:5, endln:41:14
+        |vpiOpType:21
+        |vpiOperand:
+        \_ref_obj: (work@p.first_of.i), line:37:9, endln:37:10
+          |vpiParent:
+          \_operation: , line:37:9, endln:37:29
+          |vpiName:i
+          |vpiFullName:work@p.first_of.i
+          |vpiActual:
+          \_int_var: (work@p.first_of.i), line:37:9, endln:37:10
+        |vpiOperand:
+        \_constant: , line:13:31, endln:13:32
+      |vpiForIncStmt:
+      \_assignment: , line:37:9, endln:37:29
+        |vpiParent:
+        \_for_stmt: (p::first_of), line:37:5, endln:41:14
+        |vpiOpType:82
+        |vpiBlocking:1
+        |vpiRhs:
+        \_operation: , line:37:9, endln:37:29
+          |vpiParent:
+          \_assignment: , line:37:9, endln:37:29
+          |vpiOpType:24
+          |vpiOperand:
+          \_ref_obj: (work@p.first_of.i), line:37:9, endln:37:10
+            |vpiParent:
+            \_operation: , line:37:9, endln:37:29
+            |vpiName:i
+            |vpiFullName:work@p.first_of.i
+            |vpiActual:
+            \_int_var: (work@p.first_of.i), line:37:9, endln:37:10
+          |vpiOperand:
+          \_constant: , line:37:9, endln:37:29
+        |vpiLhs:
+        \_ref_obj: (work@p.first_of.i), line:37:9, endln:37:10
+          |vpiParent:
+          \_assignment: , line:37:9, endln:37:29
+          |vpiName:i
+          |vpiFullName:work@p.first_of.i
+          |vpiActual:
+          \_int_var: (work@p.first_of.i), line:37:9, endln:37:10
+      |vpiStmt:
+      \_begin: (work@p.first_of), line:38:7, endln:40:16
+        |vpiParent:
+        \_for_stmt: (p::first_of), line:37:5, endln:41:14
+        |vpiFullName:work@p.first_of
+        |vpiStmt:
+        \_for_stmt: (p::first_of), line:38:7, endln:40:16
+          |vpiParent:
+          \_begin: (work@p.first_of), line:38:7, endln:40:16
+          |vpiFullName:p::first_of
+          |vpiForInitStmt:
+          \_assignment: , line:38:11, endln:38:31
+            |vpiParent:
+            \_for_stmt: (p::first_of), line:38:7, endln:40:16
+            |vpiOpType:82
+            |vpiBlocking:1
+            |vpiRhs:
+            \_constant: , line:13:34, endln:13:35
+            |vpiLhs:
+            \_ref_obj: (work@p.first_of.j), line:38:11, endln:38:12
+              |vpiParent:
+              \_assignment: , line:38:11, endln:38:31
+              |vpiName:j
+              |vpiFullName:work@p.first_of.j
+              |vpiActual:
+              \_int_var: (work@p.first_of.j), line:38:11, endln:38:12
+          |vpiCondition:
+          \_operation: , line:38:11, endln:38:31
+            |vpiParent:
+            \_for_stmt: (p::first_of), line:38:7, endln:40:16
+            |vpiOpType:21
+            |vpiOperand:
+            \_ref_obj: (work@p.first_of.j), line:38:11, endln:38:12
+              |vpiParent:
+              \_operation: , line:38:11, endln:38:31
+              |vpiName:j
+              |vpiFullName:work@p.first_of.j
+              |vpiActual:
+              \_int_var: (work@p.first_of.j), line:38:11, endln:38:12
+            |vpiOperand:
+            \_constant: , line:13:39, endln:13:40
+          |vpiForIncStmt:
+          \_assignment: , line:38:11, endln:38:31
+            |vpiParent:
+            \_for_stmt: (p::first_of), line:38:7, endln:40:16
+            |vpiOpType:82
+            |vpiBlocking:1
+            |vpiRhs:
+            \_operation: , line:38:11, endln:38:31
+              |vpiParent:
+              \_assignment: , line:38:11, endln:38:31
+              |vpiOpType:24
+              |vpiOperand:
+              \_ref_obj: (work@p.first_of.j), line:38:11, endln:38:12
+                |vpiParent:
+                \_operation: , line:38:11, endln:38:31
+                |vpiName:j
+                |vpiFullName:work@p.first_of.j
+                |vpiActual:
+                \_int_var: (work@p.first_of.j), line:38:11, endln:38:12
+              |vpiOperand:
+              \_constant: , line:38:11, endln:38:31
+            |vpiLhs:
+            \_ref_obj: (work@p.first_of.j), line:38:11, endln:38:12
+              |vpiParent:
+              \_assignment: , line:38:11, endln:38:31
+              |vpiName:j
+              |vpiFullName:work@p.first_of.j
+              |vpiActual:
+              \_int_var: (work@p.first_of.j), line:38:11, endln:38:12
+          |vpiStmt:
+          \_begin: (work@p.first_of), line:39:9, endln:39:36
+            |vpiParent:
+            \_for_stmt: (p::first_of), line:38:7, endln:40:16
+            |vpiFullName:work@p.first_of
+            |vpiStmt:
+            \_assignment: , line:39:9, endln:39:36
+              |vpiParent:
+              \_begin: (work@p.first_of), line:39:9, endln:39:36
+              |vpiOpType:82
+              |vpiBlocking:1
+              |vpiRhs:
+              \_var_select: (work@p.first_of.arg0), line:39:25, endln:39:35
+                |vpiParent:
+                \_assignment: , line:39:9, endln:39:36
+                |vpiName:arg0
+                |vpiFullName:work@p.first_of.arg0
+                |vpiActual:
+                \_io_decl: (arg0), line:34:22, endln:34:26
+                |vpiIndex:
+                \_constant: , line:39:30, endln:39:31
+                |vpiIndex:
+                \_constant: , line:39:33, endln:39:34
+              |vpiLhs:
+              \_var_select: (work@p.first_of.retval), line:39:9, endln:39:21
+                |vpiParent:
+                \_assignment: , line:39:9, endln:39:36
+                |vpiName:retval
+                |vpiFullName:work@p.first_of.retval
+                |vpiActual:
+                \_array_var: (work@p.first_of.retval), line:35:14, endln:35:20
+                |vpiIndex:
+                \_ref_obj: (work@p.first_of.i), line:39:16, endln:39:17
+                  |vpiParent:
+                  \_var_select: (work@p.first_of.retval), line:39:9, endln:39:21
+                  |vpiName:i
+                  |vpiFullName:work@p.first_of.i
+                  |vpiActual:
+                  \_int_var: (work@p.first_of.i), line:37:9, endln:37:10
+                |vpiIndex:
+                \_ref_obj: (work@p.first_of.j), line:39:19, endln:39:20
+                  |vpiParent:
+                  \_var_select: (work@p.first_of.retval), line:39:9, endln:39:21
+                  |vpiName:j
+                  |vpiFullName:work@p.first_of.j
+                  |vpiActual:
+                  \_int_var: (work@p.first_of.j), line:38:11, endln:38:12
+          |vpiLoopVars:
+          \_int_var: (work@p.first_of.j), line:38:11, endln:38:12
+            |vpiParent:
+            \_for_stmt: (p::first_of), line:38:7, endln:40:16
+            |vpiTypespec:
+            \_ref_typespec: (p::first_of::j::integer)
+              |vpiParent:
+              \_int_var: (work@p.first_of.j), line:38:11, endln:38:12
+              |vpiName:integer
+              |vpiFullName:p::first_of::j::integer
+              |vpiActual:
+              \_int_typespec: (integer)
+            |vpiName:j
+            |vpiFullName:work@p.first_of.j
+          |vpiRange:
+          \_range: , line:38:16, endln:38:31
+            |vpiParent:
+            \_for_stmt: (p::first_of), line:38:7, endln:40:16
+            |vpiSize:2
+            |vpiLeftRange:
+            \_constant: , line:13:34, endln:13:35
+            |vpiRightRange:
+            \_constant: , line:13:39, endln:13:40
+            |vhpiIsUpP:1
+      |vpiLoopVars:
+      \_int_var: (work@p.first_of.i), line:37:9, endln:37:10
+        |vpiParent:
+        \_for_stmt: (p::first_of), line:37:5, endln:41:14
+        |vpiTypespec:
+        \_ref_typespec: (p::first_of::i::integer)
+          |vpiParent:
+          \_int_var: (work@p.first_of.i), line:37:9, endln:37:10
+          |vpiName:integer
+          |vpiFullName:p::first_of::i::integer
+          |vpiActual:
+          \_int_typespec: (integer)
+        |vpiName:i
+        |vpiFullName:work@p.first_of.i
+      |vpiRange:
+      \_range: , line:37:14, endln:37:29
+        |vpiParent:
+        \_for_stmt: (p::first_of), line:37:5, endln:41:14
+        |vpiSize:2
+        |vpiLeftRange:
+        \_constant: , line:13:26, endln:13:27
+        |vpiRightRange:
+        \_constant: , line:13:31, endln:13:32
+        |vhpiIsUpP:1
+    |vpiStmt:
+    \_return_stmt: , line:42:5, endln:42:19
+      |vpiParent:
+      \_begin: (work@p.first_of), line:34:3, endln:43:16
+      |vpiCondition:
+      \_ref_obj: (work@p.first_of.retval), line:42:12, endln:42:18
+        |vpiParent:
+        \_return_stmt: , line:42:5, endln:42:19
+        |vpiName:retval
+        |vpiFullName:work@p.first_of.retval
+        |vpiActual:
+        \_array_var: (work@p.first_of.retval), line:35:14, endln:35:20
+  |vhpiIsPureP:1
+===================
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 0
+[   NOTE] : 5

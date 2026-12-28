@@ -4044,6 +4044,34 @@ class VhdlUhdmBuilder::Impl {
   typespec* buildSubtypeTs(VP::NameContext* mark, VP::ConstraintContext* cons,
                            Ctx* si, VScope& sc) {
     typespec* base = resolveType(mark, sc);
+    // T(15 downto 0) and T(0 to 3, 1 to 2) parse as one name whose slice or
+    // association parts are the index constraint.
+    std::vector<VP::NameContext*> chain;
+    nameChain(mark, chain);
+    // The type mark itself may be a selected name: pkg.t, lib.pkg.t.
+    size_t first = 1;
+    while (first < chain.size() && chain[first]->suffix()) first++;
+    // x(0)'subtype, x'subtype(0 to 3): what precedes the attribute names
+    // the object.
+    for (size_t i = chain.size(); i-- > first;)
+      if (chain[i]->name_attribute_part()) {
+        first = i + 1;
+        // x'index(2): the index it names, not a constraint.
+        if (first < chain.size() && chain[first]->association_list() &&
+            idOf(chain[i]->name_attribute_part()->attribute_designator()) ==
+                "index")
+          first++;
+        break;
+      }
+    return constrainName(base, chain, first, cons, si, sc);
+  }
+
+  // `base` constrained by the name parts chain[first], chain[first + 1],
+  // ..., then by `cons`.
+  typespec* constrainName(typespec* base,
+                          const std::vector<VP::NameContext*>& chain,
+                          size_t first, VP::ConstraintContext* cons, Ctx* si,
+                          VScope& sc) {
     std::vector<range*> ranges;
     // One entry per parenthesized constraint: T(0 to 3)(7 downto 0)
     // constrains the array, then its elements (LRM 6.3, an array element
@@ -4051,26 +4079,9 @@ class VhdlUhdmBuilder::Impl {
     std::vector<std::vector<range*>> levels;
     // A level that is a record: the record with its constrained elements.
     std::map<size_t, typespec*> records;
-    // T(15 downto 0) and T(0 to 3, 1 to 2) parse as one name whose slice or
-    // association parts are the index constraint.
+    // Whether the name carries constraints of its own.
+    const bool named = first < chain.size();
     {
-      std::vector<VP::NameContext*> chain;
-      nameChain(mark, chain);
-      // The type mark itself may be a selected name: pkg.t, lib.pkg.t.
-      size_t first = 1;
-      while (first < chain.size() && chain[first]->suffix()) first++;
-      // x(0)'subtype, x'subtype(0 to 3): what precedes the attribute names
-      // the object.
-      for (size_t i = chain.size(); i-- > first;)
-        if (chain[i]->name_attribute_part()) {
-          first = i + 1;
-          // x'index(2): the index it names, not a constraint.
-          if (first < chain.size() && chain[first]->association_list() &&
-              idOf(chain[i]->name_attribute_part()->attribute_designator()) ==
-                  "index")
-            first++;
-          break;
-        }
       for (size_t i = first; i < chain.size(); i++) {
         VP::NameContext* part = chain[i];
         if (i > first) {
@@ -4170,16 +4181,52 @@ class VhdlUhdmBuilder::Impl {
     if (VP::ConstraintContext* c = cons) {
       if (c->range_constraint()) {
         buildRangeCtx(c->range_constraint()->range(), sc, ranges);
-      } else if (c->element_constraint() &&
-                 c->element_constraint()->array_constraint() &&
-                 c->element_constraint()
-                     ->array_constraint()
-                     ->index_constraint()) {
-        for (VP::Discrete_rangeContext* dr : c->element_constraint()
-                                                 ->array_constraint()
-                                                 ->index_constraint()
-                                                 ->discrete_range())
-          buildDiscreteRange(dr, sc, ranges, true);
+      } else if (VP::Array_constraintContext* ac =
+                     c->element_constraint()
+                         ? c->element_constraint()->array_constraint()
+                         : nullptr) {
+        // T(0 to 1, 0 to 1)(3 downto 0), T(open)(3 downto 0): an index
+        // constraint that is no name part, then the constraints of the
+        // elements, one level each (LRM 6.3, an array element constraint).
+        // After constraints in the name, T(0 to 1)(0 to 1, 0 to 1), it is
+        // the next level.
+        for (bool next = named; ac != nullptr; next = true) {
+          if (next) {
+            levels.push_back(ranges);
+            ranges.clear();
+          }
+          if (struct_typespec* rec =
+                  any_cast<struct_typespec*>(elementAt(base, levels.size()));
+              rec && ac->index_constraint()) {
+            // (value(31 downto 0)) on records parses as an index constraint.
+            if (typespec* t = recordElements(rec, ac->index_constraint(), sc))
+              records[levels.size()] = t;
+            else
+              unsupported(ac, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+          } else if (ac->index_constraint()) {
+            for (VP::Discrete_rangeContext* dr :
+                 ac->index_constraint()->discrete_range())
+              buildDiscreteRange(dr, sc, ranges, true);
+          } else if (ac->KW_OPEN() == nullptr) {
+            unsupported(ac, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+          }
+          VP::Array_element_constraintContext* aec =
+              ac->array_element_constraint();
+          VP::Element_constraintContext* ec =
+              aec ? aec->element_constraint() : nullptr;
+          ac = ec ? ec->array_constraint() : nullptr;
+          if (ec && ac == nullptr) {
+            // T(0 to 1, 0 to 1)(value(31 downto 0)): the elements are
+            // records, constrained.
+            levels.push_back(ranges);
+            ranges.clear();
+            if (typespec* t =
+                    elementConstraint(elementAt(base, levels.size()), ec, sc))
+              records[levels.size()] = t;
+            else
+              unsupported(ec, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
+          }
+        }
       } else {
         unsupported(c, ErrorDefinition::UHDM_UNSUPPORTED_TYPE);
       }
@@ -4192,6 +4239,93 @@ class VhdlUhdmBuilder::Impl {
     for (size_t l = 0; l < levels.size(); l++)
       characterBounds(levels[l], elementAt(base, l));
     return constrainLevels(base, levels, 0, si, &records);
+  }
+
+  // The record `rec` with the elements a record constraint names
+  // constrained, where the constraint parses as an index constraint:
+  // (value(31 downto 0), other(open)).  Null when a range is anything else.
+  typespec* recordElements(struct_typespec* rec,
+                           VP::Index_constraintContext* ic, VScope& sc) {
+    if (rec->Members() == nullptr) return nullptr;
+    std::map<std::string, typespec*> changed;
+    for (VP::Discrete_rangeContext* dr : ic->discrete_range()) {
+      VP::Subtype_indicationContext* si = dr->subtype_indication();
+      if (si == nullptr || si->resolution_indication()) return nullptr;
+      std::vector<VP::NameContext*> chain;
+      nameChain(si->type_mark()->name(), chain);
+      if (chain.size() < 2 && si->constraint() == nullptr) return nullptr;
+      if (chain[0]->name_literal() == nullptr) return nullptr;
+      const std::string field = idOf(chain[0]->name_literal());
+      typespec* fts = nullptr;
+      for (typespec_member* m : *rec->Members())
+        if (lower(m->VpiName()) == field && m->Typespec())
+          fts = m->Typespec()->Actual_typespec();
+      if (fts == nullptr) return nullptr;
+      changed[field] = constrainName(fts, chain, 1, si->constraint(), si, sc);
+    }
+    return recordWith(rec, changed, ic);
+  }
+
+  // `base` constrained by an element constraint (LRM 6.3) that is no part
+  // of a name: (0 to 3)(7 downto 0), (open)(f(3 downto 0)), the record
+  // constraint (f(3 downto 0), g(open)).  Null when `base` is not of the
+  // kind the constraint constrains.
+  typespec* elementConstraint(typespec* base, VP::Element_constraintContext* ec,
+                              VScope& sc) {
+    if (base == nullptr || ec == nullptr) return nullptr;
+    if (VP::Record_constraintContext* rc = ec->record_constraint()) {
+      struct_typespec* rec = any_cast<struct_typespec*>(base);
+      if (rec == nullptr || rec->Members() == nullptr) return nullptr;
+      std::map<std::string, typespec*> changed;
+      for (VP::Record_element_constraintContext* re :
+           rc->record_element_constraint()) {
+        const std::string field = idOf(re->identifier());
+        typespec* fts = nullptr;
+        for (typespec_member* m : *rec->Members())
+          if (lower(m->VpiName()) == field && m->Typespec())
+            fts = m->Typespec()->Actual_typespec();
+        typespec* t = elementConstraint(fts, re->element_constraint(), sc);
+        if (t == nullptr) return nullptr;
+        changed[field] = t;
+      }
+      return recordWith(rec, changed, rc);
+    }
+    std::vector<std::vector<range*>> levels;
+    std::map<size_t, typespec*> records;
+    for (VP::Array_constraintContext* ac = ec->array_constraint();
+         ac != nullptr;) {
+      typespec* at = elementAt(base, levels.size());
+      if (at == nullptr) return nullptr;
+      if (struct_typespec* rec = any_cast<struct_typespec*>(at)) {
+        // (f(3 downto 0)): the record constraint, read as an index
+        // constraint.
+        typespec* t = ac->index_constraint() && !ac->array_element_constraint()
+                          ? recordElements(rec, ac->index_constraint(), sc)
+                          : nullptr;
+        if (t == nullptr) return nullptr;
+        records[levels.size()] = t;
+        levels.emplace_back();
+        break;
+      }
+      levels.emplace_back();
+      if (ac->index_constraint())
+        for (VP::Discrete_rangeContext* dr :
+             ac->index_constraint()->discrete_range())
+          buildDiscreteRange(dr, sc, levels.back(), true);
+      VP::Array_element_constraintContext* aec = ac->array_element_constraint();
+      VP::Element_constraintContext* next =
+          aec ? aec->element_constraint() : nullptr;
+      ac = next ? next->array_constraint() : nullptr;
+      if (next && ac == nullptr) {
+        typespec* t =
+            elementConstraint(elementAt(base, levels.size()), next, sc);
+        if (t == nullptr) return nullptr;
+        records[levels.size()] = t;
+        levels.emplace_back();
+      }
+    }
+    if (levels.empty()) return nullptr;
+    return constrainLevels(base, levels, 0, ec, &records);
   }
 
   // The type `depth` array levels below `base`.
