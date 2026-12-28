@@ -194,6 +194,23 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   call in a clocked process, an `inout` or `ref` argument, an argument
   default, a result or variable that is not of bits (`real`, `string`, an
   array, a structure).
+- **For loops.** `for (int i = A; i < B; i++)` in a process or a function
+  is a VHDL `for sv_loopN in A to B - 1 loop`, `downto` for `>` / `>=`;
+  the bound may be on either side of the comparison, the step `i++`,
+  `i--`, `i += 1`, `i = i + 1` (or their decrements). The bounds are
+  integers of constants and parameters. The variable is an `int` or an
+  `integer` (an `int unsigned` too), declared by the loop or out of it
+  when only loops over it read and write it (`integer i;` of a module or a
+  function, whose value after the loop is not read): an integer in the
+  body's expressions. A bit or part select it indexes is a constant select
+  where its value stays in the vector at both ends of the loop (the
+  bounds constants that no parameter changes); elsewhere a bit select is
+  one at a signal index (a bit beyond the vector reads X), an indexed part
+  select one of a signal base, a part select is refused, and an array
+  index must stay in the array. Refused: a body that writes the variable, a
+  loop over the variable of a loop around it, another condition or step,
+  a variable read or written out of its loops, and of an unsigned variable
+  a difference that may go below 0 or a division.
 - **Packed structures, unions and enumerations.** A packed `struct` or
   `union`, and an `enum` of an unsigned base (`enum logic [1:0]`), is the
   `std_logic_vector` of its bits: `(w-1 downto 0)` for a structure or a
@@ -246,7 +263,8 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   cover, the structures, unions and enumerations the above does not cover
   (a signed one among them), a signed cast `signed'(x)`, the functions and
   tasks the above does not cover, a `highz0` / `highz1` drive strength,
-  generate, loops, `initial`, `casez` / `casex`, `unique` / `priority`,
+  generate, the loops the above does not cover (`while`, `repeat`,
+  `forever`, `foreach`, `break`), `initial`, `casez` / `casex`, `unique` / `priority`,
   interfaces, packages, primitives, arrays of instances, supply nets, vector
   ranges with a negative bound, `inout` ports, delays.
 
