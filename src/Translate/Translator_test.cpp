@@ -658,6 +658,42 @@ TEST(Translator, ForLoops) {
   EXPECT_FALSE(fs::exists(d / "out" / "g.vhd"));
   EXPECT_FALSE(fs::exists(d / "out" / "h.vhd"));
 }
+// VHDL analyses an entity before the architecture that instantiates it:
+// of a file's modules, each comes after the ones it instantiates, in the
+// source order otherwise.
+TEST(Translator, UnitOrderInFile) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "t.sv");
+    f << "module top(input logic a, b, output logic y, z);\n"
+         "  mid u0(.a(a), .y(y));\n"
+         "  leaf u1(.a(b), .y(z));\n"
+         "endmodule\n"
+         "module mid(input logic a, output logic y);\n"
+         "  leaf u(.a(a), .y(y));\n"
+         "endmodule\n"
+         "module leaf(input logic a, output logic y);\n"
+         "  assign y = ~a;\n"
+         "endmodule\n"
+         "module other(input logic a, output logic y);\n"
+         "  assign y = a;\n"
+         "endmodule\n";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out t.sv", log);
+  const std::string vhd = readFile(d / "out" / "t.vhd");
+  const size_t leaf = vhd.find("entity leaf is");
+  const size_t mid = vhd.find("entity mid is");
+  const size_t top = vhd.find("entity top is");
+  const size_t other = vhd.find("entity other is");
+  ASSERT_NE(leaf, std::string::npos) << vhd << log;
+  ASSERT_NE(mid, std::string::npos) << vhd << log;
+  ASSERT_NE(top, std::string::npos) << vhd << log;
+  ASSERT_NE(other, std::string::npos) << vhd << log;
+  EXPECT_LT(leaf, mid);
+  EXPECT_LT(mid, top);
+  EXPECT_LT(top, other);
+}
 // Without the options nothing is translated: the run writes no translated.f.
 TEST(Translator, OffByDefault) {
   const fs::path d = scratch();

@@ -166,7 +166,34 @@ class SvToVhdl::Impl {
     std::stable_sort(v.begin(), v.end(), [](const any* a, const any* b) {
       return a->VpiLineNo() < b->VpiLineNo();
     });
-    return v;
+    // VHDL analyses an entity before the architecture that instantiates
+    // it: a module of the file comes before the modules of the file that
+    // instantiate it, the source order kept otherwise.
+    std::map<std::string, const any*> byDef;
+    for (const any* u : v)
+      byDef[plainDef(any_cast<const module_inst*>(u)->VpiDefName())] = u;
+    std::vector<const any*> ordered;
+    std::set<const any*> done, open;
+    std::function<void(const any*)> visit = [&](const any* u) {
+      if (done.count(u) || !open.insert(u).second) return;
+      const module_inst* m = any_cast<const module_inst*>(u);
+      if (m->Ref_modules())
+        for (const ref_module* rm : *m->Ref_modules())
+          if (const auto it = byDef.find(plainDef(rm->VpiDefName()));
+              it != byDef.end())
+            visit(it->second);
+      open.erase(u);
+      done.insert(u);
+      ordered.push_back(u);
+    };
+    for (const any* u : v) visit(u);
+    return ordered;
+  }
+
+  // A definition's name without its library: `work@m` is m.
+  static std::string plainDef(std::string_view n) {
+    const size_t at = n.find('@');
+    return std::string(at == std::string_view::npos ? n : n.substr(at + 1));
   }
 
   std::string translate(const any* unit) {
