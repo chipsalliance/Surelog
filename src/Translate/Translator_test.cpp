@@ -593,6 +593,71 @@ TEST(Translator, FunctionsAndTasks) {
       << log;
   EXPECT_FALSE(fs::exists(d / "out" / "g.vhd"));
 }
+// A for loop is a VHDL for loop whose parameter stands for the variable:
+// declared by the loop or out of it (only loops use it), up or down; an
+// index that stays in the vector is a constant select, one that may leave
+// it a select at a signal index.  An unsigned difference that may wrap and
+// a body that writes the variable are refused.
+TEST(Translator, ForLoops) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "f.sv");
+    f << "module f(input logic [7:0] a, output logic [7:0] y,\n"
+         "    output logic [7:0] z, output logic [3:0] c);\n"
+         "  integer k;\n"
+         "  function automatic logic [3:0] ones(input logic [7:0] x);\n"
+         "    ones = 0;\n"
+         "    for (int i = 0; i < 8; i++) ones = ones + x[i];\n"
+         "  endfunction\n"
+         "  always_comb\n"
+         "    for (k = 7; k >= 0; k = k - 1) y[k] = a[7 - k];\n"
+         "  always_comb begin\n"
+         "    z = '0;\n"
+         "    for (int j = 0; j < 8; j++) z[j + 1] = a[j];\n"
+         "  end\n"
+         "  assign c = ones(a);\n"
+         "endmodule\n";
+  }
+  {
+    std::ofstream f(d / "g.sv");
+    f << "module g(input logic [3:0] a, output logic [3:0] y);\n"
+         "  always_comb\n"
+         "    for (int unsigned j = 0; j < 4; j++) y[j] = a[j] & (j - 1 < 2);\n"
+         "endmodule\n";
+  }
+  {
+    std::ofstream f(d / "h.sv");
+    f << "module h(input logic [3:0] a, output logic [3:0] y);\n"
+         "  always_comb\n"
+         "    for (int j = 0; j < 4; j++) begin\n"
+         "      y[j] = a[j];\n"
+         "      j = j + 1;\n"
+         "    end\n"
+         "endmodule\n";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out f.sv g.sv h.sv", log);
+  log = generic(log);
+  const std::string vhd = readFile(d / "out" / "f.vhd");
+  for (const char* x : {
+           "    for sv_loop1 in 0 to 8 - 1 loop\n",
+           ("      ones_res := std_logic_vector((sv_u(ones_res) + "
+            "resize(sv_u(ones_x(sv_loop1)), 4)));\n"),
+           "    for sv_loop2 in 7 downto 0 loop\n",
+           "      v_y(sv_loop2) := sv_bit(sv_u(a((7 - sv_loop2))));\n",
+           "      if sv_in(v_z, sv_int((sv_loop3 + 1), 32)) then\n",
+           "    end loop;\n",
+       })
+    EXPECT_NE(vhd.find(x), std::string::npos) << x << "\n" << vhd << log;
+  EXPECT_EQ(vhd.find("signal k"), std::string::npos) << vhd;
+  EXPECT_NE(log.find("g.sv:3:57: Cannot translate into the target language: "
+                     "difference of an unsigned loop variable that may "
+                     "wrap"),
+            std::string::npos)
+      << log;
+  EXPECT_FALSE(fs::exists(d / "out" / "g.vhd"));
+  EXPECT_FALSE(fs::exists(d / "out" / "h.vhd"));
+}
 // Without the options nothing is translated: the run writes no translated.f.
 TEST(Translator, OffByDefault) {
   const fs::path d = scratch();

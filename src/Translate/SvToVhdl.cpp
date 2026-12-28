@@ -41,9 +41,10 @@
  * - a 2-state object (bit, int, byte, ...) starts at 0.
  * A packed structure, union or enumeration of an unsigned base is the
  * vector of its bits, a member a constant slice of it.  A function of the
- * module is a pure function of the architecture, a task a procedure.
- * 4-state literals, arrays, unpacked structures, generate, loops and
- * everything else are refused for now.
+ * module is a pure function of the architecture, a task a procedure.  A
+ * for loop of an int counted by 1 between integer bounds is a VHDL for
+ * loop.  4-state literals, the other arrays, unpacked structures,
+ * generate, the other loops and everything else are refused for now.
  */
 
 #include "Surelog/Translate/SvToVhdl.h"
@@ -56,6 +57,7 @@
 #include <cstdint>
 #include <exception>
 #include <filesystem>
+#include <functional>
 #include <map>
 #include <memory>
 #include <regex>
@@ -581,12 +583,107 @@ class SvToVhdl::Impl {
     return nullptr;
   }
 
-  // Whether an expression is of integers only: unsized literals and
-  // parameters, and operations of them.
+  // The VHDL loop parameter a reference to a loop variable reads, or null.
+  const std::string* loopVarOf(const any* e) const {
+    if (const ref_obj* r = any_cast<const ref_obj*>(e))
+      if (e->UhdmType() == uhdmref_obj) {
+        if (const auto it = m_loopVars.find(r->Actual_group());
+            it != m_loopVars.end())
+          return &it->second;
+        if (r->Actual_group() == nullptr)
+          if (const auto it = m_loopVarByName.find(std::string(r->VpiName()));
+              it != m_loopVarByName.end())
+            return &it->second;
+      }
+    return nullptr;
+  }
+
+  // The loop parameters an expression of integers reads; false when it
+  // is not monotonic in them (an operator other than + - and * of a
+  // constant).
+  bool loopParams(const any* e, std::set<std::string>& ks) const {
+    if (e == nullptr) return true;
+    if (const std::string* k = loopVarOf(e)) {
+      ks.insert(*k);
+      return true;
+    }
+    if (const operation* o = any_cast<const operation*>(e)) {
+      std::set<std::string> in;
+      bool ok = true;
+      if (o->Operands())
+        for (const any* a : *o->Operands()) ok = loopParams(a, in) && ok;
+      if (!in.empty()) {
+        switch (o->VpiOpType()) {
+          case vpiAddOp:
+          case vpiSubOp:
+          case vpiMinusOp:
+          case vpiPlusOp:
+            break;
+          case vpiMultOp: {
+            int64_t c = 0;
+            const auto& ops = *o->Operands();
+            if (!(ops.size() == 2 &&
+                  (constEval(ops[0], c) || constEval(ops[1], c))))
+              ok = false;
+            break;
+          }
+          default:
+            ok = false;
+        }
+      }
+      ks.insert(in.begin(), in.end());
+      return ok;
+    }
+    return true;
+  }
+
+  // Whether an index of integers is, at every value of the loop
+  // parameters it reads, within lo..hi: it reads none (a constant, as
+  // before), or is monotonic in them and within at the ends of their
+  // ranges.
+  bool loopIndexIn(const any* e, int64_t lo, int64_t hi) const {
+    std::set<std::string> ks;
+    if (!loopParams(e, ks)) return false;
+    if (ks.empty()) return true;
+    std::vector<std::string> kv(ks.begin(), ks.end());
+    for (const std::string& k : kv)
+      if (!m_loopRange.count(k)) return false;
+    if (kv.size() > 4) return false;
+    bool ok = true;
+    for (size_t c = 0; ok && c < (size_t{1} << kv.size()); c++) {
+      for (size_t i = 0; i < kv.size(); i++) {
+        const auto& r = m_loopRange.at(kv[i]);
+        m_loopBind[kv[i]] = (c >> i) & 1 ? r.second : r.first;
+      }
+      int64_t v = 0;
+      ok = constEval(e, v) && v >= lo && v <= hi;
+    }
+    m_loopBind.clear();
+    return ok;
+  }
+
+  // Whether an expression reads an unsigned loop variable.
+  bool readsUnsignedLoop(const any* e) const {
+    std::set<std::string> ks;
+    loopParams(e, ks);
+    return std::any_of(ks.begin(), ks.end(), [&](const std::string& k) {
+      return m_loopUnsigned.count(k) != 0;
+    });
+  }
+
+  // Whether an expression reads a loop parameter.
+  bool readsLoop(const any* e) const {
+    std::set<std::string> ks;
+    loopParams(e, ks);
+    return !ks.empty();
+  }
+
+  // Whether an expression is of integers only: unsized literals,
+  // parameters and loop variables, and operations of them.
   bool intOnly(const any* e) const {
     if (e == nullptr) return false;
     if (const constant* k = any_cast<const constant*>(e)) return unsized(k);
-    if (paramOf(e)) return true;
+    if (paramOf(e) || loopVarOf(e)) return true;
     if (const operation* o = any_cast<const operation*>(e)) {
       switch (o->VpiOpType()) {
         case vpiMinusOp:
@@ -615,6 +712,12 @@ class SvToVhdl::Impl {
   // values here (their defaults).
   bool constEval(const any* e, int64_t& v) const {
     if (e == nullptr) return false;
+    if (const std::string* k = loopVarOf(e)) {
+      const auto it = m_loopBind.find(*k);
+      if (it == m_loopBind.end()) return false;
+      v = it->second;
+      return true;
+    }
     if (const constant* k = any_cast<const constant*>(e)) {
       std::string_view s = k->VpiValue();
       auto colon = s.find(':');
@@ -722,6 +825,7 @@ class SvToVhdl::Impl {
       return std::to_string(v);
     }
     if (const parameter* p = paramOf(e)) return vname(p->VpiName());
+    if (const std::string* k = loopVarOf(e)) return *k;
     if (const operation* o = any_cast<const operation*>(e)) {
       std::vector<const any*> ops;
       if (o->Operands())
@@ -730,6 +834,11 @@ class SvToVhdl::Impl {
         if (ops.size() != 2) refuse(e, "operation of an unexpected arity");
         return "(" + intex(ops[0]) + " " + op + " " + intex(ops[1]) + ")";
       };
+      // A VHDL integer goes below 0 where an unsigned loop variable's 32
+      // bits wrap: a difference must stay at or above 0 over the loop.
+      if ((o->VpiOpType() == vpiMinusOp || o->VpiOpType() == vpiSubOp) &&
+          readsUnsignedLoop(e) && !loopIndexIn(e, 0, INT32_MAX))
+        refuse(e, "difference of an unsigned loop variable that may wrap");
       switch (o->VpiOpType()) {
         case vpiMinusOp:
           return "(-" + intex(ops.at(0)) + ")";
@@ -742,9 +851,14 @@ class SvToVhdl::Impl {
         case vpiMultOp:
           return bin("*");
         case vpiDivOp:
-          return bin("/");
         case vpiModOp:
-          return bin("rem");
+          // Of an unsigned loop variable a VHDL integer would divide a
+          // negative value (`(i - 1) / 2` at i = 0) where SystemVerilog
+          // divides its 32 bits.
+          for (const any* x : ops)
+            if (readsUnsignedLoop(x))
+              refuse(e, "division of an unsigned loop variable");
+          return bin(o->VpiOpType() == vpiDivOp ? "/" : "rem");
         default:
           break;
       }
@@ -786,7 +900,28 @@ class SvToVhdl::Impl {
     std::vector<bool> outs;  // of a task: the output arguments
     bool task = false;
     std::map<std::string, Obj> byName;  // its objects, by SystemVerilog name
+    const task_func* decl = nullptr;
   };
+
+  // Of a vector of constant bounds no parameter of the module sets, the
+  // bounds.
+  bool fixedVec(const Obj& o, int64_t& lo, int64_t& hi) const {
+    const auto it = m_bounds.find(o.name);
+    if (it == m_bounds.end() || o.ts == nullptr || !fixedBounds(o.ts))
+      return false;
+    lo = it->second.first;
+    hi = it->second.second;
+    return true;
+  }
+
+  // An index that reads a loop parameter, of a vector: within it.
+  bool loopSafe(const Obj& o, const any* idx, int64_t below = 0,
+                int64_t above = 0) const {
+    if (!readsLoop(idx)) return true;
+    int64_t lo = 0, hi = 0;
+    if (!fixedVec(o, lo, hi)) return false;
+    return loopIndexIn(idx, lo + below, hi - above);
+  }
 
   const Obj* objOf(const any* actual) const {
     auto it = m_objs.find(actual);
@@ -858,6 +993,11 @@ class SvToVhdl::Impl {
   // difference in simulation only (docs/translate.md).
   std::string element(const Obj& o, const std::string& n, const any* idx,
                       const any* at, std::string* guard) {
+    if (intOnly(idx) && readsLoop(idx)) {
+      if (!loopIndexIn(idx, o.lo, o.hi))
+        refuse(at, "array index of a loop that may be out of range");
+      return n + "(" + intex(idx) + ")";
+    }
     if (intOnly(idx)) {
       int64_t v = 0;
       if (!constEval(idx, v) || v < o.lo || v > o.hi)
@@ -1130,6 +1270,7 @@ class SvToVhdl::Impl {
       return ts == nullptr || tsSigned(ts);
     }
     if (enumOf(e)) return false;
+    if (const std::string* k = loopVarOf(e)) return !m_loopUnsigned.count(*k);
     if (const func_call* fc = any_cast<const func_call*>(e))
       return fnOf(fc).res.sgn;
     switch (e->UhdmType()) {
@@ -1314,7 +1455,9 @@ class SvToVhdl::Impl {
               elemWidth(o), w, s);
         if (o.sh.k != Shape::Vec) refuse(e, "bit select of a scalar");
         std::string bit;
-        if (intOnly(b->VpiIndex()))
+        // A bit beyond the vector reads X (sv_bitsel): a loop index that
+        // is not known to stay within it is a signal index.
+        if (intOnly(b->VpiIndex()) && loopSafe(o, b->VpiIndex()))
           bit = nameOf(o) + "(" + intex(b->VpiIndex()) + ")";
         else
           bit = "sv_bitsel(" + nameOf(o) + ", " +
@@ -1327,6 +1470,8 @@ class SvToVhdl::Impl {
         if (o.isArray) refuse(e, "slice of an array");
         if (!intOnly(p->Left_range()) || !intOnly(p->Right_range()))
           refuse(e, "part select of bounds that are not constant");
+        if (!loopSafe(o, p->Left_range()) || !loopSafe(o, p->Right_range()))
+          refuse(e, "part select of a loop that may leave the vector");
         return resized("sv_u(" + nameOf(o) + "(" +
                            sliceRange(o, p->Left_range(), p->Right_range(), e) +
                            "))",
@@ -1341,7 +1486,7 @@ class SvToVhdl::Impl {
           refuse(p, "indexed part select of a width that is not constant");
         // At a signal base the select may leave the vector: its bits there
         // are X, as in SystemVerilog, where VHDL would stop.
-        if (!intOnly(p->Base_expr()))
+        if (!intOnly(p->Base_expr()) || !ipselSafe(o, p))
           return resized(ipsel(o, p) + "(" + nameOf(o) + ", " +
                              ex(p->Base_expr(), width(p->Base_expr())) + ")",
                          width(e), w);
@@ -1507,6 +1652,17 @@ class SvToVhdl::Impl {
     return fn;
   }
 
+  // An indexed part select whose base reads a loop parameter: within the
+  // vector.
+  bool ipselSafe(const Obj& o, const indexed_part_select* p) const {
+    if (!readsLoop(p->Base_expr())) return true;
+    int64_t wd = 0;
+    if (!constEval(p->Width_expr(), wd) || wd < 1) return false;
+    const bool pos = p->VpiIndexedPartSelectType() != vpiNegIndexed;
+    return pos ? loopSafe(o, p->Base_expr(), 0, wd - 1)
+               : loopSafe(o, p->Base_expr(), wd - 1, 0);
+  }
+
   std::string indexedRange(const indexed_part_select* p) {
     const Obj& o = refObj(p);
     if (!intOnly(p->Width_expr()))
@@ -1575,7 +1731,7 @@ class SvToVhdl::Impl {
           return t;
         }
         if (o.sh.k != Shape::Vec) refuse(lhs, "bit select of a scalar");
-        if (intOnly(b->VpiIndex())) {
+        if (intOnly(b->VpiIndex()) && loopSafe(o, b->VpiIndex())) {
           t.text = n + "(" + intex(b->VpiIndex()) + ")";
         } else {
           if (!inProcess)
@@ -1606,6 +1762,10 @@ class SvToVhdl::Impl {
           refuse(lhs, "assignment to a part select of a signal base");
         const Obj& o = refObj(lhs);
         if (o.isArray) refuse(lhs, "assignment to a slice of an array");
+        if (!ipselSafe(o, p))
+          refuse(lhs,
+                 "assignment to a part select of a loop that may leave "
+                 "the vector");
         t.text = (inProcess ? nameOf(o) : o.name) + "(" + indexedRange(p) + ")";
         t.width = width(lhs);
         return t;
@@ -1679,6 +1839,9 @@ class SvToVhdl::Impl {
         if (const auto* v = any_cast<const case_stmt*>(s)->Case_items())
           for (const case_item* ci : *v) written(ci->Stmt(), w);
         return;
+      case uhdmfor_stmt:
+        written(any_cast<const for_stmt*>(s)->VpiStmt(), w);
+        return;
       case uhdmfunc_call:
       case uhdmtask_call: {
         const tf_call* tc = any_cast<const tf_call*>(s);
@@ -1713,6 +1876,10 @@ class SvToVhdl::Impl {
       case uhdmpart_select:
       case uhdmindexed_part_select:
         if (enumOf(e)) return;
+        if (const ref_obj* ro = any_cast<const ref_obj*>(e);
+            ro && e->UhdmType() == uhdmref_obj &&
+            m_loopOnly.count(ro->Actual_group()))
+          return;
         if (!paramOf(e)) {
           try {
             r.insert(refObj(e).name);
@@ -1808,6 +1975,9 @@ class SvToVhdl::Impl {
         out += ind(d) + "return " + res.name + ";\n";
         return;
       }
+      case uhdmfor_stmt:
+        forLoop(any_cast<const for_stmt*>(s), d, out, blocking);
+        return;
       case uhdmfunc_call:
       case uhdmtask_call: {
         const tf_call* tc = any_cast<const tf_call*>(s);
@@ -1949,6 +2119,354 @@ class SvToVhdl::Impl {
       default:
         refuse(s, "statement " + std::string(UhdmName(s->UhdmType())));
     }
+  }
+
+  // The int / integer variables of a module or of its functions declared
+  // out of their loops that are read and written only by the loops over
+  // them (initialization, condition, step and body).
+  std::set<const any*> loopOnlyVars(const module_inst* m) {
+    std::set<const any*> cand, outside;
+    auto addVars = [&](const VectorOfvariables* vs) {
+      if (vs)
+        for (const variables* v : *vs)
+          if ((v->UhdmType() == uhdmint_var ||
+               v->UhdmType() == uhdminteger_var) &&
+              v->Expr() == nullptr)
+            cand.insert(v);
+    };
+    addVars(m->Variables());
+    if (m->Task_funcs())
+      for (const task_func* tf : *m->Task_funcs()) addVars(tf->Variables());
+    // A module's `integer i;` is a net of an integer type.
+    if (m->Nets())
+      for (const nets* n : *m->Nets())
+        if (intTs(n)) cand.insert(n);
+    if (cand.empty()) return cand;
+    std::set<const any*> ctl;
+    const task_func* scope = nullptr;
+    // An unbound reference: the variable of its name of the subroutine
+    // scanned, else of the module.
+    auto resolve = [&](const any* x, const any* act) -> const any* {
+      if (act) return act;
+      return varByName(m, scope, x->VpiName());
+    };
+    std::function<void(const any*)> scan = [&](const any* x) {
+      if (x == nullptr) return;
+      if (const any* act = nullptr; isRef(x, &act)) {
+        act = resolve(x, act);
+        if (cand.count(act) && !ctl.count(act)) outside.insert(act);
+        return;
+      }
+      switch (x->UhdmType()) {
+        case uhdmfor_stmt: {
+          const for_stmt* f = any_cast<const for_stmt*>(x);
+          const any* v = nullptr;
+          if (f->VpiForInitStmts() && f->VpiForInitStmts()->size() == 1)
+            if (const assignment* a =
+                    any_cast<const assignment*>(f->VpiForInitStmts()->front()))
+              if (isRef(a->Lhs(), &v)) v = resolve(a->Lhs(), v);
+          const bool added = v && cand.count(v) && ctl.insert(v).second;
+          if (f->VpiForInitStmts())
+            for (const any* y : *f->VpiForInitStmts()) scan(y);
+          scan(f->VpiCondition());
+          if (f->VpiForIncStmts())
+            for (const any* y : *f->VpiForIncStmts()) scan(y);
+          scan(f->VpiStmt());
+          if (added) ctl.erase(v);
+          return;
+        }
+        case uhdmassignment:
+          scan(any_cast<const assignment*>(x)->Lhs());
+          scan(any_cast<const assignment*>(x)->Rhs());
+          return;
+        case uhdmbegin:
+          if (const auto* v = any_cast<const begin*>(x)->Stmts())
+            for (const any* y : *v) scan(y);
+          return;
+        case uhdmif_stmt:
+          scan(any_cast<const if_stmt*>(x)->VpiCondition());
+          scan(any_cast<const if_stmt*>(x)->VpiStmt());
+          return;
+        case uhdmif_else:
+          scan(any_cast<const if_else*>(x)->VpiCondition());
+          scan(any_cast<const if_else*>(x)->VpiStmt());
+          scan(any_cast<const if_else*>(x)->VpiElseStmt());
+          return;
+        case uhdmcase_stmt: {
+          const case_stmt* c = any_cast<const case_stmt*>(x);
+          scan(c->VpiCondition());
+          if (c->Case_items())
+            for (const case_item* ci : *c->Case_items()) {
+              if (ci->VpiExprs())
+                for (const any* y : *ci->VpiExprs()) scan(y);
+              scan(ci->Stmt());
+            }
+          return;
+        }
+        case uhdmreturn_stmt:
+          scan(any_cast<const return_stmt*>(x)->VpiCondition());
+          return;
+        case uhdmevent_control:
+          scan(any_cast<const event_control*>(x)->VpiCondition());
+          scan(any_cast<const event_control*>(x)->Stmt());
+          return;
+        case uhdmbit_select:
+          scan(any_cast<const bit_select*>(x)->VpiIndex());
+          break;
+        case uhdmpart_select:
+          scan(any_cast<const part_select*>(x)->Left_range());
+          scan(any_cast<const part_select*>(x)->Right_range());
+          break;
+        case uhdmindexed_part_select:
+          scan(any_cast<const indexed_part_select*>(x)->Base_expr());
+          scan(any_cast<const indexed_part_select*>(x)->Width_expr());
+          break;
+        case uhdmhier_path:
+          if (const auto* v = any_cast<const hier_path*>(x)->Path_elems())
+            for (const any* y : *v) scan(y);
+          return;
+        default:
+          break;
+      }
+      // A select of the variable itself (`i[3:0]`) reads it.
+      if (const any* a = selectActual(x))
+        if (cand.count(a) && !ctl.count(a)) outside.insert(a);
+      if (const operation* o = any_cast<const operation*>(x))
+        if (o->Operands())
+          for (const any* y : *o->Operands()) scan(y);
+      if (const tf_call* c = any_cast<const tf_call*>(x))
+        if (c->Tf_call_args())
+          for (const any* y : *c->Tf_call_args()) scan(y);
+    };
+    if (m->Cont_assigns())
+      for (const cont_assign* ca : *m->Cont_assigns()) {
+        scan(ca->Lhs());
+        scan(ca->Rhs());
+      }
+    if (m->Process())
+      for (const process_stmt* p : *m->Process())
+        if (const always* al = any_cast<const always*>(p))
+          scan(al->Stmt());
+        else if (const initial* in = any_cast<const initial*>(p))
+          scan(in->Stmt());
+    if (m->Task_funcs())
+      for (const task_func* tf : *m->Task_funcs()) {
+        scope = tf;
+        scan(tf->Stmt());
+        scope = nullptr;
+      }
+    if (m->Ref_modules())
+      for (const ref_module* rm : *m->Ref_modules())
+        if (rm->Ports())
+          for (const port* pt : *rm->Ports()) scan(pt->High_conn());
+    for (const any* o : outside) cand.erase(o);
+    return cand;
+  }
+
+  // Of a reference, `ref_obj` or (a target of the procedural code of a
+  // function) `ref_var`: whether it is one, and its object.
+  static bool isRef(const any* x, const any** actual) {
+    if (x == nullptr) return false;
+    if (x->UhdmType() == uhdmref_obj) {
+      *actual = any_cast<const ref_obj*>(x)->Actual_group();
+      return true;
+    }
+    if (x->UhdmType() == uhdmref_var) {
+      *actual = any_cast<const ref_var*>(x)->Actual_group();
+      return true;
+    }
+    return false;
+  }
+
+  // Of a loop variable, an int or integer: its type, or null.
+  const typespec* intTs(const any* v) const {
+    const ref_typespec* rt = nullptr;
+    if (v->UhdmType() == uhdmint_var || v->UhdmType() == uhdminteger_var)
+      rt = any_cast<const variables*>(v)->Typespec();
+    else if (v->UhdmType() == uhdmlogic_net)
+      rt = any_cast<const logic_net*>(v)->Typespec();
+    else
+      return nullptr;
+    const typespec* ts = actualTs(rt);
+    if (ts == nullptr) return nullptr;
+    if (ts->UhdmType() == uhdmint_typespec ||
+        ts->UhdmType() == uhdminteger_typespec)
+      return ts;
+    return nullptr;
+  }
+
+  // The variable of a name of a subroutine, else of the module.
+  static const any* varByName(const module_inst* m, const task_func* tf,
+                              std::string_view n) {
+    if (tf) {
+      if (tf->Variables())
+        for (const variables* v : *tf->Variables())
+          if (v->VpiName() == n) return v;
+      if (tf->Io_decls())
+        for (const io_decl* d : *tf->Io_decls())
+          if (d->VpiName() == n) return d;
+    }
+    if (m->Variables())
+      for (const variables* v : *m->Variables())
+        if (v->VpiName() == n) return v;
+    if (m->Nets())
+      for (const nets* v : *m->Nets())
+        if (v->VpiName() == n) return v;
+    return nullptr;
+  }
+
+  static const any* selectActual(const any* x) {
+    if (const bit_select* b = any_cast<const bit_select*>(x))
+      return b->Actual_group();
+    if (const part_select* p = any_cast<const part_select*>(x))
+      return p->Actual_group();
+    if (const indexed_part_select* p = any_cast<const indexed_part_select*>(x))
+      return p->Actual_group();
+    return nullptr;
+  }
+
+  // `for (int i = A; i < B; i++) body`: a VHDL for loop of a parameter
+  // that stands for i, an integer in the expressions of the body.  Its
+  // variable is declared by the loop (no value after it), signed, and not
+  // written by the body; the bounds are integers of constants and
+  // parameters, the step 1 or -1 toward the bound.
+  void forLoop(const for_stmt* f, int d, std::string& out, bool blocking) {
+    const any* var = nullptr;
+    const any* from = nullptr;
+    if (f->VpiForInitStmts() && f->VpiForInitStmts()->size() == 1)
+      if (const assignment* a =
+              any_cast<const assignment*>(f->VpiForInitStmts()->front())) {
+        var = a->Lhs();
+        from = a->Rhs();
+      }
+    if (var == nullptr || from == nullptr)
+      refuse(f, "loop of no single initialization");
+    // A variable declared out of the loop: only loops over it use it.
+    if (const any* a = nullptr; isRef(var, &a)) {
+      if (a == nullptr && m_module)
+        a = varByName(m_module, m_fnCur ? m_fnCur->decl : nullptr,
+                      var->VpiName());
+      if (a == nullptr || !m_loopOnly.count(a))
+        refuse(f, "loop over a variable read or written out of its loops");
+      var = a;
+    }
+    const typespec* vts = intTs(var);
+    if (vts == nullptr)
+      refuse(f, "loop over a variable that is not an int or an integer");
+    if (m_loopVars.count(var))
+      refuse(f, "loop over the variable of a loop around it");
+    const logic_net* vn = any_cast<const logic_net*>(var);
+    const bool unsignedVar = !tsSigned(vts) && !(vn && vn->VpiSigned());
+    if (!intOnly(from)) refuse(from, "loop bound that is not an integer");
+    auto isVar = [&](const any* e) {
+      const any* a = nullptr;
+      return isRef(e, &a) &&
+             (a == var || (a == nullptr && e->VpiName() == var->VpiName()));
+    };
+    // The condition: i < B, i <= B, i > B, i >= B (or B > i, ...).
+    const operation* c = any_cast<const operation*>(f->VpiCondition());
+    if (c == nullptr || c->Operands() == nullptr || c->Operands()->size() != 2)
+      refuse(f, "loop condition that is not a comparison of its variable");
+    int op = c->VpiOpType();
+    const any* bound = nullptr;
+    if (isVar(c->Operands()->at(0))) {
+      bound = c->Operands()->at(1);
+    } else if (isVar(c->Operands()->at(1))) {
+      bound = c->Operands()->at(0);
+      op = op == vpiLtOp   ? vpiGtOp
+           : op == vpiLeOp ? vpiGeOp
+           : op == vpiGtOp ? vpiLtOp
+           : op == vpiGeOp ? vpiLeOp
+                           : op;
+    }
+    if (bound == nullptr || !intOnly(bound))
+      refuse(f, "loop condition that is not a comparison of its variable");
+    // The step.
+    int step = 0;
+    if (f->VpiForIncStmts() && f->VpiForIncStmts()->size() == 1) {
+      const any* inc = f->VpiForIncStmts()->front();
+      if (const operation* o = any_cast<const operation*>(inc)) {
+        if (o->Operands() && o->Operands()->size() == 1 &&
+            isVar(o->Operands()->front())) {
+          if (o->VpiOpType() == vpiPostIncOp || o->VpiOpType() == vpiPreIncOp)
+            step = 1;
+          if (o->VpiOpType() == vpiPostDecOp || o->VpiOpType() == vpiPreDecOp)
+            step = -1;
+        }
+      } else if (const assignment* a = any_cast<const assignment*>(inc)) {
+        int64_t k = 0;
+        if (isVar(a->Lhs())) {
+          if (a->VpiOpType() == vpiAddOp && constEval(a->Rhs(), k) && k == 1)
+            step = 1;
+          if (a->VpiOpType() == vpiSubOp && constEval(a->Rhs(), k) && k == 1)
+            step = -1;
+          const operation* r = any_cast<const operation*>(a->Rhs());
+          if ((a->VpiOpType() == vpiAssignmentOp || a->VpiOpType() == 0) && r &&
+              r->Operands() && r->Operands()->size() == 2 &&
+              isVar(r->Operands()->at(0)) &&
+              constEval(r->Operands()->at(1), k) && k == 1) {
+            if (r->VpiOpType() == vpiAddOp) step = 1;
+            if (r->VpiOpType() == vpiSubOp) step = -1;
+          }
+        }
+      }
+    }
+    if (step == 0) refuse(f, "loop of a step that is not 1 or -1");
+    const bool up = op == vpiLtOp || op == vpiLeOp;
+    if (!(up || op == vpiGtOp || op == vpiGeOp) || (step > 0) != up)
+      refuse(f, "loop condition that is not a comparison of its variable");
+    std::set<const any*> w;
+    written(f->VpiStmt(), w);
+    if (w.count(var)) refuse(f, "loop whose body writes its variable");
+    const std::string k = "sv_loop" + std::to_string(++m_loopCount);
+    const std::string a = intex(from), b = intex(bound);
+    std::string range;
+    switch (op) {
+      case vpiLtOp:
+        range = a + " to " + b + " - 1";
+        break;
+      case vpiLeOp:
+        range = a + " to " + b;
+        break;
+      case vpiGtOp:
+        range = a + " downto " + b + " + 1";
+        break;
+      default:
+        range = a + " downto " + b;
+        break;
+    }
+    const std::string raw(var->VpiName());
+    const auto prevName = m_loopVarByName.find(raw);
+    const std::string saved =
+        prevName == m_loopVarByName.end() ? std::string() : prevName->second;
+    m_loopVars[var] = k;
+    m_loopVarByName[raw] = k;
+    if (unsignedVar) m_loopUnsigned.insert(k);
+    // Its ends, when known: the last value is the bound (<= >=) or next to it.
+    if (int64_t va = 0, vb = 0; !readsModuleParam(from) &&
+                                !readsModuleParam(bound) && !readsLoop(from) &&
+                                !readsLoop(bound) && constEval(from, va) &&
+                                constEval(bound, vb)) {
+      const int64_t last = op == vpiLtOp ? vb - 1 : op == vpiGtOp ? vb + 1 : vb;
+      if (up ? va <= last : va >= last) m_loopRange[k] = {va, last};
+    }
+    out += ind(d) + "for " + k + " in " + range + " loop\n";
+    try {
+      stmt(f->VpiStmt(), d + 1, out, blocking);
+    } catch (...) {
+      m_loopVars.erase(var);
+      if (saved.empty())
+        m_loopVarByName.erase(raw);
+      else
+        m_loopVarByName[raw] = saved;
+      throw;
+    }
+    out += ind(d) + "end loop;\n";
+    m_loopVars.erase(var);
+    if (saved.empty())
+      m_loopVarByName.erase(raw);
+    else
+      m_loopVarByName[raw] = saved;
   }
 
   // An edge of the event list: the 1-bit signal and whether it is rising.
@@ -2426,6 +2944,9 @@ class SvToVhdl::Impl {
       case uhdmreturn_stmt:
         reads(any_cast<const return_stmt*>(s)->VpiCondition(), r);
         return;
+      case uhdmfor_stmt:
+        stmtReads(any_cast<const for_stmt*>(s)->VpiStmt(), r);
+        return;
       case uhdmfunc_call:
       case uhdmtask_call:
         if (const auto* v = any_cast<const tf_call*>(s)->Tf_call_args())
@@ -2516,6 +3037,7 @@ class SvToVhdl::Impl {
       if (fu && fu->Return() == nullptr) fu = nullptr;
       const char* what = any_cast<const function*>(f) ? "function" : "task";
       Fn fn;
+      fn.decl = f;
       fn.task = fu == nullptr;
       fn.raw = raw;
       fn.name = vname(raw);
@@ -2605,6 +3127,7 @@ class SvToVhdl::Impl {
       }
       if (f->Variables())
         for (const variables* lv : *f->Variables()) {
+          if (m_loopOnly.count(lv)) continue;  // a loop parameter
           if (!bitsVar(lv))
             refuse(lv, std::string(what) + " variable that is not of bits");
           // A static variable keeps its value from call to call, a VHDL
@@ -2716,6 +3239,13 @@ class SvToVhdl::Impl {
     m_fns.clear();
     m_fnNames.clear();
     m_fnCur = nullptr;
+    m_loopVars.clear();
+    m_loopVarByName.clear();
+    m_loopCount = 0;
+    m_loopRange.clear();
+    m_loopUnsigned.clear();
+    m_module = m;
+    m_loopOnly = loopOnlyVars(m);
     const std::string ent = vname(unitName(m->VpiDefName()));
     if ((m->Gen_scope_arrays() && !m->Gen_scope_arrays()->empty()) ||
         (m->Gen_stmts() && !m->Gen_stmts()->empty()))
@@ -2929,6 +3459,7 @@ class SvToVhdl::Impl {
           if (lc->Actual_group()) m_netOfName[lower(p->VpiName())] = p;
     if (m->Nets())
       for (const nets* n : *m->Nets()) {
+        if (m_loopOnly.count(n)) continue;  // a loop parameter
         if (n->UhdmType() != uhdmlogic_net)
           refuse(n, "net that is not of bits");
         if (m_netOfName.count(lower(n->VpiName()))) {
@@ -2939,6 +3470,7 @@ class SvToVhdl::Impl {
       }
     if (m->Variables())
       for (const variables* v : *m->Variables()) {
+        if (m_loopOnly.count(v)) continue;  // a loop parameter
         if (v->UhdmType() != uhdmlogic_var &&
             !(v->UhdmType() == uhdmarray_var &&
               any_cast<const array_typespec*>(actualTs(v->Typespec()))))
@@ -3089,6 +3621,21 @@ class SvToVhdl::Impl {
   // reads and writes only them.
   std::set<std::string> m_fnNames;
   const Fn* m_fnCur = nullptr;
+  // The loop variables of the loops translated, by object and by name:
+  // their VHDL loop parameters.
+  std::map<const any*, std::string> m_loopVars;
+  std::map<std::string, std::string> m_loopVarByName;
+  int m_loopCount = 0;
+  // Of each loop parameter, its first and last values when the bounds are
+  // constants that no parameter of the module sets.
+  std::map<std::string, std::pair<int64_t, int64_t>> m_loopRange;
+  // The values the loop parameters take while an index is checked.
+  mutable std::map<std::string, int64_t> m_loopBind;
+  std::set<std::string> m_loopUnsigned;  // of an `int unsigned` variable
+  // The variables declared out of their loops that only loops over them
+  // read or write: each loop's parameter stands for them.
+  std::set<const any*> m_loopOnly;
+  const module_inst* m_module = nullptr;  // the module translated
 };
 
 SvToVhdl::SvToVhdl(const design* d) : m_impl(std::make_unique<Impl>(d)) {}
