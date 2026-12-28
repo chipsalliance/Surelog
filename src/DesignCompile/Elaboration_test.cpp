@@ -24,6 +24,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <map>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -57,6 +58,7 @@
 #include <uhdm/constant.h>
 #include <uhdm/cont_assign.h>
 #include <uhdm/design.h>
+#include <uhdm/enum_const.h>
 #include <uhdm/enum_typespec.h>
 #include <uhdm/event_control.h>
 #include <uhdm/expr.h>
@@ -64,6 +66,7 @@
 #include <uhdm/gen_scope_array.h>
 #include <uhdm/int_typespec.h>
 #include <uhdm/module_inst.h>
+#include <uhdm/net.h>
 #include <uhdm/operation.h>
 #include <uhdm/package.h>
 #include <uhdm/param_assign.h>
@@ -1572,6 +1575,65 @@ endmodule
     }
   }
   EXPECT_EQ(folded, 2);
+}
+
+// A ranged enumeration member `name[hi:lo] = base` (LRM 6.19.1) gives
+// `base` to name<hi> and counts up to name<lo>, also when hi > lo: the
+// descending range counted down (`reg_a[3:1] = 16` gave reg_a1 = 14).
+// The three paths that expand it: a typedef in a package, a typedef in a
+// module, an anonymous enumeration.
+TEST(Elaboration, RangedEnumMembersCountUp) {
+  CompileHelper helper;
+  ElaboratorHarness eharness;
+  Design* design;
+  FileContent* fC;
+  CompileDesign* compileDesign;
+  std::tie(design, fC, compileDesign) = eharness.elaborate(R"(
+package p;
+  typedef enum logic [7:0] {A[3:1] = 8'd16, B, C[0:1] = 8'd30} p_t;
+endpackage
+module top;
+  typedef enum logic [7:0] {D[5:3] = 8'd10, E} m_t;
+  m_t m;
+  enum logic [7:0] {F[2:1] = 8'd20, G} e;
+endmodule
+  )");
+  Compiler* compiler = compileDesign->getCompiler();
+  UHDM::design* udesign = UhdmDesignFromVpiHandle(compiler->getUhdmDesign());
+  std::map<std::string, int64_t> values;
+  auto collect = [&](const UHDM::typespec* ts) {
+    const UHDM::enum_typespec* et = any_cast<const UHDM::enum_typespec*>(ts);
+    if (et == nullptr || et->Enum_consts() == nullptr) return;
+    for (const UHDM::enum_const* c : *et->Enum_consts()) {
+      std::string_view v = c->VpiValue();
+      const size_t colon = v.find(':');
+      ASSERT_NE(colon, std::string_view::npos) << c->VpiName();
+      values[std::string(c->VpiName())] =
+          std::stoll(std::string(v.substr(colon + 1)));
+    }
+  };
+  for (const UHDM::package* pack : *udesign->AllPackages())
+    if (pack->Typespecs())
+      for (const UHDM::typespec* ts : *pack->Typespecs()) collect(ts);
+  for (const UHDM::module_inst* m : *udesign->AllModules()) {
+    if (m->Typespecs())
+      for (const UHDM::typespec* ts : *m->Typespecs()) collect(ts);
+    if (m->Nets())
+      for (const auto* n : *m->Nets())
+        if (n->Typespec()) collect(n->Typespec()->Actual_typespec());
+    if (m->Variables())
+      for (const UHDM::variables* v : *m->Variables())
+        if (v->Typespec()) collect(v->Typespec()->Actual_typespec());
+  }
+  const std::map<std::string, int64_t> expected = {
+      {"A3", 16}, {"A2", 17}, {"A1", 18}, {"B", 19},  {"C0", 30},
+      {"C1", 31}, {"D5", 10}, {"D4", 11}, {"D3", 12}, {"E", 13},
+      {"F2", 20}, {"F1", 21}, {"G", 22}};
+  for (const auto& [name, value] : expected) {
+    auto it = values.find(name);
+    ASSERT_NE(it, values.end()) << name;
+    EXPECT_EQ(it->second, value) << name;
+  }
 }
 
 TEST(Elaboration, HierPathUnpacked) {
