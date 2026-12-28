@@ -21,7 +21,7 @@ architecture sv of cnt is
   signal r : std_logic_vector((W - 1) downto 0);
 begin
   q <= std_logic_vector(resize(resize(sv_u(r), maximum(q'length, r'length)), q'length));
-  z <= sv_bit(sv_sel(sv_eq(resize(sv_u(r), maximum(r'length, 32)), sv_int(0, maximum(r'length, 32))), unsigned'("1"), unsigned'("0")));
+  z <= sv_bit(sv_sel(sv_eq(resize(sv_u(r), maximum(r'length, 32)), sv_intu(0, maximum(r'length, 32))), unsigned'("1"), unsigned'("0")));
   process (clk)
   begin
     if rising_edge(clk) then

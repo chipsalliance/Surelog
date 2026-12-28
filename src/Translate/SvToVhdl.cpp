@@ -34,11 +34,15 @@
  * - a division by zero and a read beyond a vector give X, a write beyond a
  *   vector does nothing (functions of sv2vhd_pkg);
  * - a clocked process is the template of an always_ff: an edge, and at
- *   most one asynchronous reset tested first.
+ *   most one asynchronous reset tested first;
+ * - an operand is sign-extended to the width of its context when the
+ *   context is signed (every operand of it is), and the relations, the
+ *   division, the remainder and >>> of signed operands are signed;
+ * - a 2-state object (bit, int, byte, ...) starts at 0.
  * A packed structure, union or enumeration of an unsigned base is the
  * vector of its bits, a member a constant slice of it.
- * Signed arithmetic, 4-state literals, arrays, unpacked structures,
- * functions, generate, loops and everything else are refused for now.
+ * 4-state literals, arrays, unpacked structures, functions, generate,
+ * loops and everything else are refused for now.
  */
 
 #include "Surelog/Translate/SvToVhdl.h"
@@ -188,13 +192,73 @@ class SvToVhdl::Impl {
     return r ? r->Actual_typespec() : nullptr;
   }
 
+  // The width of an integer type (int, integer, byte, shortint, longint),
+  // or 0 for another type.
+  static int64_t intTypeWidth(const typespec* ts) {
+    if (ts == nullptr) return 0;
+    switch (ts->UhdmType()) {
+      case uhdmint_typespec:
+      case uhdminteger_typespec:
+        return 32;
+      case uhdmbyte_typespec:
+        return 8;
+      case uhdmshort_int_typespec:
+        return 16;
+      case uhdmlong_int_typespec:
+        return 64;
+      default:
+        return 0;
+    }
+  }
+
+  // Whether a type is of 2-state bits (bit, int, byte, shortint, longint):
+  // its objects start at 0 (IEEE 1800-2017 6.8), where a std_logic starts
+  // at 'U'.
+  static bool twoState(const typespec* ts) {
+    if (ts == nullptr) return false;
+    switch (ts->UhdmType()) {
+      case uhdmbit_typespec:
+      case uhdmint_typespec:
+      case uhdmbyte_typespec:
+      case uhdmshort_int_typespec:
+      case uhdmlong_int_typespec:
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  // Whether a type is signed: an integer type not declared unsigned, a
+  // vector declared signed.
+  static bool tsSigned(const typespec* ts) {
+    if (ts == nullptr) return false;
+    if (const auto* t = any_cast<const logic_typespec*>(ts))
+      return t->VpiSigned();
+    if (const auto* t = any_cast<const bit_typespec*>(ts))
+      return t->VpiSigned();
+    if (const auto* t = any_cast<const int_typespec*>(ts))
+      return t->VpiSigned();
+    if (const auto* t = any_cast<const integer_typespec*>(ts))
+      return t->VpiSigned();
+    if (const auto* t = any_cast<const byte_typespec*>(ts))
+      return t->VpiSigned();
+    if (const auto* t = any_cast<const short_int_typespec*>(ts))
+      return t->VpiSigned();
+    if (const auto* t = any_cast<const long_int_typespec*>(ts))
+      return t->VpiSigned();
+    return false;
+  }
+
   // The vector range of a typespec: "" for a scalar.  Refuses what is not
   // a bit or a one-dimensional packed vector of bits.
   std::string rangeOf(const typespec* ts, const any* at, bool* scalar) {
     *scalar = true;
     if (ts == nullptr) return "";
+    if (const int64_t w = intTypeWidth(ts)) {
+      *scalar = false;
+      return std::to_string(w - 1) + " downto 0";
+    }
     if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts)) {
-      if (lt->VpiSigned()) refuse(at, "signed type");
       if (lt->Ranges() == nullptr || lt->Ranges()->empty()) return "";
       if (lt->Ranges()->size() != 1)
         refuse(at, "vector of more than one dimension");
@@ -206,7 +270,6 @@ class SvToVhdl::Impl {
       return rangeText(lt->Ranges()->front(), at);
     }
     if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts)) {
-      if (bt->VpiSigned()) refuse(at, "signed type");
       if (bt->Ranges() == nullptr || bt->Ranges()->empty()) return "";
       if (bt->Ranges()->size() != 1)
         refuse(at, "vector of more than one dimension");
@@ -246,6 +309,7 @@ class SvToVhdl::Impl {
   // types, and a signed one.
   int64_t packedWidth(const typespec* ts, const any* at) {
     if (ts == nullptr) return 1;
+    if (tsSigned(ts)) refuse(at, "signed type in a packed type");
     if (const enum_typespec* et = any_cast<const enum_typespec*>(ts)) {
       const typespec* b = actualTs(et->Base_typespec());
       if (b == nullptr) refuse(at, "enumeration of base type int (signed)");
@@ -293,6 +357,11 @@ class SvToVhdl::Impl {
   // The bounds of a vector type of constant bounds: [l:r].  A packed
   // structure or union is [w-1:0].
   bool vecBounds(const typespec* ts, int64_t& l, int64_t& r) {
+    if (const int64_t w = intTypeWidth(ts)) {
+      l = w - 1;
+      r = 0;
+      return true;
+    }
     if (const enum_typespec* et = any_cast<const enum_typespec*>(ts))
       return vecBounds(actualTs(et->Base_typespec()), l, r);
     if (any_cast<const struct_typespec*>(ts) ||
@@ -689,6 +758,8 @@ class SvToVhdl::Impl {
     int64_t lo = 0, hi = 0;
     // Its type: a packed structure or union names its members.
     const typespec* ts = nullptr;
+    // Signed (of an array: its elements).
+    bool sgn = false;
   };
 
   const Obj* objOf(const any* actual) const {
@@ -887,6 +958,7 @@ class SvToVhdl::Impl {
   std::string width(const any* e) {
     if (e == nullptr) refuse(e, "missing expression");
     if (intOnly(e)) return "32";
+    if (const any* a = castArg(e)) return width(a);
     if (const constant* k = any_cast<const constant*>(e)) {
       char c;
       if (fill(k, c)) return "1";
@@ -905,8 +977,15 @@ class SvToVhdl::Impl {
       case uhdmpart_select: {
         if (refObj(e).isArray) refuse(e, "slice of an array");
         const part_select* p = any_cast<const part_select*>(e);
-        return "(abs(" + intex(p->Left_range()) + " - " +
-               intex(p->Right_range()) + ") + 1)";
+        int64_t l = 0, r = 0;
+        if (constEval(p->Left_range(), l) && constEval(p->Right_range(), r) &&
+            !readsModuleParam(p->Left_range()) &&
+            !readsModuleParam(p->Right_range()))
+          return std::to_string((l > r ? l - r : r - l) + 1);
+        // Not abs(): uhdm2rtlil misreads it in a width (issue filed).
+        const std::string a = intex(p->Left_range()),
+                          b = intex(p->Right_range());
+        return "(maximum(" + a + " - " + b + ", " + b + " - " + a + ") + 1)";
       }
       case uhdmindexed_part_select: {
         const indexed_part_select* p = any_cast<const indexed_part_select*>(e);
@@ -978,6 +1057,89 @@ class SvToVhdl::Impl {
     }
   }
 
+  // The operand of $signed / $unsigned, or null.
+  static const any* castArg(const any* e) {
+    if (const sys_func_call* f = any_cast<const sys_func_call*>(e))
+      if ((f->VpiName() == "$signed" || f->VpiName() == "$unsigned") &&
+          f->Tf_call_args() && f->Tf_call_args()->size() == 1)
+        return f->Tf_call_args()->front();
+    return nullptr;
+  }
+
+  // Whether a literal is signed: an unsized decimal, or of base 's.
+  static bool constSigned(const constant* k) {
+    const std::string_view d = k->VpiDecompile();
+    if (d.empty())
+      return k->VpiConstType() == vpiDecConst ||
+             k->VpiConstType() == vpiIntConst;
+    const auto q = d.find('\'');
+    if (q == std::string_view::npos) return k->VpiConstType() != vpiStringConst;
+    return q + 1 < d.size() && (d[q + 1] == 's' || d[q + 1] == 'S');
+  }
+
+  // Whether an expression is signed (IEEE 1800-2017 11.8.1): a signed
+  // object or literal, an integer parameter, $signed, or an operation of
+  // signed operands.  A select, a concatenation, a relation are unsigned.
+  bool sgn(const any* e) {
+    if (e == nullptr) return false;
+    if (const constant* k = any_cast<const constant*>(e)) return constSigned(k);
+    if (const parameter* p = paramOf(e)) {
+      const typespec* ts = actualTs(p->Typespec());
+      return ts == nullptr || tsSigned(ts);
+    }
+    if (enumOf(e)) return false;
+    switch (e->UhdmType()) {
+      case uhdmref_obj:
+        return refObj(e).sgn;
+      case uhdmbit_select:
+        return refObj(e).isArray && refObj(e).sgn;
+      case uhdmhier_path:
+      case uhdmpart_select:
+      case uhdmindexed_part_select:
+        return false;
+      default:
+        break;
+    }
+    if (const sys_func_call* f = any_cast<const sys_func_call*>(e))
+      return f->VpiName() == "$signed" || f->VpiName() == "$clog2";
+    const operation* o = any_cast<const operation*>(e);
+    if (o == nullptr || o->Operands() == nullptr) return false;
+    const auto& ops = *o->Operands();
+    switch (o->VpiOpType()) {
+      case vpiPlusOp:
+      case vpiMinusOp:
+      case vpiBitNegOp:
+      case vpiLShiftOp:
+      case vpiRShiftOp:
+      case vpiArithLShiftOp:
+      case vpiArithRShiftOp:
+        return sgn(ops.at(0));
+      case vpiAddOp:
+      case vpiSubOp:
+      case vpiMultOp:
+      case vpiDivOp:
+      case vpiModOp:
+      case vpiBitAndOp:
+      case vpiBitOrOp:
+      case vpiBitXorOp:
+      case vpiBitXnorOp:
+        return sgn(ops.at(0)) && sgn(ops.at(1));
+      case vpiConditionOp:
+        return sgn(ops.at(1)) && sgn(ops.at(2));
+      default:
+        return false;
+    }
+  }
+
+  // `u` of `from` bits extended to `to` bits (a context is at least as
+  // wide as its operands): sign-extended in a signed context.
+  static std::string ext(const std::string& u, const std::string& from,
+                         const std::string& to, bool s) {
+    if (from == to) return u;
+    if (s) return "unsigned(resize(signed(" + u + "), " + to + "))";
+    return "resize(" + u + ", " + to + ")";
+  }
+
   static std::string maxw(const std::string& a, const std::string& b) {
     if (a == b) return a;
     return "maximum(" + a + ", " + b + ")";
@@ -1010,8 +1172,12 @@ class SvToVhdl::Impl {
           return "sv_u(" + std::string(fn) + "(" + intex(ops[0]) + ", " +
                  intex(ops[1]) + "))";
         const std::string m = maxw(width(ops[0]), width(ops[1]));
-        return std::string(fn) + "(" + ex(ops[0], m) + ", " + ex(ops[1], m) +
-               ")";
+        const bool s = sgn(ops[0]) && sgn(ops[1]);
+        const std::string f(fn);
+        const bool ord =
+            f == "sv_lt" || f == "sv_le" || f == "sv_gt" || f == "sv_ge";
+        return f + (s && ord ? "s" : "") + "(" + exs(ops[0], m, s) + ", " +
+               exs(ops[1], m, s) + ")";
       };
       switch (o->VpiOpType()) {
         case vpiNotOp:
@@ -1044,10 +1210,21 @@ class SvToVhdl::Impl {
   }
 
   // An expression as an `unsigned` of `w` bits (a VHDL integer expression):
-  // its value in a context of that width.
+  // its value in a context of that width, of its own signedness.
   std::string ex(const any* e, const std::string& w) {
+    return exs(e, w, sgn(e));
+  }
+
+  // The same in a context whose signedness is `s` (IEEE 1800-2017 11.8.2:
+  // an operand is sign-extended to the width of the context only when the
+  // context is signed).
+  std::string exs(const any* e, const std::string& w, bool s) {
     if (e == nullptr) refuse(e, "missing expression");
-    if (intOnly(e)) return "sv_int(" + intex(e) + ", " + w + ")";
+    if (intOnly(e))
+      return std::string(s ? "sv_int(" : "sv_intu(") + intex(e) + ", " + w +
+             ")";
+    if (const any* a = castArg(e))
+      return ext(exs(a, width(a), sgn(a)), width(a), w, s);
     if (const constant* k = any_cast<const constant*>(e)) {
       char c;
       if (fill(k, c)) {
@@ -1058,8 +1235,8 @@ class SvToVhdl::Impl {
       std::string bits;
       if (!constBits(k, constSize(k), bits))
         refuse(e, "literal of X or Z bits");
-      return resized("unsigned'(\"" + bits + "\")",
-                     std::to_string(constSize(k)), w);
+      return ext("unsigned'(\"" + bits + "\")", std::to_string(constSize(k)), w,
+                 s);
     }
     if (const enum_const* c = enumOf(e)) return enumEx(c, e, w);
     switch (e->UhdmType()) {
@@ -1071,15 +1248,15 @@ class SvToVhdl::Impl {
       case uhdmref_obj: {
         const Obj& o = refObj(e);
         if (o.isArray) refuse(e, "whole array");
-        return resized("sv_u(" + nameOf(o) + ")", o.sh.width, w);
+        return ext("sv_u(" + nameOf(o) + ")", o.sh.width, w, s);
       }
       case uhdmbit_select: {
         const bit_select* b = any_cast<const bit_select*>(e);
         const Obj& o = refObj(e);
         if (o.isArray)
-          return resized(
+          return ext(
               "sv_u(" + element(o, nameOf(o), b->VpiIndex(), e, nullptr) + ")",
-              elemWidth(o), w);
+              elemWidth(o), w, s);
         if (o.sh.k != Shape::Vec) refuse(e, "bit select of a scalar");
         std::string bit;
         if (intOnly(b->VpiIndex()))
@@ -1125,16 +1302,17 @@ class SvToVhdl::Impl {
     if (o->Operands())
       for (const any* a : *o->Operands()) ops.push_back(a);
     auto bin = [&](const char* op) {
-      return "(" + ex(ops.at(0), w) + " " + op + " " + ex(ops.at(1), w) + ")";
+      return "(" + exs(ops.at(0), w, s) + " " + op + " " +
+             exs(ops.at(1), w, s) + ")";
     };
     auto one = [&](const std::string& b1) { return resized(b1, "1", w); };
     switch (o->VpiOpType()) {
       case vpiPlusOp:
-        return ex(ops.at(0), w);
+        return exs(ops.at(0), w, s);
       case vpiMinusOp:
-        return "sv_neg(" + ex(ops.at(0), w) + ")";
+        return "sv_neg(" + exs(ops.at(0), w, s) + ")";
       case vpiBitNegOp:
-        return "(not " + ex(ops.at(0), w) + ")";
+        return "(not " + exs(ops.at(0), w, s) + ")";
       case vpiAddOp:
         return bin("+");
       case vpiSubOp:
@@ -1142,9 +1320,11 @@ class SvToVhdl::Impl {
       case vpiMultOp:
         return "resize(" + bin("*") + ", " + w + ")";
       case vpiDivOp:
-        return "sv_div(" + ex(ops.at(0), w) + ", " + ex(ops.at(1), w) + ")";
+        return std::string(s ? "sv_divs(" : "sv_div(") + exs(ops.at(0), w, s) +
+               ", " + exs(ops.at(1), w, s) + ")";
       case vpiModOp:
-        return "sv_mod(" + ex(ops.at(0), w) + ", " + ex(ops.at(1), w) + ")";
+        return std::string(s ? "sv_mods(" : "sv_mod(") + exs(ops.at(0), w, s) +
+               ", " + exs(ops.at(1), w, s) + ")";
       case vpiBitAndOp:
         return bin("and");
       case vpiBitOrOp:
@@ -1179,20 +1359,23 @@ class SvToVhdl::Impl {
         return one(bit3(e));
       case vpiLShiftOp:
       case vpiArithLShiftOp:
-        return "sv_shl(" + ex(ops.at(0), w) + ", " +
+        return "sv_shl(" + exs(ops.at(0), w, s) + ", " +
                ex(ops.at(1), width(ops[1])) + ")";
       case vpiRShiftOp:
-      case vpiArithRShiftOp:
-        return "sv_shr(" + ex(ops.at(0), w) + ", " +
+        return "sv_shr(" + exs(ops.at(0), w, s) + ", " +
                ex(ops.at(1), width(ops[1])) + ")";
+      case vpiArithRShiftOp:
+        // Of a signed result, the sign bit fills (11.4.10).
+        return std::string(s ? "sv_sra(" : "sv_shr(") + exs(ops.at(0), w, s) +
+               ", " + ex(ops.at(1), width(ops[1])) + ")";
       case vpiConditionOp:
-        return "sv_sel(" + bit3(ops.at(0)) + ", " + ex(ops.at(1), w) + ", " +
-               ex(ops.at(2), w) + ")";
+        return "sv_sel(" + bit3(ops.at(0)) + ", " + exs(ops.at(1), w, s) +
+               ", " + exs(ops.at(2), w, s) + ")";
       case vpiConcatOp: {
-        std::string s;
+        std::string cat;
         for (const any* a : ops)
-          s += (s.empty() ? "" : " & ") + ex(a, width(a));
-        return resized("(" + s + ")", width(e), w);
+          cat += (cat.empty() ? "" : " & ") + ex(a, width(a));
+        return resized("(" + cat + ")", width(e), w);
       }
       case vpiMultiConcatOp: {
         int64_t n = 0;
@@ -1470,6 +1653,7 @@ class SvToVhdl::Impl {
     if (const operation* o = any_cast<const operation*>(e))
       if (o->Operands())
         for (const any* a : *o->Operands()) reads(a, r);
+    if (const any* a = castArg(e)) reads(a, r);
   }
 
   static std::string ind(int d) { return std::string(2 * d, ' '); }
@@ -1579,7 +1763,12 @@ class SvToVhdl::Impl {
             }
             for (const any* x : *ci->VpiExprs()) m = maxw(m, width(x));
           }
-        const std::string sel = ex(c->VpiCondition(), m);
+        bool cs = sgn(c->VpiCondition());
+        if (c->Case_items())
+          for (const case_item* ci : *c->Case_items())
+            if (ci->VpiExprs())
+              for (const any* x : *ci->VpiExprs()) cs = cs && sgn(x);
+        const std::string sel = exs(c->VpiCondition(), m, cs);
         bool first = true;
         // Every 2-state value of the selector has an item: as synthesis
         // reads it, the last item is the else branch (no latch). Only a
@@ -1597,7 +1786,7 @@ class SvToVhdl::Impl {
             std::string test;
             for (const any* x : *ci->VpiExprs())
               test += (test.empty() ? "" : " or ") + std::string("(") + sel +
-                      " = " + ex(x, m) + ")";
+                      " = " + exs(x, m, cs) + ")";
             out += ind(d) + (first ? "if " : "elsif ") + test + " then\n";
             stmt(ci->Stmt(), d + 1, out, blocking);
             first = false;
@@ -2193,8 +2382,6 @@ class SvToVhdl::Impl {
             any_cast<const array_typespec*>(actualTs(p->Typespec()));
         if (arrays.count(std::string(p->VpiName())) && pat == nullptr)
           refuse(p, "array port");
-        if (m_elabSigned.count(std::string(p->VpiName())))
-          refuse(p, "signed port");
         if (m_elabInits.count(std::string(p->VpiName())) ||
             p->High_conn() != nullptr)
           refuse(p, "port with a default or an initial value");
@@ -2220,6 +2407,8 @@ class SvToVhdl::Impl {
         } else {
           const std::string t = vhdlType(ts, p, sh, n);
           ports += t;
+          if (mode == "out" && twoState(ts))
+            ports += sh.k == Shape::Bit ? " := '0'" : " := (others => '0')";
           addObj(p, n, sh, t, ts);
         }
         if (const ref_obj* lc = any_cast<const ref_obj*>(p->Low_conn()))
@@ -2233,13 +2422,8 @@ class SvToVhdl::Impl {
       // The definition holds an array as an array_typespec (#4923); an
       // array it lost the dimension of stays a refusal.
       if (arrays.count(raw) && at == nullptr) refuse(o, "array");
-      if (m_elabSigned.count(raw)) refuse(o, "signed object");
       if (init == nullptr && m_elabInits.count(raw))
         refuse(o, "variable initializer that the definition does not hold");
-      if (const logic_net* ln = any_cast<const logic_net*>(o))
-        if (ln->VpiSigned()) refuse(o, "signed net");
-      if (const logic_var* lv = any_cast<const logic_var*>(o))
-        if (lv->VpiSigned()) refuse(o, "signed variable");
       if (m_netOfName.count(lower(raw))) return;  // a port's net
       for (const auto& [k, ob] : m_objs)
         if (lower(ob.name) == lower(vname(raw))) return;
@@ -2263,8 +2447,15 @@ class SvToVhdl::Impl {
         tg.text = n;
         tg.width = sh.k == Shape::Bit ? "1" : std::to_string(widthOf(ts));
         tg.bit = sh.k == Shape::Bit;
+        // A declaration's initializer is a value at time 0: of a signal,
+        // the simulations and the synthesis read it apart.
+        std::set<std::string> rd;
+        reads(init, rd);
+        if (!rd.empty()) refuse(init, "initializer that reads a signal");
         iv = " := " + value(tg, init);
       }
+      if (iv.empty() && twoState(ts))
+        iv = sh.k == Shape::Bit ? " := '0'" : " := (others => '0')";
       sigs += "  signal " + n + " : " + t + iv + ";\n";
       addObj(o, n, sh, t, ts);
     };
@@ -2276,8 +2467,6 @@ class SvToVhdl::Impl {
       for (const nets* n : *m->Nets()) {
         if (n->UhdmType() != uhdmlogic_net)
           refuse(n, "net that is not of bits");
-        if (const logic_net* ln = any_cast<const logic_net*>(n))
-          if (ln->VpiSigned()) refuse(n, "signed net");
         if (m_netOfName.count(lower(n->VpiName()))) {
           m_objs[n] = m_objs[m_netOfName[lower(n->VpiName())]];
           continue;
@@ -2290,8 +2479,6 @@ class SvToVhdl::Impl {
             !(v->UhdmType() == uhdmarray_var &&
               any_cast<const array_typespec*>(actualTs(v->Typespec()))))
           refuse(v, "variable that is not of bits");
-        if (const logic_var* lv = any_cast<const logic_var*>(v))
-          if (lv->VpiSigned()) refuse(v, "signed variable");
         if (m_netOfName.count(lower(v->VpiName()))) {
           if (v->Expr()) refuse(v, "output port with an initial value");
           m_objs[v] = m_objs[m_netOfName[lower(v->VpiName())]];
@@ -2305,6 +2492,10 @@ class SvToVhdl::Impl {
     if (m->Cont_assigns())
       for (const cont_assign* ca : *m->Cont_assigns()) {
         if (ca->Delay()) refuse(ca, "assignment with a delay");
+        // A strength changes the value only with another driver, but
+        // highz0 / highz1 drive Z.
+        for (const int st : {ca->VpiStrength0(), ca->VpiStrength1()})
+          if (st == vpiHighZ) refuse(ca, "assignment of a highz strength");
         const Target t = target(ca->Lhs(), false);
         body += "  " + t.text + " <= " + value(t, ca->Rhs()) + ";\n";
         if (const any* w = writtenObj(ca->Lhs())) drivers[w]++;
@@ -2354,14 +2545,33 @@ class SvToVhdl::Impl {
         any_cast<const union_typespec*>(ts) ||
         any_cast<const enum_typespec*>(ts))
       return packedWidth(ts, ts);
-    const logic_typespec* lt = any_cast<const logic_typespec*>(ts);
-    if (lt == nullptr || lt->Ranges() == nullptr || lt->Ranges()->empty())
-      return 1;
+    if (const int64_t w = intTypeWidth(ts)) return w;
+    const VectorOfrange* rs = nullptr;
+    if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts))
+      rs = lt->Ranges();
+    else if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts))
+      rs = bt->Ranges();
+    if (rs == nullptr || rs->empty()) return 1;
     int64_t l, r;
-    const range* rg = lt->Ranges()->front();
+    const range* rg = rs->front();
     if (!constEval(rg->Left_expr(), l) || !constEval(rg->Right_expr(), r))
       return -1;
     return (l > r ? l - r : r - l) + 1;
+  }
+
+  // Whether an object is signed: its type, its declaration, or an
+  // elaborated instance of it (the folded model may lose it).
+  bool objSigned(const any* o, const typespec* ts) const {
+    if (tsSigned(ts)) return true;
+    if (const nets* n = any_cast<const nets*>(o))
+      if (n->VpiSigned()) return true;
+    if (const variables* v = any_cast<const variables*>(o))
+      if (v->VpiSigned()) return true;
+    if (const port* p = any_cast<const port*>(o))
+      if (const ref_obj* lc = any_cast<const ref_obj*>(p->Low_conn()))
+        if (lc->Actual_group() && objSigned(lc->Actual_group(), nullptr))
+          return true;
+    return m_elabSigned.count(std::string(o->VpiName())) != 0;
   }
 
   void addObj(const any* o, const std::string& n, const Shape& sh,
@@ -2370,6 +2580,7 @@ class SvToVhdl::Impl {
     ob.name = n;
     ob.sh = sh;
     ob.ts = ts;
+    ob.sgn = objSigned(o, ts);
     m_objs[o] = ob;
     m_objByName[std::string(o->VpiName())] = ob;
     m_keyByName[std::string(o->VpiName())] = o;
@@ -2430,6 +2641,7 @@ package sv2vhd_pkg is
   function sv_u(x : std_logic) return unsigned;
   function sv_u(x : boolean) return unsigned;
   function sv_int(v : integer; n : natural) return unsigned;
+  function sv_intu(v : integer; n : natural) return unsigned;
   function sv_true(x : unsigned) return boolean;
   function sv_bit(x : unsigned) return std_logic;
   function sv_sel(c, a, b : unsigned) return unsigned;
@@ -2443,6 +2655,10 @@ package sv2vhd_pkg is
   function sv_ceq(a, b : unsigned) return unsigned;
   function sv_cne(a, b : unsigned) return unsigned;
   function sv_lt(a, b : unsigned) return unsigned;
+  function sv_lts(a, b : unsigned) return unsigned;
+  function sv_les(a, b : unsigned) return unsigned;
+  function sv_gts(a, b : unsigned) return unsigned;
+  function sv_ges(a, b : unsigned) return unsigned;
   function sv_le(a, b : unsigned) return unsigned;
   function sv_gt(a, b : unsigned) return unsigned;
   function sv_ge(a, b : unsigned) return unsigned;
@@ -2459,9 +2675,12 @@ package sv2vhd_pkg is
   function sv_xor(x : unsigned) return unsigned;
   function sv_neg(x : unsigned) return unsigned;
   function sv_div(a, b : unsigned) return unsigned;
+  function sv_divs(a, b : unsigned) return unsigned;
+  function sv_mods(a, b : unsigned) return unsigned;
   function sv_mod(a, b : unsigned) return unsigned;
   function sv_shl(x, n : unsigned) return unsigned;
   function sv_shr(x, n : unsigned) return unsigned;
+  function sv_sra(x, n : unsigned) return unsigned;
   function sv_rep(x : unsigned; n : natural) return unsigned;
   function sv_bitsel(x : std_logic_vector; i : unsigned) return std_logic;
   function sv_in(x : std_logic_vector; i : unsigned) return boolean;
@@ -2522,6 +2741,13 @@ package body sv2vhd_pkg is
       end if;
     end loop;
     return r;
+  end function;
+
+  -- An integer as n bits in an unsigned context: its 32 bits,
+  -- zero-extended (IEEE 1800-2017 11.8.2).
+  function sv_intu(v : integer; n : natural) return unsigned is
+  begin
+    return resize(unsigned(to_signed(v, 32)), n);
   end function;
 
   function sv_true(x : unsigned) return boolean is
@@ -2647,6 +2873,38 @@ package body sv2vhd_pkg is
     return sv_u(a < b);
   end function;
 
+  function sv_lts(a, b : unsigned) return unsigned is
+  begin
+    if not sv_known(a, b) then
+      return "X";
+    end if;
+    return sv_u(signed(a) < signed(b));
+  end function;
+
+  function sv_les(a, b : unsigned) return unsigned is
+  begin
+    if not sv_known(a, b) then
+      return "X";
+    end if;
+    return sv_u(signed(a) <= signed(b));
+  end function;
+
+  function sv_gts(a, b : unsigned) return unsigned is
+  begin
+    if not sv_known(a, b) then
+      return "X";
+    end if;
+    return sv_u(signed(a) > signed(b));
+  end function;
+
+  function sv_ges(a, b : unsigned) return unsigned is
+  begin
+    if not sv_known(a, b) then
+      return "X";
+    end if;
+    return sv_u(signed(a) >= signed(b));
+  end function;
+
   function sv_le(a, b : unsigned) return unsigned is
   begin
     if not sv_known(a, b) then
@@ -2755,6 +3013,30 @@ package body sv2vhd_pkg is
     return r;
   end function;
 
+  -- Signed division truncates toward zero; the remainder has the sign of
+  -- the dividend (VHDL's rem), as in SystemVerilog.
+  function sv_divs(a, b : unsigned) return unsigned is
+    variable r : unsigned(a'length - 1 downto 0);
+  begin
+    if not sv_known(a, b) or b = 0 then
+      r := (others => 'X');
+      return r;
+    end if;
+    r := unsigned(resize(signed(a) / signed(b), a'length));
+    return r;
+  end function;
+
+  function sv_mods(a, b : unsigned) return unsigned is
+    variable r : unsigned(a'length - 1 downto 0);
+  begin
+    if not sv_known(a, b) or b = 0 then
+      r := (others => 'X');
+      return r;
+    end if;
+    r := unsigned(resize(signed(a) rem signed(b), a'length));
+    return r;
+  end function;
+
   function sv_mod(a, b : unsigned) return unsigned is
     variable r : unsigned(a'length - 1 downto 0);
   begin
@@ -2781,6 +3063,18 @@ package body sv2vhd_pkg is
   begin
     if n < x'length then
       r := shift_right(x, to_integer(n));
+    end if;
+    return r;
+  end function;
+
+  -- Arithmetic shift right: the sign bit fills (all of it from a shift
+  -- of the width or more).
+  function sv_sra(x, n : unsigned) return unsigned is
+    variable r : unsigned(x'length - 1 downto 0);
+  begin
+    r := unsigned(shift_right(signed(x), x'length - 1));
+    if n < x'length then
+      r := unsigned(shift_right(signed(x), to_integer(n)));
     end if;
     return r;
   end function;

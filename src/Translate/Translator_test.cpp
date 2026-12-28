@@ -449,6 +449,79 @@ TEST(Translator, PackedStructUnionEnum) {
             std::string::npos)
       << log;
 }
+
+// Signed vectors and the integer types: an operand is sign-extended to the
+// width of its context when the context is signed (every operand is), a
+// signed relation, division, remainder and >>> are of signed values, and
+// a 2-state object starts at 0.  A declaration's initializer that reads a
+// signal stays a refusal.
+TEST(Translator, SignedTypes) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "s.sv");
+    f << "module s(input logic signed [7:0] a, input logic signed [3:0] b,\n"
+         "    input logic [3:0] u, input int k,\n"
+         "    output logic signed [9:0] y, output logic [9:0] z,\n"
+         "    output logic lt, output logic ltu,\n"
+         "    output logic signed [7:0] q, output logic signed [7:0] r,\n"
+         "    output logic signed [7:0] sh, output int c,\n"
+         "    output bit [3:0] w);\n"
+         "  assign y = a + b;\n"
+         "  assign z = a + u;\n"
+         "  assign lt = a < b;\n"
+         "  assign ltu = a < u;\n"
+         "  assign q = a / b;\n"
+         "  assign r = a % b;\n"
+         "  assign sh = a >>> 2;\n"
+         "  assign c = $signed(u) + k;\n"
+         "endmodule\n";
+  }
+  {
+    std::ofstream f(d / "b.sv");
+    f << "module b(input logic [3:0] a, output logic [3:0] o);\n"
+         "  logic [3:0] v = a;\n"
+         "  assign o = v;\n"
+         "endmodule\n";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out s.sv b.sv", log);
+  log = generic(log);
+  const std::string vhd = readFile(d / "out" / "s.vhd");
+  EXPECT_NE(vhd.find("k : in std_logic_vector(31 downto 0);"),
+            std::string::npos)
+      << vhd << log;
+  // Signed context: sign-extended; unsigned (a + u): zero-extended.
+  EXPECT_NE(vhd.find("y <= std_logic_vector(resize((unsigned(resize(signed("
+                     "sv_u(a)), "),
+            std::string::npos)
+      << vhd;
+  EXPECT_NE(vhd.find("z <= std_logic_vector(resize((resize(sv_u(a), "),
+            std::string::npos)
+      << vhd;
+  EXPECT_NE(vhd.find("lt <= sv_bit(sv_lts("), std::string::npos) << vhd;
+  EXPECT_NE(vhd.find("ltu <= sv_bit(sv_lt(resize("), std::string::npos) << vhd;
+  EXPECT_NE(vhd.find("sv_divs("), std::string::npos) << vhd;
+  EXPECT_NE(vhd.find("sv_mods("), std::string::npos) << vhd;
+  EXPECT_NE(vhd.find("sv_sra("), std::string::npos) << vhd;
+  // $signed(u): u's bits, sign-extended in the signed context of + k.
+  EXPECT_NE(vhd.find("c <= std_logic_vector(resize((unsigned(resize(signed("
+                     "sv_u(u)), "),
+            std::string::npos)
+      << vhd;
+  // 2-state outputs start at 0.
+  EXPECT_NE(vhd.find("c : out std_logic_vector(31 downto 0) := (others => "
+                     "'0');"),
+            std::string::npos)
+      << vhd;
+  EXPECT_NE(vhd.find("w : out std_logic_vector(3 downto 0) := (others => "
+                     "'0')"),
+            std::string::npos)
+      << vhd;
+  EXPECT_NE(log.find("b.sv:2:19: Cannot translate into the target language: "
+                     "initializer that reads a signal"),
+            std::string::npos)
+      << log;
+}
 // Without the options nothing is translated: the run writes no translated.f.
 TEST(Translator, OffByDefault) {
   const fs::path d = scratch();

@@ -163,6 +163,20 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   one-dimensional vector `std_logic_vector` of the same range. A parameter
   of type `int` / `integer` (or none) is an `integer` generic, a localparam
   a constant.
+- **Signed values.** A signed vector and an object of an integer type
+  (`int`, `integer`, `shortint`, `longint`, `byte`) are `std_logic_vector`s
+  of their bits (`31 downto 0` for an `int`). An expression is signed when
+  its operands are (IEEE 1800-2017 11.8.1: a signed object, an unsized
+  decimal or `'s` literal, an integer parameter, `$signed`); a select, a
+  concatenation and a relation are unsigned, as is `$unsigned`. In a signed
+  context each operand is sign-extended to the width of the context, in an
+  unsigned one zero-extended (11.8.2). Of signed operands, `<` `<=` `>`
+  `>=`, `/`, `%` and `>>>` are the signed operations (`sv_lts`, `sv_divs`,
+  `sv_mods`, `sv_sra`); `+` `-` `*` and the bitwise operators give the same
+  bits either way. A 2-state object (`bit`, `int`, `shortint`, `longint`,
+  `byte`) and a 2-state output port start at 0 (6.8), a `std_logic` at
+  `'U'`. A declaration's initializer that reads a signal (`logic v = a;`, a
+  value at time 0 only) is refused.
 - **Packed structures, unions and enumerations.** A packed `struct` or
   `union`, and an `enum` of an unsigned base (`enum logic [1:0]`), is the
   `std_logic_vector` of its bits: `(w-1 downto 0)` for a structure or a
@@ -211,10 +225,10 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   parameter override of an instance: its values are read from the
   elaborated instances, and an override inside a module that has
   parameters itself is refused.
-- **Refused for now:** signed types and `$signed`, 4-state literals, the
-  arrays the above does not cover, the structures, unions and enumerations
-  the above does not cover, `integer` / `int` / `byte` variables, functions
-  and tasks,
+- **Refused for now:** 4-state literals, the arrays the above does not
+  cover, the structures, unions and enumerations the above does not cover
+  (a signed one among them), a signed cast `signed'(x)`, functions and
+  tasks, a `highz0` / `highz1` drive strength,
   generate, loops, `initial`, `casez` / `casex`, `unique` / `priority`,
   interfaces, packages, primitives, arrays of instances, supply nets, vector
   ranges with a negative bound, `inout` ports, delays.

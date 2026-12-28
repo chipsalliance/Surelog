@@ -8,6 +8,7 @@ package sv2vhd_pkg is
   function sv_u(x : std_logic) return unsigned;
   function sv_u(x : boolean) return unsigned;
   function sv_int(v : integer; n : natural) return unsigned;
+  function sv_intu(v : integer; n : natural) return unsigned;
   function sv_true(x : unsigned) return boolean;
   function sv_bit(x : unsigned) return std_logic;
   function sv_sel(c, a, b : unsigned) return unsigned;
@@ -21,6 +22,10 @@ package sv2vhd_pkg is
   function sv_ceq(a, b : unsigned) return unsigned;
   function sv_cne(a, b : unsigned) return unsigned;
   function sv_lt(a, b : unsigned) return unsigned;
+  function sv_lts(a, b : unsigned) return unsigned;
+  function sv_les(a, b : unsigned) return unsigned;
+  function sv_gts(a, b : unsigned) return unsigned;
+  function sv_ges(a, b : unsigned) return unsigned;
   function sv_le(a, b : unsigned) return unsigned;
   function sv_gt(a, b : unsigned) return unsigned;
   function sv_ge(a, b : unsigned) return unsigned;
@@ -37,9 +42,12 @@ package sv2vhd_pkg is
   function sv_xor(x : unsigned) return unsigned;
   function sv_neg(x : unsigned) return unsigned;
   function sv_div(a, b : unsigned) return unsigned;
+  function sv_divs(a, b : unsigned) return unsigned;
+  function sv_mods(a, b : unsigned) return unsigned;
   function sv_mod(a, b : unsigned) return unsigned;
   function sv_shl(x, n : unsigned) return unsigned;
   function sv_shr(x, n : unsigned) return unsigned;
+  function sv_sra(x, n : unsigned) return unsigned;
   function sv_rep(x : unsigned; n : natural) return unsigned;
   function sv_bitsel(x : std_logic_vector; i : unsigned) return std_logic;
   function sv_in(x : std_logic_vector; i : unsigned) return boolean;
@@ -100,6 +108,13 @@ package body sv2vhd_pkg is
       end if;
     end loop;
     return r;
+  end function;
+
+  -- An integer as n bits in an unsigned context: its 32 bits,
+  -- zero-extended (IEEE 1800-2017 11.8.2).
+  function sv_intu(v : integer; n : natural) return unsigned is
+  begin
+    return resize(unsigned(to_signed(v, 32)), n);
   end function;
 
   function sv_true(x : unsigned) return boolean is
@@ -225,6 +240,38 @@ package body sv2vhd_pkg is
     return sv_u(a < b);
   end function;
 
+  function sv_lts(a, b : unsigned) return unsigned is
+  begin
+    if not sv_known(a, b) then
+      return "X";
+    end if;
+    return sv_u(signed(a) < signed(b));
+  end function;
+
+  function sv_les(a, b : unsigned) return unsigned is
+  begin
+    if not sv_known(a, b) then
+      return "X";
+    end if;
+    return sv_u(signed(a) <= signed(b));
+  end function;
+
+  function sv_gts(a, b : unsigned) return unsigned is
+  begin
+    if not sv_known(a, b) then
+      return "X";
+    end if;
+    return sv_u(signed(a) > signed(b));
+  end function;
+
+  function sv_ges(a, b : unsigned) return unsigned is
+  begin
+    if not sv_known(a, b) then
+      return "X";
+    end if;
+    return sv_u(signed(a) >= signed(b));
+  end function;
+
   function sv_le(a, b : unsigned) return unsigned is
   begin
     if not sv_known(a, b) then
@@ -333,6 +380,30 @@ package body sv2vhd_pkg is
     return r;
   end function;
 
+  -- Signed division truncates toward zero; the remainder has the sign of
+  -- the dividend (VHDL's rem), as in SystemVerilog.
+  function sv_divs(a, b : unsigned) return unsigned is
+    variable r : unsigned(a'length - 1 downto 0);
+  begin
+    if not sv_known(a, b) or b = 0 then
+      r := (others => 'X');
+      return r;
+    end if;
+    r := unsigned(resize(signed(a) / signed(b), a'length));
+    return r;
+  end function;
+
+  function sv_mods(a, b : unsigned) return unsigned is
+    variable r : unsigned(a'length - 1 downto 0);
+  begin
+    if not sv_known(a, b) or b = 0 then
+      r := (others => 'X');
+      return r;
+    end if;
+    r := unsigned(resize(signed(a) rem signed(b), a'length));
+    return r;
+  end function;
+
   function sv_mod(a, b : unsigned) return unsigned is
     variable r : unsigned(a'length - 1 downto 0);
   begin
@@ -359,6 +430,18 @@ package body sv2vhd_pkg is
   begin
     if n < x'length then
       r := shift_right(x, to_integer(n));
+    end if;
+    return r;
+  end function;
+
+  -- Arithmetic shift right: the sign bit fills (all of it from a shift
+  -- of the width or more).
+  function sv_sra(x, n : unsigned) return unsigned is
+    variable r : unsigned(x'length - 1 downto 0);
+  begin
+    r := unsigned(shift_right(signed(x), x'length - 1));
+    if n < x'length then
+      r := unsigned(shift_right(signed(x), to_integer(n)));
     end if;
     return r;
   end function;
