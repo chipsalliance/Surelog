@@ -292,13 +292,13 @@ design                                                 1
 int_typespec                                           1
 integer_typespec                                       5
 logic_net                                             12
-logic_typespec                                        18
+logic_typespec                                        21
 module_inst                                            2
 operation                                             12
 port                                                  12
 range                                                 18
 ref_obj                                               24
-ref_typespec                                          24
+ref_typespec                                          27
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
@@ -308,13 +308,13 @@ design                                                 1
 int_typespec                                           1
 integer_typespec                                       5
 logic_net                                             12
-logic_typespec                                        18
+logic_typespec                                        21
 module_inst                                            2
 operation                                             12
 port                                                  12
 range                                                 18
 ref_obj                                               24
-ref_typespec                                          24
+ref_typespec                                          27
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/ContAssignConst/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/ContAssignConst/slpp_all/checker/surelog.chk.html ...
@@ -1014,10 +1014,15 @@ design: (work@static_size_casting)
     \_module_inst: work@static_size_casting (work@static_size_casting), file:${SURELOG_DIR}/tests/ContAssignConst/dut.sv, line:10:1, endln:29:32
     |vpiRhs:
     \_constant: 
-      |vpiDecompile:0
       |vpiSize:8
-      |UINT:0
-      |vpiConstType:9
+      |INT:0
+      |vpiTypespec:
+      \_ref_typespec: 
+        |vpiParent:
+        \_constant: 
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:7
     |vpiLhs:
     \_ref_obj: (work@static_size_casting.out2), line:21:10, endln:21:14
       |vpiParent:
@@ -1050,10 +1055,15 @@ design: (work@static_size_casting)
     \_module_inst: work@static_size_casting (work@static_size_casting), file:${SURELOG_DIR}/tests/ContAssignConst/dut.sv, line:10:1, endln:29:32
     |vpiRhs:
     \_constant: 
-      |vpiDecompile:0
       |vpiSize:16
-      |UINT:0
-      |vpiConstType:9
+      |INT:0
+      |vpiTypespec:
+      \_ref_typespec: 
+        |vpiParent:
+        \_constant: 
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:7
     |vpiLhs:
     \_ref_obj: (work@static_size_casting.out4), line:25:10, endln:25:14
       |vpiParent:
@@ -1068,10 +1078,15 @@ design: (work@static_size_casting)
     \_module_inst: work@static_size_casting (work@static_size_casting), file:${SURELOG_DIR}/tests/ContAssignConst/dut.sv, line:10:1, endln:29:32
     |vpiRhs:
     \_constant: 
-      |vpiDecompile:0
       |vpiSize:16
-      |UINT:0
-      |vpiConstType:9
+      |INT:0
+      |vpiTypespec:
+      \_ref_typespec: 
+        |vpiParent:
+        \_constant: 
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:7
     |vpiLhs:
     \_ref_obj: (work@static_size_casting.out5), line:26:10, endln:26:14
       |vpiParent:
@@ -1493,6 +1508,12 @@ design: (work@static_size_casting)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_logic_typespec: 
+  |vpiSigned:1
+\_logic_typespec: 
+  |vpiSigned:1
+\_logic_typespec: 
+  |vpiSigned:1
 \_int_typespec: 
   |UINT:2
 ===================
