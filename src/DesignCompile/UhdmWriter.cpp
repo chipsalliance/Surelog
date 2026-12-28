@@ -88,6 +88,7 @@
 #include <uhdm/SynthSubset.h>
 #include <uhdm/UhdmAdjuster.h>
 #include <uhdm/UhdmLint.h>
+#include <uhdm/UhdmListener.h>
 #include <uhdm/VpiListener.h>
 #include <uhdm/clone_tree.h>
 #include <uhdm/sv_vpi_user.h>
@@ -3524,6 +3525,37 @@ static bool isPatternVariableUse(const ref_obj* ref, std::string_view name) {
   return false;
 }
 
+// The definitions' references to their parameters (m_paramBindings), bound
+// once the instances are elaborated, and only those no instance holds: an
+// instance shares some objects with its definition (typespecs, expressions
+// it did not clone), and in an instance the reference names the instance's
+// own parameter, its override.
+void UhdmWriter::bindDefinitionParameters(design* d) {
+  if (m_paramBindings.empty()) return;
+  class InstanceRefs final : public UhdmListener {
+   public:
+    void enterRef_obj(const ref_obj* const object) final {
+      m_refs.insert(object);
+    }
+    std::set<const ref_obj*> m_refs;
+  };
+  InstanceRefs held;
+  // The walk from the top modules does not enter the definitions.
+  auto skip = [&held](const auto* defs) {
+    if (defs != nullptr)
+      for (const any* def : *defs) held.getVisited().insert(def);
+  };
+  skip(d->AllModules());
+  skip(d->AllInterfaces());
+  skip(d->AllPrograms());
+  if (d->TopModules() != nullptr)
+    for (const module_inst* top : *d->TopModules()) held.listenAny(top);
+  for (auto [ref, p] : m_paramBindings)
+    if (ref->Actual_group() == nullptr && held.m_refs.count(ref) == 0)
+      ref->Actual_group(p);
+  m_paramBindings.clear();
+}
+
 void UhdmWriter::lateBinding(Serializer& s, DesignComponent* mod, scope* m) {
   FileSystem* const fileSystem = FileSystem::getInstance();
   for (UHDM::ref_obj* ref : mod->getLateBinding()) {
@@ -4064,6 +4096,18 @@ void UhdmWriter::lateBinding(Serializer& s, DesignComponent* mod, scope* m) {
           isParam = true;
           break;
         }
+      }
+      // A definition's reference names its parameter: bound once the
+      // instances are elaborated (bindDefinitionParameters).
+      if (isParam && ref->Actual_group() == nullptr && m->Parameters() &&
+          (m->UhdmType() == uhdmmodule_inst ||
+           m->UhdmType() == uhdminterface_inst ||
+           m->UhdmType() == uhdmprogram)) {
+        for (auto p : *m->Parameters())
+          if (p->VpiName() == name) {
+            m_paramBindings.emplace_back(ref, p);
+            break;
+          }
       }
       if (isParam) continue;
     }
@@ -5905,6 +5949,8 @@ vpiHandle UhdmWriter::write(PathId uhdmFileId) {
       delete adjuster;
     }
   }
+
+  if (d != nullptr) bindDefinitionParameters(d);
 
   // ----------------------------------
   // Lint only the elaborated model
