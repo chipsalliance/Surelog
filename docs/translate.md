@@ -213,6 +213,22 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   loop over the variable of a loop around it, another condition or step,
   a variable read or written out of its loops, and of an unsigned variable
   a difference that may go below 0 or a division.
+- **Generate.** `for (genvar i = A; i < B; i++) begin : b` is
+  `b : for sv_b_i in A to B - 1 generate`, of the loop heads and bounds of
+  the for loops above; `if (c) A else if (d) B else C` is one
+  `if ... generate` per branch, `if c`, `if not c and d`,
+  `if not c and not d` (no VHDL-2008 `else generate`), since a signal the
+  branches write has one driver. A condition is of integers: parameters,
+  literals, their relations and `!`, `&&`, `||`. A block keeps its name,
+  an unnamed one is `sv_genN`; a name it shares with another (VHDL ignores
+  case) is refused. A block holds bit and vector declarations of no
+  initial value, continuous assignments, processes and nested generate
+  statements. Refused: a combinational process in a for generate (it would
+  drive the whole of each signal it writes), an instance in a generate
+  block, a declaration of a `generate ... endgenerate` region of the
+  module, a condition that reads a signal, a loop over the genvar of a
+  loop around it, and a block that the definition does not hold where its
+  elaborated instances do (`-checkfolded`).
 - **Packed structures, unions and enumerations.** A packed `struct` or
   `union`, and an `enum` of an unsigned base (`enum logic [1:0]`), is the
   `std_logic_vector` of its bits: `(w-1 downto 0)` for a structure or a
@@ -265,7 +281,7 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   cover, the structures, unions and enumerations the above does not cover
   (a signed one among them), a signed cast `signed'(x)`, the functions and
   tasks the above does not cover, a `highz0` / `highz1` drive strength,
-  generate, the loops the above does not cover (`while`, `repeat`,
+  the generate constructs the above does not cover, the loops the above does not cover (`while`, `repeat`,
   `forever`, `foreach`, `break`), `initial`, `casez` / `casex`, `unique` / `priority`,
   interfaces, packages, primitives, arrays of instances, supply nets, vector
   ranges with a negative bound, `inout` ports, delays.

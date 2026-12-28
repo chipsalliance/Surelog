@@ -60,6 +60,7 @@
 #include <functional>
 #include <map>
 #include <memory>
+#include <optional>
 #include <regex>
 #include <set>
 #include <string>
@@ -946,7 +947,18 @@ class SvToVhdl::Impl {
                 int64_t above = 0) const {
     if (!readsLoop(idx)) return true;
     int64_t lo = 0, hi = 0;
-    if (!fixedVec(o, lo, hi)) return false;
+    if (!fixedVec(o, lo, hi)) {
+      // Of generate parameters only: at the bounds here (other values of
+      // the generics stop the elaboration where the index leaves).
+      std::set<std::string> ks;
+      loopParams(idx, ks);
+      for (const std::string& k : ks)
+        if (!m_genParams.count(k)) return false;
+      const auto it = m_bounds.find(o.name);
+      if (it == m_bounds.end()) return false;
+      lo = it->second.first;
+      hi = it->second.second;
+    }
     return loopIndexIn(idx, lo + below, hi - above);
   }
 
@@ -2252,6 +2264,30 @@ class SvToVhdl::Impl {
           if (const auto* v = any_cast<const hier_path*>(x)->Path_elems())
             for (const any* y : *v) scan(y);
           return;
+        // Generate statements and their items.
+        case uhdmgen_for:
+          scan(any_cast<const gen_for*>(x)->VpiStmt());
+          return;
+        case uhdmgen_if:
+          scan(any_cast<const gen_if*>(x)->VpiCondition());
+          scan(any_cast<const gen_if*>(x)->VpiStmt());
+          return;
+        case uhdmgen_if_else:
+          scan(any_cast<const gen_if_else*>(x)->VpiCondition());
+          scan(any_cast<const gen_if_else*>(x)->VpiStmt());
+          scan(any_cast<const gen_if_else*>(x)->VpiElseStmt());
+          return;
+        case uhdmnamed_begin:
+          if (const auto* v = any_cast<const named_begin*>(x)->Stmts())
+            for (const any* y : *v) scan(y);
+          return;
+        case uhdmcont_assign:
+          scan(any_cast<const cont_assign*>(x)->Lhs());
+          scan(any_cast<const cont_assign*>(x)->Rhs());
+          return;
+        case uhdmalways:
+          scan(any_cast<const always*>(x)->Stmt());
+          return;
         default:
           break;
       }
@@ -2276,6 +2312,8 @@ class SvToVhdl::Impl {
           scan(al->Stmt());
         else if (const initial* in = any_cast<const initial*>(p))
           scan(in->Stmt());
+    if (m->Gen_stmts())
+      for (const any* g : *m->Gen_stmts()) scan(g);
     if (m->Task_funcs())
       for (const task_func* tf : *m->Task_funcs()) {
         scope = tf;
@@ -2357,6 +2395,98 @@ class SvToVhdl::Impl {
   // variable is declared by the loop (no value after it), signed, and not
   // written by the body; the bounds are integers of constants and
   // parameters, the step 1 or -1 toward the bound.
+  // The header of a loop, `for (i = A; i < B; i++)`: its comparison,
+  // bound, step and VHDL range.
+  struct Head {
+    int op = 0;
+    const any* bound = nullptr;
+    int step = 0;
+    bool up = true;
+    std::string range;
+  };
+
+  Head loopHead(const any* at, const any* var, const any* from, const any* cond,
+                const any* inc) {
+    Head h;
+    auto isVar = [&](const any* e) {
+      const any* a = nullptr;
+      return isRef(e, &a) &&
+             (a == var || (a == nullptr && e->VpiName() == var->VpiName()));
+    };
+    // The condition: i < B, i <= B, i > B, i >= B (or B > i, ...).
+    const operation* c = any_cast<const operation*>(cond);
+    if (c == nullptr || c->Operands() == nullptr || c->Operands()->size() != 2)
+      refuse(at, "loop condition that is not a comparison of its variable");
+    int op = c->VpiOpType();
+    const any* bound = nullptr;
+    if (isVar(c->Operands()->at(0))) {
+      bound = c->Operands()->at(1);
+    } else if (isVar(c->Operands()->at(1))) {
+      bound = c->Operands()->at(0);
+      op = op == vpiLtOp   ? vpiGtOp
+           : op == vpiLeOp ? vpiGeOp
+           : op == vpiGtOp ? vpiLtOp
+           : op == vpiGeOp ? vpiLeOp
+                           : op;
+    }
+    if (bound == nullptr || !intOnly(bound))
+      refuse(at, "loop condition that is not a comparison of its variable");
+    // The step.
+    int step = 0;
+    if (inc) {
+      if (const operation* o = any_cast<const operation*>(inc)) {
+        if (o->Operands() && o->Operands()->size() == 1 &&
+            isVar(o->Operands()->front())) {
+          if (o->VpiOpType() == vpiPostIncOp || o->VpiOpType() == vpiPreIncOp)
+            step = 1;
+          if (o->VpiOpType() == vpiPostDecOp || o->VpiOpType() == vpiPreDecOp)
+            step = -1;
+        }
+      } else if (const assignment* a = any_cast<const assignment*>(inc)) {
+        int64_t k = 0;
+        if (isVar(a->Lhs())) {
+          if (a->VpiOpType() == vpiAddOp && constEval(a->Rhs(), k) && k == 1)
+            step = 1;
+          if (a->VpiOpType() == vpiSubOp && constEval(a->Rhs(), k) && k == 1)
+            step = -1;
+          const operation* r = any_cast<const operation*>(a->Rhs());
+          if ((a->VpiOpType() == vpiAssignmentOp || a->VpiOpType() == 0) && r &&
+              r->Operands() && r->Operands()->size() == 2 &&
+              isVar(r->Operands()->at(0)) &&
+              constEval(r->Operands()->at(1), k) && k == 1) {
+            if (r->VpiOpType() == vpiAddOp) step = 1;
+            if (r->VpiOpType() == vpiSubOp) step = -1;
+          }
+        }
+      }
+    }
+    if (step == 0) refuse(at, "loop of a step that is not 1 or -1");
+    const bool up = op == vpiLtOp || op == vpiLeOp;
+    if (!(up || op == vpiGtOp || op == vpiGeOp) || (step > 0) != up)
+      refuse(at, "loop condition that is not a comparison of its variable");
+    const std::string a = intex(from), b = intex(bound);
+    std::string& range = h.range;
+    switch (op) {
+      case vpiLtOp:
+        range = a + " to " + b + " - 1";
+        break;
+      case vpiLeOp:
+        range = a + " to " + b;
+        break;
+      case vpiGtOp:
+        range = a + " downto " + b + " + 1";
+        break;
+      default:
+        range = a + " downto " + b;
+        break;
+    }
+    h.op = op;
+    h.bound = bound;
+    h.step = step;
+    h.up = up;
+    return h;
+  }
+
   void forLoop(const for_stmt* f, int d, std::string& out, bool blocking) {
     const any* var = nullptr;
     const any* from = nullptr;
@@ -2385,83 +2515,18 @@ class SvToVhdl::Impl {
     const logic_net* vn = any_cast<const logic_net*>(var);
     const bool unsignedVar = !tsSigned(vts) && !(vn && vn->VpiSigned());
     if (!intOnly(from)) refuse(from, "loop bound that is not an integer");
-    auto isVar = [&](const any* e) {
-      const any* a = nullptr;
-      return isRef(e, &a) &&
-             (a == var || (a == nullptr && e->VpiName() == var->VpiName()));
-    };
-    // The condition: i < B, i <= B, i > B, i >= B (or B > i, ...).
-    const operation* c = any_cast<const operation*>(f->VpiCondition());
-    if (c == nullptr || c->Operands() == nullptr || c->Operands()->size() != 2)
-      refuse(f, "loop condition that is not a comparison of its variable");
-    int op = c->VpiOpType();
-    const any* bound = nullptr;
-    if (isVar(c->Operands()->at(0))) {
-      bound = c->Operands()->at(1);
-    } else if (isVar(c->Operands()->at(1))) {
-      bound = c->Operands()->at(0);
-      op = op == vpiLtOp   ? vpiGtOp
-           : op == vpiLeOp ? vpiGeOp
-           : op == vpiGtOp ? vpiLtOp
-           : op == vpiGeOp ? vpiLeOp
-                           : op;
-    }
-    if (bound == nullptr || !intOnly(bound))
-      refuse(f, "loop condition that is not a comparison of its variable");
-    // The step.
-    int step = 0;
-    if (f->VpiForIncStmts() && f->VpiForIncStmts()->size() == 1) {
-      const any* inc = f->VpiForIncStmts()->front();
-      if (const operation* o = any_cast<const operation*>(inc)) {
-        if (o->Operands() && o->Operands()->size() == 1 &&
-            isVar(o->Operands()->front())) {
-          if (o->VpiOpType() == vpiPostIncOp || o->VpiOpType() == vpiPreIncOp)
-            step = 1;
-          if (o->VpiOpType() == vpiPostDecOp || o->VpiOpType() == vpiPreDecOp)
-            step = -1;
-        }
-      } else if (const assignment* a = any_cast<const assignment*>(inc)) {
-        int64_t k = 0;
-        if (isVar(a->Lhs())) {
-          if (a->VpiOpType() == vpiAddOp && constEval(a->Rhs(), k) && k == 1)
-            step = 1;
-          if (a->VpiOpType() == vpiSubOp && constEval(a->Rhs(), k) && k == 1)
-            step = -1;
-          const operation* r = any_cast<const operation*>(a->Rhs());
-          if ((a->VpiOpType() == vpiAssignmentOp || a->VpiOpType() == 0) && r &&
-              r->Operands() && r->Operands()->size() == 2 &&
-              isVar(r->Operands()->at(0)) &&
-              constEval(r->Operands()->at(1), k) && k == 1) {
-            if (r->VpiOpType() == vpiAddOp) step = 1;
-            if (r->VpiOpType() == vpiSubOp) step = -1;
-          }
-        }
-      }
-    }
-    if (step == 0) refuse(f, "loop of a step that is not 1 or -1");
-    const bool up = op == vpiLtOp || op == vpiLeOp;
-    if (!(up || op == vpiGtOp || op == vpiGeOp) || (step > 0) != up)
-      refuse(f, "loop condition that is not a comparison of its variable");
+    const any* inc = f->VpiForIncStmts() && f->VpiForIncStmts()->size() == 1
+                         ? f->VpiForIncStmts()->front()
+                         : nullptr;
+    const Head h = loopHead(f, var, from, f->VpiCondition(), inc);
+    const int op = h.op;
+    const any* bound = h.bound;
+    const bool up = h.up;
     std::set<const any*> w;
     written(f->VpiStmt(), w);
     if (w.count(var)) refuse(f, "loop whose body writes its variable");
     const std::string k = "sv_loop" + std::to_string(++m_loopCount);
-    const std::string a = intex(from), b = intex(bound);
-    std::string range;
-    switch (op) {
-      case vpiLtOp:
-        range = a + " to " + b + " - 1";
-        break;
-      case vpiLeOp:
-        range = a + " to " + b;
-        break;
-      case vpiGtOp:
-        range = a + " downto " + b + " + 1";
-        break;
-      default:
-        range = a + " downto " + b;
-        break;
-    }
+    const std::string& range = h.range;
     const std::string raw(var->VpiName());
     const auto prevName = m_loopVarByName.find(raw);
     const std::string saved =
@@ -2494,6 +2559,421 @@ class SvToVhdl::Impl {
       m_loopVarByName.erase(raw);
     else
       m_loopVarByName[raw] = saved;
+  }
+
+  // A continuous assignment: a concurrent signal assignment.
+  std::string contAssign(const cont_assign* ca,
+                         std::map<const any*, int>& drivers) {
+    if (ca->Delay()) refuse(ca, "assignment with a delay");
+    // A strength changes the value only with another driver, but
+    // highz0 / highz1 drive Z.
+    for (const int st : {ca->VpiStrength0(), ca->VpiStrength1()})
+      if (st == vpiHighZ) refuse(ca, "assignment of a highz strength");
+    const Target t = target(ca->Lhs(), false);
+    if (const any* w = writtenObj(ca->Lhs())) drivers[w]++;
+    return "  " + t.text + " <= " + value(t, ca->Rhs()) + ";\n";
+  }
+
+  // A process, of the signals no other process or continuous assignment
+  // writes.
+  std::string driverProcess(const process_stmt* p,
+                            std::map<const any*, int>& drivers) {
+    std::set<const any*> w;
+    if (const always* al = any_cast<const always*>(p)) {
+      const any* b = al->Stmt();
+      if (const event_control* ec = any_cast<const event_control*>(b))
+        b = ec->Stmt();
+      written(b, w);
+    }
+    for (const any* x : w)
+      if (drivers[x]++)
+        refuse(p,
+               "signal written by two processes or by a process and "
+               "a continuous assignment");
+    return process(p);
+  }
+
+  // Concurrent statements written at depth 1, moved to depth d.
+  static std::string indented(const std::string& t, int d) {
+    if (d <= 1) return t;
+    const std::string pad(2 * (d - 1), ' ');
+    std::string r;
+    size_t i = 0;
+    while (i < t.size()) {
+      const size_t e = t.find('\n', i);
+      const size_t n = e == std::string::npos ? t.size() : e + 1;
+      if (n > i + 1) r += pad;
+      r += t.substr(i, n - i);
+      i = n;
+    }
+    return r;
+  }
+
+  // The label of a generate block: its name, else one of ours.
+  std::string genLabel(const any* blk, int depth,
+                       std::set<std::string>& names) {
+    std::string raw;
+    if (const named_begin* nb = any_cast<const named_begin*>(blk))
+      raw = std::string(nb->VpiName());
+    if (raw.empty())
+      m_genUnnamed[depth]++;
+    else
+      m_genNamed[depth].insert(raw);
+    if (raw.empty()) {
+      do raw = "sv_gen" + std::to_string(++m_genCount);
+      while (names.count(lower(raw)));
+    }
+    if (!names.insert(lower(raw)).second)
+      refuse(blk, "generate block of a name declared twice: " + raw);
+    return vname(raw);
+  }
+
+  // The generate blocks of the elaborated instances that the definition
+  // holds: a block it lost would be lost by the translation (the
+  // definition drops a loop of a generate region).  The blocks of the
+  // instances' scopes are named, `genblkN` if unnamed; a branch not taken
+  // and a loop of no iteration have none.
+  void checkGenScopes(const module_inst* def) {
+    const auto it = m_elabByDef.find(std::string(def->VpiDefName()));
+    if (it == m_elabByDef.end()) return;
+    for (const module_inst* m : it->second) {
+      // The blocks by depth, from their full names: `top.g[0].h[1]` is h at
+      // depth 2.
+      const std::string prefix = std::string(m->VpiFullName()) + ".";
+      std::map<int, std::set<std::string>> named, unnamed;
+      std::function<void(const VectorOfgen_scope_array*)> walk =
+          [&](const VectorOfgen_scope_array* v) {
+            if (v == nullptr) return;
+            for (const gen_scope_array* g : *v) {
+              std::string fn(g->VpiFullName());
+              if (fn.rfind(prefix, 0) == 0) fn = fn.substr(prefix.size());
+              int depth = 1;
+              std::string last;
+              size_t b = 0;
+              for (size_t e = 0; e <= fn.size(); e++)
+                if (e == fn.size() || fn[e] == '.') {
+                  last = fn.substr(b, e - b);
+                  if (e < fn.size()) depth++;
+                  b = e + 1;
+                }
+              if (const size_t k = last.find('['); k != std::string::npos)
+                last.resize(k);
+              (last.rfind("genblk", 0) == 0 ? unnamed : named)[depth].insert(
+                  last);
+              if (g->Gen_scopes())
+                for (const gen_scope* sc : *g->Gen_scopes())
+                  walk(sc->Gen_scope_arrays());
+            }
+          };
+      walk(m->Gen_scope_arrays());
+      for (const auto& [depth, ns] : named)
+        for (const std::string& n : ns)
+          if (!m_genNamed[depth].count(n))
+            refuse(def, "generate block the definition does not hold: " + n);
+      for (const auto& [depth, ns] : unnamed)
+        if (static_cast<int>(ns.size()) > m_genUnnamed[depth])
+          refuse(def, "unnamed generate block the definition does not hold");
+    }
+  }
+
+  // A generate statement at depth d: a VHDL generate statement.
+  std::string genStmt(const any* g, int d, std::map<const any*, int>& drivers,
+                      bool inFor, std::set<std::string>& names) {
+    switch (g->UhdmType()) {
+      case uhdmgen_for:
+        return genFor(any_cast<const gen_for*>(g), d, drivers, names);
+      case uhdmgen_if: {
+        const gen_if* gi = any_cast<const gen_if*>(g);
+        return genIf(gi, gi->VpiCondition(), gi->VpiStmt(), nullptr, "", d,
+                     drivers, inFor, names);
+      }
+      case uhdmgen_if_else: {
+        const gen_if_else* gi = any_cast<const gen_if_else*>(g);
+        return genIf(gi, gi->VpiCondition(), gi->VpiStmt(), gi->VpiElseStmt(),
+                     "", d, drivers, inFor, names);
+      }
+      default:
+        refuse(g, "generate statement " + std::string(UhdmName(g->UhdmType())));
+    }
+  }
+
+  // The truth of a generate condition, a static VHDL boolean: of
+  // integers, VHDL's own relations and logical operators.
+  std::string genCond(const any* c) {
+    std::set<std::string> rd;
+    reads(c, rd);
+    if (!rd.empty()) refuse(c, "generate condition that reads a signal");
+    return intCond(c);
+  }
+
+  std::string intCond(const any* c) {
+    if (intOnly(c)) return "(" + intex(c) + " /= 0)";
+    const operation* o = any_cast<const operation*>(c);
+    if (o == nullptr || o->Operands() == nullptr) return cond(c);
+    const auto& ops = *o->Operands();
+    auto rel = [&](const char* op) {
+      if (ops.size() != 2 || !intOnly(ops[0]) || !intOnly(ops[1]))
+        return cond(c);
+      return "(" + intex(ops[0]) + " " + op + " " + intex(ops[1]) + ")";
+    };
+    switch (o->VpiOpType()) {
+      case vpiNotOp:
+        if (ops.size() == 1) return "(not " + intCond(ops[0]) + ")";
+        break;
+      case vpiLogAndOp:
+        if (ops.size() == 2)
+          return "(" + intCond(ops[0]) + " and " + intCond(ops[1]) + ")";
+        break;
+      case vpiLogOrOp:
+        if (ops.size() == 2)
+          return "(" + intCond(ops[0]) + " or " + intCond(ops[1]) + ")";
+        break;
+      case vpiLtOp:
+        return rel("<");
+      case vpiLeOp:
+        return rel("<=");
+      case vpiGtOp:
+        return rel(">");
+      case vpiGeOp:
+        return rel(">=");
+      case vpiEqOp:
+        return rel("=");
+      case vpiNeqOp:
+        return rel("/=");
+      default:
+        break;
+    }
+    return cond(c);
+  }
+
+  // `if (c) A else B` (B possibly another if): `if c generate A`, then
+  // B under `not c` (VHDL-2008's else generate is left to readers that
+  // lack it).  `prior` is the conjunction of the earlier branches' "not".
+  std::string genIf(const any* at, const any* c, const any* thenB,
+                    const any* elseB, const std::string& prior, int d,
+                    std::map<const any*, int>& drivers, bool inFor,
+                    std::set<std::string>& names) {
+    if (c == nullptr) refuse(at, "generate if of no condition");
+    const std::string cv = genCond(c);
+    const std::string here = prior.empty() ? cv : prior + " and " + cv;
+    const std::string notHere =
+        (prior.empty() ? std::string() : prior + " and ") + "not " + cv;
+    std::string out;
+    // The branches exclude each other: a signal each writes has one
+    // driver.
+    const std::map<const any*, int> before = drivers;
+    std::map<const any*, int> merged = drivers;
+    auto mergeIn = [&]() {
+      for (const auto& [k, n] : drivers) merged[k] = std::max(merged[k], n);
+      drivers = before;
+    };
+    if (thenB) {
+      out += genBranch(thenB, "if " + here, d, drivers, inFor, names);
+      mergeIn();
+    }
+    if (elseB) {
+      // `else if`: the definition wraps the if in an unnamed begin, as it
+      // does `else begin if ... end`, both a block of no scope in the
+      // elaborated model.
+      if (const begin* b = any_cast<const begin*>(elseB);
+          b != nullptr && b->Stmts() != nullptr && b->Stmts()->size() == 1 &&
+          (b->Stmts()->front()->UhdmType() == uhdmgen_if ||
+           b->Stmts()->front()->UhdmType() == uhdmgen_if_else))
+        elseB = b->Stmts()->front();
+      if (const gen_if* gi = any_cast<const gen_if*>(elseB)) {
+        out += genIf(gi, gi->VpiCondition(), gi->VpiStmt(), nullptr, notHere, d,
+                     drivers, inFor, names);
+      } else if (const gen_if_else* ge = any_cast<const gen_if_else*>(elseB)) {
+        out += genIf(ge, ge->VpiCondition(), ge->VpiStmt(), ge->VpiElseStmt(),
+                     notHere, d, drivers, inFor, names);
+      } else {
+        out += genBranch(elseB, "if " + notHere, d, drivers, inFor, names);
+      }
+      mergeIn();
+    }
+    drivers = merged;
+    return out;
+  }
+
+  std::string genBranch(const any* blk, const std::string& scheme, int d,
+                        std::map<const any*, int>& drivers, bool inFor,
+                        std::set<std::string>& names) {
+    const std::string label = genLabel(blk, d, names);
+    std::string decls, items;
+    genItems(blk, d + 1, drivers, inFor, names, decls, items);
+    return ind(d) + label + " : " + scheme + " generate\n" +
+           (decls.empty() ? "" : decls + ind(d) + "begin\n") + items + ind(d) +
+           "end generate " + label + ";\n";
+  }
+
+  // `for (genvar i = A; i < B; i++)`: `for k in A to B - 1 generate`.
+  std::string genFor(const gen_for* g, int d,
+                     std::map<const any*, int>& drivers,
+                     std::set<std::string>& names) {
+    const any* init = g->VpiForInitStmt();
+    if (init == nullptr && g->VpiForInitStmts() &&
+        g->VpiForInitStmts()->size() == 1)
+      init = g->VpiForInitStmts()->front();
+    const any* inc = g->VpiForIncStmt();
+    if (inc == nullptr && g->VpiForIncStmts() &&
+        g->VpiForIncStmts()->size() == 1)
+      inc = g->VpiForIncStmts()->front();
+    const assignment* a = any_cast<const assignment*>(init);
+    if (a == nullptr || a->Lhs() == nullptr || a->Rhs() == nullptr)
+      refuse(g, "generate loop of no single initialization");
+    const any* var = a->Lhs();
+    const any* from = a->Rhs();
+    if (!intOnly(from)) refuse(from, "loop bound that is not an integer");
+    const Head h = loopHead(g, var, from, g->VpiCondition(), inc);
+    const std::string raw(var->VpiName());
+    if (m_loopVarByName.count(raw))
+      refuse(g, "generate loop over the genvar of a loop around it");
+    const std::string label = genLabel(g->VpiStmt(), d, names);
+    std::string k = "sv_" + std::string(label) + "_i";
+    while (names.count(lower(k))) k += "_";
+    names.insert(lower(k));
+    m_loopVarByName[raw] = k;
+    m_genParams.insert(k);
+    // Its ends at the parameters' values here: an index that leaves its
+    // vector at other values of the generics stops the VHDL elaboration.
+    if (int64_t va = 0, vb = 0; constEval(from, va) && constEval(h.bound, vb)) {
+      const int64_t last = h.op == vpiLtOp   ? vb - 1
+                           : h.op == vpiGtOp ? vb + 1
+                                             : vb;
+      if (h.up ? va <= last : va >= last) m_loopRange[k] = {va, last};
+    }
+    std::string decls, items;
+    try {
+      genItems(g->VpiStmt(), d + 1, drivers, true, names, decls, items);
+    } catch (...) {
+      m_loopVarByName.erase(raw);
+      throw;
+    }
+    m_loopVarByName.erase(raw);
+    return ind(d) + label + " : for " + k + " in " + h.range + " generate\n" +
+           (decls.empty() ? "" : decls + ind(d) + "begin\n") + items + ind(d) +
+           "end generate " + label + ";\n";
+  }
+
+  // The items of a generate block: its declarations (bits and vectors
+  // with no initializer), continuous assignments, processes and nested
+  // generate statements.  A combinational process of a for generate
+  // would drive the whole of each signal it writes: refused.
+  void genItems(const any* blk, int d, std::map<const any*, int>& drivers,
+                bool inFor, std::set<std::string>& names, std::string& decls,
+                std::string& items) {
+    // The items, a `generate ... endgenerate` region's in place.
+    std::vector<const any*> v;
+    std::function<void(const any*)> items_of = [&](const any* x) {
+      if (x == nullptr) return;
+      const VectorOfany* st = nullptr;
+      if (const named_begin* nb = any_cast<const named_begin*>(x)) {
+        st = nb->Stmts();
+      } else if (const begin* b = any_cast<const begin*>(x)) {
+        st = b->Stmts();
+      } else if (const gen_region* r = any_cast<const gen_region*>(x)) {
+        items_of(r->VpiStmt());
+        return;
+      } else {
+        v.push_back(x);
+        return;
+      }
+      if (st)
+        for (const any* y : *st)
+          if (y->UhdmType() == uhdmgen_region)
+            items_of(y);
+          else
+            v.push_back(y);
+    };
+    items_of(blk);
+    // The block's own objects hide the module's of their names.
+    std::vector<std::pair<std::string, std::optional<Obj>>> savedObj;
+    std::vector<std::pair<std::string, const any*>> savedKey;
+    auto restore = [&]() {
+      for (auto it = savedObj.rbegin(); it != savedObj.rend(); ++it) {
+        if (it->second)
+          m_objByName[it->first] = *it->second;
+        else
+          m_objByName.erase(it->first);
+      }
+      for (auto it = savedKey.rbegin(); it != savedKey.rend(); ++it) {
+        if (it->second)
+          m_keyByName[it->first] = it->second;
+        else
+          m_keyByName.erase(it->first);
+      }
+    };
+    try {
+      for (const any* x : v) {
+        switch (x->UhdmType()) {
+          case uhdmassignment: {
+            const assignment* as = any_cast<const assignment*>(x);
+            const any* o = as->Lhs();
+            if (o == nullptr || (o->UhdmType() != uhdmlogic_var &&
+                                 o->UhdmType() != uhdmlogic_net))
+              refuse(x, "generate item assignment");
+            if (as->Rhs())
+              refuse(x, "generate block variable with an initial value");
+            const std::string raw(o->VpiName());
+            if (names.count(lower(raw)))
+              refuse(o,
+                     "generate block object of a name declared twice: " + raw);
+            const ref_typespec* rt =
+                o->UhdmType() == uhdmlogic_var
+                    ? any_cast<const variables*>(o)->Typespec()
+                    : any_cast<const logic_net*>(o)->Typespec();
+            const typespec* ts = actualTs(rt);
+            Shape sh;
+            const std::string n = vname(raw);
+            const std::string t = vhdlType(ts, o, sh, n);
+            decls += ind(d);
+            decls += "signal ";
+            decls += n;
+            decls += " : ";
+            decls += t;
+            if (twoState(ts))
+              decls += sh.k == Shape::Bit ? " := '0'" : " := (others => '0')";
+            decls += ";\n";
+            const auto ob = m_objByName.find(raw);
+            savedObj.emplace_back(raw, ob == m_objByName.end()
+                                           ? std::nullopt
+                                           : std::optional<Obj>(ob->second));
+            const auto kb = m_keyByName.find(raw);
+            savedKey.emplace_back(
+                raw, kb == m_keyByName.end() ? nullptr : kb->second);
+            addObj(o, n, sh, t, ts);
+            break;
+          }
+          case uhdmcont_assign:
+            items += indented(
+                contAssign(any_cast<const cont_assign*>(x), drivers), d);
+            break;
+          case uhdmalways: {
+            const always* al = any_cast<const always*>(x);
+            if (inFor) {
+              const any* b = al->Stmt();
+              const event_control* ec = any_cast<const event_control*>(b);
+              if (al->VpiAlwaysType() == vpiAlwaysComb ||
+                  (ec && ec->VpiCondition() == nullptr))
+                refuse(x, "combinational process in a for generate");
+            }
+            items += indented(driverProcess(al, drivers), d);
+            break;
+          }
+          case uhdmgen_for:
+          case uhdmgen_if:
+          case uhdmgen_if_else:
+            items += genStmt(x, d, drivers, inFor, names);
+            break;
+          default:
+            refuse(x, "generate item " + std::string(UhdmName(x->UhdmType())));
+        }
+      }
+    } catch (...) {
+      restore();
+      throw;
+    }
+    restore();
   }
 
   // An edge of the event list: the 1-bit signal and whether it is rising.
@@ -3272,14 +3752,14 @@ class SvToVhdl::Impl {
     m_loopRange.clear();
     m_loopUnsigned.clear();
     m_module = m;
+    m_genCount = 0;
+    m_genParams.clear();
+    m_genNamed.clear();
+    m_genUnnamed.clear();
     m_loopOnly = loopOnlyVars(m);
     const std::string ent = vname(unitName(m->VpiDefName()));
-    if ((m->Gen_scope_arrays() && !m->Gen_scope_arrays()->empty()) ||
-        (m->Gen_stmts() && !m->Gen_stmts()->empty()))
-      refuse(m->Gen_stmts() && !m->Gen_stmts()->empty()
-                 ? static_cast<const any*>(m->Gen_stmts()->front())
-                 : m,
-             "generate");
+    if (m->Gen_scope_arrays() && !m->Gen_scope_arrays()->empty())
+      refuse(m, "generate");
     if (m->Interfaces() && !m->Interfaces()->empty()) refuse(m, "interface");
     if (m->Array_nets() && !m->Array_nets()->empty())
       refuse(m->Array_nets()->front(), "array");
@@ -3515,32 +3995,25 @@ class SvToVhdl::Impl {
     std::string body;
     std::map<const any*, int> drivers;
     if (m->Cont_assigns())
-      for (const cont_assign* ca : *m->Cont_assigns()) {
-        if (ca->Delay()) refuse(ca, "assignment with a delay");
-        // A strength changes the value only with another driver, but
-        // highz0 / highz1 drive Z.
-        for (const int st : {ca->VpiStrength0(), ca->VpiStrength1()})
-          if (st == vpiHighZ) refuse(ca, "assignment of a highz strength");
-        const Target t = target(ca->Lhs(), false);
-        body += "  " + t.text + " <= " + value(t, ca->Rhs()) + ";\n";
-        if (const any* w = writtenObj(ca->Lhs())) drivers[w]++;
-      }
+      for (const cont_assign* ca : *m->Cont_assigns())
+        body += contAssign(ca, drivers);
     if (m->Process())
-      for (const process_stmt* p : *m->Process()) {
-        std::set<const any*> w;
-        if (const always* al = any_cast<const always*>(p)) {
-          const any* b = al->Stmt();
-          if (const event_control* ec = any_cast<const event_control*>(b))
-            b = ec->Stmt();
-          written(b, w);
+      for (const process_stmt* p : *m->Process())
+        body += driverProcess(p, drivers);
+    if (m->Gen_stmts())
+      for (const any* g : *m->Gen_stmts()) {
+        if (g->UhdmType() != uhdmgen_region) {
+          body += genStmt(g, 1, drivers, false, names);
+          continue;
         }
-        for (const any* x : w)
-          if (drivers[x]++)
-            refuse(p,
-                   "signal written by two processes or by a process and "
-                   "a continuous assignment");
-        body += process(p);
+        // A region: its items in place (a declaration in it would be the
+        // module's).
+        std::string decls, items;
+        genItems(g, 1, drivers, false, names, decls, items);
+        if (!decls.empty()) refuse(g, "declaration in a generate region");
+        body += items;
       }
+    checkGenScopes(m);
     if (m->Ref_modules())
       for (const ref_module* rm : *m->Ref_modules()) body += instance(m, rm);
     std::string out =
@@ -3663,6 +4136,14 @@ class SvToVhdl::Impl {
   // read or write: each loop's parameter stands for them.
   std::set<const any*> m_loopOnly;
   const module_inst* m_module = nullptr;  // the module translated
+  int m_genCount = 0;
+  // The generate blocks translated: their names, and the unnamed ones.
+  // By depth (1 for the module's own).
+  std::map<int, std::set<std::string>> m_genNamed;
+  std::map<int, int> m_genUnnamed;
+  // The loop parameters that are generate parameters: constants whose
+  // range is known at the parameters' values here.
+  std::set<std::string> m_genParams;
 };
 
 SvToVhdl::SvToVhdl(const design* d) : m_impl(std::make_unique<Impl>(d)) {}
