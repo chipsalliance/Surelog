@@ -658,6 +658,80 @@ TEST(Translator, ForLoops) {
   EXPECT_FALSE(fs::exists(d / "out" / "g.vhd"));
   EXPECT_FALSE(fs::exists(d / "out" / "h.vhd"));
 }
+// Generate loops and if / else if / else chains are VHDL generate
+// statements, one per branch; a combinational process in a for generate
+// and a block name that clashes (VHDL ignores case) are refused.
+TEST(Translator, Generate) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "gen.sv");
+    f << "module gen #(parameter int N = 4, parameter int INV = 1)\n"
+         "    (input logic clk, input logic [N-1:0] a,\n"
+         "     output logic [N-1:0] y, output logic [N-1:0] q,\n"
+         "     output logic p);\n"
+         "  for (genvar i = 0; i < N; i++) begin : bits\n"
+         "    logic t;\n"
+         "    assign t = a[i] ^ a[N-1-i];\n"
+         "    always_ff @(posedge clk) q[i] <= t;\n"
+         "  end\n"
+         "  if (INV) begin : inv_g\n"
+         "    assign y = ~a;\n"
+         "  end else begin : pass\n"
+         "    assign y = a;\n"
+         "  end\n"
+         "  if (N > 8) begin : big\n"
+         "    assign p = ^a;\n"
+         "  end else if (N > 2) begin : mid\n"
+         "    assign p = &a;\n"
+         "  end else begin : lo\n"
+         "    assign p = |a;\n"
+         "  end\n"
+         "endmodule\n";
+  }
+  {
+    std::ofstream f(d / "comb.sv");
+    f << "module comb(input logic [3:0] a, output logic [3:0] y);\n"
+         "  for (genvar i = 0; i < 4; i++) begin : b\n"
+         "    always_comb y[i] = a[i];\n"
+         "  end\n"
+         "endmodule\n";
+  }
+  {
+    std::ofstream f(d / "clash.sv");
+    f << "module clash #(parameter int INV = 1)\n"
+         "    (input logic a, output logic y);\n"
+         "  if (INV) begin : inv\n"
+         "    assign y = ~a;\n"
+         "  end\n"
+         "endmodule\n";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out gen.sv comb.sv clash.sv", log);
+  log = generic(log);
+  const std::string vhd = readFile(d / "out" / "gen.vhd");
+  for (const char* x : {
+           "  bits : for sv_bits_i in 0 to N - 1 generate\n",
+           "    signal t : std_logic;\n",
+           "        q(sv_bits_i) <= sv_bit(sv_u(t));\n",
+           "  end generate bits;\n",
+           "  inv_g : if (INV /= 0) generate\n",
+           "  pass : if not (INV /= 0) generate\n",
+           "  big : if (N > 8) generate\n",
+           "  mid : if not (N > 8) and (N > 2) generate\n",
+           "  lo : if not (N > 8) and not (N > 2) generate\n",
+       })
+    EXPECT_NE(vhd.find(x), std::string::npos) << x << "\n" << vhd << log;
+  EXPECT_NE(log.find("comb.sv:3:5: Cannot translate into the target "
+                     "language: combinational process in a for generate"),
+            std::string::npos)
+      << log;
+  EXPECT_NE(log.find("Cannot translate into the target language: generate "
+                     "block of a name declared twice: inv"),
+            std::string::npos)
+      << log;
+  EXPECT_FALSE(fs::exists(d / "out" / "comb.vhd"));
+  EXPECT_FALSE(fs::exists(d / "out" / "clash.vhd"));
+}
 // VHDL analyses an entity before the architecture that instantiates it:
 // of a file's modules, each comes after the ones it instantiates, in the
 // source order otherwise.
