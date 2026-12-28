@@ -38,6 +38,7 @@
 #include <map>
 #include <set>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 // UHDM
@@ -158,6 +159,7 @@ class UhdmWriter final {
                                  const UHDM::any* parent);
   void lateTypedefBinding(UHDM::Serializer& s, DesignComponent* mod,
                           UHDM::scope* m);
+  void bindDefinitionParameters(UHDM::design* d);
 
   CompileDesign* const m_compileDesign;
   Design* const m_design;
@@ -175,6 +177,9 @@ class UhdmWriter final {
     UHDM::nets* dest = nullptr;
   };
   std::vector<VarInit> m_varInits;
+  // The definitions' references to their parameters, and the parameters,
+  // bound after the elaboration (bindDefinitionParameters).
+  std::vector<std::pair<UHDM::ref_obj*, UHDM::any*>> m_paramBindings;
 };
 
 }  // namespace SURELOG

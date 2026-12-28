@@ -270,5 +270,79 @@ endmodule
                        "u1: A=3 T=type", "u2: A=4 T=type B=5", "u3: A=6",
                        "u4: L=7", "u5: B=8", "u6:"));
 }
+
+// A definition's reference to its parameter is bound to it, unless an
+// instance holds the same reference; an instance's copy is never bound to
+// the definition's parameter.
+TEST(Uhdm, DefinitionParameterReferences) {
+  ElaboratorHarness eharness;
+  Design* design;
+  FileContent* fC;
+  CompileDesign* compileDesign;
+  std::tie(design, fC, compileDesign) = eharness.elaborate(R"(
+module c #(parameter int P = 2) (output int a, output logic [P-1:0] v);
+  assign a = P;
+  assign v = '0;
+endmodule
+module top(output int a1, a2, output logic [1:0] v1, output logic [4:0] v2);
+  c u1(.a(a1), .v(v1));
+  c #(.P(5)) u2(.a(a2), .v(v2));
+endmodule
+)");
+  Compiler* compiler = compileDesign->getCompiler();
+  UHDM::design* udesign = UhdmDesignFromVpiHandle(compiler->getUhdmDesign());
+  ASSERT_NE(udesign->AllModules(), nullptr);
+  // The parameter `a`'s continuous assignment reads, in a module.
+  auto rhsActual = [](const UHDM::module_inst* m) -> const UHDM::any* {
+    if (m->Cont_assigns() == nullptr) return nullptr;
+    for (const UHDM::cont_assign* ca : *m->Cont_assigns())
+      if (const UHDM::ref_obj* r = any_cast<const UHDM::ref_obj*>(ca->Rhs()))
+        if (r->VpiName() == "P") return r->Actual_group();
+    return nullptr;
+  };
+  auto param = [](const UHDM::module_inst* m) -> const UHDM::any* {
+    if (m->Parameters() != nullptr)
+      for (const UHDM::any* p : *m->Parameters())
+        if (p->VpiName() == "P") return p;
+    return nullptr;
+  };
+  const UHDM::module_inst* def = nullptr;
+  for (const UHDM::module_inst* m : *udesign->AllModules())
+    if (m->VpiDefName() == "UnitTest@c") def = m;
+  ASSERT_NE(def, nullptr);
+  ASSERT_NE(param(def), nullptr);
+  EXPECT_EQ(rhsActual(def), param(def));
+  // The reference of the port's range, `P` in `[P-1:0]`, if there is one.
+  auto rangeActual = [](const UHDM::module_inst* m) -> const UHDM::any* {
+    if (m->Ports() == nullptr) return nullptr;
+    for (const UHDM::port* p : *m->Ports()) {
+      if (p->VpiName() != "v" || p->Typespec() == nullptr) continue;
+      const UHDM::logic_typespec* lt = any_cast<const UHDM::logic_typespec*>(
+          p->Typespec()->Actual_typespec());
+      if (lt == nullptr || lt->Ranges() == nullptr) continue;
+      if (const UHDM::operation* op = any_cast<const UHDM::operation*>(
+              lt->Ranges()->at(0)->Left_expr()))
+        if (const UHDM::ref_obj* r =
+                any_cast<const UHDM::ref_obj*>(op->Operands()->at(0)))
+          return r->Actual_group();
+    }
+    return nullptr;
+  };
+  ASSERT_NE(udesign->TopModules(), nullptr);
+  int instances = 0;
+  for (const UHDM::module_inst* top : *udesign->TopModules()) {
+    ASSERT_NE(top->Modules(), nullptr);
+    for (const UHDM::module_inst* u : *top->Modules()) {
+      ++instances;
+      ASSERT_NE(param(u), nullptr);
+      EXPECT_NE(param(u), param(def));
+      // Its `a = P` (a reference, or the value the elaboration put in its
+      // place) never names the definition's parameter.
+      EXPECT_NE(rhsActual(u), param(def)) << u->VpiName();
+      EXPECT_NE(rangeActual(u), param(def)) << u->VpiName();
+    }
+  }
+  EXPECT_EQ(instances, 2);
+}
 }  // namespace
 }  // namespace SURELOG
