@@ -177,6 +177,23 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   `byte`) and a 2-state output port start at 0 (6.8), a `std_logic` at
   `'U'`. A declaration's initializer that reads a signal (`logic v = a;`, a
   value at time 0 only) is refused.
+- **Functions and tasks.** A function of the module is a pure VHDL
+  function of its architecture, and a task (or a `void` function) is a
+  procedure. Their arguments, variables and result are named
+  `<function>_<name>` (the result `<function>_res`), each vector of them
+  with a subtype `<function>_<name>_t` whose `'length` sizes it. A call is
+  sized like a read of the result, each argument as an assignment to its
+  formal. A `return` assigns the result and returns. The variables of a
+  static function start at X (or 0 if 2-state) at each call, as those of
+  an automatic one; an initializer is refused there (SystemVerilog
+  evaluates it once), and evaluated at each call in an automatic one. A
+  task is called from a combinational process: an output argument is a
+  whole object of the width of its formal. Refused: a function or task that
+  reads or writes a signal of its module (a pure function reads none, and
+  a concurrent statement is sensitive only to its own expression), a task
+  call in a clocked process, an `inout` or `ref` argument, an argument
+  default, a result or variable that is not of bits (`real`, `string`, an
+  array, a structure).
 - **Packed structures, unions and enumerations.** A packed `struct` or
   `union`, and an `enum` of an unsigned base (`enum logic [1:0]`), is the
   `std_logic_vector` of its bits: `(w-1 downto 0)` for a structure or a
@@ -227,8 +244,8 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   parameters itself is refused.
 - **Refused for now:** 4-state literals, the arrays the above does not
   cover, the structures, unions and enumerations the above does not cover
-  (a signed one among them), a signed cast `signed'(x)`, functions and
-  tasks, a `highz0` / `highz1` drive strength,
+  (a signed one among them), a signed cast `signed'(x)`, the functions and
+  tasks the above does not cover, a `highz0` / `highz1` drive strength,
   generate, loops, `initial`, `casez` / `casex`, `unique` / `priority`,
   interfaces, packages, primitives, arrays of instances, supply nets, vector
   ranges with a negative bound, `inout` ports, delays.
