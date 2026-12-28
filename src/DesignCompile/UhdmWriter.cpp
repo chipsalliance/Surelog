@@ -1522,6 +1522,17 @@ void UhdmWriter::writeNetDeclAssigns(ModuleDefinition* mod,
     if (rhs == nullptr) continue;
     rhs->VpiParent(assign);
     assign->Rhs(rhs);
+    // `wire (strong0, weak1) #2 w = x;`: the drive strength and the delay
+    // of the assignment, as the elaborated instances hold them.
+    if (const NodeId strength = sig->getDriveStrength();
+        strength && fC->Type(strength) == VObjectType::paDrive_strength)
+      CompileHelper::setDriveStrength(fC, strength, assign);
+    if (sig->getDelay()) {
+      if (expr* delay = (expr*)m_helper.compileExpression(
+              mod, fC, sig->getDelay(), m_compileDesign, Reduce::No, assign,
+              nullptr))
+        assign->Delay(delay);
+    }
     ref_obj* lhs = s.MakeRef_obj();
     lhs->VpiName(sig->getName());
     lhs->Actual_group(dest);
