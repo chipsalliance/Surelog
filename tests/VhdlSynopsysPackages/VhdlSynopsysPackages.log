@@ -74,9 +74,9 @@ while_stmt                                             7
 access_typespec                                        1
 array_typespec                                        17
 assignment                                          1226
-attribute_name                                      1062
+attribute_name                                      1066
 begin                                               1516
-bit_select                                           668
+bit_select                                           672
 bit_typespec                                          13
 bit_var                                              168
 break_stmt                                             2
@@ -115,12 +115,12 @@ part_select                                          100
 port                                                  28
 range                                                352
 real_typespec                                          1
-ref_obj                                             5559
-ref_typespec                                        3507
+ref_obj                                             5570
+ref_typespec                                        3524
 return_stmt                                          794
 string_typespec                                       83
 sys_func_call                                        100
-tagged_pattern                                        79
+tagged_pattern                                        90
 task                                                  38
 task_call                                             62
 time_typespec                                          1
@@ -44778,7 +44778,7 @@ design: (arith_u)
                 \_io_decl: (b), line:427:21, endln:427:22
           |vpiName:conv_signed
           |vpiFunction:
-          \_function: (ieee@std_logic_arith.conv_signed), line:2205:5, endln:2223:9
+          \_function: (ieee@std_logic_arith.conv_signed), line:2225:5, endln:2243:9
         |vpiLhs:
         \_ref_obj: (ieee@std_logic_arith.mult.ba), line:446:9, endln:446:11
           |vpiParent:
@@ -125593,6 +125593,33 @@ design: (arith_u)
         |vpiOpType:75
         |vpiOperand:
         \_tagged_pattern: (value'range), line:1152:15, endln:1152:26
+          |vpiParent:
+          \_operation: , line:1152:14, endln:1152:34
+          |vpiName:value'range
+          |vpiPattern:
+          \_ref_obj: (ieee@std_logic_1164.read.'U'), line:1152:30, endln:1152:33
+            |vpiParent:
+            \_tagged_pattern: (value'range), line:1152:15, endln:1152:26
+            |vpiTypespec:
+            \_ref_typespec: (std_logic_1164::read::value'range::'U')
+              |vpiParent:
+              \_ref_obj: (ieee@std_logic_1164.read.'U'), line:1152:30, endln:1152:33
+              |vpiName:mvl9plus
+              |vpiFullName:std_logic_1164::read::value'range::'U'
+              |vpiActual:
+              \_enum_typespec: (mvl9plus), line:1093:3, endln:1093:73
+            |vpiName:'U'
+            |vpiFullName:ieee@std_logic_1164.read.'U'
+            |vpiActual:
+            \_enum_const: ('U'), line:1093:21, endln:1093:24
+          |vpiTypespec:
+          \_ref_typespec: (std_logic_1164::read::value'range::value'range)
+            |vpiParent:
+            \_tagged_pattern: (value'range), line:1152:15, endln:1152:26
+            |vpiName:value'range
+            |vpiFullName:std_logic_1164::read::value'range::value'range
+            |vpiActual:
+            \_string_typespec: (value'range), line:1152:15, endln:1152:26
       |vpiLhs:
       \_ref_obj: (ieee@std_logic_1164.read.value), line:1152:5, endln:1152:10
         |vpiParent:
@@ -126587,6 +126614,33 @@ design: (arith_u)
         |vpiOpType:75
         |vpiOperand:
         \_tagged_pattern: (value'range), line:1220:15, endln:1220:26
+          |vpiParent:
+          \_operation: , line:1220:14, endln:1220:34
+          |vpiName:value'range
+          |vpiPattern:
+          \_ref_obj: (ieee@std_logic_1164.read.'U'), line:1220:30, endln:1220:33
+            |vpiParent:
+            \_tagged_pattern: (value'range), line:1220:15, endln:1220:26
+            |vpiTypespec:
+            \_ref_typespec: (std_logic_1164::read::value'range::'U')
+              |vpiParent:
+              \_ref_obj: (ieee@std_logic_1164.read.'U'), line:1220:30, endln:1220:33
+              |vpiName:mvl9plus
+              |vpiFullName:std_logic_1164::read::value'range::'U'
+              |vpiActual:
+              \_enum_typespec: (mvl9plus), line:1093:3, endln:1093:73
+            |vpiName:'U'
+            |vpiFullName:ieee@std_logic_1164.read.'U'
+            |vpiActual:
+            \_enum_const: ('U'), line:1093:21, endln:1093:24
+          |vpiTypespec:
+          \_ref_typespec: (std_logic_1164::read::value'range::value'range)
+            |vpiParent:
+            \_tagged_pattern: (value'range), line:1220:15, endln:1220:26
+            |vpiName:value'range
+            |vpiFullName:std_logic_1164::read::value'range::value'range
+            |vpiActual:
+            \_string_typespec: (value'range), line:1220:15, endln:1220:26
       |vpiLhs:
       \_ref_obj: (ieee@std_logic_1164.read.value), line:1220:5, endln:1220:10
         |vpiParent:
@@ -128444,6 +128498,33 @@ design: (arith_u)
         |vpiOpType:75
         |vpiOperand:
         \_tagged_pattern: (value'range), line:1317:15, endln:1317:26
+          |vpiParent:
+          \_operation: , line:1317:14, endln:1317:34
+          |vpiName:value'range
+          |vpiPattern:
+          \_ref_obj: (ieee@std_logic_1164.oread.'U'), line:1317:30, endln:1317:33
+            |vpiParent:
+            \_tagged_pattern: (value'range), line:1317:15, endln:1317:26
+            |vpiTypespec:
+            \_ref_typespec: (std_logic_1164::oread::value'range::'U')
+              |vpiParent:
+              \_ref_obj: (ieee@std_logic_1164.oread.'U'), line:1317:30, endln:1317:33
+              |vpiName:mvl9plus
+              |vpiFullName:std_logic_1164::oread::value'range::'U'
+              |vpiActual:
+              \_enum_typespec: (mvl9plus), line:1093:3, endln:1093:73
+            |vpiName:'U'
+            |vpiFullName:ieee@std_logic_1164.oread.'U'
+            |vpiActual:
+            \_enum_const: ('U'), line:1093:21, endln:1093:24
+          |vpiTypespec:
+          \_ref_typespec: (std_logic_1164::oread::value'range::value'range)
+            |vpiParent:
+            \_tagged_pattern: (value'range), line:1317:15, endln:1317:26
+            |vpiName:value'range
+            |vpiFullName:std_logic_1164::oread::value'range::value'range
+            |vpiActual:
+            \_string_typespec: (value'range), line:1317:15, endln:1317:26
       |vpiLhs:
       \_ref_obj: (ieee@std_logic_1164.oread.value), line:1317:5, endln:1317:10
         |vpiParent:
@@ -129359,6 +129440,33 @@ design: (arith_u)
         |vpiOpType:75
         |vpiOperand:
         \_tagged_pattern: (value'range), line:1370:15, endln:1370:26
+          |vpiParent:
+          \_operation: , line:1370:14, endln:1370:34
+          |vpiName:value'range
+          |vpiPattern:
+          \_ref_obj: (ieee@std_logic_1164.oread.'U'), line:1370:30, endln:1370:33
+            |vpiParent:
+            \_tagged_pattern: (value'range), line:1370:15, endln:1370:26
+            |vpiTypespec:
+            \_ref_typespec: (std_logic_1164::oread::value'range::'U')
+              |vpiParent:
+              \_ref_obj: (ieee@std_logic_1164.oread.'U'), line:1370:30, endln:1370:33
+              |vpiName:mvl9plus
+              |vpiFullName:std_logic_1164::oread::value'range::'U'
+              |vpiActual:
+              \_enum_typespec: (mvl9plus), line:1093:3, endln:1093:73
+            |vpiName:'U'
+            |vpiFullName:ieee@std_logic_1164.oread.'U'
+            |vpiActual:
+            \_enum_const: ('U'), line:1093:21, endln:1093:24
+          |vpiTypespec:
+          \_ref_typespec: (std_logic_1164::oread::value'range::value'range)
+            |vpiParent:
+            \_tagged_pattern: (value'range), line:1370:15, endln:1370:26
+            |vpiName:value'range
+            |vpiFullName:std_logic_1164::oread::value'range::value'range
+            |vpiActual:
+            \_string_typespec: (value'range), line:1370:15, endln:1370:26
       |vpiLhs:
       \_ref_obj: (ieee@std_logic_1164.oread.value), line:1370:5, endln:1370:10
         |vpiParent:
@@ -131185,6 +131293,33 @@ design: (arith_u)
         |vpiOpType:75
         |vpiOperand:
         \_tagged_pattern: (value'range), line:1460:15, endln:1460:26
+          |vpiParent:
+          \_operation: , line:1460:14, endln:1460:34
+          |vpiName:value'range
+          |vpiPattern:
+          \_ref_obj: (ieee@std_logic_1164.hread.'U'), line:1460:30, endln:1460:33
+            |vpiParent:
+            \_tagged_pattern: (value'range), line:1460:15, endln:1460:26
+            |vpiTypespec:
+            \_ref_typespec: (std_logic_1164::hread::value'range::'U')
+              |vpiParent:
+              \_ref_obj: (ieee@std_logic_1164.hread.'U'), line:1460:30, endln:1460:33
+              |vpiName:mvl9plus
+              |vpiFullName:std_logic_1164::hread::value'range::'U'
+              |vpiActual:
+              \_enum_typespec: (mvl9plus), line:1093:3, endln:1093:73
+            |vpiName:'U'
+            |vpiFullName:ieee@std_logic_1164.hread.'U'
+            |vpiActual:
+            \_enum_const: ('U'), line:1093:21, endln:1093:24
+          |vpiTypespec:
+          \_ref_typespec: (std_logic_1164::hread::value'range::value'range)
+            |vpiParent:
+            \_tagged_pattern: (value'range), line:1460:15, endln:1460:26
+            |vpiName:value'range
+            |vpiFullName:std_logic_1164::hread::value'range::value'range
+            |vpiActual:
+            \_string_typespec: (value'range), line:1460:15, endln:1460:26
       |vpiLhs:
       \_ref_obj: (ieee@std_logic_1164.hread.value), line:1460:5, endln:1460:10
         |vpiParent:
@@ -132100,6 +132235,33 @@ design: (arith_u)
         |vpiOpType:75
         |vpiOperand:
         \_tagged_pattern: (value'range), line:1513:15, endln:1513:26
+          |vpiParent:
+          \_operation: , line:1513:14, endln:1513:34
+          |vpiName:value'range
+          |vpiPattern:
+          \_ref_obj: (ieee@std_logic_1164.hread.'U'), line:1513:30, endln:1513:33
+            |vpiParent:
+            \_tagged_pattern: (value'range), line:1513:15, endln:1513:26
+            |vpiTypespec:
+            \_ref_typespec: (std_logic_1164::hread::value'range::'U')
+              |vpiParent:
+              \_ref_obj: (ieee@std_logic_1164.hread.'U'), line:1513:30, endln:1513:33
+              |vpiName:mvl9plus
+              |vpiFullName:std_logic_1164::hread::value'range::'U'
+              |vpiActual:
+              \_enum_typespec: (mvl9plus), line:1093:3, endln:1093:73
+            |vpiName:'U'
+            |vpiFullName:ieee@std_logic_1164.hread.'U'
+            |vpiActual:
+            \_enum_const: ('U'), line:1093:21, endln:1093:24
+          |vpiTypespec:
+          \_ref_typespec: (std_logic_1164::hread::value'range::value'range)
+            |vpiParent:
+            \_tagged_pattern: (value'range), line:1513:15, endln:1513:26
+            |vpiName:value'range
+            |vpiFullName:std_logic_1164::hread::value'range::value'range
+            |vpiActual:
+            \_string_typespec: (value'range), line:1513:15, endln:1513:26
       |vpiLhs:
       \_ref_obj: (ieee@std_logic_1164.hread.value), line:1513:5, endln:1513:10
         |vpiParent:
@@ -136491,7 +136653,7 @@ design: (arith_u)
               \_io_decl: (b), line:427:21, endln:427:22
         |vpiName:conv_signed
         |vpiFunction:
-        \_function: (ieee@std_logic_arith.conv_signed), line:2205:5, endln:2223:9
+        \_function: (ieee@std_logic_arith.conv_signed), line:2225:5, endln:2243:9
       |vpiLhs:
       \_ref_obj: (ieee@std_logic_arith.mult.ba), line:446:9, endln:446:11
         |vpiParent:
@@ -160882,6 +161044,24 @@ design: (arith_u)
                   |vpiOpType:75
                   |vpiOperand:
                   \_tagged_pattern: , line:1987:18, endln:1987:24
+                    |vpiParent:
+                    \_operation: , line:1987:17, endln:1987:37
+                    |vpiPattern:
+                    \_ref_obj: (ieee@std_logic_arith.shr.sign_bit), line:1987:28, endln:1987:36
+                      |vpiParent:
+                      \_tagged_pattern: , line:1987:18, endln:1987:24
+                      |vpiName:sign_bit
+                      |vpiFullName:ieee@std_logic_arith.shr.sign_bit
+                      |vpiActual:
+                      \_logic_var: (ieee@std_logic_arith.shr.sign_bit), line:1974:11, endln:1974:19
+                    |vpiTypespec:
+                    \_ref_typespec: (std_logic_arith::shr::default)
+                      |vpiParent:
+                      \_tagged_pattern: , line:1987:18, endln:1987:24
+                      |vpiName:default
+                      |vpiFullName:std_logic_arith::shr::default
+                      |vpiActual:
+                      \_string_typespec: (default), line:1987:18, endln:1987:24
               |vpiLhs:
               \_ref_obj: (ieee@std_logic_arith.shr.temp), line:1987:3, endln:1987:7
                 |vpiParent:
@@ -163369,6 +163549,37 @@ design: (arith_u)
           |vpiOpType:75
           |vpiOperand:
           \_tagged_pattern: , line:2153:19, endln:2153:25
+            |vpiParent:
+            \_operation: , line:2153:18, endln:2153:57
+            |vpiPattern:
+            \_bit_select: (ieee@std_logic_arith.conv_unsigned.new_bounds), line:2153:29, endln:2153:56
+              |vpiParent:
+              \_tagged_pattern: , line:2153:19, endln:2153:25
+              |vpiName:new_bounds
+              |vpiFullName:ieee@std_logic_arith.conv_unsigned.new_bounds
+              |vpiActual:
+              \_logic_var: (ieee@std_logic_arith.conv_unsigned.new_bounds), line:2142:11, endln:2142:21
+              |vpiIndex:
+              \_attribute_name: (left), line:2153:40, endln:2153:55
+                |vpiParent:
+                \_bit_select: (ieee@std_logic_arith.conv_unsigned.new_bounds), line:2153:29, endln:2153:56
+                |vpiName:left
+                |vpiPrefix:
+                \_ref_obj: (ieee@std_logic_arith.conv_unsigned.new_bounds), line:2153:40, endln:2153:50
+                  |vpiParent:
+                  \_attribute_name: (left), line:2153:40, endln:2153:55
+                  |vpiName:new_bounds
+                  |vpiFullName:ieee@std_logic_arith.conv_unsigned.new_bounds
+                  |vpiActual:
+                  \_logic_var: (ieee@std_logic_arith.conv_unsigned.new_bounds), line:2142:11, endln:2142:21
+            |vpiTypespec:
+            \_ref_typespec: (std_logic_arith::conv_unsigned::default)
+              |vpiParent:
+              \_tagged_pattern: , line:2153:19, endln:2153:25
+              |vpiName:default
+              |vpiFullName:std_logic_arith::conv_unsigned::default
+              |vpiActual:
+              \_string_typespec: (default), line:2153:19, endln:2153:25
       |vpiLhs:
       \_ref_obj: (ieee@std_logic_arith.conv_unsigned.result), line:2153:2, endln:2153:8
         |vpiParent:
@@ -164673,6 +164884,37 @@ design: (arith_u)
           |vpiOpType:75
           |vpiOperand:
           \_tagged_pattern: , line:2239:19, endln:2239:25
+            |vpiParent:
+            \_operation: , line:2239:18, endln:2239:57
+            |vpiPattern:
+            \_bit_select: (ieee@std_logic_arith.conv_signed.new_bounds), line:2239:29, endln:2239:56
+              |vpiParent:
+              \_tagged_pattern: , line:2239:19, endln:2239:25
+              |vpiName:new_bounds
+              |vpiFullName:ieee@std_logic_arith.conv_signed.new_bounds
+              |vpiActual:
+              \_logic_var: (ieee@std_logic_arith.conv_signed.new_bounds), line:2228:11, endln:2228:21
+              |vpiIndex:
+              \_attribute_name: (left), line:2239:40, endln:2239:55
+                |vpiParent:
+                \_bit_select: (ieee@std_logic_arith.conv_signed.new_bounds), line:2239:29, endln:2239:56
+                |vpiName:left
+                |vpiPrefix:
+                \_ref_obj: (ieee@std_logic_arith.conv_signed.new_bounds), line:2239:40, endln:2239:50
+                  |vpiParent:
+                  \_attribute_name: (left), line:2239:40, endln:2239:55
+                  |vpiName:new_bounds
+                  |vpiFullName:ieee@std_logic_arith.conv_signed.new_bounds
+                  |vpiActual:
+                  \_logic_var: (ieee@std_logic_arith.conv_signed.new_bounds), line:2228:11, endln:2228:21
+            |vpiTypespec:
+            \_ref_typespec: (std_logic_arith::conv_signed::default)
+              |vpiParent:
+              \_tagged_pattern: , line:2239:19, endln:2239:25
+              |vpiName:default
+              |vpiFullName:std_logic_arith::conv_signed::default
+              |vpiActual:
+              \_string_typespec: (default), line:2239:19, endln:2239:25
       |vpiLhs:
       \_ref_obj: (ieee@std_logic_arith.conv_signed.result), line:2239:2, endln:2239:8
         |vpiParent:
@@ -165977,6 +166219,37 @@ design: (arith_u)
           |vpiOpType:75
           |vpiOperand:
           \_tagged_pattern: , line:2325:19, endln:2325:25
+            |vpiParent:
+            \_operation: , line:2325:18, endln:2325:57
+            |vpiPattern:
+            \_bit_select: (ieee@std_logic_arith.conv_std_logic_vector.new_bounds), line:2325:29, endln:2325:56
+              |vpiParent:
+              \_tagged_pattern: , line:2325:19, endln:2325:25
+              |vpiName:new_bounds
+              |vpiFullName:ieee@std_logic_arith.conv_std_logic_vector.new_bounds
+              |vpiActual:
+              \_logic_var: (ieee@std_logic_arith.conv_std_logic_vector.new_bounds), line:2314:11, endln:2314:21
+              |vpiIndex:
+              \_attribute_name: (left), line:2325:40, endln:2325:55
+                |vpiParent:
+                \_bit_select: (ieee@std_logic_arith.conv_std_logic_vector.new_bounds), line:2325:29, endln:2325:56
+                |vpiName:left
+                |vpiPrefix:
+                \_ref_obj: (ieee@std_logic_arith.conv_std_logic_vector.new_bounds), line:2325:40, endln:2325:50
+                  |vpiParent:
+                  \_attribute_name: (left), line:2325:40, endln:2325:55
+                  |vpiName:new_bounds
+                  |vpiFullName:ieee@std_logic_arith.conv_std_logic_vector.new_bounds
+                  |vpiActual:
+                  \_logic_var: (ieee@std_logic_arith.conv_std_logic_vector.new_bounds), line:2314:11, endln:2314:21
+            |vpiTypespec:
+            \_ref_typespec: (std_logic_arith::conv_std_logic_vector::default)
+              |vpiParent:
+              \_tagged_pattern: , line:2325:19, endln:2325:25
+              |vpiName:default
+              |vpiFullName:std_logic_arith::conv_std_logic_vector::default
+              |vpiActual:
+              \_string_typespec: (default), line:2325:19, endln:2325:25
       |vpiLhs:
       \_ref_obj: (ieee@std_logic_arith.conv_std_logic_vector.result), line:2325:2, endln:2325:8
         |vpiParent:
@@ -166837,6 +167110,37 @@ design: (arith_u)
           |vpiOpType:75
           |vpiOperand:
           \_tagged_pattern: , line:2384:19, endln:2384:25
+            |vpiParent:
+            \_operation: , line:2384:18, endln:2384:57
+            |vpiPattern:
+            \_bit_select: (ieee@std_logic_arith.sxt.new_bounds), line:2384:29, endln:2384:56
+              |vpiParent:
+              \_tagged_pattern: , line:2384:19, endln:2384:25
+              |vpiName:new_bounds
+              |vpiFullName:ieee@std_logic_arith.sxt.new_bounds
+              |vpiActual:
+              \_logic_var: (ieee@std_logic_arith.sxt.new_bounds), line:2373:11, endln:2373:21
+              |vpiIndex:
+              \_attribute_name: (left), line:2384:40, endln:2384:55
+                |vpiParent:
+                \_bit_select: (ieee@std_logic_arith.sxt.new_bounds), line:2384:29, endln:2384:56
+                |vpiName:left
+                |vpiPrefix:
+                \_ref_obj: (ieee@std_logic_arith.sxt.new_bounds), line:2384:40, endln:2384:50
+                  |vpiParent:
+                  \_attribute_name: (left), line:2384:40, endln:2384:55
+                  |vpiName:new_bounds
+                  |vpiFullName:ieee@std_logic_arith.sxt.new_bounds
+                  |vpiActual:
+                  \_logic_var: (ieee@std_logic_arith.sxt.new_bounds), line:2373:11, endln:2373:21
+            |vpiTypespec:
+            \_ref_typespec: (std_logic_arith::sxt::default)
+              |vpiParent:
+              \_tagged_pattern: , line:2384:19, endln:2384:25
+              |vpiName:default
+              |vpiFullName:std_logic_arith::sxt::default
+              |vpiActual:
+              \_string_typespec: (default), line:2384:19, endln:2384:25
       |vpiLhs:
       \_ref_obj: (ieee@std_logic_arith.sxt.result), line:2384:2, endln:2384:8
         |vpiParent:

@@ -64,7 +64,7 @@ design                                                 1
 enum_const                                            10
 enum_typespec                                          2
 enum_var                                               1
-func_call                                             12
+func_call                                             16
 function                                              31
 hier_path                                              4
 int_typespec                                           9
@@ -78,14 +78,14 @@ operation                                              8
 package                                                4
 port                                                   6
 range                                                 17
-ref_obj                                               42
-ref_typespec                                          75
+ref_obj                                               46
+ref_typespec                                          83
 string_typespec                                        4
 struct_net                                             1
 struct_typespec                                        4
 struct_var                                             2
 sys_func_call                                          4
-tagged_pattern                                         4
+tagged_pattern                                         8
 task                                                   8
 typespec_member                                       12
 union_typespec                                         2
@@ -395,7 +395,7 @@ design: (work@top)
           |vpiPattern:
           \_func_call: (imm_i_f), line:13:17, endln:13:28
             |vpiParent:
-            \_operation: , line:13:11, endln:13:46
+            \_tagged_pattern: , line:13:17, endln:13:28
             |vpiArgument:
             \_ref_obj: (p::imm_f::op), line:13:25, endln:13:27
               |vpiParent:
@@ -428,7 +428,7 @@ design: (work@top)
           |vpiPattern:
           \_func_call: (imm_i_f), line:13:33, endln:13:44
             |vpiParent:
-            \_operation: , line:13:11, endln:13:46
+            \_tagged_pattern: , line:13:33, endln:13:44
             |vpiArgument:
             \_ref_obj: (p::imm_f::op), line:13:41, endln:13:43
               |vpiParent:
@@ -853,7 +853,7 @@ design: (work@top)
           |vpiPattern:
           \_func_call: (imm_i_f), line:13:17, endln:13:28
             |vpiParent:
-            \_operation: , line:13:11, endln:13:46
+            \_tagged_pattern: , line:13:17, endln:13:28
             |vpiArgument:
             \_ref_obj: (p::imm_f::op), line:13:25, endln:13:27
               |vpiParent:
@@ -886,7 +886,7 @@ design: (work@top)
           |vpiPattern:
           \_func_call: (imm_i_f), line:13:33, endln:13:44
             |vpiParent:
-            \_operation: , line:13:11, endln:13:46
+            \_tagged_pattern: , line:13:33, endln:13:44
             |vpiArgument:
             \_ref_obj: (p::imm_f::op), line:13:41, endln:13:43
               |vpiParent:
@@ -1866,8 +1866,70 @@ design: (work@top)
       |vpiOpType:75
       |vpiOperand:
       \_tagged_pattern: , line:13:17, endln:13:28
+        |vpiParent:
+        \_operation: , line:13:11, endln:13:46
+        |vpiPattern:
+        \_func_call: (imm_i_f), line:13:17, endln:13:28
+          |vpiParent:
+          \_operation: , line:13:11, endln:13:46
+          |vpiArgument:
+          \_ref_obj: (p::imm_f::op), line:13:25, endln:13:27
+            |vpiParent:
+            \_func_call: (imm_i_f), line:13:17, endln:13:28
+            |vpiTypespec:
+            \_ref_typespec: (p::imm_f::op)
+              |vpiParent:
+              \_ref_obj: (p::imm_f::op), line:13:25, endln:13:27
+              |vpiFullName:p::imm_f::op
+              |vpiActual:
+              \_struct_typespec: (p::i_t), line:9:23, endln:9:26
+            |vpiName:op
+            |vpiFullName:p::imm_f::op
+            |vpiActual:
+            \_io_decl: (op), line:12:28, endln:12:30
+          |vpiName:imm_i_f
+          |vpiFunction:
+          \_function: (p::imm_i_f), line:9:1, endln:11:12
+        |vpiTypespec:
+        \_ref_typespec: (p::imm_f)
+          |vpiParent:
+          \_tagged_pattern: , line:13:17, endln:13:28
+          |vpiFullName:p::imm_f
+          |vpiActual:
+          \_string_typespec: (i), line:13:14, endln:13:15
       |vpiOperand:
       \_tagged_pattern: , line:13:33, endln:13:44
+        |vpiParent:
+        \_operation: , line:13:11, endln:13:46
+        |vpiPattern:
+        \_func_call: (imm_i_f), line:13:33, endln:13:44
+          |vpiParent:
+          \_operation: , line:13:11, endln:13:46
+          |vpiArgument:
+          \_ref_obj: (p::imm_f::op), line:13:41, endln:13:43
+            |vpiParent:
+            \_func_call: (imm_i_f), line:13:33, endln:13:44
+            |vpiTypespec:
+            \_ref_typespec: (p::imm_f::op)
+              |vpiParent:
+              \_ref_obj: (p::imm_f::op), line:13:41, endln:13:43
+              |vpiFullName:p::imm_f::op
+              |vpiActual:
+              \_struct_typespec: (p::i_t), line:9:23, endln:9:26
+            |vpiName:op
+            |vpiFullName:p::imm_f::op
+            |vpiActual:
+            \_io_decl: (op), line:12:28, endln:12:30
+          |vpiName:imm_i_f
+          |vpiFunction:
+          \_function: (p::imm_i_f), line:9:1, endln:11:12
+        |vpiTypespec:
+        \_ref_typespec: (p::imm_f)
+          |vpiParent:
+          \_tagged_pattern: , line:13:33, endln:13:44
+          |vpiFullName:p::imm_f
+          |vpiActual:
+          \_string_typespec: (l), line:13:30, endln:13:31
     |vpiLhs:
     \_ref_obj: (p::imm_f::imm_f), line:13:3, endln:13:8
       |vpiParent:
@@ -2244,8 +2306,70 @@ design: (work@top)
       |vpiOpType:75
       |vpiOperand:
       \_tagged_pattern: , line:13:17, endln:13:28
+        |vpiParent:
+        \_operation: , line:13:11, endln:13:46
+        |vpiPattern:
+        \_func_call: (imm_i_f), line:13:17, endln:13:28
+          |vpiParent:
+          \_operation: , line:13:11, endln:13:46
+          |vpiArgument:
+          \_ref_obj: (p::imm_f::op), line:13:25, endln:13:27
+            |vpiParent:
+            \_func_call: (imm_i_f), line:13:17, endln:13:28
+            |vpiTypespec:
+            \_ref_typespec: (p::imm_f::op)
+              |vpiParent:
+              \_ref_obj: (p::imm_f::op), line:13:25, endln:13:27
+              |vpiFullName:p::imm_f::op
+              |vpiActual:
+              \_struct_typespec: (p::i_t), line:9:23, endln:9:26
+            |vpiName:op
+            |vpiFullName:p::imm_f::op
+            |vpiActual:
+            \_io_decl: (op), line:12:28, endln:12:30
+          |vpiName:imm_i_f
+          |vpiFunction:
+          \_function: (p::imm_i_f), line:9:1, endln:11:12
+        |vpiTypespec:
+        \_ref_typespec: (p::imm_f)
+          |vpiParent:
+          \_tagged_pattern: , line:13:17, endln:13:28
+          |vpiFullName:p::imm_f
+          |vpiActual:
+          \_string_typespec: (i), line:13:14, endln:13:15
       |vpiOperand:
       \_tagged_pattern: , line:13:33, endln:13:44
+        |vpiParent:
+        \_operation: , line:13:11, endln:13:46
+        |vpiPattern:
+        \_func_call: (imm_i_f), line:13:33, endln:13:44
+          |vpiParent:
+          \_operation: , line:13:11, endln:13:46
+          |vpiArgument:
+          \_ref_obj: (p::imm_f::op), line:13:41, endln:13:43
+            |vpiParent:
+            \_func_call: (imm_i_f), line:13:33, endln:13:44
+            |vpiTypespec:
+            \_ref_typespec: (p::imm_f::op)
+              |vpiParent:
+              \_ref_obj: (p::imm_f::op), line:13:41, endln:13:43
+              |vpiFullName:p::imm_f::op
+              |vpiActual:
+              \_struct_typespec: (p::i_t), line:9:23, endln:9:26
+            |vpiName:op
+            |vpiFullName:p::imm_f::op
+            |vpiActual:
+            \_io_decl: (op), line:12:28, endln:12:30
+          |vpiName:imm_i_f
+          |vpiFunction:
+          \_function: (p::imm_i_f), line:9:1, endln:11:12
+        |vpiTypespec:
+        \_ref_typespec: (p::imm_f)
+          |vpiParent:
+          \_tagged_pattern: , line:13:33, endln:13:44
+          |vpiFullName:p::imm_f
+          |vpiActual:
+          \_string_typespec: (l), line:13:30, endln:13:31
     |vpiLhs:
     \_ref_obj: (p::imm_f::imm_f), line:13:3, endln:13:8
       |vpiParent:

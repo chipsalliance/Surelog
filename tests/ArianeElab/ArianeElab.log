@@ -20277,8 +20277,8 @@ part_select                                          298
 port                                                  42
 range                                               1154
 ref_module                                             4
-ref_obj                                             2574
-ref_typespec                                        4204
+ref_obj                                             2576
+ref_typespec                                        4206
 ref_var                                                1
 return_stmt                                          581
 string_typespec                                      302
@@ -20286,7 +20286,7 @@ string_var                                            22
 struct_typespec                                      114
 struct_var                                            10
 sys_func_call                                         63
-tagged_pattern                                       294
+tagged_pattern                                       296
 type_parameter                                         2
 typespec_member                                      814
 union_typespec                                         4
@@ -169982,8 +169982,38 @@ design: (work@top)
   \_tagged_pattern: , line:878:61, endln:878:65
   |vpiOperand:
   \_tagged_pattern: , line:879:59, endln:879:72
+    |vpiParent:
+    \_operation: , line:874:47, endln:881:48
+    |vpiPattern:
+    \_ref_obj: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.dm::DataCount), line:879:59, endln:879:63
+      |vpiParent:
+      \_tagged_pattern: , line:879:59, endln:879:72
+      |vpiName:dm::DataCount
+      |vpiFullName:work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.dm::DataCount
+    |vpiTypespec:
+    \_ref_typespec: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i)
+      |vpiParent:
+      \_tagged_pattern: , line:879:59, endln:879:72
+      |vpiFullName:work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i
+      |vpiActual:
+      \_string_typespec: (datasize), line:879:49, endln:879:57
   |vpiOperand:
   \_tagged_pattern: , line:880:59, endln:880:71
+    |vpiParent:
+    \_operation: , line:874:47, endln:881:48
+    |vpiPattern:
+    \_ref_obj: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.dm::DataAddr), line:880:59, endln:880:63
+      |vpiParent:
+      \_tagged_pattern: , line:880:59, endln:880:71
+      |vpiName:dm::DataAddr
+      |vpiFullName:work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i.dm::DataAddr
+    |vpiTypespec:
+    \_ref_typespec: (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i)
+      |vpiParent:
+      \_tagged_pattern: , line:880:59, endln:880:71
+      |vpiFullName:work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i
+      |vpiActual:
+      \_string_typespec: (dataaddr), line:880:49, endln:880:57
 \_param_assign: , line:874:31, endln:881:48
   |vpiParent:
   \_module_inst: work@fpu_wrap (work@top.i_ariane.ex_stage_i.fpu_gen.fpu_i), file:${SURELOG_DIR}/tests/ArianeElab/dut.sv, line:2035:13, endln:2050:15

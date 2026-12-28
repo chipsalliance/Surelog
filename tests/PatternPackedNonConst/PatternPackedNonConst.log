@@ -44,7 +44,7 @@ task                                                   8
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-bit_select                                             8
+bit_select                                            12
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
@@ -68,9 +68,9 @@ package                                                2
 port                                                   8
 range                                                 12
 ref_obj                                               16
-ref_typespec                                          39
+ref_typespec                                          43
 string_typespec                                        5
-tagged_pattern                                        11
+tagged_pattern                                        15
 task                                                   8
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/surelog.uhdm ...
@@ -127,14 +127,14 @@ design: (work@dut)
     |vpiName:system
     |vpiFullName:builtin::system
 |uhdmallClasses:
-\_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:1:3, endln:27:11
+\_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:1:3, endln:27:11
   |vpiParent:
   \_design: (work@dut)
   |vpiName:work@mailbox
   |vpiMethod:
   \_function: (work@mailbox::new), line:3:5, endln:4:16
     |vpiParent:
-    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:new
     |vpiFullName:work@mailbox::new
     |vpiMethod:1
@@ -172,7 +172,7 @@ design: (work@dut)
   |vpiMethod:
   \_function: (work@mailbox::num), line:6:5, endln:7:16
     |vpiParent:
-    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:num
     |vpiFullName:work@mailbox::num
     |vpiMethod:1
@@ -193,7 +193,7 @@ design: (work@dut)
   |vpiMethod:
   \_task: (work@mailbox::put), line:9:5, endln:10:12
     |vpiParent:
-    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:put
     |vpiFullName:work@mailbox::put
     |vpiMethod:1
@@ -207,7 +207,7 @@ design: (work@dut)
   |vpiMethod:
   \_function: (work@mailbox::try_put), line:12:5, endln:13:16
     |vpiParent:
-    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:try_put
     |vpiFullName:work@mailbox::try_put
     |vpiMethod:1
@@ -226,7 +226,7 @@ design: (work@dut)
   |vpiMethod:
   \_task: (work@mailbox::get), line:15:5, endln:16:12
     |vpiParent:
-    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:get
     |vpiFullName:work@mailbox::get
     |vpiMethod:1
@@ -240,7 +240,7 @@ design: (work@dut)
   |vpiMethod:
   \_function: (work@mailbox::try_get), line:18:5, endln:19:16
     |vpiParent:
-    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:try_get
     |vpiFullName:work@mailbox::try_get
     |vpiMethod:1
@@ -267,7 +267,7 @@ design: (work@dut)
   |vpiMethod:
   \_task: (work@mailbox::peek), line:21:5, endln:22:12
     |vpiParent:
-    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:peek
     |vpiFullName:work@mailbox::peek
     |vpiMethod:1
@@ -281,7 +281,7 @@ design: (work@dut)
   |vpiMethod:
   \_function: (work@mailbox::try_peek), line:24:5, endln:25:16
     |vpiParent:
-    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:try_peek
     |vpiFullName:work@mailbox::try_peek
     |vpiMethod:1
@@ -306,14 +306,14 @@ design: (work@dut)
       |vpiDirection:6
       |vpiName:message
 |uhdmallClasses:
-\_class_defn: (work@process), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:30:3, endln:52:11
+\_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:30:3, endln:52:11
   |vpiParent:
   \_design: (work@dut)
   |vpiName:work@process
   |vpiTypedef:
   \_enum_typespec: (state), line:32:5, endln:32:74
     |vpiParent:
-    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:state
     |vpiEnumConst:
     \_enum_const: (FINISHED), line:32:20, endln:32:28
@@ -358,7 +358,7 @@ design: (work@dut)
   |vpiMethod:
   \_function: (work@process::self), line:34:5, endln:34:11
     |vpiParent:
-    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:self
     |vpiFullName:work@process::self
     |vpiMethod:1
@@ -378,7 +378,7 @@ design: (work@dut)
   |vpiMethod:
   \_function: (work@process::status), line:37:5, endln:38:16
     |vpiParent:
-    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:status
     |vpiFullName:work@process::status
     |vpiMethod:1
@@ -398,7 +398,7 @@ design: (work@dut)
   |vpiMethod:
   \_task: (work@process::kill), line:40:5, endln:41:12
     |vpiParent:
-    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:kill
     |vpiFullName:work@process::kill
     |vpiMethod:1
@@ -406,7 +406,7 @@ design: (work@dut)
   |vpiMethod:
   \_task: (work@process::await), line:43:5, endln:44:12
     |vpiParent:
-    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:await
     |vpiFullName:work@process::await
     |vpiMethod:1
@@ -414,7 +414,7 @@ design: (work@dut)
   |vpiMethod:
   \_task: (work@process::suspend), line:46:5, endln:47:12
     |vpiParent:
-    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:suspend
     |vpiFullName:work@process::suspend
     |vpiMethod:1
@@ -422,20 +422,20 @@ design: (work@dut)
   |vpiMethod:
   \_task: (work@process::resume), line:49:5, endln:50:12
     |vpiParent:
-    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:resume
     |vpiFullName:work@process::resume
     |vpiMethod:1
     |vpiVisibility:1
 |uhdmallClasses:
-\_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:55:3, endln:69:11
+\_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:55:3, endln:69:11
   |vpiParent:
   \_design: (work@dut)
   |vpiName:work@semaphore
   |vpiMethod:
   \_function: (work@semaphore::new), line:57:5, endln:58:16
     |vpiParent:
-    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:55:3, endln:69:11
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:55:3, endln:69:11
     |vpiName:new
     |vpiFullName:work@semaphore::new
     |vpiMethod:1
@@ -473,7 +473,7 @@ design: (work@dut)
   |vpiMethod:
   \_function: (work@semaphore::put), line:60:5, endln:61:16
     |vpiParent:
-    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:55:3, endln:69:11
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:55:3, endln:69:11
     |vpiName:put
     |vpiFullName:work@semaphore::put
     |vpiMethod:1
@@ -500,7 +500,7 @@ design: (work@dut)
   |vpiMethod:
   \_task: (work@semaphore::get), line:63:5, endln:64:12
     |vpiParent:
-    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:55:3, endln:69:11
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:55:3, endln:69:11
     |vpiName:get
     |vpiFullName:work@semaphore::get
     |vpiMethod:1
@@ -527,7 +527,7 @@ design: (work@dut)
   |vpiMethod:
   \_function: (work@semaphore::try_get), line:66:5, endln:67:16
     |vpiParent:
-    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:55:3, endln:69:11
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:55:3, endln:69:11
     |vpiName:try_get
     |vpiFullName:work@semaphore::try_get
     |vpiMethod:1
@@ -1059,11 +1059,11 @@ design: (work@dut)
         \_operation: , line:6:17, endln:6:51
         |vpiName:7
         |vpiPattern:
-        \_bit_select: (work@dut.7.a), line:6:24, endln:6:25
+        \_bit_select: (work@dut.a), line:6:24, endln:6:25
           |vpiParent:
           \_tagged_pattern: (7), line:6:22, endln:6:26
           |vpiName:a
-          |vpiFullName:work@dut.7.a
+          |vpiFullName:work@dut.a
           |vpiActual:
           \_logic_net: (work@dut.a), line:3:30, endln:3:31
           |vpiIndex:
@@ -1087,11 +1087,11 @@ design: (work@dut)
         \_operation: , line:6:17, endln:6:51
         |vpiName:6
         |vpiPattern:
-        \_bit_select: (work@dut.6.a), line:6:33, endln:6:34
+        \_bit_select: (work@dut.a), line:6:33, endln:6:34
           |vpiParent:
           \_tagged_pattern: (6), line:6:31, endln:6:35
           |vpiName:a
-          |vpiFullName:work@dut.6.a
+          |vpiFullName:work@dut.a
           |vpiActual:
           \_logic_net: (work@dut.a), line:3:30, endln:3:31
           |vpiIndex:
@@ -1228,7 +1228,7 @@ design: (work@dut)
   |vpiName:default
 \_function: (work@mailbox::new), line:3:5, endln:4:16
   |vpiParent:
-  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:1:3, endln:27:11
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:1:3, endln:27:11
   |vpiName:new
   |vpiFullName:work@mailbox::new
   |vpiMethod:1
@@ -1251,12 +1251,12 @@ design: (work@dut)
       \_int_typespec: , line:3:19, endln:3:22
 \_class_typespec: 
   |vpiClassDefn:
-  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:1:3, endln:27:11
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:1:3, endln:27:11
 \_int_typespec: , line:3:19, endln:3:22
   |vpiSigned:1
 \_function: (work@mailbox::num), line:6:5, endln:7:16
   |vpiParent:
-  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:1:3, endln:27:11
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:1:3, endln:27:11
   |vpiName:num
   |vpiFullName:work@mailbox::num
   |vpiMethod:1
@@ -1267,7 +1267,7 @@ design: (work@dut)
   |vpiSigned:1
 \_function: (work@mailbox::try_put), line:12:5, endln:13:16
   |vpiParent:
-  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:1:3, endln:27:11
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:1:3, endln:27:11
   |vpiName:try_put
   |vpiFullName:work@mailbox::try_put
   |vpiMethod:1
@@ -1282,7 +1282,7 @@ design: (work@dut)
     |vpiName:message
 \_function: (work@mailbox::try_get), line:18:5, endln:19:16
   |vpiParent:
-  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:1:3, endln:27:11
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:1:3, endln:27:11
   |vpiName:try_get
   |vpiFullName:work@mailbox::try_get
   |vpiMethod:1
@@ -1299,7 +1299,7 @@ design: (work@dut)
   |vpiSigned:1
 \_function: (work@mailbox::try_peek), line:24:5, endln:25:16
   |vpiParent:
-  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:1:3, endln:27:11
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:1:3, endln:27:11
   |vpiName:try_peek
   |vpiFullName:work@mailbox::try_peek
   |vpiMethod:1
@@ -1316,7 +1316,7 @@ design: (work@dut)
   |vpiSigned:1
 \_enum_typespec: (state), line:32:5, endln:32:74
   |vpiParent:
-  \_class_defn: (work@process), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:30:3, endln:52:11
+  \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:30:3, endln:52:11
   |vpiName:state
   |vpiEnumConst:
   \_enum_const: (FINISHED), line:32:20, endln:32:28
@@ -1360,7 +1360,7 @@ design: (work@dut)
     |vpiSize:64
 \_function: (work@process::self), line:34:5, endln:34:11
   |vpiParent:
-  \_class_defn: (work@process), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:30:3, endln:52:11
+  \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:30:3, endln:52:11
   |vpiName:self
   |vpiFullName:work@process::self
   |vpiMethod:1
@@ -1369,10 +1369,10 @@ design: (work@dut)
   \_class_var: (work@process::self), line:34:21, endln:34:28
 \_class_typespec: , line:34:21, endln:34:28
   |vpiClassDefn:
-  \_class_defn: (work@process), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:30:3, endln:52:11
+  \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:30:3, endln:52:11
 \_function: (work@process::status), line:37:5, endln:38:16
   |vpiParent:
-  \_class_defn: (work@process), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:30:3, endln:52:11
+  \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:30:3, endln:52:11
   |vpiName:status
   |vpiFullName:work@process::status
   |vpiMethod:1
@@ -1381,7 +1381,7 @@ design: (work@dut)
   \_enum_var: (work@process::status), line:37:14, endln:37:19
 \_function: (work@semaphore::new), line:57:5, endln:58:16
   |vpiParent:
-  \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:55:3, endln:69:11
+  \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:55:3, endln:69:11
   |vpiName:new
   |vpiFullName:work@semaphore::new
   |vpiMethod:1
@@ -1404,7 +1404,7 @@ design: (work@dut)
       \_int_typespec: , line:57:18, endln:57:21
 \_class_typespec: 
   |vpiClassDefn:
-  \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:55:3, endln:69:11
+  \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:55:3, endln:69:11
 \_int_typespec: , line:57:18, endln:57:21
   |vpiSigned:1
 \_int_typespec: , line:60:23, endln:60:26
@@ -1413,7 +1413,7 @@ design: (work@dut)
   |vpiSigned:1
 \_function: (work@semaphore::try_get), line:66:5, endln:67:16
   |vpiParent:
-  \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/PatternPackedNonConst/builtin.sv, line:55:3, endln:69:11
+  \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/PatternPackedNonConst/slpp_all/builtin.sv, line:55:3, endln:69:11
   |vpiName:try_get
   |vpiFullName:work@semaphore::try_get
   |vpiMethod:1
@@ -1693,6 +1693,30 @@ design: (work@dut)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_integer_typespec: , line:6:19, endln:6:20
+  |vpiParent:
+  \_ref_typespec: (work@dut.7)
+  |INT:7
+\_ref_typespec: (work@dut.7)
+  |vpiParent:
+  \_tagged_pattern: (7), line:6:22, endln:6:26
+  |vpiFullName:work@dut.7
+  |vpiActual:
+  \_integer_typespec: , line:6:19, endln:6:20
+\_tagged_pattern: (7), line:6:22, endln:6:26
+  |vpiParent:
+  \_operation: , line:6:17, endln:6:51
+  |vpiName:7
+  |vpiPattern:
+  \_bit_select: (work@dut.7.a), line:6:24, endln:6:25
+    |vpiParent:
+    \_tagged_pattern: (7), line:6:22, endln:6:26
+    |vpiName:a
+    |vpiFullName:work@dut.7.a
+    |vpiIndex:
+    \_constant: , line:6:24, endln:6:25
+  |vpiTypespec:
+  \_ref_typespec: (work@dut.7)
 \_operation: , line:6:17, endln:6:51
   |vpiParent:
   \_cont_assign: , line:6:10, endln:6:51
@@ -1701,8 +1725,43 @@ design: (work@dut)
   \_tagged_pattern: (7), line:6:22, endln:6:26
   |vpiOperand:
   \_tagged_pattern: (6), line:6:31, endln:6:35
+    |vpiParent:
+    \_operation: , line:6:17, endln:6:51
+    |vpiName:6
+    |vpiPattern:
+    \_bit_select: (work@dut.6.a), line:6:33, endln:6:34
+      |vpiParent:
+      \_tagged_pattern: (6), line:6:31, endln:6:35
+      |vpiName:a
+      |vpiFullName:work@dut.6.a
+      |vpiIndex:
+      \_constant: , line:6:33, endln:6:34
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.6)
+      |vpiParent:
+      \_tagged_pattern: (6), line:6:31, endln:6:35
+      |vpiFullName:work@dut.6
+      |vpiActual:
+      \_integer_typespec: , line:6:28, endln:6:29
   |vpiOperand:
   \_tagged_pattern: , line:6:46, endln:6:50
+    |vpiParent:
+    \_operation: , line:6:17, endln:6:51
+    |vpiPattern:
+    \_bit_select: (work@dut.a), line:6:48, endln:6:49
+      |vpiParent:
+      \_tagged_pattern: , line:6:46, endln:6:50
+      |vpiName:a
+      |vpiFullName:work@dut.a
+      |vpiIndex:
+      \_constant: , line:6:48, endln:6:49
+    |vpiTypespec:
+    \_ref_typespec: (work@dut)
+      |vpiParent:
+      \_tagged_pattern: , line:6:46, endln:6:50
+      |vpiFullName:work@dut
+      |vpiActual:
+      \_string_typespec: (default), line:6:37, endln:6:44
 \_cont_assign: , line:6:10, endln:6:51
   |vpiParent:
   \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/PatternPackedNonConst/dut.sv, line:3:1, endln:9:10
@@ -1716,10 +1775,6 @@ design: (work@dut)
     |vpiFullName:work@dut.agg
     |vpiActual:
     \_logic_net: (work@dut.agg), line:4:31, endln:4:34
-\_integer_typespec: , line:6:19, endln:6:20
-  |vpiParent:
-  \_ref_typespec: (work@dut.7)
-  |INT:7
 \_integer_typespec: , line:6:28, endln:6:29
   |vpiParent:
   \_ref_typespec: (work@dut.6)
@@ -1728,6 +1783,29 @@ design: (work@dut)
   |vpiParent:
   \_ref_typespec: (work@dut)
   |vpiName:default
+\_string_typespec: (default), line:7:19, endln:7:26
+  |vpiParent:
+  \_ref_typespec: (work@dut)
+  |vpiName:default
+\_ref_typespec: (work@dut)
+  |vpiParent:
+  \_tagged_pattern: , line:7:28, endln:7:32
+  |vpiFullName:work@dut
+  |vpiActual:
+  \_string_typespec: (default), line:7:19, endln:7:26
+\_tagged_pattern: , line:7:28, endln:7:32
+  |vpiParent:
+  \_operation: , line:7:17, endln:7:33
+  |vpiPattern:
+  \_bit_select: (work@dut.a), line:7:30, endln:7:31
+    |vpiParent:
+    \_tagged_pattern: , line:7:28, endln:7:32
+    |vpiName:a
+    |vpiFullName:work@dut.a
+    |vpiIndex:
+    \_constant: , line:7:30, endln:7:31
+  |vpiTypespec:
+  \_ref_typespec: (work@dut)
 \_operation: , line:7:17, endln:7:33
   |vpiParent:
   \_cont_assign: , line:7:10, endln:7:33
@@ -1747,10 +1825,6 @@ design: (work@dut)
     |vpiFullName:work@dut.dflt
     |vpiActual:
     \_logic_net: (work@dut.dflt), line:4:55, endln:4:59
-\_string_typespec: (default), line:7:19, endln:7:26
-  |vpiParent:
-  \_ref_typespec: (work@dut)
-  |vpiName:default
 ===================
 [  FATAL] : 0
 [ SYNTAX] : 0

@@ -106,7 +106,7 @@ enum_var                                               3
 for_stmt                                              88
 func_call                                             50
 function                                             177
-hier_path                                             16
+hier_path                                             18
 if_else                                              102
 if_stmt                                               38
 immediate_assert                                      16
@@ -120,7 +120,7 @@ logic_typespec                                       104
 logic_var                                            197
 module_inst                                            4
 null_stmt                                              4
-operation                                            741
+operation                                            742
 package                                                6
 param_assign                                         122
 parameter                                            177
@@ -128,15 +128,15 @@ part_select                                           52
 port                                                  78
 range                                                182
 real_typespec                                          1
-ref_obj                                             2341
-ref_typespec                                        1198
+ref_obj                                             2351
+ref_typespec                                        1212
 return_stmt                                          246
 string_typespec                                       48
 struct_net                                             8
 struct_typespec                                        2
 struct_var                                             1
 sys_func_call                                         44
-tagged_pattern                                        44
+tagged_pattern                                        52
 task                                                  38
 task_call                                             62
 time_typespec                                          1
@@ -43027,6 +43027,13 @@ design: (opov)
   |vpiName:bit_vector
   |vpiVector:1
 |vpiTypedef:
+\_logic_typespec: (signed)
+  |vpiParent:
+  \_design: (opov)
+  |vpiName:signed
+  |vpiVector:1
+  |vpiSigned:1
+|vpiTypedef:
 \_access_typespec: (line)
   |vpiParent:
   \_design: (opov)
@@ -43107,13 +43114,6 @@ design: (opov)
   \_design: (opov)
   |vpiName:unsigned
   |vpiVector:1
-|vpiTypedef:
-\_logic_typespec: (signed)
-  |vpiParent:
-  \_design: (opov)
-  |vpiName:signed
-  |vpiVector:1
-  |vpiSigned:1
 |vpiTypedef:
 \_time_typespec: (time)
   |vpiParent:
@@ -62835,6 +62835,33 @@ design: (opov)
         |vpiOpType:75
         |vpiOperand:
         \_tagged_pattern: (value'range), line:1152:15, endln:1152:26
+          |vpiParent:
+          \_operation: , line:1152:14, endln:1152:34
+          |vpiName:value'range
+          |vpiPattern:
+          \_ref_obj: (ieee@std_logic_1164.read.'U'), line:1152:30, endln:1152:33
+            |vpiParent:
+            \_tagged_pattern: (value'range), line:1152:15, endln:1152:26
+            |vpiTypespec:
+            \_ref_typespec: (std_logic_1164::read::value'range::'U')
+              |vpiParent:
+              \_ref_obj: (ieee@std_logic_1164.read.'U'), line:1152:30, endln:1152:33
+              |vpiName:mvl9plus
+              |vpiFullName:std_logic_1164::read::value'range::'U'
+              |vpiActual:
+              \_enum_typespec: (mvl9plus), line:1093:3, endln:1093:73
+            |vpiName:'U'
+            |vpiFullName:ieee@std_logic_1164.read.'U'
+            |vpiActual:
+            \_enum_const: ('U'), line:1093:21, endln:1093:24
+          |vpiTypespec:
+          \_ref_typespec: (std_logic_1164::read::value'range::value'range)
+            |vpiParent:
+            \_tagged_pattern: (value'range), line:1152:15, endln:1152:26
+            |vpiName:value'range
+            |vpiFullName:std_logic_1164::read::value'range::value'range
+            |vpiActual:
+            \_string_typespec: (value'range), line:1152:15, endln:1152:26
       |vpiLhs:
       \_ref_obj: (ieee@std_logic_1164.read.value), line:1152:5, endln:1152:10
         |vpiParent:
@@ -63829,6 +63856,33 @@ design: (opov)
         |vpiOpType:75
         |vpiOperand:
         \_tagged_pattern: (value'range), line:1220:15, endln:1220:26
+          |vpiParent:
+          \_operation: , line:1220:14, endln:1220:34
+          |vpiName:value'range
+          |vpiPattern:
+          \_ref_obj: (ieee@std_logic_1164.read.'U'), line:1220:30, endln:1220:33
+            |vpiParent:
+            \_tagged_pattern: (value'range), line:1220:15, endln:1220:26
+            |vpiTypespec:
+            \_ref_typespec: (std_logic_1164::read::value'range::'U')
+              |vpiParent:
+              \_ref_obj: (ieee@std_logic_1164.read.'U'), line:1220:30, endln:1220:33
+              |vpiName:mvl9plus
+              |vpiFullName:std_logic_1164::read::value'range::'U'
+              |vpiActual:
+              \_enum_typespec: (mvl9plus), line:1093:3, endln:1093:73
+            |vpiName:'U'
+            |vpiFullName:ieee@std_logic_1164.read.'U'
+            |vpiActual:
+            \_enum_const: ('U'), line:1093:21, endln:1093:24
+          |vpiTypespec:
+          \_ref_typespec: (std_logic_1164::read::value'range::value'range)
+            |vpiParent:
+            \_tagged_pattern: (value'range), line:1220:15, endln:1220:26
+            |vpiName:value'range
+            |vpiFullName:std_logic_1164::read::value'range::value'range
+            |vpiActual:
+            \_string_typespec: (value'range), line:1220:15, endln:1220:26
       |vpiLhs:
       \_ref_obj: (ieee@std_logic_1164.read.value), line:1220:5, endln:1220:10
         |vpiParent:
@@ -65686,6 +65740,33 @@ design: (opov)
         |vpiOpType:75
         |vpiOperand:
         \_tagged_pattern: (value'range), line:1317:15, endln:1317:26
+          |vpiParent:
+          \_operation: , line:1317:14, endln:1317:34
+          |vpiName:value'range
+          |vpiPattern:
+          \_ref_obj: (ieee@std_logic_1164.oread.'U'), line:1317:30, endln:1317:33
+            |vpiParent:
+            \_tagged_pattern: (value'range), line:1317:15, endln:1317:26
+            |vpiTypespec:
+            \_ref_typespec: (std_logic_1164::oread::value'range::'U')
+              |vpiParent:
+              \_ref_obj: (ieee@std_logic_1164.oread.'U'), line:1317:30, endln:1317:33
+              |vpiName:mvl9plus
+              |vpiFullName:std_logic_1164::oread::value'range::'U'
+              |vpiActual:
+              \_enum_typespec: (mvl9plus), line:1093:3, endln:1093:73
+            |vpiName:'U'
+            |vpiFullName:ieee@std_logic_1164.oread.'U'
+            |vpiActual:
+            \_enum_const: ('U'), line:1093:21, endln:1093:24
+          |vpiTypespec:
+          \_ref_typespec: (std_logic_1164::oread::value'range::value'range)
+            |vpiParent:
+            \_tagged_pattern: (value'range), line:1317:15, endln:1317:26
+            |vpiName:value'range
+            |vpiFullName:std_logic_1164::oread::value'range::value'range
+            |vpiActual:
+            \_string_typespec: (value'range), line:1317:15, endln:1317:26
       |vpiLhs:
       \_ref_obj: (ieee@std_logic_1164.oread.value), line:1317:5, endln:1317:10
         |vpiParent:
@@ -66601,6 +66682,33 @@ design: (opov)
         |vpiOpType:75
         |vpiOperand:
         \_tagged_pattern: (value'range), line:1370:15, endln:1370:26
+          |vpiParent:
+          \_operation: , line:1370:14, endln:1370:34
+          |vpiName:value'range
+          |vpiPattern:
+          \_ref_obj: (ieee@std_logic_1164.oread.'U'), line:1370:30, endln:1370:33
+            |vpiParent:
+            \_tagged_pattern: (value'range), line:1370:15, endln:1370:26
+            |vpiTypespec:
+            \_ref_typespec: (std_logic_1164::oread::value'range::'U')
+              |vpiParent:
+              \_ref_obj: (ieee@std_logic_1164.oread.'U'), line:1370:30, endln:1370:33
+              |vpiName:mvl9plus
+              |vpiFullName:std_logic_1164::oread::value'range::'U'
+              |vpiActual:
+              \_enum_typespec: (mvl9plus), line:1093:3, endln:1093:73
+            |vpiName:'U'
+            |vpiFullName:ieee@std_logic_1164.oread.'U'
+            |vpiActual:
+            \_enum_const: ('U'), line:1093:21, endln:1093:24
+          |vpiTypespec:
+          \_ref_typespec: (std_logic_1164::oread::value'range::value'range)
+            |vpiParent:
+            \_tagged_pattern: (value'range), line:1370:15, endln:1370:26
+            |vpiName:value'range
+            |vpiFullName:std_logic_1164::oread::value'range::value'range
+            |vpiActual:
+            \_string_typespec: (value'range), line:1370:15, endln:1370:26
       |vpiLhs:
       \_ref_obj: (ieee@std_logic_1164.oread.value), line:1370:5, endln:1370:10
         |vpiParent:
@@ -68427,6 +68535,33 @@ design: (opov)
         |vpiOpType:75
         |vpiOperand:
         \_tagged_pattern: (value'range), line:1460:15, endln:1460:26
+          |vpiParent:
+          \_operation: , line:1460:14, endln:1460:34
+          |vpiName:value'range
+          |vpiPattern:
+          \_ref_obj: (ieee@std_logic_1164.hread.'U'), line:1460:30, endln:1460:33
+            |vpiParent:
+            \_tagged_pattern: (value'range), line:1460:15, endln:1460:26
+            |vpiTypespec:
+            \_ref_typespec: (std_logic_1164::hread::value'range::'U')
+              |vpiParent:
+              \_ref_obj: (ieee@std_logic_1164.hread.'U'), line:1460:30, endln:1460:33
+              |vpiName:mvl9plus
+              |vpiFullName:std_logic_1164::hread::value'range::'U'
+              |vpiActual:
+              \_enum_typespec: (mvl9plus), line:1093:3, endln:1093:73
+            |vpiName:'U'
+            |vpiFullName:ieee@std_logic_1164.hread.'U'
+            |vpiActual:
+            \_enum_const: ('U'), line:1093:21, endln:1093:24
+          |vpiTypespec:
+          \_ref_typespec: (std_logic_1164::hread::value'range::value'range)
+            |vpiParent:
+            \_tagged_pattern: (value'range), line:1460:15, endln:1460:26
+            |vpiName:value'range
+            |vpiFullName:std_logic_1164::hread::value'range::value'range
+            |vpiActual:
+            \_string_typespec: (value'range), line:1460:15, endln:1460:26
       |vpiLhs:
       \_ref_obj: (ieee@std_logic_1164.hread.value), line:1460:5, endln:1460:10
         |vpiParent:
@@ -69342,6 +69477,33 @@ design: (opov)
         |vpiOpType:75
         |vpiOperand:
         \_tagged_pattern: (value'range), line:1513:15, endln:1513:26
+          |vpiParent:
+          \_operation: , line:1513:14, endln:1513:34
+          |vpiName:value'range
+          |vpiPattern:
+          \_ref_obj: (ieee@std_logic_1164.hread.'U'), line:1513:30, endln:1513:33
+            |vpiParent:
+            \_tagged_pattern: (value'range), line:1513:15, endln:1513:26
+            |vpiTypespec:
+            \_ref_typespec: (std_logic_1164::hread::value'range::'U')
+              |vpiParent:
+              \_ref_obj: (ieee@std_logic_1164.hread.'U'), line:1513:30, endln:1513:33
+              |vpiName:mvl9plus
+              |vpiFullName:std_logic_1164::hread::value'range::'U'
+              |vpiActual:
+              \_enum_typespec: (mvl9plus), line:1093:3, endln:1093:73
+            |vpiName:'U'
+            |vpiFullName:ieee@std_logic_1164.hread.'U'
+            |vpiActual:
+            \_enum_const: ('U'), line:1093:21, endln:1093:24
+          |vpiTypespec:
+          \_ref_typespec: (std_logic_1164::hread::value'range::value'range)
+            |vpiParent:
+            \_tagged_pattern: (value'range), line:1513:15, endln:1513:26
+            |vpiName:value'range
+            |vpiFullName:std_logic_1164::hread::value'range::value'range
+            |vpiActual:
+            \_string_typespec: (value'range), line:1513:15, endln:1513:26
       |vpiLhs:
       \_ref_obj: (ieee@std_logic_1164.hread.value), line:1513:5, endln:1513:10
         |vpiParent:
@@ -70433,8 +70595,79 @@ design: (opov)
         |vpiOpType:75
         |vpiOperand:
         \_tagged_pattern: (a), line:40:13, endln:40:14
+          |vpiParent:
+          \_operation: , line:40:12, endln:40:36
+          |vpiName:a
+          |vpiPattern:
+          \_operation: , line:40:18, endln:40:25
+            |vpiParent:
+            \_tagged_pattern: (a), line:40:13, endln:40:14
+            |vpiOpType:4
+            |vpiOperand:
+            \_hier_path: (work@p.not.x.a), line:40:22, endln:40:25
+              |vpiParent:
+              \_operation: , line:40:18, endln:40:25
+              |vpiActual:
+              \_ref_obj: (work@p.not.x), line:40:22, endln:40:23
+                |vpiParent:
+                \_hier_path: (work@p.not.x.a), line:40:22, endln:40:25
+                |vpiName:x
+                |vpiFullName:work@p.not.x
+                |vpiActual:
+                \_io_decl: (x), line:38:19, endln:38:20
+              |vpiActual:
+              \_ref_obj: (p::not::a::a), line:40:24, endln:40:25
+                |vpiParent:
+                \_hier_path: (work@p.not.x.a), line:40:22, endln:40:25
+                |vpiName:a
+                |vpiFullName:p::not::a::a
+                |vpiActual:
+                \_typespec_member: (a), line:17:20, endln:17:21
+              |vpiName:x.a
+              |vpiFullName:work@p.not.x.a
+          |vpiTypespec:
+          \_ref_typespec: (p::not::a::a)
+            |vpiParent:
+            \_tagged_pattern: (a), line:40:13, endln:40:14
+            |vpiName:a
+            |vpiFullName:p::not::a::a
+            |vpiActual:
+            \_string_typespec: (a), line:40:13, endln:40:14
         |vpiOperand:
         \_tagged_pattern: (v), line:40:27, endln:40:28
+          |vpiParent:
+          \_operation: , line:40:12, endln:40:36
+          |vpiName:v
+          |vpiPattern:
+          \_hier_path: (work@p.not.x.a), line:40:32, endln:40:35
+            |vpiParent:
+            \_tagged_pattern: (v), line:40:27, endln:40:28
+            |vpiActual:
+            \_ref_obj: (work@p.not.x), line:40:32, endln:40:33
+              |vpiParent:
+              \_hier_path: (work@p.not.x.a), line:40:32, endln:40:35
+              |vpiName:x
+              |vpiFullName:work@p.not.x
+              |vpiActual:
+              \_io_decl: (x), line:38:19, endln:38:20
+            |vpiActual:
+            \_ref_obj: (p::not::v::a), line:40:34, endln:40:35
+              |vpiParent:
+              \_hier_path: (work@p.not.x.a), line:40:32, endln:40:35
+              |vpiName:a
+              |vpiFullName:p::not::v::a
+              |vpiActual:
+              \_typespec_member: (a), line:17:20, endln:17:21
+            |vpiName:x.a
+            |vpiFullName:work@p.not.x.a
+          |vpiTypespec:
+          \_ref_typespec: (p::not::v::v)
+            |vpiParent:
+            \_tagged_pattern: (v), line:40:27, endln:40:28
+            |vpiName:v
+            |vpiFullName:p::not::v::v
+            |vpiActual:
+            \_string_typespec: (v), line:40:27, endln:40:28
   |vhpiIsPureP:1
 \_string_typespec: (a), line:40:13, endln:40:14
   |vpiParent:
