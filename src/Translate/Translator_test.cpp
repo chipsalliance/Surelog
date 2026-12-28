@@ -573,14 +573,14 @@ TEST(Translator, FunctionsAndTasks) {
   const std::string vhd = readFile(d / "out" / "f.vhd");
   for (const char* x : {
            "  subtype inc_res_t is std_logic_vector(W downto 0);\n",
-           "  function inc(inc_x : inc_x_t; inc_k : std_logic) return "
-           "inc_res_t;\n",
+           ("  function inc(inc_x : inc_x_t; inc_k : std_logic) return "
+            "inc_res_t;\n"),
            "    variable inc_t : inc_t_t;\n",
            "    return inc_res;\n  end function;\n",
            "  function par(par_x : par_x_t) return std_logic is\n",
            "    par_res := sv_bit(sv_xor(sv_u(par_x)));\n",
-           "  procedure addc(addc_x : in addc_x_t; addc_w : in addc_w_t; "
-           "addc_r : out addc_r_t; addc_co : out std_logic) is\n",
+           ("  procedure addc(addc_x : in addc_x_t; addc_w : in addc_w_t; "
+            "addc_r : out addc_r_t; addc_co : out std_logic) is\n"),
            "  end procedure;\n",
            "y <= std_logic_vector(resize(resize(sv_u(inc(",
            "    addc(std_logic_vector(",

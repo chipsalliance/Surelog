@@ -1187,10 +1187,12 @@ class SvToVhdl::Impl {
   static std::string maxw(const std::string& a, const std::string& b) {
     if (a == b) return a;
     // Two literals: the larger.
-    auto lit = [](const std::string& x) {
+    auto digit = [](char c) {
+      return std::isdigit(static_cast<unsigned char>(c)) != 0;
+    };
+    auto lit = [&](const std::string& x) {
       return !x.empty() && x.size() < 10 &&
-             std::all_of(x.begin(), x.end(),
-                         [](char c) { return std::isdigit((unsigned char)c); });
+             std::all_of(x.begin(), x.end(), digit);
     };
     if (lit(a) && lit(b)) return std::stoll(a) >= std::stoll(b) ? a : b;
     return "maximum(" + a + ", " + b + ")";
@@ -2530,13 +2532,20 @@ class SvToVhdl::Impl {
           refuse(o,
                  std::string(what) + " object that is not a bit or a vector");
         Shape sh;
-        const std::string vn = vname(raw + "_" + n);
-        declare(o, raw + "_" + n);
+        std::string sv = raw;
+        sv += '_';
+        sv += n;
+        const std::string vn = vname(sv);
+        declare(o, sv);
         const std::string t = vhdlType(ts, o, sh, vn);
         if (sh.k == Shape::Vec) {
-          const std::string st = vname(raw + "_" + n + "_t");
-          declare(o, raw + "_" + n + "_t");
-          types += "  subtype " + st + " is " + t + ";\n";
+          const std::string st = vname(sv + "_t");
+          declare(o, sv + "_t");
+          types += "  subtype ";
+          types += st;
+          types += " is ";
+          types += t;
+          types += ";\n";
           sh.width = st + "'length";
           // Of constant bounds that no parameter of the module sets: a
           // literal width (folded into its context's).
@@ -2620,7 +2629,12 @@ class SvToVhdl::Impl {
           } else if (twoState(lts)) {
             init = o.sh.k == Shape::Vec ? " := (others => '0')" : " := '0'";
           }
-          v += "    variable " + o.name + " : " + t + init + ";\n";
+          v += "    variable ";
+          v += o.name;
+          v += " : ";
+          v += t;
+          v += init;
+          v += ";\n";
         }
       heads[f] = head;
       vars[f] = v;
