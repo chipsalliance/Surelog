@@ -40,9 +40,10 @@
  *   division, the remainder and >>> of signed operands are signed;
  * - a 2-state object (bit, int, byte, ...) starts at 0.
  * A packed structure, union or enumeration of an unsigned base is the
- * vector of its bits, a member a constant slice of it.
- * 4-state literals, arrays, unpacked structures, functions, generate,
- * loops and everything else are refused for now.
+ * vector of its bits, a member a constant slice of it.  A function of the
+ * module is a pure function of the architecture, a task a procedure.
+ * 4-state literals, arrays, unpacked structures, generate, loops and
+ * everything else are refused for now.
  */
 
 #include "Surelog/Translate/SvToVhdl.h"
@@ -292,6 +293,19 @@ class SvToVhdl::Impl {
 
   // Whether an expression reads a parameter of the module, whose value an
   // instance may override.
+  // Whether an expression reads a local parameter of the module (a
+  // constant of the architecture, which its entity does not see).
+  bool readsLocalParam(const any* e) const {
+    if (e == nullptr) return false;
+    if (const parameter* p = paramOf(e))
+      return m_paramValues.count(p) != 0 && p->VpiLocalParam();
+    if (const operation* o = any_cast<const operation*>(e))
+      if (o->Operands())
+        for (const any* a : *o->Operands())
+          if (readsLocalParam(a)) return true;
+    return false;
+  }
+
   bool readsModuleParam(const any* e) const {
     if (e == nullptr) return false;
     if (const parameter* p = paramOf(e)) return m_paramValues.count(p) != 0;
@@ -762,6 +776,18 @@ class SvToVhdl::Impl {
     bool sgn = false;
   };
 
+  // The functions of the module: the VHDL name, the result and the
+  // arguments.
+  struct Fn {
+    std::string raw;  // its SystemVerilog name
+    std::string name;
+    Obj res;
+    std::vector<Obj> args;
+    std::vector<bool> outs;  // of a task: the output arguments
+    bool task = false;
+    std::map<std::string, Obj> byName;  // its objects, by SystemVerilog name
+  };
+
   const Obj* objOf(const any* actual) const {
     auto it = m_objs.find(actual);
     return it == m_objs.end() ? nullptr : &it->second;
@@ -777,6 +803,14 @@ class SvToVhdl::Impl {
     if (const indexed_part_select* p = any_cast<const indexed_part_select*>(e))
       a = p->Actual_group();
     const Obj* o = a ? objOf(a) : nullptr;
+    // In a function, its own name is its result.
+    if (o == nullptr && m_fnCur && e->VpiName() == m_fnCur->raw)
+      o = &m_fnCur->res;
+    // An argument declared apart from the header may be unbound.
+    if (o == nullptr && m_fnCur && a == nullptr)
+      if (const auto it = m_fnCur->byName.find(std::string(e->VpiName()));
+          it != m_fnCur->byName.end())
+        o = &it->second;
     if (o == nullptr && a == nullptr) {
       // The definition's reference may be unbound: by name.
       auto it = m_objByName.find(std::string(e->VpiName()));
@@ -794,6 +828,12 @@ class SvToVhdl::Impl {
                     std::string(e->VpiName()) +
                     (a ? std::string(" (") + UhdmName(a->UhdmType()) + ")"
                        : std::string(" (unbound)")));
+    // A VHDL pure function reads no signal (and a concurrent statement is
+    // sensitive only to the signals of its own expression).
+    if (m_fnCur && !m_fnNames.count(o->name))
+      refuse(e, std::string(m_fnCur->task ? "task" : "function") +
+                    " that reads or writes a signal of its module: " +
+                    std::string(e->VpiName()));
     return *o;
   }
 
@@ -965,6 +1005,8 @@ class SvToVhdl::Impl {
       return std::to_string(constSize(k));
     }
     if (const enum_const* c = enumOf(e)) return std::to_string(enumWidth(c));
+    if (const func_call* fc = any_cast<const func_call*>(e))
+      return fnOf(fc).res.sh.width;
     switch (e->UhdmType()) {
       case uhdmhier_path:
         return memberWidth(member(e));
@@ -1088,6 +1130,8 @@ class SvToVhdl::Impl {
       return ts == nullptr || tsSigned(ts);
     }
     if (enumOf(e)) return false;
+    if (const func_call* fc = any_cast<const func_call*>(e))
+      return fnOf(fc).res.sgn;
     switch (e->UhdmType()) {
       case uhdmref_obj:
         return refObj(e).sgn;
@@ -1142,6 +1186,15 @@ class SvToVhdl::Impl {
 
   static std::string maxw(const std::string& a, const std::string& b) {
     if (a == b) return a;
+    // Two literals: the larger.
+    auto digit = [](char c) {
+      return std::isdigit(static_cast<unsigned char>(c)) != 0;
+    };
+    auto lit = [&](const std::string& x) {
+      return !x.empty() && x.size() < 10 &&
+             std::all_of(x.begin(), x.end(), digit);
+    };
+    if (lit(a) && lit(b)) return std::stoll(a) >= std::stoll(b) ? a : b;
     return "maximum(" + a + ", " + b + ")";
   }
 
@@ -1239,6 +1292,8 @@ class SvToVhdl::Impl {
                  s);
     }
     if (const enum_const* c = enumOf(e)) return enumEx(c, e, w);
+    if (const func_call* fc = any_cast<const func_call*>(e))
+      return ext("sv_u(" + call(fc) + ")", fnOf(fc).res.sh.width, w, s);
     switch (e->UhdmType()) {
       case uhdmhier_path: {
         const Member m = member(e);
@@ -1482,6 +1537,14 @@ class SvToVhdl::Impl {
 
   Target target(const any* lhs, bool inProcess) {
     Target t;
+    // A declaration's initializer in a function body: the object itself.
+    if (m_fnCur && lhs)
+      if (const Obj* o = objOf(lhs); o && m_fnNames.count(o->name)) {
+        t.text = o->name;
+        t.width = o->sh.width;
+        t.bit = o->sh.k == Shape::Bit;
+        return t;
+      }
     switch (lhs ? lhs->UhdmType() : 0) {
       case uhdmhier_path: {
         const Member m = member(lhs);
@@ -1616,6 +1679,21 @@ class SvToVhdl::Impl {
         if (const auto* v = any_cast<const case_stmt*>(s)->Case_items())
           for (const case_item* ci : *v) written(ci->Stmt(), w);
         return;
+      case uhdmfunc_call:
+      case uhdmtask_call: {
+        const tf_call* tc = any_cast<const tf_call*>(s);
+        const auto it = m_fns.find(
+            s->UhdmType() == uhdmtask_call
+                ? static_cast<const any*>(any_cast<const task_call*>(s)->Task())
+                : any_cast<const func_call*>(s)->Function());
+        if (it == m_fns.end() || tc->Tf_call_args() == nullptr) return;
+        for (size_t i = 0;
+             i < tc->Tf_call_args()->size() && i < it->second.outs.size(); i++)
+          if (it->second.outs[i])
+            if (const any* a = writtenObj(tc->Tf_call_args()->at(i)))
+              w.insert(a);
+        return;
+      }
       default:
         return;
     }
@@ -1654,6 +1732,9 @@ class SvToVhdl::Impl {
       if (o->Operands())
         for (const any* a : *o->Operands()) reads(a, r);
     if (const any* a = castArg(e)) reads(a, r);
+    if (const func_call* fc = any_cast<const func_call*>(e))
+      if (fc->Tf_call_args())
+        for (const any* a : *fc->Tf_call_args()) reads(a, r);
   }
 
   static std::string ind(int d) { return std::string(2 * d, ' '); }
@@ -1710,6 +1791,69 @@ class SvToVhdl::Impl {
       case uhdmnull_stmt:
         out += ind(d) + "null;\n";
         return;
+      case uhdmreturn_stmt: {
+        if (m_fnCur == nullptr) refuse(s, "return outside a function");
+        if (m_fnCur->task) {
+          out += ind(d) + "return;\n";
+          return;
+        }
+        const Obj& res = m_fnCur->res;
+        if (const any* v = any_cast<const return_stmt*>(s)->VpiCondition()) {
+          Target t;
+          t.text = res.name;
+          t.width = res.sh.width;
+          t.bit = res.sh.k != Shape::Vec;
+          out += ind(d) + res.name + " := " + value(t, v) + ";\n";
+        }
+        out += ind(d) + "return " + res.name + ";\n";
+        return;
+      }
+      case uhdmfunc_call:
+      case uhdmtask_call: {
+        const tf_call* tc = any_cast<const tf_call*>(s);
+        const auto it = m_fns.find(
+            s->UhdmType() == uhdmtask_call
+                ? static_cast<const any*>(any_cast<const task_call*>(s)->Task())
+                : any_cast<const func_call*>(s)->Function());
+        if (it == m_fns.end() || !it->second.task)
+          refuse(s, "call of a task that is not of the module");
+        const Fn& t = it->second;
+        // Its outputs are written at its return, as blocking assignments.
+        if (!blocking) refuse(s, "task call in a clocked process");
+        const size_t n = tc->Tf_call_args() ? tc->Tf_call_args()->size() : 0;
+        if (n != t.args.size())
+          refuse(s, "call with arguments left to their defaults");
+        std::string call = t.name;
+        for (size_t i = 0; i < n; i++) {
+          const any* a = tc->Tf_call_args()->at(i);
+          std::string at;
+          if (t.outs[i]) {
+            // An output: a whole object of the width of the formal (a VHDL
+            // out parameter has the subtype of its actual).
+            if (a->UhdmType() != uhdmref_obj)
+              refuse(a, "task output to a part of an object");
+            const Obj& o = refObj(a);
+            const auto w = m_widths.find(o.name);
+            const auto fw = m_widths.find(t.args[i].name);
+            if (o.isArray || o.sh.k != t.args[i].sh.k ||
+                (o.sh.k == Shape::Vec &&
+                 (w == m_widths.end() || fw == m_widths.end() ||
+                  w->second != fw->second)))
+              refuse(a, "task output to an object of another width");
+            at = target(a, true).text;
+          } else {
+            Target f;
+            f.text = t.args[i].name;
+            f.width = t.args[i].sh.width;
+            f.bit = t.args[i].sh.k != Shape::Vec;
+            at = value(f, a);
+          }
+          call += std::string(i ? ", " : "(") + at;
+        }
+        if (n) call += ")";
+        out += ind(d) + call + ";\n";
+        return;
+      }
       case uhdmassignment: {
         const assignment* a = any_cast<const assignment*>(s);
         if (a->VpiOpType() != vpiAssignmentOp && a->VpiOpType() != 0)
@@ -2243,6 +2387,319 @@ class SvToVhdl::Impl {
     return true;
   }
 
+  // The VHDL names of the objects a statement reads (indices of its
+  // targets included).
+  void stmtReads(const any* s, std::set<std::string>& r) {
+    if (s == nullptr) return;
+    switch (s->UhdmType()) {
+      case uhdmassignment: {
+        const assignment* a = any_cast<const assignment*>(s);
+        reads(a->Rhs(), r);
+        // A part of an object: its index, and its other bits, are read.
+        if (a->Lhs() && a->Lhs()->UhdmType() != uhdmref_obj) reads(a->Lhs(), r);
+        return;
+      }
+      case uhdmbegin:
+        if (const auto* v = any_cast<const begin*>(s)->Stmts())
+          for (const any* x : *v) stmtReads(x, r);
+        return;
+      case uhdmif_stmt:
+        reads(any_cast<const if_stmt*>(s)->VpiCondition(), r);
+        stmtReads(any_cast<const if_stmt*>(s)->VpiStmt(), r);
+        return;
+      case uhdmif_else:
+        reads(any_cast<const if_else*>(s)->VpiCondition(), r);
+        stmtReads(any_cast<const if_else*>(s)->VpiStmt(), r);
+        stmtReads(any_cast<const if_else*>(s)->VpiElseStmt(), r);
+        return;
+      case uhdmcase_stmt: {
+        const case_stmt* c = any_cast<const case_stmt*>(s);
+        reads(c->VpiCondition(), r);
+        if (c->Case_items())
+          for (const case_item* ci : *c->Case_items()) {
+            if (ci->VpiExprs())
+              for (const any* x : *ci->VpiExprs()) reads(x, r);
+            stmtReads(ci->Stmt(), r);
+          }
+        return;
+      }
+      case uhdmreturn_stmt:
+        reads(any_cast<const return_stmt*>(s)->VpiCondition(), r);
+        return;
+      case uhdmfunc_call:
+      case uhdmtask_call:
+        if (const auto* v = any_cast<const tf_call*>(s)->Tf_call_args())
+          for (const any* x : *v) reads(x, r);
+        return;
+      default:
+        return;
+    }
+  }
+
+  // Whether the range of a vector type reads no parameter of the module.
+  bool fixedBounds(const typespec* ts) const {
+    if (intTypeWidth(ts)) return true;
+    const VectorOfrange* rs = nullptr;
+    if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts))
+      rs = lt->Ranges();
+    else if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts))
+      rs = bt->Ranges();
+    if (rs == nullptr || rs->size() != 1) return false;
+    return !readsModuleParam(rs->front()->Left_expr()) &&
+           !readsModuleParam(rs->front()->Right_expr());
+  }
+
+  // A variable of bits: logic, bit, or of an integer type.
+  static bool bitsVar(const any* v) {
+    switch (v->UhdmType()) {
+      case uhdmlogic_var:
+      case uhdmbit_var:
+      case uhdmint_var:
+      case uhdminteger_var:
+      case uhdmbyte_var:
+      case uhdmshort_int_var:
+      case uhdmlong_int_var:
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  // The function a call calls: one of the module's.
+  const Fn& fnOf(const func_call* fc) {
+    const auto it = m_fns.find(fc->Function());
+    if (it == m_fns.end() || it->second.task)
+      refuse(fc, "call of a function that is not of the module");
+    const size_t n = fc->Tf_call_args() ? fc->Tf_call_args()->size() : 0;
+    if (n != it->second.args.size())
+      refuse(fc, "call with arguments left to their defaults");
+    return it->second;
+  }
+
+  // `f(a, b)`: each argument is assigned to its formal (sized by it).
+  std::string call(const func_call* fc) {
+    const Fn& f = fnOf(fc);
+    std::string t = f.name;
+    if (f.args.empty()) return t;
+    t += "(";
+    for (size_t i = 0; i < f.args.size(); i++) {
+      Target a;
+      a.text = f.args[i].name;
+      a.width = f.args[i].sh.width;
+      a.bit = f.args[i].sh.k != Shape::Vec;
+      t += (i ? ", " : "") + value(a, fc->Tf_call_args()->at(i));
+    }
+    return t + ")";
+  }
+
+  // The functions of a module, as pure VHDL functions of its architecture:
+  // a subtype of each vector result and argument (whose 'length sizes a
+  // call), the declarations, then the bodies.  The objects of a function
+  // are named `<function>_<name>`, its result `<function>_res`.  Of a
+  // static function the variables start at X each call, as of an
+  // automatic one: refused when they have an initial value.
+  template <typename Declare>
+  std::string functions(const module_inst* m, Declare& declare) {
+    std::vector<const task_func*> fs;
+    if (m->Task_funcs())
+      for (const task_func* tf : *m->Task_funcs()) fs.push_back(tf);
+    if (fs.empty()) return "";
+    std::string types, protos, bodies;
+    std::map<const task_func*, std::set<std::string>> names;
+    std::map<const task_func*, std::string> heads, vars;
+    std::map<const task_func*, std::vector<std::pair<Obj, const any*>>> initsOf;
+    std::map<const task_func*, std::set<std::string>> staticOf;
+    for (const task_func* f : fs) {
+      const std::string raw(f->VpiName());
+      const function* fu = any_cast<const function*>(f);
+      // A void function: a procedure, as a task.
+      if (fu && fu->Return() == nullptr) fu = nullptr;
+      const char* what = any_cast<const function*>(f) ? "function" : "task";
+      Fn fn;
+      fn.task = fu == nullptr;
+      fn.raw = raw;
+      fn.name = vname(raw);
+      declare(f, raw);
+      std::set<std::string>& own = names[f];
+      // A vector object of the function: its subtype `<f>_<n>_t`, whose
+      // 'length is its width.
+      auto object = [&](const any* o, const typespec* ts, const std::string& n,
+                        std::string& type) {
+        if (ts && (any_cast<const array_typespec*>(ts) ||
+                   any_cast<const struct_typespec*>(ts) ||
+                   any_cast<const union_typespec*>(ts) ||
+                   any_cast<const enum_typespec*>(ts)))
+          refuse(o,
+                 std::string(what) + " object that is not a bit or a vector");
+        Shape sh;
+        std::string sv = raw;
+        sv += '_';
+        sv += n;
+        const std::string vn = vname(sv);
+        declare(o, sv);
+        const std::string t = vhdlType(ts, o, sh, vn);
+        if (sh.k == Shape::Vec) {
+          const std::string st = vname(sv + "_t");
+          declare(o, sv + "_t");
+          types += "  subtype ";
+          types += st;
+          types += " is ";
+          types += t;
+          types += ";\n";
+          sh.width = st + "'length";
+          // Of constant bounds that no parameter of the module sets: a
+          // literal width (folded into its context's).
+          if (int64_t l = 0, r = 0; vecBounds(ts, l, r) && fixedBounds(ts))
+            sh.width = std::to_string((l > r ? l - r : r - l) + 1);
+          type = st;
+        } else {
+          type = t;
+        }
+        addObj(o, vn, sh, type, ts, false);
+        own.insert(vn);
+        fn.byName[n] = m_objs[o];
+        return m_objs[o];
+      };
+      std::string resType;
+      const typespec* rts = nullptr;
+      if (fu) {
+        const variables* rv = any_cast<const variables*>(fu->Return());
+        if (rv == nullptr) refuse(f, "function of no result");
+        if (!bitsVar(rv)) refuse(rv, "function result that is not of bits");
+        rts = actualTs(rv->Typespec());
+        fn.res = object(rv, rts, "res", resType);
+        m_objs[f] = fn.res;  // `f = ...;` assigns the result
+        if (!f->VpiAutomatic()) staticOf[f].insert(fn.res.name);
+      }
+      std::vector<std::pair<Obj, const any*>>& inits = initsOf[f];
+      std::string head = std::string(fu ? "function " : "procedure ") + fn.name;
+      std::string formals;
+      if (f->Io_decls())
+        for (const io_decl* io : *f->Io_decls()) {
+          const bool out = io->VpiDirection() == vpiOutput;
+          if (io->VpiDirection() != vpiInput && !(out && !fu))
+            refuse(io, std::string(what) +
+                           " argument that is not an input or an output");
+          if (io->Expr())
+            refuse(io, std::string(what) + " argument with a default");
+          std::string t;
+          const Obj& a = object(io, actualTs(io->Typespec()),
+                                std::string(io->VpiName()), t);
+          fn.args.push_back(a);
+          fn.outs.push_back(out);
+          formals += std::string(formals.empty() ? "" : "; ") + a.name + " : " +
+                     (fu    ? ""
+                      : out ? "out "
+                            : "in ") +
+                     t;
+        }
+      if (!formals.empty()) head += "(" + formals + ")";
+      std::string v;
+      if (fu) {
+        head += " return " + resType;
+        v = "    variable " + fn.res.name + " : " + resType +
+            (twoState(rts) ? (fn.res.sh.k == Shape::Vec ? " := (others => '0')"
+                                                        : " := '0'")
+                           : "") +
+            ";\n";
+      }
+      if (f->Variables())
+        for (const variables* lv : *f->Variables()) {
+          if (!bitsVar(lv))
+            refuse(lv, std::string(what) + " variable that is not of bits");
+          // A static variable keeps its value from call to call, a VHDL
+          // variable of a subprogram does not: of an automatic subroutine
+          // (where it is declared `static`) it is refused.  Of a static
+          // one it starts at X at each call (written before it is read,
+          // as a function's temporaries are); its initializer, evaluated
+          // once, is refused.  Of an automatic variable the initializer
+          // is evaluated at each call, as of a VHDL variable.
+          if (!lv->VpiAutomatic() && f->VpiAutomatic())
+            refuse(lv, std::string("static variable of an automatic ") + what);
+          if (lv->Expr() && !lv->VpiAutomatic())
+            refuse(lv, std::string("variable of a static ") + what +
+                           " with an initial value");
+          std::string t;
+          const typespec* lts = actualTs(lv->Typespec());
+          const Obj o = object(lv, lts, std::string(lv->VpiName()), t);
+          if (!lv->VpiAutomatic()) staticOf[f].insert(o.name);
+          std::string init;
+          if (lv->Expr()) {
+            inits.emplace_back(o, lv->Expr());
+          } else if (twoState(lts)) {
+            init = o.sh.k == Shape::Vec ? " := (others => '0')" : " := '0'";
+          }
+          v += "    variable ";
+          v += o.name;
+          v += " : ";
+          v += t;
+          v += init;
+          v += ";\n";
+        }
+      heads[f] = head;
+      vars[f] = v;
+      protos += "  " + head + ";\n";
+      m_fns[f] = fn;
+    }
+    for (const task_func* f : fs) {
+      const Fn& fn = m_fns.at(f);
+      m_fnCur = &fn;
+      m_fnNames = names[f];
+      std::string b;
+      try {
+        for (const auto& [o, e] : initsOf[f]) {
+          Target t;
+          t.text = o.name;
+          t.width = o.sh.width;
+          t.bit = o.sh.k != Shape::Vec;
+          b += "    " + o.name + " := " + value(t, e) + ";\n";
+        }
+        // A static variable read before a whole assignment writes it would
+        // read its value of the call before.
+        if (std::set<std::string>& st = staticOf[f]; !st.empty()) {
+          std::vector<const any*> top;
+          if (const begin* bg = any_cast<const begin*>(f->Stmt())) {
+            if (bg->Stmts())
+              top.assign(bg->Stmts()->begin(), bg->Stmts()->end());
+          } else if (f->Stmt()) {
+            top.push_back(f->Stmt());
+          }
+          for (const any* x : top) {
+            if (st.empty()) break;
+            std::set<std::string> rd;
+            stmtReads(x, rd);
+            for (const std::string& n : rd)
+              if (st.count(n))
+                refuse(x, "static variable read before it is written");
+            const assignment* a = any_cast<const assignment*>(x);
+            if (a && a->Lhs() && a->Lhs()->UhdmType() == uhdmref_obj)
+              st.erase(refObj(a->Lhs()).name);
+          }
+        }
+        stmt(f->Stmt(), 2, b, true);
+      } catch (...) {
+        m_fnCur = nullptr;
+        m_fnNames.clear();
+        throw;
+      }
+      m_fnCur = nullptr;
+      m_fnNames.clear();
+      if (fn.task) {
+        if (b.empty()) b = "    null;\n";
+        bodies += "  " + heads[f] + " is\n" + vars[f] + "  begin\n" + b +
+                  "  end procedure;\n";
+        continue;
+      }
+      const std::string ret = "    return " + fn.res.name + ";\n";
+      if (b.size() < ret.size() ||
+          b.compare(b.size() - ret.size(), ret.size(), ret) != 0)
+        b += ret;
+      bodies += "  " + heads[f] + " is\n" + vars[f] + "  begin\n" + b +
+                "  end function;\n";
+    }
+    return types + protos + bodies;
+  }
+
   std::string module_(const module_inst* m) {
     m_objs.clear();
     m_types.clear();
@@ -2256,6 +2713,9 @@ class SvToVhdl::Impl {
     m_paramByName.clear();
     m_objByName.clear();
     m_keyByName.clear();
+    m_fns.clear();
+    m_fnNames.clear();
+    m_fnCur = nullptr;
     const std::string ent = vname(unitName(m->VpiDefName()));
     if ((m->Gen_scope_arrays() && !m->Gen_scope_arrays()->empty()) ||
         (m->Gen_stmts() && !m->Gen_stmts()->empty()))
@@ -2263,8 +2723,6 @@ class SvToVhdl::Impl {
                  ? static_cast<const any*>(m->Gen_stmts()->front())
                  : m,
              "generate");
-    if (m->Task_funcs() && !m->Task_funcs()->empty())
-      refuse(m->Task_funcs()->front(), "function or task");
     if (m->Interfaces() && !m->Interfaces()->empty()) refuse(m, "interface");
     if (m->Array_nets() && !m->Array_nets()->empty())
       refuse(m->Array_nets()->front(), "array");
@@ -2399,6 +2857,12 @@ class SvToVhdl::Impl {
         }
         Shape sh;
         const typespec* ts = actualTs(p->Typespec());
+        if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts))
+          if (lt->Ranges())
+            for (const range* rg : *lt->Ranges())
+              if (readsLocalParam(rg->Left_expr()) ||
+                  readsLocalParam(rg->Right_expr()))
+                refuse(p, "port whose range reads a local parameter");
         if (!ports.empty()) ports += ";\n";
         ports.append("    ").append(n).append(" : ").append(mode).append(" ");
         if (pat) {
@@ -2486,6 +2950,8 @@ class SvToVhdl::Impl {
         }
         sig(v, actualTs(v->Typespec()), v->Expr());
       }
+    // Functions: pure functions of the architecture.
+    const std::string fns = functions(m, declare);
     // Statements.
     std::string body;
     std::map<const any*, int> drivers;
@@ -2536,7 +3002,7 @@ class SvToVhdl::Impl {
     std::string helpers;
     for (const auto& [n, text] : m_helpers) helpers += text;
     out += "architecture sv of " + ent + " is\n" + consts + sigs + helpers +
-           "begin\n" + body + "end architecture sv;\n";
+           fns + "begin\n" + body + "end architecture sv;\n";
     return out;
   }
 
@@ -2575,15 +3041,17 @@ class SvToVhdl::Impl {
   }
 
   void addObj(const any* o, const std::string& n, const Shape& sh,
-              const std::string& t, const typespec* ts) {
+              const std::string& t, const typespec* ts, bool byName = true) {
     Obj ob;
     ob.name = n;
     ob.sh = sh;
     ob.ts = ts;
     ob.sgn = objSigned(o, ts);
     m_objs[o] = ob;
-    m_objByName[std::string(o->VpiName())] = ob;
-    m_keyByName[std::string(o->VpiName())] = o;
+    if (byName) {
+      m_objByName[std::string(o->VpiName())] = ob;
+      m_keyByName[std::string(o->VpiName())] = o;
+    }
     m_types[n] = t;
     int64_t l, r;
     if (sh.k == Shape::Vec && ts && vecBounds(ts, l, r)) {
@@ -2616,6 +3084,11 @@ class SvToVhdl::Impl {
   std::map<std::string, Obj> m_objByName;
   std::map<std::string, const any*> m_keyByName;
   std::set<std::string> m_procVars;
+  std::map<const any*, Fn> m_fns;
+  // The VHDL names of the objects of the function translated: its body
+  // reads and writes only them.
+  std::set<std::string> m_fnNames;
+  const Fn* m_fnCur = nullptr;
 };
 
 SvToVhdl::SvToVhdl(const design* d) : m_impl(std::make_unique<Impl>(d)) {}

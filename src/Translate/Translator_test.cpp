@@ -219,8 +219,9 @@ TEST(Translator, Sv2VhdProject) {
   std::string log;
   run(d, args, log);
   log = generic(log);
-  EXPECT_NE(log.find("rtl/fn.sv:4:3: Cannot translate into the target "
-                     "language: function or task"),
+  EXPECT_NE(log.find("rtl/fn.sv:5:12: Cannot translate into the target "
+                     "language: function that reads or writes a signal of "
+                     "its module: a"),
             std::string::npos)
       << log;
   EXPECT_FALSE(fs::exists(out / "rtl" / "fn.vhd"));
@@ -521,6 +522,76 @@ TEST(Translator, SignedTypes) {
                      "initializer that reads a signal"),
             std::string::npos)
       << log;
+}
+
+// Functions and tasks of a module: pure VHDL functions and procedures of
+// its architecture, whose objects are named `<function>_<name>`; a call is
+// sized by the result's subtype.  A task is called from a combinational
+// process; one that reads a signal of its module is refused.
+TEST(Translator, FunctionsAndTasks) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "f.sv");
+    f << "module f #(parameter W = 4) (input logic [W-1:0] a,\n"
+         "    input logic b, output logic [W:0] y, output logic p,\n"
+         "    output logic [3:0] s, output logic c);\n"
+         "  function automatic logic [W:0] inc(input logic [W-1:0] x,\n"
+         "      input logic k);\n"
+         "    logic [W:0] t;\n"
+         "    t = x + k;\n"
+         "    return t;\n"
+         "  endfunction\n"
+         "  function par;\n"
+         "    input [3:0] x;\n"
+         "    par = ^x;\n"
+         "  endfunction\n"
+         "  task automatic addc(input logic [3:0] x, input logic [3:0] w,\n"
+         "      output logic [3:0] r, output logic co);\n"
+         "    logic [4:0] t;\n"
+         "    t = x + w;\n"
+         "    r = t[3:0];\n"
+         "    co = t[4];\n"
+         "  endtask\n"
+         "  assign y = inc(a, b);\n"
+         "  assign p = par(a[3:0]);\n"
+         "  always_comb addc(a[3:0], 4'd3, s, c);\n"
+         "endmodule\n";
+  }
+  {
+    std::ofstream f(d / "g.sv");
+    f << "module g(input logic [3:0] a, input logic e,\n"
+         "    output logic [3:0] y);\n"
+         "  function automatic logic [3:0] m(input logic [3:0] x);\n"
+         "    return e ? x : ~x;\n"
+         "  endfunction\n"
+         "  assign y = m(a);\n"
+         "endmodule\n";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out f.sv g.sv", log);
+  log = generic(log);
+  const std::string vhd = readFile(d / "out" / "f.vhd");
+  for (const char* x : {
+           "  subtype inc_res_t is std_logic_vector(W downto 0);\n",
+           ("  function inc(inc_x : inc_x_t; inc_k : std_logic) return "
+            "inc_res_t;\n"),
+           "    variable inc_t : inc_t_t;\n",
+           "    return inc_res;\n  end function;\n",
+           "  function par(par_x : par_x_t) return std_logic is\n",
+           "    par_res := sv_bit(sv_xor(sv_u(par_x)));\n",
+           ("  procedure addc(addc_x : in addc_x_t; addc_w : in addc_w_t; "
+            "addc_r : out addc_r_t; addc_co : out std_logic) is\n"),
+           "  end procedure;\n",
+           "y <= std_logic_vector(resize(resize(sv_u(inc(",
+           "    addc(std_logic_vector(",
+       })
+    EXPECT_NE(vhd.find(x), std::string::npos) << x << "\n" << vhd << log;
+  EXPECT_NE(log.find("g.sv:4:12: Cannot translate into the target language: "
+                     "function that reads or writes a signal of its "
+                     "module: e"),
+            std::string::npos)
+      << log;
+  EXPECT_FALSE(fs::exists(d / "out" / "g.vhd"));
 }
 // Without the options nothing is translated: the run writes no translated.f.
 TEST(Translator, OffByDefault) {
