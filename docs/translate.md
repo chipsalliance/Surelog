@@ -11,7 +11,9 @@ sources are copied, SystemVerilog / Verilog ones translated into VHDL-2008
 - Each source gives one output, at its path relative to the sources' common
   directory, under `<dir>`. Only the extension changes (`.vhd` to `.sv`).
 - A file that holds several design units gives one file with the same
-  units, in the same order.
+  units, in the same order, except that in VHDL a module comes after the
+  modules of its file that it instantiates (VHDL analyses an entity before
+  the architecture that instantiates it).
 - `<dir>/translated.f` lists the outputs in the order of the sources, with
   paths relative to `<dir>`. The one exception: files that hold only
   packages come first, because SystemVerilog compiles a package before its
