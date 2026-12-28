@@ -157,10 +157,10 @@ design                                                 1
 int_typespec                                           3
 module_inst                                            4
 operation                                              3
-param_assign                                          10
-parameter                                             10
+param_assign                                          11
+parameter                                             11
 ref_module                                             1
-ref_obj                                               10
+ref_obj                                               11
 ref_typespec                                           5
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
@@ -170,10 +170,10 @@ design                                                 1
 int_typespec                                           3
 module_inst                                            4
 operation                                              3
-param_assign                                          10
-parameter                                             10
+param_assign                                          11
+parameter                                             11
 ref_module                                             1
-ref_obj                                               10
+ref_obj                                               11
 ref_typespec                                           5
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: /c/Surelog/build/regression/LoopParamOver/slpp_all/surelog.uhdm ...
@@ -322,6 +322,24 @@ design: (work@top)
     |vpiDefName:work@Foo
     |vpiActual:
     \_module_inst: work@Foo (work@Foo), file:/c/Surelog/tests/LoopParamOver/dut.sv, line:1:1, endln:5:10
+    |vpiParamAssign:
+    \_param_assign: , line:12:7, endln:12:14
+      |vpiParent:
+      \_ref_module: work@Foo (sub), line:12:16, endln:12:19
+      |vpiConnByName:1
+      |vpiOverriden:1
+      |vpiRhs:
+      \_ref_obj: (work@top.sub.P2), line:12:11, endln:12:13
+        |vpiParent:
+        \_param_assign: , line:12:7, endln:12:14
+        |vpiName:P2
+        |vpiFullName:work@top.sub.P2
+      |vpiLhs:
+      \_parameter: (work@top.sub.P1), line:12:7, endln:12:14
+        |vpiParent:
+        \_param_assign: , line:12:7, endln:12:14
+        |vpiName:P1
+        |vpiFullName:work@top.sub.P1
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:/c/Surelog/tests/LoopParamOver/dut.sv, line:8:1, endln:13:10
   |vpiParent:
