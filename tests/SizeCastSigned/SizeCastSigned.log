@@ -1,0 +1,5159 @@
+[INF:CM0023] Creating log file "${SURELOG_DIR}/build/regression/SizeCastSigned/slpp_all/surelog.log".
+[WRN:PA0205] ${SURELOG_DIR}/tests/SizeCastSigned/dut.sv:4:1: No timescale set for "top".
+[INF:CP0300] Compilation...
+[INF:CP0303] ${SURELOG_DIR}/tests/SizeCastSigned/dut.sv:4:1: Compile module "work@top".
+[INF:EL0526] Design Elaboration...
+[NTE:EL0503] ${SURELOG_DIR}/tests/SizeCastSigned/dut.sv:4:1: Top level module "work@top".
+[NTE:EL0508] Nb Top level modules: 1.
+[NTE:EL0509] Max instance depth: 1.
+[NTE:EL0510] Nb instances: 1.
+[NTE:EL0511] Nb leaf instances: 1.
+[INF:UH0706] Creating UHDM Model...
+=== UHDM Object Stats Begin (Non-Elaborated Model) ===
+constant                                             148
+cont_assign                                           52
+design                                                 1
+int_typespec                                          15
+integer_typespec                                      29
+logic_net                                             52
+logic_typespec                                        61
+module_inst                                            2
+operation                                             52
+param_assign                                          18
+parameter                                             18
+port                                                  52
+range                                                 44
+ref_obj                                              115
+ref_typespec                                         156
+sys_func_call                                          9
+=== UHDM Object Stats End ===
+[INF:UH0707] Elaborating UHDM...
+=== UHDM Object Stats Begin (Elaborated Model) ===
+constant                                             148
+cont_assign                                           60
+design                                                 1
+int_typespec                                          15
+integer_typespec                                      29
+logic_net                                             52
+logic_typespec                                        61
+module_inst                                            2
+operation                                             52
+param_assign                                          18
+parameter                                             18
+port                                                  52
+range                                                 44
+ref_obj                                              123
+ref_typespec                                         156
+sys_func_call                                          9
+=== UHDM Object Stats End ===
+[INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/SizeCastSigned/slpp_all/surelog.uhdm ...
+[INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/SizeCastSigned/slpp_all/checker/surelog.chk.html ...
+[INF:UH0710] Loading UHDM DB: ${SURELOG_DIR}/build/regression/SizeCastSigned/slpp_all/surelog.uhdm ...
+[INF:UH0711] Decompiling UHDM...
+====== UHDM =======
+design: (work@top)
+|vpiElaborated:1
+|vpiName:work@top
+|uhdmallModules:
+\_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiParent:
+  \_design: (work@top)
+  |vpiFullName:work@top
+  |vpiParameter:
+  \_parameter: (work@top.S8), line:8:33, endln:8:35
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.S8)
+      |vpiParent:
+      \_parameter: (work@top.S8), line:8:33, endln:8:35
+      |vpiFullName:work@top.S8
+      |vpiActual:
+      \_logic_typespec: , line:8:14, endln:8:32
+    |vpiSigned:1
+    |vpiLocalParam:1
+    |vpiName:S8
+    |vpiFullName:work@top.S8
+  |vpiParameter:
+  \_parameter: (work@top.PS8), line:9:26, endln:9:29
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |DEC:251
+    |vpiTypespec:
+    \_ref_typespec: (work@top.PS8)
+      |vpiParent:
+      \_parameter: (work@top.PS8), line:9:26, endln:9:29
+      |vpiFullName:work@top.PS8
+      |vpiActual:
+      \_int_typespec: , line:9:13, endln:9:19
+    |vpiName:PS8
+    |vpiFullName:work@top.PS8
+  |vpiParameter:
+  \_parameter: (work@top.LU), line:10:26, endln:10:28
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |HEX:FB
+    |vpiTypespec:
+    \_ref_typespec: (work@top.LU)
+      |vpiParent:
+      \_parameter: (work@top.LU), line:10:26, endln:10:28
+      |vpiFullName:work@top.LU
+      |vpiActual:
+      \_logic_typespec: , line:10:14, endln:10:25
+    |vpiLocalParam:1
+    |vpiName:LU
+    |vpiFullName:work@top.LU
+  |vpiParameter:
+  \_parameter: (work@top.PI), line:11:13, endln:11:15
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:PI
+    |vpiFullName:work@top.PI
+  |vpiParameter:
+  \_parameter: (work@top.N4), line:12:26, endln:12:28
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.N4)
+      |vpiParent:
+      \_parameter: (work@top.N4), line:12:26, endln:12:28
+      |vpiFullName:work@top.N4
+      |vpiActual:
+      \_logic_typespec: , line:12:14, endln:12:25
+    |vpiLocalParam:1
+    |vpiName:N4
+    |vpiFullName:work@top.N4
+  |vpiParameter:
+  \_parameter: (work@top.P1), line:13:18, endln:13:20
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.P1)
+      |vpiParent:
+      \_parameter: (work@top.P1), line:13:18, endln:13:20
+      |vpiFullName:work@top.P1
+      |vpiActual:
+      \_int_typespec: , line:13:14, endln:13:17
+    |vpiSigned:1
+    |vpiLocalParam:1
+    |vpiName:P1
+    |vpiFullName:work@top.P1
+  |vpiParameter:
+  \_parameter: (work@top.P2), line:14:18, endln:14:20
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.P2)
+      |vpiParent:
+      \_parameter: (work@top.P2), line:14:18, endln:14:20
+      |vpiFullName:work@top.P2
+      |vpiActual:
+      \_int_typespec: , line:14:14, endln:14:17
+    |vpiSigned:1
+    |vpiLocalParam:1
+    |vpiName:P2
+    |vpiFullName:work@top.P2
+  |vpiParameter:
+  \_parameter: (work@top.P3), line:15:18, endln:15:20
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.P3)
+      |vpiParent:
+      \_parameter: (work@top.P3), line:15:18, endln:15:20
+      |vpiFullName:work@top.P3
+      |vpiActual:
+      \_int_typespec: , line:15:14, endln:15:17
+    |vpiSigned:1
+    |vpiLocalParam:1
+    |vpiName:P3
+    |vpiFullName:work@top.P3
+  |vpiParameter:
+  \_parameter: (work@top.P4), line:16:18, endln:16:20
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.P4)
+      |vpiParent:
+      \_parameter: (work@top.P4), line:16:18, endln:16:20
+      |vpiFullName:work@top.P4
+      |vpiActual:
+      \_int_typespec: , line:16:14, endln:16:17
+    |vpiSigned:1
+    |vpiLocalParam:1
+    |vpiName:P4
+    |vpiFullName:work@top.P4
+  |vpiParamAssign:
+  \_param_assign: , line:8:33, endln:8:40
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_operation: , line:8:38, endln:8:40
+      |vpiParent:
+      \_param_assign: , line:8:33, endln:8:40
+      |vpiOpType:1
+      |vpiOperand:
+      \_constant: , line:8:39, endln:8:40
+        |vpiDecompile:5
+        |vpiSize:64
+        |UINT:5
+        |vpiConstType:9
+    |vpiLhs:
+    \_parameter: (work@top.S8), line:8:33, endln:8:35
+  |vpiParamAssign:
+  \_param_assign: , line:9:26, endln:9:39
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: , line:9:32, endln:9:39
+      |vpiParent:
+      \_param_assign: , line:9:26, endln:9:39
+      |vpiDecompile:8'sd251
+      |vpiSize:8
+      |DEC:251
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_constant: , line:9:32, endln:9:39
+        |vpiFullName:work@top
+        |vpiActual:
+        \_int_typespec: , line:9:13, endln:9:19
+      |vpiConstType:1
+    |vpiLhs:
+    \_parameter: (work@top.PS8), line:9:26, endln:9:29
+  |vpiParamAssign:
+  \_param_assign: , line:10:26, endln:10:36
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: , line:10:31, endln:10:36
+      |vpiParent:
+      \_param_assign: , line:10:26, endln:10:36
+      |vpiDecompile:8'hFB
+      |vpiSize:8
+      |HEX:FB
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_constant: , line:10:31, endln:10:36
+        |vpiFullName:work@top
+        |vpiActual:
+        \_logic_typespec: , line:10:14, endln:10:25
+      |vpiConstType:5
+    |vpiLhs:
+    \_parameter: (work@top.LU), line:10:26, endln:10:28
+  |vpiParamAssign:
+  \_param_assign: , line:11:13, endln:11:20
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_operation: , line:11:18, endln:11:20
+      |vpiParent:
+      \_param_assign: , line:11:13, endln:11:20
+      |vpiOpType:1
+      |vpiOperand:
+      \_constant: , line:11:19, endln:11:20
+        |vpiDecompile:5
+        |vpiSize:64
+        |UINT:5
+        |vpiConstType:9
+    |vpiLhs:
+    \_parameter: (work@top.PI), line:11:13, endln:11:15
+  |vpiParamAssign:
+  \_param_assign: , line:12:26, endln:12:37
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_operation: , line:12:31, endln:12:37
+      |vpiParent:
+      \_param_assign: , line:12:26, endln:12:37
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_operation: , line:12:31, endln:12:37
+        |vpiFullName:work@top
+        |vpiActual:
+        \_integer_typespec: , line:12:31, endln:12:32
+      |vpiOpType:67
+      |vpiOperand:
+      \_operation: , line:12:34, endln:12:36
+        |vpiParent:
+        \_operation: , line:12:31, endln:12:37
+        |vpiOpType:1
+        |vpiOperand:
+        \_constant: , line:12:35, endln:12:36
+          |vpiDecompile:5
+          |vpiSize:64
+          |UINT:5
+          |vpiConstType:9
+    |vpiLhs:
+    \_parameter: (work@top.N4), line:12:26, endln:12:28
+  |vpiParamAssign:
+  \_param_assign: , line:13:18, endln:13:43
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_operation: , line:13:23, endln:13:43
+      |vpiParent:
+      \_param_assign: , line:13:18, endln:13:43
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_operation: , line:13:23, endln:13:43
+        |vpiFullName:work@top
+        |vpiActual:
+        \_integer_typespec: , line:13:23, endln:13:25
+      |vpiOpType:67
+      |vpiOperand:
+      \_sys_func_call: ($signed), line:13:27, endln:13:34
+        |vpiParent:
+        \_operation: , line:13:23, endln:13:43
+        |vpiArgument:
+        \_operation: , line:13:35, endln:13:41
+          |vpiParent:
+          \_sys_func_call: ($signed), line:13:27, endln:13:34
+          |vpiTypespec:
+          \_ref_typespec: (work@top)
+            |vpiParent:
+            \_operation: , line:13:35, endln:13:41
+            |vpiFullName:work@top
+            |vpiActual:
+            \_integer_typespec: , line:13:35, endln:13:36
+          |vpiOpType:67
+          |vpiOperand:
+          \_operation: , line:13:38, endln:13:40
+            |vpiParent:
+            \_operation: , line:13:35, endln:13:41
+            |vpiOpType:1
+            |vpiOperand:
+            \_constant: , line:13:39, endln:13:40
+              |vpiDecompile:5
+              |vpiSize:64
+              |UINT:5
+              |vpiConstType:9
+        |vpiName:$signed
+    |vpiLhs:
+    \_parameter: (work@top.P1), line:13:18, endln:13:20
+  |vpiParamAssign:
+  \_param_assign: , line:14:18, endln:14:30
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_operation: , line:14:23, endln:14:30
+      |vpiParent:
+      \_param_assign: , line:14:18, endln:14:30
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_operation: , line:14:23, endln:14:30
+        |vpiFullName:work@top
+        |vpiActual:
+        \_integer_typespec: , line:14:23, endln:14:25
+      |vpiOpType:67
+      |vpiOperand:
+      \_ref_obj: (work@top.S8), line:14:27, endln:14:29
+        |vpiParent:
+        \_operation: , line:14:23, endln:14:30
+        |vpiName:S8
+        |vpiFullName:work@top.S8
+        |vpiActual:
+        \_parameter: (work@top.S8), line:8:33, endln:8:35
+    |vpiLhs:
+    \_parameter: (work@top.P2), line:14:18, endln:14:20
+  |vpiParamAssign:
+  \_param_assign: , line:15:18, endln:15:29
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_operation: , line:15:23, endln:15:29
+      |vpiParent:
+      \_param_assign: , line:15:18, endln:15:29
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_operation: , line:15:23, endln:15:29
+        |vpiFullName:work@top
+        |vpiActual:
+        \_integer_typespec: , line:15:23, endln:15:24
+      |vpiOpType:67
+      |vpiOperand:
+      \_operation: , line:15:26, endln:15:28
+        |vpiParent:
+        \_operation: , line:15:23, endln:15:29
+        |vpiOpType:1
+        |vpiOperand:
+        \_constant: , line:15:27, endln:15:28
+          |vpiDecompile:5
+          |vpiSize:64
+          |UINT:5
+          |vpiConstType:9
+    |vpiLhs:
+    \_parameter: (work@top.P3), line:15:18, endln:15:20
+  |vpiParamAssign:
+  \_param_assign: , line:16:18, endln:16:43
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_operation: , line:16:23, endln:16:43
+      |vpiParent:
+      \_param_assign: , line:16:18, endln:16:43
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_operation: , line:16:23, endln:16:43
+        |vpiFullName:work@top
+        |vpiActual:
+        \_integer_typespec: , line:16:23, endln:16:25
+      |vpiOpType:67
+      |vpiOperand:
+      \_sys_func_call: ($signed), line:16:27, endln:16:34
+        |vpiParent:
+        \_operation: , line:16:23, endln:16:43
+        |vpiArgument:
+        \_constant: , line:16:35, endln:16:41
+          |vpiParent:
+          \_sys_func_call: ($signed), line:16:27, endln:16:34
+          |vpiDecompile:8'd251
+          |vpiSize:8
+          |DEC:251
+          |vpiConstType:1
+        |vpiName:$signed
+    |vpiLhs:
+    \_parameter: (work@top.P4), line:16:18, endln:16:20
+  |vpiDefName:work@top
+  |vpiNet:
+  \_logic_net: (work@top.o1), line:4:39, endln:4:41
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o1
+    |vpiFullName:work@top.o1
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o2), line:4:43, endln:4:45
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o2
+    |vpiFullName:work@top.o2
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o3), line:4:47, endln:4:49
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o3
+    |vpiFullName:work@top.o3
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o4), line:4:51, endln:4:53
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o4
+    |vpiFullName:work@top.o4
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o5), line:4:55, endln:4:57
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o5
+    |vpiFullName:work@top.o5
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o6), line:4:59, endln:4:61
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o6
+    |vpiFullName:work@top.o6
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o7), line:4:63, endln:4:65
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o7
+    |vpiFullName:work@top.o7
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o8), line:4:67, endln:4:69
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o8
+    |vpiFullName:work@top.o8
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o9), line:4:71, endln:4:73
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o9
+    |vpiFullName:work@top.o9
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o10), line:5:12, endln:5:15
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o10
+    |vpiFullName:work@top.o10
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o11), line:5:17, endln:5:20
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o11
+    |vpiFullName:work@top.o11
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o12), line:5:22, endln:5:25
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o12
+    |vpiFullName:work@top.o12
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o13), line:5:27, endln:5:30
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o13
+    |vpiFullName:work@top.o13
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o14), line:5:32, endln:5:35
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o14
+    |vpiFullName:work@top.o14
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o15), line:5:37, endln:5:40
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o15
+    |vpiFullName:work@top.o15
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o16), line:5:42, endln:5:45
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o16
+    |vpiFullName:work@top.o16
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o17), line:5:47, endln:5:50
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o17
+    |vpiFullName:work@top.o17
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o18), line:5:52, endln:5:55
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o18
+    |vpiFullName:work@top.o18
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.u1), line:6:32, endln:6:34
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:u1
+    |vpiFullName:work@top.u1
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.u2), line:6:36, endln:6:38
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:u2
+    |vpiFullName:work@top.u2
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.u3), line:6:40, endln:6:42
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:u3
+    |vpiFullName:work@top.u3
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.u4), line:6:44, endln:6:46
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:u4
+    |vpiFullName:work@top.u4
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.u5), line:6:48, endln:6:50
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:u5
+    |vpiFullName:work@top.u5
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.u6), line:6:52, endln:6:54
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:u6
+    |vpiFullName:work@top.u6
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.u7), line:6:56, endln:6:58
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:u7
+    |vpiFullName:work@top.u7
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.b1), line:7:31, endln:7:33
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:b1
+    |vpiFullName:work@top.b1
+    |vpiNetType:36
+  |vpiPort:
+  \_port: (o1), line:4:39, endln:4:41
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o1
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o1.o1), line:4:39, endln:4:41
+      |vpiParent:
+      \_port: (o1), line:4:39, endln:4:41
+      |vpiName:o1
+      |vpiFullName:work@top.o1.o1
+      |vpiActual:
+      \_logic_net: (work@top.o1), line:4:39, endln:4:41
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o1)
+      |vpiParent:
+      \_port: (o1), line:4:39, endln:4:41
+      |vpiFullName:work@top.o1
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+  |vpiPort:
+  \_port: (o2), line:4:43, endln:4:45
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o2
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o2.o2), line:4:43, endln:4:45
+      |vpiParent:
+      \_port: (o2), line:4:43, endln:4:45
+      |vpiName:o2
+      |vpiFullName:work@top.o2.o2
+      |vpiActual:
+      \_logic_net: (work@top.o2), line:4:43, endln:4:45
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o2)
+      |vpiParent:
+      \_port: (o2), line:4:43, endln:4:45
+      |vpiFullName:work@top.o2
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+  |vpiPort:
+  \_port: (o3), line:4:47, endln:4:49
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o3
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o3.o3), line:4:47, endln:4:49
+      |vpiParent:
+      \_port: (o3), line:4:47, endln:4:49
+      |vpiName:o3
+      |vpiFullName:work@top.o3.o3
+      |vpiActual:
+      \_logic_net: (work@top.o3), line:4:47, endln:4:49
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o3)
+      |vpiParent:
+      \_port: (o3), line:4:47, endln:4:49
+      |vpiFullName:work@top.o3
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+  |vpiPort:
+  \_port: (o4), line:4:51, endln:4:53
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o4
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o4.o4), line:4:51, endln:4:53
+      |vpiParent:
+      \_port: (o4), line:4:51, endln:4:53
+      |vpiName:o4
+      |vpiFullName:work@top.o4.o4
+      |vpiActual:
+      \_logic_net: (work@top.o4), line:4:51, endln:4:53
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o4)
+      |vpiParent:
+      \_port: (o4), line:4:51, endln:4:53
+      |vpiFullName:work@top.o4
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+  |vpiPort:
+  \_port: (o5), line:4:55, endln:4:57
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o5
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o5.o5), line:4:55, endln:4:57
+      |vpiParent:
+      \_port: (o5), line:4:55, endln:4:57
+      |vpiName:o5
+      |vpiFullName:work@top.o5.o5
+      |vpiActual:
+      \_logic_net: (work@top.o5), line:4:55, endln:4:57
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o5)
+      |vpiParent:
+      \_port: (o5), line:4:55, endln:4:57
+      |vpiFullName:work@top.o5
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+  |vpiPort:
+  \_port: (o6), line:4:59, endln:4:61
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o6
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o6.o6), line:4:59, endln:4:61
+      |vpiParent:
+      \_port: (o6), line:4:59, endln:4:61
+      |vpiName:o6
+      |vpiFullName:work@top.o6.o6
+      |vpiActual:
+      \_logic_net: (work@top.o6), line:4:59, endln:4:61
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o6)
+      |vpiParent:
+      \_port: (o6), line:4:59, endln:4:61
+      |vpiFullName:work@top.o6
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+  |vpiPort:
+  \_port: (o7), line:4:63, endln:4:65
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o7
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o7.o7), line:4:63, endln:4:65
+      |vpiParent:
+      \_port: (o7), line:4:63, endln:4:65
+      |vpiName:o7
+      |vpiFullName:work@top.o7.o7
+      |vpiActual:
+      \_logic_net: (work@top.o7), line:4:63, endln:4:65
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o7)
+      |vpiParent:
+      \_port: (o7), line:4:63, endln:4:65
+      |vpiFullName:work@top.o7
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+  |vpiPort:
+  \_port: (o8), line:4:67, endln:4:69
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o8
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o8.o8), line:4:67, endln:4:69
+      |vpiParent:
+      \_port: (o8), line:4:67, endln:4:69
+      |vpiName:o8
+      |vpiFullName:work@top.o8.o8
+      |vpiActual:
+      \_logic_net: (work@top.o8), line:4:67, endln:4:69
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o8)
+      |vpiParent:
+      \_port: (o8), line:4:67, endln:4:69
+      |vpiFullName:work@top.o8
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+  |vpiPort:
+  \_port: (o9), line:4:71, endln:4:73
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o9
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o9.o9), line:4:71, endln:4:73
+      |vpiParent:
+      \_port: (o9), line:4:71, endln:4:73
+      |vpiName:o9
+      |vpiFullName:work@top.o9.o9
+      |vpiActual:
+      \_logic_net: (work@top.o9), line:4:71, endln:4:73
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o9)
+      |vpiParent:
+      \_port: (o9), line:4:71, endln:4:73
+      |vpiFullName:work@top.o9
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+  |vpiPort:
+  \_port: (o10), line:5:12, endln:5:15
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o10
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o10.o10), line:5:12, endln:5:15
+      |vpiParent:
+      \_port: (o10), line:5:12, endln:5:15
+      |vpiName:o10
+      |vpiFullName:work@top.o10.o10
+      |vpiActual:
+      \_logic_net: (work@top.o10), line:5:12, endln:5:15
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o10)
+      |vpiParent:
+      \_port: (o10), line:5:12, endln:5:15
+      |vpiFullName:work@top.o10
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+  |vpiPort:
+  \_port: (o11), line:5:17, endln:5:20
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o11
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o11.o11), line:5:17, endln:5:20
+      |vpiParent:
+      \_port: (o11), line:5:17, endln:5:20
+      |vpiName:o11
+      |vpiFullName:work@top.o11.o11
+      |vpiActual:
+      \_logic_net: (work@top.o11), line:5:17, endln:5:20
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o11)
+      |vpiParent:
+      \_port: (o11), line:5:17, endln:5:20
+      |vpiFullName:work@top.o11
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+  |vpiPort:
+  \_port: (o12), line:5:22, endln:5:25
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o12
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o12.o12), line:5:22, endln:5:25
+      |vpiParent:
+      \_port: (o12), line:5:22, endln:5:25
+      |vpiName:o12
+      |vpiFullName:work@top.o12.o12
+      |vpiActual:
+      \_logic_net: (work@top.o12), line:5:22, endln:5:25
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o12)
+      |vpiParent:
+      \_port: (o12), line:5:22, endln:5:25
+      |vpiFullName:work@top.o12
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+  |vpiPort:
+  \_port: (o13), line:5:27, endln:5:30
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o13
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o13.o13), line:5:27, endln:5:30
+      |vpiParent:
+      \_port: (o13), line:5:27, endln:5:30
+      |vpiName:o13
+      |vpiFullName:work@top.o13.o13
+      |vpiActual:
+      \_logic_net: (work@top.o13), line:5:27, endln:5:30
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o13)
+      |vpiParent:
+      \_port: (o13), line:5:27, endln:5:30
+      |vpiFullName:work@top.o13
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+  |vpiPort:
+  \_port: (o14), line:5:32, endln:5:35
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o14
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o14.o14), line:5:32, endln:5:35
+      |vpiParent:
+      \_port: (o14), line:5:32, endln:5:35
+      |vpiName:o14
+      |vpiFullName:work@top.o14.o14
+      |vpiActual:
+      \_logic_net: (work@top.o14), line:5:32, endln:5:35
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o14)
+      |vpiParent:
+      \_port: (o14), line:5:32, endln:5:35
+      |vpiFullName:work@top.o14
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+  |vpiPort:
+  \_port: (o15), line:5:37, endln:5:40
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o15
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o15.o15), line:5:37, endln:5:40
+      |vpiParent:
+      \_port: (o15), line:5:37, endln:5:40
+      |vpiName:o15
+      |vpiFullName:work@top.o15.o15
+      |vpiActual:
+      \_logic_net: (work@top.o15), line:5:37, endln:5:40
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o15)
+      |vpiParent:
+      \_port: (o15), line:5:37, endln:5:40
+      |vpiFullName:work@top.o15
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+  |vpiPort:
+  \_port: (o16), line:5:42, endln:5:45
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o16
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o16.o16), line:5:42, endln:5:45
+      |vpiParent:
+      \_port: (o16), line:5:42, endln:5:45
+      |vpiName:o16
+      |vpiFullName:work@top.o16.o16
+      |vpiActual:
+      \_logic_net: (work@top.o16), line:5:42, endln:5:45
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o16)
+      |vpiParent:
+      \_port: (o16), line:5:42, endln:5:45
+      |vpiFullName:work@top.o16
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+  |vpiPort:
+  \_port: (o17), line:5:47, endln:5:50
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o17
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o17.o17), line:5:47, endln:5:50
+      |vpiParent:
+      \_port: (o17), line:5:47, endln:5:50
+      |vpiName:o17
+      |vpiFullName:work@top.o17.o17
+      |vpiActual:
+      \_logic_net: (work@top.o17), line:5:47, endln:5:50
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o17)
+      |vpiParent:
+      \_port: (o17), line:5:47, endln:5:50
+      |vpiFullName:work@top.o17
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+  |vpiPort:
+  \_port: (o18), line:5:52, endln:5:55
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o18
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o18.o18), line:5:52, endln:5:55
+      |vpiParent:
+      \_port: (o18), line:5:52, endln:5:55
+      |vpiName:o18
+      |vpiFullName:work@top.o18.o18
+      |vpiActual:
+      \_logic_net: (work@top.o18), line:5:52, endln:5:55
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o18)
+      |vpiParent:
+      \_port: (o18), line:5:52, endln:5:55
+      |vpiFullName:work@top.o18
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+  |vpiPort:
+  \_port: (u1), line:6:32, endln:6:34
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:u1
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.u1.u1), line:6:32, endln:6:34
+      |vpiParent:
+      \_port: (u1), line:6:32, endln:6:34
+      |vpiName:u1
+      |vpiFullName:work@top.u1.u1
+      |vpiActual:
+      \_logic_net: (work@top.u1), line:6:32, endln:6:34
+    |vpiTypedef:
+    \_ref_typespec: (work@top.u1)
+      |vpiParent:
+      \_port: (u1), line:6:32, endln:6:34
+      |vpiFullName:work@top.u1
+      |vpiActual:
+      \_logic_typespec: , line:6:19, endln:6:31
+  |vpiPort:
+  \_port: (u2), line:6:36, endln:6:38
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:u2
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.u2.u2), line:6:36, endln:6:38
+      |vpiParent:
+      \_port: (u2), line:6:36, endln:6:38
+      |vpiName:u2
+      |vpiFullName:work@top.u2.u2
+      |vpiActual:
+      \_logic_net: (work@top.u2), line:6:36, endln:6:38
+    |vpiTypedef:
+    \_ref_typespec: (work@top.u2)
+      |vpiParent:
+      \_port: (u2), line:6:36, endln:6:38
+      |vpiFullName:work@top.u2
+      |vpiActual:
+      \_logic_typespec: , line:6:19, endln:6:31
+  |vpiPort:
+  \_port: (u3), line:6:40, endln:6:42
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:u3
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.u3.u3), line:6:40, endln:6:42
+      |vpiParent:
+      \_port: (u3), line:6:40, endln:6:42
+      |vpiName:u3
+      |vpiFullName:work@top.u3.u3
+      |vpiActual:
+      \_logic_net: (work@top.u3), line:6:40, endln:6:42
+    |vpiTypedef:
+    \_ref_typespec: (work@top.u3)
+      |vpiParent:
+      \_port: (u3), line:6:40, endln:6:42
+      |vpiFullName:work@top.u3
+      |vpiActual:
+      \_logic_typespec: , line:6:19, endln:6:31
+  |vpiPort:
+  \_port: (u4), line:6:44, endln:6:46
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:u4
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.u4.u4), line:6:44, endln:6:46
+      |vpiParent:
+      \_port: (u4), line:6:44, endln:6:46
+      |vpiName:u4
+      |vpiFullName:work@top.u4.u4
+      |vpiActual:
+      \_logic_net: (work@top.u4), line:6:44, endln:6:46
+    |vpiTypedef:
+    \_ref_typespec: (work@top.u4)
+      |vpiParent:
+      \_port: (u4), line:6:44, endln:6:46
+      |vpiFullName:work@top.u4
+      |vpiActual:
+      \_logic_typespec: , line:6:19, endln:6:31
+  |vpiPort:
+  \_port: (u5), line:6:48, endln:6:50
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:u5
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.u5.u5), line:6:48, endln:6:50
+      |vpiParent:
+      \_port: (u5), line:6:48, endln:6:50
+      |vpiName:u5
+      |vpiFullName:work@top.u5.u5
+      |vpiActual:
+      \_logic_net: (work@top.u5), line:6:48, endln:6:50
+    |vpiTypedef:
+    \_ref_typespec: (work@top.u5)
+      |vpiParent:
+      \_port: (u5), line:6:48, endln:6:50
+      |vpiFullName:work@top.u5
+      |vpiActual:
+      \_logic_typespec: , line:6:19, endln:6:31
+  |vpiPort:
+  \_port: (u6), line:6:52, endln:6:54
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:u6
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.u6.u6), line:6:52, endln:6:54
+      |vpiParent:
+      \_port: (u6), line:6:52, endln:6:54
+      |vpiName:u6
+      |vpiFullName:work@top.u6.u6
+      |vpiActual:
+      \_logic_net: (work@top.u6), line:6:52, endln:6:54
+    |vpiTypedef:
+    \_ref_typespec: (work@top.u6)
+      |vpiParent:
+      \_port: (u6), line:6:52, endln:6:54
+      |vpiFullName:work@top.u6
+      |vpiActual:
+      \_logic_typespec: , line:6:19, endln:6:31
+  |vpiPort:
+  \_port: (u7), line:6:56, endln:6:58
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:u7
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.u7.u7), line:6:56, endln:6:58
+      |vpiParent:
+      \_port: (u7), line:6:56, endln:6:58
+      |vpiName:u7
+      |vpiFullName:work@top.u7.u7
+      |vpiActual:
+      \_logic_net: (work@top.u7), line:6:56, endln:6:58
+    |vpiTypedef:
+    \_ref_typespec: (work@top.u7)
+      |vpiParent:
+      \_port: (u7), line:6:56, endln:6:58
+      |vpiFullName:work@top.u7
+      |vpiActual:
+      \_logic_typespec: , line:6:19, endln:6:31
+  |vpiPort:
+  \_port: (b1), line:7:31, endln:7:33
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:b1
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.b1.b1), line:7:31, endln:7:33
+      |vpiParent:
+      \_port: (b1), line:7:31, endln:7:33
+      |vpiName:b1
+      |vpiFullName:work@top.b1.b1
+      |vpiActual:
+      \_logic_net: (work@top.b1), line:7:31, endln:7:33
+    |vpiTypedef:
+    \_ref_typespec: (work@top.b1)
+      |vpiParent:
+      \_port: (b1), line:7:31, endln:7:33
+      |vpiFullName:work@top.b1
+      |vpiActual:
+      \_logic_typespec: , line:7:19, endln:7:30
+  |vpiContAssign:
+  \_cont_assign: , line:18:10, endln:18:21
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_operation: , line:18:15, endln:18:21
+      |vpiParent:
+      \_cont_assign: , line:18:10, endln:18:21
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_operation: , line:18:15, endln:18:21
+        |vpiFullName:work@top
+        |vpiActual:
+        \_integer_typespec: , line:18:15, endln:18:16
+      |vpiOpType:67
+      |vpiOperand:
+      \_operation: , line:18:18, endln:18:20
+        |vpiParent:
+        \_operation: , line:18:15, endln:18:21
+        |vpiOpType:1
+        |vpiOperand:
+        \_constant: , line:18:19, endln:18:20
+          |vpiDecompile:5
+          |vpiSize:64
+          |UINT:5
+          |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@top.o1), line:18:10, endln:18:12
+      |vpiParent:
+      \_cont_assign: , line:18:10, endln:18:21
+      |vpiName:o1
+      |vpiFullName:work@top.o1
+      |vpiActual:
+      \_logic_net: (work@top.o1), line:4:39, endln:4:41
+  |vpiContAssign:
+  \_cont_assign: , line:19:10, endln:19:30
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_sys_func_call: ($signed), line:19:15, endln:19:22
+      |vpiParent:
+      \_cont_assign: , line:19:10, endln:19:30
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_sys_func_call: ($signed), line:19:15, endln:19:22
+        |vpiFullName:work@top
+        |vpiActual:
+        \_logic_typespec: , line:4:19, endln:4:38
+      |vpiArgument:
+      \_operation: , line:19:23, endln:19:29
+        |vpiParent:
+        \_sys_func_call: ($signed), line:19:15, endln:19:22
+        |vpiTypespec:
+        \_ref_typespec: (work@top)
+          |vpiParent:
+          \_operation: , line:19:23, endln:19:29
+          |vpiFullName:work@top
+          |vpiActual:
+          \_integer_typespec: , line:19:23, endln:19:24
+        |vpiOpType:67
+        |vpiOperand:
+        \_operation: , line:19:26, endln:19:28
+          |vpiParent:
+          \_operation: , line:19:23, endln:19:29
+          |vpiOpType:1
+          |vpiOperand:
+          \_constant: , line:19:27, endln:19:28
+            |vpiDecompile:5
+            |vpiSize:64
+            |UINT:5
+            |vpiConstType:9
+      |vpiName:$signed
+    |vpiLhs:
+    \_ref_obj: (work@top.o2), line:19:10, endln:19:12
+      |vpiParent:
+      \_cont_assign: , line:19:10, endln:19:30
+      |vpiName:o2
+      |vpiFullName:work@top.o2
+      |vpiActual:
+      \_logic_net: (work@top.o2), line:4:43, endln:4:45
+  |vpiContAssign:
+  \_cont_assign: , line:20:10, endln:20:35
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_operation: , line:20:15, endln:20:35
+      |vpiParent:
+      \_cont_assign: , line:20:10, endln:20:35
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_operation: , line:20:15, endln:20:35
+        |vpiFullName:work@top
+        |vpiActual:
+        \_integer_typespec: , line:20:15, endln:20:17
+      |vpiOpType:67
+      |vpiOperand:
+      \_sys_func_call: ($signed), line:20:19, endln:20:26
+        |vpiParent:
+        \_operation: , line:20:15, endln:20:35
+        |vpiArgument:
+        \_operation: , line:20:27, endln:20:33
+          |vpiParent:
+          \_sys_func_call: ($signed), line:20:19, endln:20:26
+          |vpiTypespec:
+          \_ref_typespec: (work@top)
+            |vpiParent:
+            \_operation: , line:20:27, endln:20:33
+            |vpiFullName:work@top
+            |vpiActual:
+            \_integer_typespec: , line:20:27, endln:20:28
+          |vpiOpType:67
+          |vpiOperand:
+          \_operation: , line:20:30, endln:20:32
+            |vpiParent:
+            \_operation: , line:20:27, endln:20:33
+            |vpiOpType:1
+            |vpiOperand:
+            \_constant: , line:20:31, endln:20:32
+              |vpiDecompile:5
+              |vpiSize:64
+              |UINT:5
+              |vpiConstType:9
+        |vpiName:$signed
+    |vpiLhs:
+    \_ref_obj: (work@top.o3), line:20:10, endln:20:12
+      |vpiParent:
+      \_cont_assign: , line:20:10, endln:20:35
+      |vpiName:o3
+      |vpiFullName:work@top.o3
+      |vpiActual:
+      \_logic_net: (work@top.o3), line:4:47, endln:4:49
+  |vpiContAssign:
+  \_cont_assign: , line:21:10, endln:21:35
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_operation: , line:21:15, endln:21:35
+      |vpiParent:
+      \_cont_assign: , line:21:10, endln:21:35
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_operation: , line:21:15, endln:21:35
+        |vpiFullName:work@top
+        |vpiActual:
+        \_integer_typespec: , line:21:15, endln:21:17
+      |vpiOpType:67
+      |vpiOperand:
+      \_sys_func_call: ($signed), line:21:19, endln:21:26
+        |vpiParent:
+        \_operation: , line:21:15, endln:21:35
+        |vpiArgument:
+        \_constant: , line:21:27, endln:21:33
+          |vpiParent:
+          \_sys_func_call: ($signed), line:21:19, endln:21:26
+          |vpiDecompile:8'd251
+          |vpiSize:8
+          |DEC:251
+          |vpiConstType:1
+        |vpiName:$signed
+    |vpiLhs:
+    \_ref_obj: (work@top.o4), line:21:10, endln:21:12
+      |vpiParent:
+      \_cont_assign: , line:21:10, endln:21:35
+      |vpiName:o4
+      |vpiFullName:work@top.o4
+      |vpiActual:
+      \_logic_net: (work@top.o4), line:4:51, endln:4:53
+  |vpiContAssign:
+  \_cont_assign: , line:22:10, endln:22:26
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_operation: , line:22:15, endln:22:26
+      |vpiParent:
+      \_cont_assign: , line:22:10, endln:22:26
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_operation: , line:22:15, endln:22:26
+        |vpiFullName:work@top
+        |vpiActual:
+        \_integer_typespec: , line:22:15, endln:22:17
+      |vpiOpType:67
+      |vpiOperand:
+      \_operation: , line:22:19, endln:22:25
+        |vpiParent:
+        \_operation: , line:22:15, endln:22:26
+        |vpiTypespec:
+        \_ref_typespec: (work@top)
+          |vpiParent:
+          \_operation: , line:22:19, endln:22:25
+          |vpiFullName:work@top
+          |vpiActual:
+          \_integer_typespec: , line:22:19, endln:22:20
+        |vpiOpType:67
+        |vpiOperand:
+        \_operation: , line:22:22, endln:22:24
+          |vpiParent:
+          \_operation: , line:22:19, endln:22:25
+          |vpiOpType:1
+          |vpiOperand:
+          \_constant: , line:22:23, endln:22:24
+            |vpiDecompile:5
+            |vpiSize:64
+            |UINT:5
+            |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@top.o5), line:22:10, endln:22:12
+      |vpiParent:
+      \_cont_assign: , line:22:10, endln:22:26
+      |vpiName:o5
+      |vpiFullName:work@top.o5
+      |vpiActual:
+      \_logic_net: (work@top.o5), line:4:55, endln:4:57
+  |vpiContAssign:
+  \_cont_assign: , line:24:10, endln:24:22
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_operation: , line:24:15, endln:24:22
+      |vpiParent:
+      \_cont_assign: , line:24:10, endln:24:22
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_operation: , line:24:15, endln:24:22
+        |vpiFullName:work@top
+        |vpiActual:
+        \_integer_typespec: , line:24:15, endln:24:17
+      |vpiOpType:67
+      |vpiOperand:
+      \_ref_obj: (work@top.S8), line:24:19, endln:24:21
+        |vpiParent:
+        \_operation: , line:24:15, endln:24:22
+        |vpiName:S8
+        |vpiFullName:work@top.S8
+        |vpiActual:
+        \_parameter: (work@top.S8), line:8:33, endln:8:35
+    |vpiLhs:
+    \_ref_obj: (work@top.o6), line:24:10, endln:24:12
+      |vpiParent:
+      \_cont_assign: , line:24:10, endln:24:22
+      |vpiName:o6
+      |vpiFullName:work@top.o6
+      |vpiActual:
+      \_logic_net: (work@top.o6), line:4:59, endln:4:61
+  |vpiContAssign:
+  \_cont_assign: , line:25:10, endln:25:23
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_operation: , line:25:15, endln:25:23
+      |vpiParent:
+      \_cont_assign: , line:25:10, endln:25:23
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_operation: , line:25:15, endln:25:23
+        |vpiFullName:work@top
+        |vpiActual:
+        \_integer_typespec: , line:25:15, endln:25:17
+      |vpiOpType:67
+      |vpiOperand:
+      \_ref_obj: (work@top.PS8), line:25:19, endln:25:22
+        |vpiParent:
+        \_operation: , line:25:15, endln:25:23
+        |vpiName:PS8
+        |vpiFullName:work@top.PS8
+        |vpiActual:
+        \_parameter: (work@top.PS8), line:9:26, endln:9:29
+    |vpiLhs:
+    \_ref_obj: (work@top.o7), line:25:10, endln:25:12
+      |vpiParent:
+      \_cont_assign: , line:25:10, endln:25:23
+      |vpiName:o7
+      |vpiFullName:work@top.o7
+      |vpiActual:
+      \_logic_net: (work@top.o7), line:4:63, endln:4:65
+  |vpiContAssign:
+  \_cont_assign: , line:26:10, endln:26:21
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_operation: , line:26:15, endln:26:21
+      |vpiParent:
+      \_cont_assign: , line:26:10, endln:26:21
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_operation: , line:26:15, endln:26:21
+        |vpiFullName:work@top
+        |vpiActual:
+        \_integer_typespec: , line:26:15, endln:26:16
+      |vpiOpType:67
+      |vpiOperand:
+      \_operation: , line:26:18, endln:26:20
+        |vpiParent:
+        \_operation: , line:26:15, endln:26:21
+        |vpiOpType:1
+        |vpiOperand:
+        \_constant: , line:26:19, endln:26:20
+          |vpiDecompile:5
+          |vpiSize:64
+          |UINT:5
+          |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@top.o8), line:26:10, endln:26:12
+      |vpiParent:
+      \_cont_assign: , line:26:10, endln:26:21
+      |vpiName:o8
+      |vpiFullName:work@top.o8
+      |vpiActual:
+      \_logic_net: (work@top.o8), line:4:67, endln:4:69
+  |vpiContAssign:
+  \_cont_assign: , line:27:10, endln:27:26
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_operation: , line:27:15, endln:27:26
+      |vpiParent:
+      \_cont_assign: , line:27:10, endln:27:26
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_operation: , line:27:15, endln:27:26
+        |vpiFullName:work@top
+        |vpiActual:
+        \_integer_typespec: , line:27:15, endln:27:17
+      |vpiOpType:67
+      |vpiOperand:
+      \_operation: , line:27:19, endln:27:25
+        |vpiParent:
+        \_operation: , line:27:15, endln:27:26
+        |vpiTypespec:
+        \_ref_typespec: (work@top)
+          |vpiParent:
+          \_operation: , line:27:19, endln:27:25
+          |vpiFullName:work@top
+          |vpiActual:
+          \_integer_typespec: , line:27:19, endln:27:20
+        |vpiOpType:67
+        |vpiOperand:
+        \_operation: , line:27:22, endln:27:24
+          |vpiParent:
+          \_operation: , line:27:19, endln:27:25
+          |vpiOpType:1
+          |vpiOperand:
+          \_constant: , line:27:23, endln:27:24
+            |vpiDecompile:5
+            |vpiSize:64
+            |UINT:5
+            |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@top.o9), line:27:10, endln:27:12
+      |vpiParent:
+      \_cont_assign: , line:27:10, endln:27:26
+      |vpiName:o9
+      |vpiFullName:work@top.o9
+      |vpiActual:
+      \_logic_net: (work@top.o9), line:4:71, endln:4:73
+  |vpiContAssign:
+  \_cont_assign: , line:28:10, endln:28:33
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_operation: , line:28:16, endln:28:33
+      |vpiParent:
+      \_cont_assign: , line:28:10, endln:28:33
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_operation: , line:28:16, endln:28:33
+        |vpiFullName:work@top
+        |vpiActual:
+        \_integer_typespec: , line:28:16, endln:28:18
+      |vpiOpType:67
+      |vpiOperand:
+      \_operation: , line:28:20, endln:28:32
+        |vpiParent:
+        \_operation: , line:28:16, endln:28:33
+        |vpiOpType:33
+        |vpiOperand:
+        \_constant: , line:28:21, endln:28:25
+          |vpiDecompile:4'hF
+          |vpiSize:4
+          |HEX:F
+          |vpiConstType:5
+        |vpiOperand:
+        \_constant: , line:28:27, endln:28:31
+          |vpiDecompile:4'hB
+          |vpiSize:4
+          |HEX:B
+          |vpiConstType:5
+    |vpiLhs:
+    \_ref_obj: (work@top.o10), line:28:10, endln:28:13
+      |vpiParent:
+      \_cont_assign: , line:28:10, endln:28:33
+      |vpiName:o10
+      |vpiFullName:work@top.o10
+      |vpiActual:
+      \_logic_net: (work@top.o10), line:5:12, endln:5:15
+  |vpiContAssign:
+  \_cont_assign: , line:29:10, endln:29:42
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_operation: , line:29:16, endln:29:42
+      |vpiParent:
+      \_cont_assign: , line:29:10, endln:29:42
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_operation: , line:29:16, endln:29:42
+        |vpiFullName:work@top
+        |vpiActual:
+        \_integer_typespec: , line:29:16, endln:29:18
+      |vpiOpType:67
+      |vpiOperand:
+      \_sys_func_call: ($signed), line:29:20, endln:29:27
+        |vpiParent:
+        \_operation: , line:29:16, endln:29:42
+        |vpiArgument:
+        \_operation: , line:29:28, endln:29:40
+          |vpiParent:
+          \_sys_func_call: ($signed), line:29:20, endln:29:27
+          |vpiOpType:33
+          |vpiOperand:
+          \_constant: , line:29:29, endln:29:33
+            |vpiDecompile:4'hF
+            |vpiSize:4
+            |HEX:F
+            |vpiConstType:5
+          |vpiOperand:
+          \_constant: , line:29:35, endln:29:39
+            |vpiDecompile:4'hB
+            |vpiSize:4
+            |HEX:B
+            |vpiConstType:5
+        |vpiName:$signed
+    |vpiLhs:
+    \_ref_obj: (work@top.o11), line:29:10, endln:29:13
+      |vpiParent:
+      \_cont_assign: , line:29:10, endln:29:42
+      |vpiName:o11
+      |vpiFullName:work@top.o11
+      |vpiActual:
+      \_logic_net: (work@top.o11), line:5:17, endln:5:20
+  |vpiContAssign:
+  \_cont_assign: , line:30:10, endln:30:18
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_ref_obj: (work@top.P1), line:30:16, endln:30:18
+      |vpiParent:
+      \_cont_assign: , line:30:10, endln:30:18
+      |vpiName:P1
+      |vpiFullName:work@top.P1
+      |vpiActual:
+      \_parameter: (work@top.P1), line:13:18, endln:13:20
+    |vpiLhs:
+    \_ref_obj: (work@top.o12), line:30:10, endln:30:13
+      |vpiParent:
+      \_cont_assign: , line:30:10, endln:30:18
+      |vpiName:o12
+      |vpiFullName:work@top.o12
+      |vpiActual:
+      \_logic_net: (work@top.o12), line:5:22, endln:5:25
+  |vpiContAssign:
+  \_cont_assign: , line:31:10, endln:31:18
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_ref_obj: (work@top.P2), line:31:16, endln:31:18
+      |vpiParent:
+      \_cont_assign: , line:31:10, endln:31:18
+      |vpiName:P2
+      |vpiFullName:work@top.P2
+      |vpiActual:
+      \_parameter: (work@top.P2), line:14:18, endln:14:20
+    |vpiLhs:
+    \_ref_obj: (work@top.o13), line:31:10, endln:31:13
+      |vpiParent:
+      \_cont_assign: , line:31:10, endln:31:18
+      |vpiName:o13
+      |vpiFullName:work@top.o13
+      |vpiActual:
+      \_logic_net: (work@top.o13), line:5:27, endln:5:30
+  |vpiContAssign:
+  \_cont_assign: , line:32:10, endln:32:18
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_ref_obj: (work@top.P3), line:32:16, endln:32:18
+      |vpiParent:
+      \_cont_assign: , line:32:10, endln:32:18
+      |vpiName:P3
+      |vpiFullName:work@top.P3
+      |vpiActual:
+      \_parameter: (work@top.P3), line:15:18, endln:15:20
+    |vpiLhs:
+    \_ref_obj: (work@top.o14), line:32:10, endln:32:13
+      |vpiParent:
+      \_cont_assign: , line:32:10, endln:32:18
+      |vpiName:o14
+      |vpiFullName:work@top.o14
+      |vpiActual:
+      \_logic_net: (work@top.o14), line:5:32, endln:5:35
+  |vpiContAssign:
+  \_cont_assign: , line:33:10, endln:33:18
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_ref_obj: (work@top.P4), line:33:16, endln:33:18
+      |vpiParent:
+      \_cont_assign: , line:33:10, endln:33:18
+      |vpiName:P4
+      |vpiFullName:work@top.P4
+      |vpiActual:
+      \_parameter: (work@top.P4), line:16:18, endln:16:20
+    |vpiLhs:
+    \_ref_obj: (work@top.o15), line:33:10, endln:33:13
+      |vpiParent:
+      \_cont_assign: , line:33:10, endln:33:18
+      |vpiName:o15
+      |vpiFullName:work@top.o15
+      |vpiActual:
+      \_logic_net: (work@top.o15), line:5:37, endln:5:40
+  |vpiContAssign:
+  \_cont_assign: , line:34:10, endln:34:27
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_operation: , line:34:16, endln:34:27
+      |vpiParent:
+      \_cont_assign: , line:34:10, endln:34:27
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_operation: , line:34:16, endln:34:27
+        |vpiFullName:work@top
+        |vpiActual:
+        \_integer_typespec: , line:34:16, endln:34:18
+      |vpiOpType:67
+      |vpiOperand:
+      \_operation: , line:34:20, endln:34:26
+        |vpiParent:
+        \_operation: , line:34:16, endln:34:27
+        |vpiOpType:1
+        |vpiOperand:
+        \_constant: , line:34:21, endln:34:26
+          |vpiDecompile:8'sd5
+          |vpiSize:8
+          |DEC:5
+          |vpiTypespec:
+          \_ref_typespec: 
+            |vpiParent:
+            \_constant: , line:34:21, endln:34:26
+            |vpiActual:
+            \_int_typespec: 
+          |vpiConstType:1
+    |vpiLhs:
+    \_ref_obj: (work@top.o16), line:34:10, endln:34:13
+      |vpiParent:
+      \_cont_assign: , line:34:10, endln:34:27
+      |vpiName:o16
+      |vpiFullName:work@top.o16
+      |vpiActual:
+      \_logic_net: (work@top.o16), line:5:42, endln:5:45
+  |vpiContAssign:
+  \_cont_assign: , line:35:10, endln:35:40
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_operation: , line:35:16, endln:35:40
+      |vpiParent:
+      \_cont_assign: , line:35:10, endln:35:40
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_operation: , line:35:16, endln:35:40
+        |vpiFullName:work@top
+        |vpiActual:
+        \_integer_typespec: , line:35:16, endln:35:18
+      |vpiOpType:67
+      |vpiOperand:
+      \_operation: , line:35:20, endln:35:39
+        |vpiParent:
+        \_operation: , line:35:16, endln:35:40
+        |vpiOpType:32
+        |vpiOperand:
+        \_constant: , line:35:20, endln:35:21
+          |vpiParent:
+          \_operation: , line:35:20, endln:35:39
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+        |vpiOperand:
+        \_operation: , line:35:24, endln:35:30
+          |vpiParent:
+          \_operation: , line:35:20, endln:35:39
+          |vpiOpType:1
+          |vpiOperand:
+          \_constant: , line:35:25, endln:35:30
+            |vpiDecompile:8'sd5
+            |vpiSize:8
+            |DEC:5
+            |vpiTypespec:
+            \_ref_typespec: 
+              |vpiParent:
+              \_constant: , line:35:25, endln:35:30
+              |vpiActual:
+              \_int_typespec: 
+            |vpiConstType:1
+        |vpiOperand:
+        \_operation: , line:35:33, endln:35:39
+          |vpiParent:
+          \_operation: , line:35:20, endln:35:39
+          |vpiOpType:1
+          |vpiOperand:
+          \_constant: , line:35:34, endln:35:39
+            |vpiDecompile:8'sd3
+            |vpiSize:8
+            |DEC:3
+            |vpiTypespec:
+            \_ref_typespec: 
+              |vpiParent:
+              \_constant: , line:35:34, endln:35:39
+              |vpiActual:
+              \_int_typespec: 
+            |vpiConstType:1
+    |vpiLhs:
+    \_ref_obj: (work@top.o17), line:35:10, endln:35:13
+      |vpiParent:
+      \_cont_assign: , line:35:10, endln:35:40
+      |vpiName:o17
+      |vpiFullName:work@top.o17
+      |vpiActual:
+      \_logic_net: (work@top.o17), line:5:47, endln:5:50
+  |vpiContAssign:
+  \_cont_assign: , line:36:10, endln:36:33
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_operation: , line:36:16, endln:36:33
+      |vpiParent:
+      \_cont_assign: , line:36:10, endln:36:33
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_operation: , line:36:16, endln:36:33
+        |vpiFullName:work@top
+        |vpiActual:
+        \_integer_typespec: , line:36:16, endln:36:18
+      |vpiOpType:67
+      |vpiOperand:
+      \_operation: , line:36:20, endln:36:32
+        |vpiParent:
+        \_operation: , line:36:16, endln:36:33
+        |vpiOpType:42
+        |vpiOperand:
+        \_operation: , line:36:20, endln:36:26
+          |vpiParent:
+          \_operation: , line:36:20, endln:36:32
+          |vpiOpType:1
+          |vpiOperand:
+          \_constant: , line:36:21, endln:36:26
+            |vpiDecompile:8'sd5
+            |vpiSize:8
+            |DEC:5
+            |vpiTypespec:
+            \_ref_typespec: 
+              |vpiParent:
+              \_constant: , line:36:21, endln:36:26
+              |vpiActual:
+              \_int_typespec: 
+            |vpiConstType:1
+        |vpiOperand:
+        \_constant: , line:36:31, endln:36:32
+          |vpiParent:
+          \_operation: , line:36:20, endln:36:32
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@top.o18), line:36:10, endln:36:13
+      |vpiParent:
+      \_cont_assign: , line:36:10, endln:36:33
+      |vpiName:o18
+      |vpiFullName:work@top.o18
+      |vpiActual:
+      \_logic_net: (work@top.o18), line:5:52, endln:5:55
+  |vpiContAssign:
+  \_cont_assign: , line:37:10, endln:37:37
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_operation: , line:37:15, endln:37:37
+      |vpiParent:
+      \_cont_assign: , line:37:10, endln:37:37
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_operation: , line:37:15, endln:37:37
+        |vpiFullName:work@top
+        |vpiActual:
+        \_integer_typespec: , line:37:15, endln:37:17
+      |vpiOpType:67
+      |vpiOperand:
+      \_sys_func_call: ($unsigned), line:37:19, endln:37:28
+        |vpiParent:
+        \_operation: , line:37:15, endln:37:37
+        |vpiArgument:
+        \_operation: , line:37:29, endln:37:35
+          |vpiParent:
+          \_sys_func_call: ($unsigned), line:37:19, endln:37:28
+          |vpiTypespec:
+          \_ref_typespec: (work@top)
+            |vpiParent:
+            \_operation: , line:37:29, endln:37:35
+            |vpiFullName:work@top
+            |vpiActual:
+            \_integer_typespec: , line:37:29, endln:37:30
+          |vpiOpType:67
+          |vpiOperand:
+          \_operation: , line:37:32, endln:37:34
+            |vpiParent:
+            \_operation: , line:37:29, endln:37:35
+            |vpiOpType:1
+            |vpiOperand:
+            \_constant: , line:37:33, endln:37:34
+              |vpiDecompile:5
+              |vpiSize:64
+              |UINT:5
+              |vpiConstType:9
+        |vpiName:$unsigned
+    |vpiLhs:
+    \_ref_obj: (work@top.u1), line:37:10, endln:37:12
+      |vpiParent:
+      \_cont_assign: , line:37:10, endln:37:37
+      |vpiName:u1
+      |vpiFullName:work@top.u1
+      |vpiActual:
+      \_logic_net: (work@top.u1), line:6:32, endln:6:34
+  |vpiContAssign:
+  \_cont_assign: , line:38:10, endln:38:28
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_sys_func_call: ($unsigned), line:38:15, endln:38:24
+      |vpiParent:
+      \_cont_assign: , line:38:10, endln:38:28
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_sys_func_call: ($unsigned), line:38:15, endln:38:24
+        |vpiFullName:work@top
+        |vpiActual:
+        \_logic_typespec: , line:6:19, endln:6:31
+      |vpiArgument:
+      \_operation: , line:38:25, endln:38:27
+        |vpiParent:
+        \_sys_func_call: ($unsigned), line:38:15, endln:38:24
+        |vpiOpType:1
+        |vpiOperand:
+        \_constant: , line:38:26, endln:38:27
+          |vpiDecompile:5
+          |vpiSize:64
+          |UINT:5
+          |vpiConstType:9
+      |vpiName:$unsigned
+    |vpiLhs:
+    \_ref_obj: (work@top.u2), line:38:10, endln:38:12
+      |vpiParent:
+      \_cont_assign: , line:38:10, endln:38:28
+      |vpiName:u2
+      |vpiFullName:work@top.u2
+      |vpiActual:
+      \_logic_net: (work@top.u2), line:6:36, endln:6:38
+  |vpiContAssign:
+  \_cont_assign: , line:39:10, endln:39:32
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_operation: , line:39:15, endln:39:32
+      |vpiParent:
+      \_cont_assign: , line:39:10, endln:39:32
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_operation: , line:39:15, endln:39:32
+        |vpiFullName:work@top
+        |vpiActual:
+        \_integer_typespec: , line:39:15, endln:39:17
+      |vpiOpType:67
+      |vpiOperand:
+      \_operation: , line:39:19, endln:39:31
+        |vpiParent:
+        \_operation: , line:39:15, endln:39:32
+        |vpiOpType:24
+        |vpiOperand:
+        \_constant: , line:39:19, endln:39:24
+          |vpiParent:
+          \_operation: , line:39:19, endln:39:31
+          |vpiDecompile:8'sd5
+          |vpiSize:8
+          |DEC:5
+          |vpiTypespec:
+          \_ref_typespec: (work@top)
+            |vpiParent:
+            \_constant: , line:39:19, endln:39:24
+            |vpiFullName:work@top
+            |vpiActual:
+            \_int_typespec: 
+          |vpiConstType:1
+        |vpiOperand:
+        \_constant: , line:39:27, endln:39:31
+          |vpiParent:
+          \_operation: , line:39:19, endln:39:31
+          |vpiDecompile:8'd3
+          |vpiSize:8
+          |DEC:3
+          |vpiConstType:1
+    |vpiLhs:
+    \_ref_obj: (work@top.u3), line:39:10, endln:39:12
+      |vpiParent:
+      \_cont_assign: , line:39:10, endln:39:32
+      |vpiName:u3
+      |vpiFullName:work@top.u3
+      |vpiActual:
+      \_logic_net: (work@top.u3), line:6:40, endln:6:42
+  |vpiContAssign:
+  \_cont_assign: , line:40:10, endln:40:29
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_operation: , line:40:15, endln:40:29
+      |vpiParent:
+      \_cont_assign: , line:40:10, endln:40:29
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_operation: , line:40:15, endln:40:29
+        |vpiFullName:work@top
+        |vpiActual:
+        \_integer_typespec: , line:40:15, endln:40:17
+      |vpiOpType:67
+      |vpiOperand:
+      \_operation: , line:40:19, endln:40:28
+        |vpiParent:
+        \_operation: , line:40:15, endln:40:29
+        |vpiOpType:24
+        |vpiOperand:
+        \_ref_obj: (work@top.S8), line:40:19, endln:40:21
+          |vpiParent:
+          \_operation: , line:40:19, endln:40:28
+          |vpiName:S8
+          |vpiFullName:work@top.S8
+          |vpiActual:
+          \_parameter: (work@top.S8), line:8:33, endln:8:35
+        |vpiOperand:
+        \_constant: , line:40:24, endln:40:28
+          |vpiParent:
+          \_operation: , line:40:19, endln:40:28
+          |vpiDecompile:8'd0
+          |vpiSize:8
+          |DEC:0
+          |vpiConstType:1
+    |vpiLhs:
+    \_ref_obj: (work@top.u4), line:40:10, endln:40:12
+      |vpiParent:
+      \_cont_assign: , line:40:10, endln:40:29
+      |vpiName:u4
+      |vpiFullName:work@top.u4
+      |vpiActual:
+      \_logic_net: (work@top.u4), line:6:44, endln:6:46
+  |vpiContAssign:
+  \_cont_assign: , line:41:10, endln:41:28
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_sys_func_call: ($signed), line:41:15, endln:41:22
+      |vpiParent:
+      \_cont_assign: , line:41:10, endln:41:28
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_sys_func_call: ($signed), line:41:15, endln:41:22
+        |vpiFullName:work@top
+        |vpiActual:
+        \_logic_typespec: , line:6:19, endln:6:31
+      |vpiArgument:
+      \_constant: , line:41:23, endln:41:27
+        |vpiParent:
+        \_cont_assign: , line:41:10, endln:41:28
+        |vpiDecompile:8'd5
+        |vpiSize:8
+        |DEC:5
+        |vpiTypespec:
+        \_ref_typespec: (work@top)
+          |vpiParent:
+          \_constant: , line:41:23, endln:41:27
+          |vpiFullName:work@top
+          |vpiActual:
+          \_logic_typespec: 
+        |vpiConstType:1
+      |vpiName:$signed
+    |vpiLhs:
+    \_ref_obj: (work@top.u5), line:41:10, endln:41:12
+      |vpiParent:
+      \_cont_assign: , line:41:10, endln:41:28
+      |vpiName:u5
+      |vpiFullName:work@top.u5
+      |vpiActual:
+      \_logic_net: (work@top.u5), line:6:48, endln:6:50
+  |vpiContAssign:
+  \_cont_assign: , line:42:10, endln:42:22
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_operation: , line:42:15, endln:42:22
+      |vpiParent:
+      \_cont_assign: , line:42:10, endln:42:22
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_operation: , line:42:15, endln:42:22
+        |vpiFullName:work@top
+        |vpiActual:
+        \_integer_typespec: , line:42:15, endln:42:17
+      |vpiOpType:67
+      |vpiOperand:
+      \_ref_obj: (work@top.LU), line:42:19, endln:42:21
+        |vpiParent:
+        \_operation: , line:42:15, endln:42:22
+        |vpiName:LU
+        |vpiFullName:work@top.LU
+        |vpiActual:
+        \_parameter: (work@top.LU), line:10:26, endln:10:28
+    |vpiLhs:
+    \_ref_obj: (work@top.u6), line:42:10, endln:42:12
+      |vpiParent:
+      \_cont_assign: , line:42:10, endln:42:22
+      |vpiName:u6
+      |vpiFullName:work@top.u6
+      |vpiActual:
+      \_logic_net: (work@top.u6), line:6:52, endln:6:54
+  |vpiContAssign:
+  \_cont_assign: , line:43:10, endln:43:22
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_operation: , line:43:15, endln:43:22
+      |vpiParent:
+      \_cont_assign: , line:43:10, endln:43:22
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_operation: , line:43:15, endln:43:22
+        |vpiFullName:work@top
+        |vpiActual:
+        \_integer_typespec: , line:43:15, endln:43:17
+      |vpiOpType:67
+      |vpiOperand:
+      \_ref_obj: (work@top.PI), line:43:19, endln:43:21
+        |vpiParent:
+        \_operation: , line:43:15, endln:43:22
+        |vpiName:PI
+        |vpiFullName:work@top.PI
+        |vpiActual:
+        \_parameter: (work@top.PI), line:11:13, endln:11:15
+    |vpiLhs:
+    \_ref_obj: (work@top.u7), line:43:10, endln:43:12
+      |vpiParent:
+      \_cont_assign: , line:43:10, endln:43:22
+      |vpiName:u7
+      |vpiFullName:work@top.u7
+      |vpiActual:
+      \_logic_net: (work@top.u7), line:6:56, endln:6:58
+  |vpiContAssign:
+  \_cont_assign: , line:44:10, endln:44:17
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_ref_obj: (work@top.N4), line:44:15, endln:44:17
+      |vpiParent:
+      \_cont_assign: , line:44:10, endln:44:17
+      |vpiName:N4
+      |vpiFullName:work@top.N4
+      |vpiActual:
+      \_parameter: (work@top.N4), line:12:26, endln:12:28
+    |vpiLhs:
+    \_ref_obj: (work@top.b1), line:44:10, endln:44:12
+      |vpiParent:
+      \_cont_assign: , line:44:10, endln:44:17
+      |vpiName:b1
+      |vpiFullName:work@top.b1
+      |vpiActual:
+      \_logic_net: (work@top.b1), line:7:31, endln:7:33
+|uhdmtopModules:
+\_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiParent:
+  \_design: (work@top)
+  |vpiName:work@top
+  |vpiParameter:
+  \_parameter: (work@top.S8), line:8:33, endln:8:35
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.S8)
+      |vpiParent:
+      \_parameter: (work@top.S8), line:8:33, endln:8:35
+      |vpiFullName:work@top.S8
+      |vpiActual:
+      \_logic_typespec: , line:8:14, endln:8:32
+    |vpiSigned:1
+    |vpiLocalParam:1
+    |vpiName:S8
+    |vpiFullName:work@top.S8
+  |vpiParameter:
+  \_parameter: (work@top.PS8), line:9:26, endln:9:29
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |DEC:251
+    |vpiTypespec:
+    \_ref_typespec: (work@top.PS8)
+      |vpiParent:
+      \_parameter: (work@top.PS8), line:9:26, endln:9:29
+      |vpiFullName:work@top.PS8
+      |vpiActual:
+      \_int_typespec: , line:9:13, endln:9:19
+    |vpiName:PS8
+    |vpiFullName:work@top.PS8
+  |vpiParameter:
+  \_parameter: (work@top.LU), line:10:26, endln:10:28
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |HEX:FB
+    |vpiTypespec:
+    \_ref_typespec: (work@top.LU)
+      |vpiParent:
+      \_parameter: (work@top.LU), line:10:26, endln:10:28
+      |vpiFullName:work@top.LU
+      |vpiActual:
+      \_logic_typespec: , line:10:14, endln:10:25
+    |vpiLocalParam:1
+    |vpiName:LU
+    |vpiFullName:work@top.LU
+  |vpiParameter:
+  \_parameter: (work@top.PI), line:11:13, endln:11:15
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:PI
+    |vpiFullName:work@top.PI
+  |vpiParameter:
+  \_parameter: (work@top.N4), line:12:26, endln:12:28
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.N4)
+      |vpiParent:
+      \_parameter: (work@top.N4), line:12:26, endln:12:28
+      |vpiFullName:work@top.N4
+      |vpiActual:
+      \_logic_typespec: , line:12:14, endln:12:25
+    |vpiLocalParam:1
+    |vpiName:N4
+    |vpiFullName:work@top.N4
+  |vpiParameter:
+  \_parameter: (work@top.P1), line:13:18, endln:13:20
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.P1)
+      |vpiParent:
+      \_parameter: (work@top.P1), line:13:18, endln:13:20
+      |vpiFullName:work@top.P1
+      |vpiActual:
+      \_int_typespec: , line:13:14, endln:13:17
+    |vpiSigned:1
+    |vpiLocalParam:1
+    |vpiName:P1
+    |vpiFullName:work@top.P1
+  |vpiParameter:
+  \_parameter: (work@top.P2), line:14:18, endln:14:20
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.P2)
+      |vpiParent:
+      \_parameter: (work@top.P2), line:14:18, endln:14:20
+      |vpiFullName:work@top.P2
+      |vpiActual:
+      \_int_typespec: , line:14:14, endln:14:17
+    |vpiSigned:1
+    |vpiLocalParam:1
+    |vpiName:P2
+    |vpiFullName:work@top.P2
+  |vpiParameter:
+  \_parameter: (work@top.P3), line:15:18, endln:15:20
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.P3)
+      |vpiParent:
+      \_parameter: (work@top.P3), line:15:18, endln:15:20
+      |vpiFullName:work@top.P3
+      |vpiActual:
+      \_int_typespec: , line:15:14, endln:15:17
+    |vpiSigned:1
+    |vpiLocalParam:1
+    |vpiName:P3
+    |vpiFullName:work@top.P3
+  |vpiParameter:
+  \_parameter: (work@top.P4), line:16:18, endln:16:20
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.P4)
+      |vpiParent:
+      \_parameter: (work@top.P4), line:16:18, endln:16:20
+      |vpiFullName:work@top.P4
+      |vpiActual:
+      \_int_typespec: , line:16:14, endln:16:17
+    |vpiSigned:1
+    |vpiLocalParam:1
+    |vpiName:P4
+    |vpiFullName:work@top.P4
+  |vpiParamAssign:
+  \_param_assign: , line:8:33, endln:8:40
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: , line:8:38, endln:8:40
+      |vpiParent:
+      \_param_assign: , line:8:33, endln:8:40
+      |vpiDecompile:-5
+      |vpiSize:8
+      |INT:-5
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_constant: , line:8:38, endln:8:40
+        |vpiFullName:work@top
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:7
+    |vpiLhs:
+    \_parameter: (work@top.S8), line:8:33, endln:8:35
+  |vpiParamAssign:
+  \_param_assign: , line:9:26, endln:9:39
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: , line:9:32, endln:9:39
+      |vpiParent:
+      \_param_assign: , line:9:26, endln:9:39
+      |vpiDecompile:251
+      |vpiSize:8
+      |INT:251
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_constant: , line:9:32, endln:9:39
+        |vpiFullName:work@top
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:7
+    |vpiLhs:
+    \_parameter: (work@top.PS8), line:9:26, endln:9:29
+  |vpiParamAssign:
+  \_param_assign: , line:10:26, endln:10:36
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: , line:10:31, endln:10:36
+      |vpiParent:
+      \_param_assign: , line:10:26, endln:10:36
+      |vpiDecompile:8'hFB
+      |vpiSize:8
+      |HEX:FB
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_constant: , line:10:31, endln:10:36
+        |vpiFullName:work@top
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:5
+    |vpiLhs:
+    \_parameter: (work@top.LU), line:10:26, endln:10:28
+  |vpiParamAssign:
+  \_param_assign: , line:11:13, endln:11:20
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: , line:11:18, endln:11:20
+      |vpiParent:
+      \_param_assign: , line:11:13, endln:11:20
+      |vpiDecompile:-5
+      |vpiSize:64
+      |INT:-5
+      |vpiConstType:7
+    |vpiLhs:
+    \_parameter: (work@top.PI), line:11:13, endln:11:15
+  |vpiParamAssign:
+  \_param_assign: , line:12:26, endln:12:37
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: , line:12:31, endln:12:37
+      |vpiParent:
+      \_cont_assign: , line:44:10, endln:44:17
+      |vpiDecompile:-5
+      |vpiSize:8
+      |INT:-5
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_constant: , line:12:31, endln:12:37
+        |vpiFullName:work@top
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:7
+    |vpiLhs:
+    \_parameter: (work@top.N4), line:12:26, endln:12:28
+  |vpiParamAssign:
+  \_param_assign: , line:13:18, endln:13:43
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: , line:13:23, endln:13:43
+      |vpiParent:
+      \_cont_assign: , line:30:10, endln:30:18
+      |vpiDecompile:-5
+      |vpiSize:32
+      |INT:-5
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_constant: , line:13:23, endln:13:43
+        |vpiFullName:work@top
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:7
+    |vpiLhs:
+    \_parameter: (work@top.P1), line:13:18, endln:13:20
+  |vpiParamAssign:
+  \_param_assign: , line:14:18, endln:14:30
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: , line:14:23, endln:14:30
+      |vpiParent:
+      \_cont_assign: , line:31:10, endln:31:18
+      |vpiDecompile:-5
+      |vpiSize:32
+      |INT:-5
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_constant: , line:14:23, endln:14:30
+        |vpiFullName:work@top
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:7
+    |vpiLhs:
+    \_parameter: (work@top.P2), line:14:18, endln:14:20
+  |vpiParamAssign:
+  \_param_assign: , line:15:18, endln:15:29
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: , line:15:23, endln:15:29
+      |vpiParent:
+      \_cont_assign: , line:32:10, endln:32:18
+      |vpiDecompile:-5
+      |vpiSize:32
+      |INT:-5
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_constant: , line:15:23, endln:15:29
+        |vpiFullName:work@top
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:7
+    |vpiLhs:
+    \_parameter: (work@top.P3), line:15:18, endln:15:20
+  |vpiParamAssign:
+  \_param_assign: , line:16:18, endln:16:43
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: , line:16:23, endln:16:43
+      |vpiParent:
+      \_cont_assign: , line:33:10, endln:33:18
+      |vpiDecompile:-5
+      |vpiSize:32
+      |INT:-5
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_constant: , line:16:23, endln:16:43
+        |vpiFullName:work@top
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:7
+    |vpiLhs:
+    \_parameter: (work@top.P4), line:16:18, endln:16:20
+  |vpiDefName:work@top
+  |vpiTop:1
+  |vpiNet:
+  \_logic_net: (work@top.o1), line:4:39, endln:4:41
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.o1)
+      |vpiParent:
+      \_logic_net: (work@top.o1), line:4:39, endln:4:41
+      |vpiFullName:work@top.o1
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiName:o1
+    |vpiFullName:work@top.o1
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o2), line:4:43, endln:4:45
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.o2)
+      |vpiParent:
+      \_logic_net: (work@top.o2), line:4:43, endln:4:45
+      |vpiFullName:work@top.o2
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiName:o2
+    |vpiFullName:work@top.o2
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o3), line:4:47, endln:4:49
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.o3)
+      |vpiParent:
+      \_logic_net: (work@top.o3), line:4:47, endln:4:49
+      |vpiFullName:work@top.o3
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiName:o3
+    |vpiFullName:work@top.o3
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o4), line:4:51, endln:4:53
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.o4)
+      |vpiParent:
+      \_logic_net: (work@top.o4), line:4:51, endln:4:53
+      |vpiFullName:work@top.o4
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiName:o4
+    |vpiFullName:work@top.o4
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o5), line:4:55, endln:4:57
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.o5)
+      |vpiParent:
+      \_logic_net: (work@top.o5), line:4:55, endln:4:57
+      |vpiFullName:work@top.o5
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiName:o5
+    |vpiFullName:work@top.o5
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o6), line:4:59, endln:4:61
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.o6)
+      |vpiParent:
+      \_logic_net: (work@top.o6), line:4:59, endln:4:61
+      |vpiFullName:work@top.o6
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiName:o6
+    |vpiFullName:work@top.o6
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o7), line:4:63, endln:4:65
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.o7)
+      |vpiParent:
+      \_logic_net: (work@top.o7), line:4:63, endln:4:65
+      |vpiFullName:work@top.o7
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiName:o7
+    |vpiFullName:work@top.o7
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o8), line:4:67, endln:4:69
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.o8)
+      |vpiParent:
+      \_logic_net: (work@top.o8), line:4:67, endln:4:69
+      |vpiFullName:work@top.o8
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiName:o8
+    |vpiFullName:work@top.o8
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o9), line:4:71, endln:4:73
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.o9)
+      |vpiParent:
+      \_logic_net: (work@top.o9), line:4:71, endln:4:73
+      |vpiFullName:work@top.o9
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiName:o9
+    |vpiFullName:work@top.o9
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o10), line:5:12, endln:5:15
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.o10)
+      |vpiParent:
+      \_logic_net: (work@top.o10), line:5:12, endln:5:15
+      |vpiFullName:work@top.o10
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiName:o10
+    |vpiFullName:work@top.o10
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o11), line:5:17, endln:5:20
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.o11)
+      |vpiParent:
+      \_logic_net: (work@top.o11), line:5:17, endln:5:20
+      |vpiFullName:work@top.o11
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiName:o11
+    |vpiFullName:work@top.o11
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o12), line:5:22, endln:5:25
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.o12)
+      |vpiParent:
+      \_logic_net: (work@top.o12), line:5:22, endln:5:25
+      |vpiFullName:work@top.o12
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiName:o12
+    |vpiFullName:work@top.o12
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o13), line:5:27, endln:5:30
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.o13)
+      |vpiParent:
+      \_logic_net: (work@top.o13), line:5:27, endln:5:30
+      |vpiFullName:work@top.o13
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiName:o13
+    |vpiFullName:work@top.o13
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o14), line:5:32, endln:5:35
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.o14)
+      |vpiParent:
+      \_logic_net: (work@top.o14), line:5:32, endln:5:35
+      |vpiFullName:work@top.o14
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiName:o14
+    |vpiFullName:work@top.o14
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o15), line:5:37, endln:5:40
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.o15)
+      |vpiParent:
+      \_logic_net: (work@top.o15), line:5:37, endln:5:40
+      |vpiFullName:work@top.o15
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiName:o15
+    |vpiFullName:work@top.o15
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o16), line:5:42, endln:5:45
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.o16)
+      |vpiParent:
+      \_logic_net: (work@top.o16), line:5:42, endln:5:45
+      |vpiFullName:work@top.o16
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiName:o16
+    |vpiFullName:work@top.o16
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o17), line:5:47, endln:5:50
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.o17)
+      |vpiParent:
+      \_logic_net: (work@top.o17), line:5:47, endln:5:50
+      |vpiFullName:work@top.o17
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiName:o17
+    |vpiFullName:work@top.o17
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o18), line:5:52, endln:5:55
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.o18)
+      |vpiParent:
+      \_logic_net: (work@top.o18), line:5:52, endln:5:55
+      |vpiFullName:work@top.o18
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiName:o18
+    |vpiFullName:work@top.o18
+    |vpiNetType:36
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.u1), line:6:32, endln:6:34
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.u1)
+      |vpiParent:
+      \_logic_net: (work@top.u1), line:6:32, endln:6:34
+      |vpiFullName:work@top.u1
+      |vpiActual:
+      \_logic_typespec: , line:6:19, endln:6:31
+    |vpiName:u1
+    |vpiFullName:work@top.u1
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.u2), line:6:36, endln:6:38
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.u2)
+      |vpiParent:
+      \_logic_net: (work@top.u2), line:6:36, endln:6:38
+      |vpiFullName:work@top.u2
+      |vpiActual:
+      \_logic_typespec: , line:6:19, endln:6:31
+    |vpiName:u2
+    |vpiFullName:work@top.u2
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.u3), line:6:40, endln:6:42
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.u3)
+      |vpiParent:
+      \_logic_net: (work@top.u3), line:6:40, endln:6:42
+      |vpiFullName:work@top.u3
+      |vpiActual:
+      \_logic_typespec: , line:6:19, endln:6:31
+    |vpiName:u3
+    |vpiFullName:work@top.u3
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.u4), line:6:44, endln:6:46
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.u4)
+      |vpiParent:
+      \_logic_net: (work@top.u4), line:6:44, endln:6:46
+      |vpiFullName:work@top.u4
+      |vpiActual:
+      \_logic_typespec: , line:6:19, endln:6:31
+    |vpiName:u4
+    |vpiFullName:work@top.u4
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.u5), line:6:48, endln:6:50
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.u5)
+      |vpiParent:
+      \_logic_net: (work@top.u5), line:6:48, endln:6:50
+      |vpiFullName:work@top.u5
+      |vpiActual:
+      \_logic_typespec: , line:6:19, endln:6:31
+    |vpiName:u5
+    |vpiFullName:work@top.u5
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.u6), line:6:52, endln:6:54
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.u6)
+      |vpiParent:
+      \_logic_net: (work@top.u6), line:6:52, endln:6:54
+      |vpiFullName:work@top.u6
+      |vpiActual:
+      \_logic_typespec: , line:6:19, endln:6:31
+    |vpiName:u6
+    |vpiFullName:work@top.u6
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.u7), line:6:56, endln:6:58
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.u7)
+      |vpiParent:
+      \_logic_net: (work@top.u7), line:6:56, endln:6:58
+      |vpiFullName:work@top.u7
+      |vpiActual:
+      \_logic_typespec: , line:6:19, endln:6:31
+    |vpiName:u7
+    |vpiFullName:work@top.u7
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.b1), line:7:31, endln:7:33
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.b1)
+      |vpiParent:
+      \_logic_net: (work@top.b1), line:7:31, endln:7:33
+      |vpiFullName:work@top.b1
+      |vpiActual:
+      \_logic_typespec: , line:7:19, endln:7:30
+    |vpiName:b1
+    |vpiFullName:work@top.b1
+    |vpiNetType:36
+  |vpiTopModule:1
+  |vpiPort:
+  \_port: (o1), line:4:39, endln:4:41
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o1
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o1), line:4:39, endln:4:41
+      |vpiParent:
+      \_port: (o1), line:4:39, endln:4:41
+      |vpiName:o1
+      |vpiFullName:work@top.o1
+      |vpiActual:
+      \_logic_net: (work@top.o1), line:4:39, endln:4:41
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o1)
+      |vpiParent:
+      \_port: (o1), line:4:39, endln:4:41
+      |vpiFullName:work@top.o1
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiPort:
+  \_port: (o2), line:4:43, endln:4:45
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o2
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o2), line:4:43, endln:4:45
+      |vpiParent:
+      \_port: (o2), line:4:43, endln:4:45
+      |vpiName:o2
+      |vpiFullName:work@top.o2
+      |vpiActual:
+      \_logic_net: (work@top.o2), line:4:43, endln:4:45
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o2)
+      |vpiParent:
+      \_port: (o2), line:4:43, endln:4:45
+      |vpiFullName:work@top.o2
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiPort:
+  \_port: (o3), line:4:47, endln:4:49
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o3
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o3), line:4:47, endln:4:49
+      |vpiParent:
+      \_port: (o3), line:4:47, endln:4:49
+      |vpiName:o3
+      |vpiFullName:work@top.o3
+      |vpiActual:
+      \_logic_net: (work@top.o3), line:4:47, endln:4:49
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o3)
+      |vpiParent:
+      \_port: (o3), line:4:47, endln:4:49
+      |vpiFullName:work@top.o3
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiPort:
+  \_port: (o4), line:4:51, endln:4:53
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o4
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o4), line:4:51, endln:4:53
+      |vpiParent:
+      \_port: (o4), line:4:51, endln:4:53
+      |vpiName:o4
+      |vpiFullName:work@top.o4
+      |vpiActual:
+      \_logic_net: (work@top.o4), line:4:51, endln:4:53
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o4)
+      |vpiParent:
+      \_port: (o4), line:4:51, endln:4:53
+      |vpiFullName:work@top.o4
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiPort:
+  \_port: (o5), line:4:55, endln:4:57
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o5
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o5), line:4:55, endln:4:57
+      |vpiParent:
+      \_port: (o5), line:4:55, endln:4:57
+      |vpiName:o5
+      |vpiFullName:work@top.o5
+      |vpiActual:
+      \_logic_net: (work@top.o5), line:4:55, endln:4:57
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o5)
+      |vpiParent:
+      \_port: (o5), line:4:55, endln:4:57
+      |vpiFullName:work@top.o5
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiPort:
+  \_port: (o6), line:4:59, endln:4:61
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o6
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o6), line:4:59, endln:4:61
+      |vpiParent:
+      \_port: (o6), line:4:59, endln:4:61
+      |vpiName:o6
+      |vpiFullName:work@top.o6
+      |vpiActual:
+      \_logic_net: (work@top.o6), line:4:59, endln:4:61
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o6)
+      |vpiParent:
+      \_port: (o6), line:4:59, endln:4:61
+      |vpiFullName:work@top.o6
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiPort:
+  \_port: (o7), line:4:63, endln:4:65
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o7
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o7), line:4:63, endln:4:65
+      |vpiParent:
+      \_port: (o7), line:4:63, endln:4:65
+      |vpiName:o7
+      |vpiFullName:work@top.o7
+      |vpiActual:
+      \_logic_net: (work@top.o7), line:4:63, endln:4:65
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o7)
+      |vpiParent:
+      \_port: (o7), line:4:63, endln:4:65
+      |vpiFullName:work@top.o7
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiPort:
+  \_port: (o8), line:4:67, endln:4:69
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o8
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o8), line:4:67, endln:4:69
+      |vpiParent:
+      \_port: (o8), line:4:67, endln:4:69
+      |vpiName:o8
+      |vpiFullName:work@top.o8
+      |vpiActual:
+      \_logic_net: (work@top.o8), line:4:67, endln:4:69
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o8)
+      |vpiParent:
+      \_port: (o8), line:4:67, endln:4:69
+      |vpiFullName:work@top.o8
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiPort:
+  \_port: (o9), line:4:71, endln:4:73
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o9
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o9), line:4:71, endln:4:73
+      |vpiParent:
+      \_port: (o9), line:4:71, endln:4:73
+      |vpiName:o9
+      |vpiFullName:work@top.o9
+      |vpiActual:
+      \_logic_net: (work@top.o9), line:4:71, endln:4:73
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o9)
+      |vpiParent:
+      \_port: (o9), line:4:71, endln:4:73
+      |vpiFullName:work@top.o9
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiPort:
+  \_port: (o10), line:5:12, endln:5:15
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o10
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o10), line:5:12, endln:5:15
+      |vpiParent:
+      \_port: (o10), line:5:12, endln:5:15
+      |vpiName:o10
+      |vpiFullName:work@top.o10
+      |vpiActual:
+      \_logic_net: (work@top.o10), line:5:12, endln:5:15
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o10)
+      |vpiParent:
+      \_port: (o10), line:5:12, endln:5:15
+      |vpiFullName:work@top.o10
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiPort:
+  \_port: (o11), line:5:17, endln:5:20
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o11
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o11), line:5:17, endln:5:20
+      |vpiParent:
+      \_port: (o11), line:5:17, endln:5:20
+      |vpiName:o11
+      |vpiFullName:work@top.o11
+      |vpiActual:
+      \_logic_net: (work@top.o11), line:5:17, endln:5:20
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o11)
+      |vpiParent:
+      \_port: (o11), line:5:17, endln:5:20
+      |vpiFullName:work@top.o11
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiPort:
+  \_port: (o12), line:5:22, endln:5:25
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o12
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o12), line:5:22, endln:5:25
+      |vpiParent:
+      \_port: (o12), line:5:22, endln:5:25
+      |vpiName:o12
+      |vpiFullName:work@top.o12
+      |vpiActual:
+      \_logic_net: (work@top.o12), line:5:22, endln:5:25
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o12)
+      |vpiParent:
+      \_port: (o12), line:5:22, endln:5:25
+      |vpiFullName:work@top.o12
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiPort:
+  \_port: (o13), line:5:27, endln:5:30
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o13
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o13), line:5:27, endln:5:30
+      |vpiParent:
+      \_port: (o13), line:5:27, endln:5:30
+      |vpiName:o13
+      |vpiFullName:work@top.o13
+      |vpiActual:
+      \_logic_net: (work@top.o13), line:5:27, endln:5:30
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o13)
+      |vpiParent:
+      \_port: (o13), line:5:27, endln:5:30
+      |vpiFullName:work@top.o13
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiPort:
+  \_port: (o14), line:5:32, endln:5:35
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o14
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o14), line:5:32, endln:5:35
+      |vpiParent:
+      \_port: (o14), line:5:32, endln:5:35
+      |vpiName:o14
+      |vpiFullName:work@top.o14
+      |vpiActual:
+      \_logic_net: (work@top.o14), line:5:32, endln:5:35
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o14)
+      |vpiParent:
+      \_port: (o14), line:5:32, endln:5:35
+      |vpiFullName:work@top.o14
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiPort:
+  \_port: (o15), line:5:37, endln:5:40
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o15
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o15), line:5:37, endln:5:40
+      |vpiParent:
+      \_port: (o15), line:5:37, endln:5:40
+      |vpiName:o15
+      |vpiFullName:work@top.o15
+      |vpiActual:
+      \_logic_net: (work@top.o15), line:5:37, endln:5:40
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o15)
+      |vpiParent:
+      \_port: (o15), line:5:37, endln:5:40
+      |vpiFullName:work@top.o15
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiPort:
+  \_port: (o16), line:5:42, endln:5:45
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o16
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o16), line:5:42, endln:5:45
+      |vpiParent:
+      \_port: (o16), line:5:42, endln:5:45
+      |vpiName:o16
+      |vpiFullName:work@top.o16
+      |vpiActual:
+      \_logic_net: (work@top.o16), line:5:42, endln:5:45
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o16)
+      |vpiParent:
+      \_port: (o16), line:5:42, endln:5:45
+      |vpiFullName:work@top.o16
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiPort:
+  \_port: (o17), line:5:47, endln:5:50
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o17
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o17), line:5:47, endln:5:50
+      |vpiParent:
+      \_port: (o17), line:5:47, endln:5:50
+      |vpiName:o17
+      |vpiFullName:work@top.o17
+      |vpiActual:
+      \_logic_net: (work@top.o17), line:5:47, endln:5:50
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o17)
+      |vpiParent:
+      \_port: (o17), line:5:47, endln:5:50
+      |vpiFullName:work@top.o17
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiPort:
+  \_port: (o18), line:5:52, endln:5:55
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:o18
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o18), line:5:52, endln:5:55
+      |vpiParent:
+      \_port: (o18), line:5:52, endln:5:55
+      |vpiName:o18
+      |vpiFullName:work@top.o18
+      |vpiActual:
+      \_logic_net: (work@top.o18), line:5:52, endln:5:55
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o18)
+      |vpiParent:
+      \_port: (o18), line:5:52, endln:5:55
+      |vpiFullName:work@top.o18
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:38
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiPort:
+  \_port: (u1), line:6:32, endln:6:34
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:u1
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.u1), line:6:32, endln:6:34
+      |vpiParent:
+      \_port: (u1), line:6:32, endln:6:34
+      |vpiName:u1
+      |vpiFullName:work@top.u1
+      |vpiActual:
+      \_logic_net: (work@top.u1), line:6:32, endln:6:34
+    |vpiTypedef:
+    \_ref_typespec: (work@top.u1)
+      |vpiParent:
+      \_port: (u1), line:6:32, endln:6:34
+      |vpiFullName:work@top.u1
+      |vpiActual:
+      \_logic_typespec: , line:6:19, endln:6:31
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiPort:
+  \_port: (u2), line:6:36, endln:6:38
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:u2
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.u2), line:6:36, endln:6:38
+      |vpiParent:
+      \_port: (u2), line:6:36, endln:6:38
+      |vpiName:u2
+      |vpiFullName:work@top.u2
+      |vpiActual:
+      \_logic_net: (work@top.u2), line:6:36, endln:6:38
+    |vpiTypedef:
+    \_ref_typespec: (work@top.u2)
+      |vpiParent:
+      \_port: (u2), line:6:36, endln:6:38
+      |vpiFullName:work@top.u2
+      |vpiActual:
+      \_logic_typespec: , line:6:19, endln:6:31
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiPort:
+  \_port: (u3), line:6:40, endln:6:42
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:u3
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.u3), line:6:40, endln:6:42
+      |vpiParent:
+      \_port: (u3), line:6:40, endln:6:42
+      |vpiName:u3
+      |vpiFullName:work@top.u3
+      |vpiActual:
+      \_logic_net: (work@top.u3), line:6:40, endln:6:42
+    |vpiTypedef:
+    \_ref_typespec: (work@top.u3)
+      |vpiParent:
+      \_port: (u3), line:6:40, endln:6:42
+      |vpiFullName:work@top.u3
+      |vpiActual:
+      \_logic_typespec: , line:6:19, endln:6:31
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiPort:
+  \_port: (u4), line:6:44, endln:6:46
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:u4
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.u4), line:6:44, endln:6:46
+      |vpiParent:
+      \_port: (u4), line:6:44, endln:6:46
+      |vpiName:u4
+      |vpiFullName:work@top.u4
+      |vpiActual:
+      \_logic_net: (work@top.u4), line:6:44, endln:6:46
+    |vpiTypedef:
+    \_ref_typespec: (work@top.u4)
+      |vpiParent:
+      \_port: (u4), line:6:44, endln:6:46
+      |vpiFullName:work@top.u4
+      |vpiActual:
+      \_logic_typespec: , line:6:19, endln:6:31
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiPort:
+  \_port: (u5), line:6:48, endln:6:50
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:u5
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.u5), line:6:48, endln:6:50
+      |vpiParent:
+      \_port: (u5), line:6:48, endln:6:50
+      |vpiName:u5
+      |vpiFullName:work@top.u5
+      |vpiActual:
+      \_logic_net: (work@top.u5), line:6:48, endln:6:50
+    |vpiTypedef:
+    \_ref_typespec: (work@top.u5)
+      |vpiParent:
+      \_port: (u5), line:6:48, endln:6:50
+      |vpiFullName:work@top.u5
+      |vpiActual:
+      \_logic_typespec: , line:6:19, endln:6:31
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiPort:
+  \_port: (u6), line:6:52, endln:6:54
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:u6
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.u6), line:6:52, endln:6:54
+      |vpiParent:
+      \_port: (u6), line:6:52, endln:6:54
+      |vpiName:u6
+      |vpiFullName:work@top.u6
+      |vpiActual:
+      \_logic_net: (work@top.u6), line:6:52, endln:6:54
+    |vpiTypedef:
+    \_ref_typespec: (work@top.u6)
+      |vpiParent:
+      \_port: (u6), line:6:52, endln:6:54
+      |vpiFullName:work@top.u6
+      |vpiActual:
+      \_logic_typespec: , line:6:19, endln:6:31
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiPort:
+  \_port: (u7), line:6:56, endln:6:58
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:u7
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.u7), line:6:56, endln:6:58
+      |vpiParent:
+      \_port: (u7), line:6:56, endln:6:58
+      |vpiName:u7
+      |vpiFullName:work@top.u7
+      |vpiActual:
+      \_logic_net: (work@top.u7), line:6:56, endln:6:58
+    |vpiTypedef:
+    \_ref_typespec: (work@top.u7)
+      |vpiParent:
+      \_port: (u7), line:6:56, endln:6:58
+      |vpiFullName:work@top.u7
+      |vpiActual:
+      \_logic_typespec: , line:6:19, endln:6:31
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiPort:
+  \_port: (b1), line:7:31, endln:7:33
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiName:b1
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.b1), line:7:31, endln:7:33
+      |vpiParent:
+      \_port: (b1), line:7:31, endln:7:33
+      |vpiName:b1
+      |vpiFullName:work@top.b1
+      |vpiActual:
+      \_logic_net: (work@top.b1), line:7:31, endln:7:33
+    |vpiTypedef:
+    \_ref_typespec: (work@top.b1)
+      |vpiParent:
+      \_port: (b1), line:7:31, endln:7:33
+      |vpiFullName:work@top.b1
+      |vpiActual:
+      \_logic_typespec: , line:7:19, endln:7:30
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiContAssign:
+  \_cont_assign: , line:18:10, endln:18:21
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: 
+      |vpiSize:32
+      |INT:-5
+      |vpiTypespec:
+      \_ref_typespec: 
+        |vpiParent:
+        \_constant: 
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:7
+    |vpiLhs:
+    \_ref_obj: (work@top.o1), line:18:10, endln:18:12
+      |vpiParent:
+      \_cont_assign: , line:18:10, endln:18:21
+      |vpiName:o1
+      |vpiFullName:work@top.o1
+      |vpiActual:
+      \_logic_net: (work@top.o1), line:4:39, endln:4:41
+  |vpiContAssign:
+  \_cont_assign: , line:19:10, endln:19:30
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: 
+      |vpiParent:
+      \_cont_assign: , line:19:10, endln:19:30
+      |vpiSize:32
+      |INT:-5
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_constant: 
+        |vpiFullName:work@top
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:7
+    |vpiLhs:
+    \_ref_obj: (work@top.o2), line:19:10, endln:19:12
+      |vpiParent:
+      \_cont_assign: , line:19:10, endln:19:30
+      |vpiName:o2
+      |vpiFullName:work@top.o2
+      |vpiActual:
+      \_logic_net: (work@top.o2), line:4:43, endln:4:45
+  |vpiContAssign:
+  \_cont_assign: , line:20:10, endln:20:35
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: 
+      |vpiSize:32
+      |INT:-5
+      |vpiTypespec:
+      \_ref_typespec: 
+        |vpiParent:
+        \_constant: 
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:7
+    |vpiLhs:
+    \_ref_obj: (work@top.o3), line:20:10, endln:20:12
+      |vpiParent:
+      \_cont_assign: , line:20:10, endln:20:35
+      |vpiName:o3
+      |vpiFullName:work@top.o3
+      |vpiActual:
+      \_logic_net: (work@top.o3), line:4:47, endln:4:49
+  |vpiContAssign:
+  \_cont_assign: , line:21:10, endln:21:35
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: 
+      |vpiSize:32
+      |INT:-5
+      |vpiTypespec:
+      \_ref_typespec: 
+        |vpiParent:
+        \_constant: 
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:7
+    |vpiLhs:
+    \_ref_obj: (work@top.o4), line:21:10, endln:21:12
+      |vpiParent:
+      \_cont_assign: , line:21:10, endln:21:35
+      |vpiName:o4
+      |vpiFullName:work@top.o4
+      |vpiActual:
+      \_logic_net: (work@top.o4), line:4:51, endln:4:53
+  |vpiContAssign:
+  \_cont_assign: , line:22:10, endln:22:26
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: 
+      |vpiSize:32
+      |INT:-5
+      |vpiTypespec:
+      \_ref_typespec: 
+        |vpiParent:
+        \_constant: 
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:7
+    |vpiLhs:
+    \_ref_obj: (work@top.o5), line:22:10, endln:22:12
+      |vpiParent:
+      \_cont_assign: , line:22:10, endln:22:26
+      |vpiName:o5
+      |vpiFullName:work@top.o5
+      |vpiActual:
+      \_logic_net: (work@top.o5), line:4:55, endln:4:57
+  |vpiContAssign:
+  \_cont_assign: , line:24:10, endln:24:22
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: 
+      |vpiSize:32
+      |INT:-5
+      |vpiTypespec:
+      \_ref_typespec: 
+        |vpiParent:
+        \_constant: 
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:7
+    |vpiLhs:
+    \_ref_obj: (work@top.o6), line:24:10, endln:24:12
+      |vpiParent:
+      \_cont_assign: , line:24:10, endln:24:22
+      |vpiName:o6
+      |vpiFullName:work@top.o6
+      |vpiActual:
+      \_logic_net: (work@top.o6), line:4:59, endln:4:61
+  |vpiContAssign:
+  \_cont_assign: , line:25:10, endln:25:23
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: 
+      |vpiSize:32
+      |INT:-5
+      |vpiTypespec:
+      \_ref_typespec: 
+        |vpiParent:
+        \_constant: 
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:7
+    |vpiLhs:
+    \_ref_obj: (work@top.o7), line:25:10, endln:25:12
+      |vpiParent:
+      \_cont_assign: , line:25:10, endln:25:23
+      |vpiName:o7
+      |vpiFullName:work@top.o7
+      |vpiActual:
+      \_logic_net: (work@top.o7), line:4:63, endln:4:65
+  |vpiContAssign:
+  \_cont_assign: , line:26:10, endln:26:21
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: 
+      |vpiSize:32
+      |INT:-5
+      |vpiTypespec:
+      \_ref_typespec: 
+        |vpiParent:
+        \_constant: 
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:7
+    |vpiLhs:
+    \_ref_obj: (work@top.o8), line:26:10, endln:26:12
+      |vpiParent:
+      \_cont_assign: , line:26:10, endln:26:21
+      |vpiName:o8
+      |vpiFullName:work@top.o8
+      |vpiActual:
+      \_logic_net: (work@top.o8), line:4:67, endln:4:69
+  |vpiContAssign:
+  \_cont_assign: , line:27:10, endln:27:26
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: 
+      |vpiSize:32
+      |INT:-5
+      |vpiTypespec:
+      \_ref_typespec: 
+        |vpiParent:
+        \_constant: 
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:7
+    |vpiLhs:
+    \_ref_obj: (work@top.o9), line:27:10, endln:27:12
+      |vpiParent:
+      \_cont_assign: , line:27:10, endln:27:26
+      |vpiName:o9
+      |vpiFullName:work@top.o9
+      |vpiActual:
+      \_logic_net: (work@top.o9), line:4:71, endln:4:73
+  |vpiContAssign:
+  \_cont_assign: , line:28:10, endln:28:33
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: 
+      |vpiDecompile:251
+      |vpiSize:32
+      |UINT:251
+      |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@top.o10), line:28:10, endln:28:13
+      |vpiParent:
+      \_cont_assign: , line:28:10, endln:28:33
+      |vpiName:o10
+      |vpiFullName:work@top.o10
+      |vpiActual:
+      \_logic_net: (work@top.o10), line:5:12, endln:5:15
+  |vpiContAssign:
+  \_cont_assign: , line:29:10, endln:29:42
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: 
+      |vpiSize:32
+      |INT:-5
+      |vpiTypespec:
+      \_ref_typespec: 
+        |vpiParent:
+        \_constant: 
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:7
+    |vpiLhs:
+    \_ref_obj: (work@top.o11), line:29:10, endln:29:13
+      |vpiParent:
+      \_cont_assign: , line:29:10, endln:29:42
+      |vpiName:o11
+      |vpiFullName:work@top.o11
+      |vpiActual:
+      \_logic_net: (work@top.o11), line:5:17, endln:5:20
+  |vpiContAssign:
+  \_cont_assign: , line:30:10, endln:30:18
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: , line:13:23, endln:13:43
+    |vpiLhs:
+    \_ref_obj: (work@top.o12), line:30:10, endln:30:13
+      |vpiParent:
+      \_cont_assign: , line:30:10, endln:30:18
+      |vpiName:o12
+      |vpiFullName:work@top.o12
+      |vpiActual:
+      \_logic_net: (work@top.o12), line:5:22, endln:5:25
+  |vpiContAssign:
+  \_cont_assign: , line:31:10, endln:31:18
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: , line:14:23, endln:14:30
+    |vpiLhs:
+    \_ref_obj: (work@top.o13), line:31:10, endln:31:13
+      |vpiParent:
+      \_cont_assign: , line:31:10, endln:31:18
+      |vpiName:o13
+      |vpiFullName:work@top.o13
+      |vpiActual:
+      \_logic_net: (work@top.o13), line:5:27, endln:5:30
+  |vpiContAssign:
+  \_cont_assign: , line:32:10, endln:32:18
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: , line:15:23, endln:15:29
+    |vpiLhs:
+    \_ref_obj: (work@top.o14), line:32:10, endln:32:13
+      |vpiParent:
+      \_cont_assign: , line:32:10, endln:32:18
+      |vpiName:o14
+      |vpiFullName:work@top.o14
+      |vpiActual:
+      \_logic_net: (work@top.o14), line:5:32, endln:5:35
+  |vpiContAssign:
+  \_cont_assign: , line:33:10, endln:33:18
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: , line:16:23, endln:16:43
+    |vpiLhs:
+    \_ref_obj: (work@top.o15), line:33:10, endln:33:13
+      |vpiParent:
+      \_cont_assign: , line:33:10, endln:33:18
+      |vpiName:o15
+      |vpiFullName:work@top.o15
+      |vpiActual:
+      \_logic_net: (work@top.o15), line:5:37, endln:5:40
+  |vpiContAssign:
+  \_cont_assign: , line:34:10, endln:34:27
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: 
+      |vpiSize:32
+      |INT:-5
+      |vpiTypespec:
+      \_ref_typespec: 
+        |vpiParent:
+        \_constant: 
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:7
+    |vpiLhs:
+    \_ref_obj: (work@top.o16), line:34:10, endln:34:13
+      |vpiParent:
+      \_cont_assign: , line:34:10, endln:34:27
+      |vpiName:o16
+      |vpiFullName:work@top.o16
+      |vpiActual:
+      \_logic_net: (work@top.o16), line:5:42, endln:5:45
+  |vpiContAssign:
+  \_cont_assign: , line:35:10, endln:35:40
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: 
+      |vpiSize:32
+      |INT:-5
+      |vpiTypespec:
+      \_ref_typespec: 
+        |vpiParent:
+        \_constant: 
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:7
+    |vpiLhs:
+    \_ref_obj: (work@top.o17), line:35:10, endln:35:13
+      |vpiParent:
+      \_cont_assign: , line:35:10, endln:35:40
+      |vpiName:o17
+      |vpiFullName:work@top.o17
+      |vpiActual:
+      \_logic_net: (work@top.o17), line:5:47, endln:5:50
+  |vpiContAssign:
+  \_cont_assign: , line:36:10, endln:36:33
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: 
+      |vpiSize:32
+      |INT:-3
+      |vpiTypespec:
+      \_ref_typespec: 
+        |vpiParent:
+        \_constant: 
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:7
+    |vpiLhs:
+    \_ref_obj: (work@top.o18), line:36:10, endln:36:13
+      |vpiParent:
+      \_cont_assign: , line:36:10, endln:36:33
+      |vpiName:o18
+      |vpiFullName:work@top.o18
+      |vpiActual:
+      \_logic_net: (work@top.o18), line:5:52, endln:5:55
+  |vpiContAssign:
+  \_cont_assign: , line:37:10, endln:37:37
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: 
+      |vpiDecompile:251
+      |vpiSize:32
+      |UINT:251
+      |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@top.u1), line:37:10, endln:37:12
+      |vpiParent:
+      \_cont_assign: , line:37:10, endln:37:37
+      |vpiName:u1
+      |vpiFullName:work@top.u1
+      |vpiActual:
+      \_logic_net: (work@top.u1), line:6:32, endln:6:34
+  |vpiContAssign:
+  \_cont_assign: , line:38:10, endln:38:28
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: 
+      |vpiParent:
+      \_cont_assign: , line:38:10, endln:38:28
+      |vpiDecompile:4294967291
+      |vpiSize:32
+      |UINT:4294967291
+      |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@top.u2), line:38:10, endln:38:12
+      |vpiParent:
+      \_cont_assign: , line:38:10, endln:38:28
+      |vpiName:u2
+      |vpiFullName:work@top.u2
+      |vpiActual:
+      \_logic_net: (work@top.u2), line:6:36, endln:6:38
+  |vpiContAssign:
+  \_cont_assign: , line:39:10, endln:39:32
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: 
+      |vpiDecompile:8
+      |vpiSize:32
+      |UINT:8
+      |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@top.u3), line:39:10, endln:39:12
+      |vpiParent:
+      \_cont_assign: , line:39:10, endln:39:32
+      |vpiName:u3
+      |vpiFullName:work@top.u3
+      |vpiActual:
+      \_logic_net: (work@top.u3), line:6:40, endln:6:42
+  |vpiContAssign:
+  \_cont_assign: , line:40:10, endln:40:29
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: 
+      |vpiDecompile:251
+      |vpiSize:32
+      |UINT:251
+      |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@top.u4), line:40:10, endln:40:12
+      |vpiParent:
+      \_cont_assign: , line:40:10, endln:40:29
+      |vpiName:u4
+      |vpiFullName:work@top.u4
+      |vpiActual:
+      \_logic_net: (work@top.u4), line:6:44, endln:6:46
+  |vpiContAssign:
+  \_cont_assign: , line:41:10, endln:41:28
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: , line:41:23, endln:41:27
+    |vpiLhs:
+    \_ref_obj: (work@top.u5), line:41:10, endln:41:12
+      |vpiParent:
+      \_cont_assign: , line:41:10, endln:41:28
+      |vpiName:u5
+      |vpiFullName:work@top.u5
+      |vpiActual:
+      \_logic_net: (work@top.u5), line:6:48, endln:6:50
+  |vpiContAssign:
+  \_cont_assign: , line:42:10, endln:42:22
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: 
+      |vpiDecompile:251
+      |vpiSize:32
+      |UINT:251
+      |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@top.u6), line:42:10, endln:42:12
+      |vpiParent:
+      \_cont_assign: , line:42:10, endln:42:22
+      |vpiName:u6
+      |vpiFullName:work@top.u6
+      |vpiActual:
+      \_logic_net: (work@top.u6), line:6:52, endln:6:54
+  |vpiContAssign:
+  \_cont_assign: , line:43:10, endln:43:22
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: 
+      |vpiSize:32
+      |INT:-5
+      |vpiTypespec:
+      \_ref_typespec: 
+        |vpiParent:
+        \_constant: 
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:7
+    |vpiLhs:
+    \_ref_obj: (work@top.u7), line:43:10, endln:43:12
+      |vpiParent:
+      \_cont_assign: , line:43:10, endln:43:22
+      |vpiName:u7
+      |vpiFullName:work@top.u7
+      |vpiActual:
+      \_logic_net: (work@top.u7), line:6:56, endln:6:58
+  |vpiContAssign:
+  \_cont_assign: , line:44:10, endln:44:17
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+    |vpiRhs:
+    \_constant: , line:12:31, endln:12:37
+    |vpiLhs:
+    \_ref_obj: (work@top.b1), line:44:10, endln:44:12
+      |vpiParent:
+      \_cont_assign: , line:44:10, endln:44:17
+      |vpiName:b1
+      |vpiFullName:work@top.b1
+      |vpiActual:
+      \_logic_net: (work@top.b1), line:7:31, endln:7:33
+\_weaklyReferenced:
+\_logic_typespec: , line:8:14, endln:8:32
+  |vpiParent:
+  \_parameter: (work@top.S8), line:8:33, endln:8:35
+  |vpiRange:
+  \_range: , line:8:27, endln:8:32
+    |vpiParent:
+    \_logic_typespec: , line:8:14, endln:8:32
+    |vpiLeftRange:
+    \_constant: , line:8:28, endln:8:29
+      |vpiParent:
+      \_range: , line:8:27, endln:8:32
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:8:30, endln:8:31
+      |vpiParent:
+      \_range: , line:8:27, endln:8:32
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiSigned:1
+\_int_typespec: , line:9:13, endln:9:19
+  |vpiParent:
+  \_parameter: (work@top.PS8), line:9:26, endln:9:29
+  |vpiSigned:1
+  |vpiRange:
+  \_range: , line:9:20, endln:9:25
+    |vpiParent:
+    \_int_typespec: , line:9:13, endln:9:19
+    |vpiLeftRange:
+    \_constant: , line:9:21, endln:9:22
+      |vpiParent:
+      \_range: , line:9:20, endln:9:25
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:9:23, endln:9:24
+      |vpiParent:
+      \_range: , line:9:20, endln:9:25
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:10:14, endln:10:25
+  |vpiParent:
+  \_parameter: (work@top.LU), line:10:26, endln:10:28
+  |vpiRange:
+  \_range: , line:10:20, endln:10:25
+    |vpiParent:
+    \_logic_typespec: , line:10:14, endln:10:25
+    |vpiLeftRange:
+    \_constant: , line:10:21, endln:10:22
+      |vpiParent:
+      \_range: , line:10:20, endln:10:25
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:10:23, endln:10:24
+      |vpiParent:
+      \_range: , line:10:20, endln:10:25
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:12:14, endln:12:25
+  |vpiParent:
+  \_parameter: (work@top.N4), line:12:26, endln:12:28
+  |vpiRange:
+  \_range: , line:12:20, endln:12:25
+    |vpiParent:
+    \_logic_typespec: , line:12:14, endln:12:25
+    |vpiLeftRange:
+    \_constant: , line:12:21, endln:12:22
+      |vpiParent:
+      \_range: , line:12:20, endln:12:25
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:12:23, endln:12:24
+      |vpiParent:
+      \_range: , line:12:20, endln:12:25
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_integer_typespec: , line:12:31, endln:12:32
+  |INT:4
+\_int_typespec: , line:13:14, endln:13:17
+  |vpiParent:
+  \_parameter: (work@top.P1), line:13:18, endln:13:20
+  |vpiSigned:1
+\_integer_typespec: , line:13:35, endln:13:36
+  |INT:8
+\_integer_typespec: , line:13:23, endln:13:25
+  |INT:32
+\_int_typespec: , line:14:14, endln:14:17
+  |vpiParent:
+  \_parameter: (work@top.P2), line:14:18, endln:14:20
+  |vpiSigned:1
+\_integer_typespec: , line:14:23, endln:14:25
+  |INT:16
+\_int_typespec: , line:15:14, endln:15:17
+  |vpiParent:
+  \_parameter: (work@top.P3), line:15:18, endln:15:20
+  |vpiSigned:1
+\_integer_typespec: , line:15:23, endln:15:24
+  |INT:4
+\_int_typespec: , line:16:14, endln:16:17
+  |vpiParent:
+  \_parameter: (work@top.P4), line:16:18, endln:16:20
+  |vpiSigned:1
+\_integer_typespec: , line:16:23, endln:16:25
+  |INT:32
+\_integer_typespec: , line:18:15, endln:18:16
+  |INT:8
+\_integer_typespec: , line:19:23, endln:19:24
+  |INT:8
+\_integer_typespec: , line:20:27, endln:20:28
+  |INT:8
+\_integer_typespec: , line:20:15, endln:20:17
+  |INT:32
+\_integer_typespec: , line:21:15, endln:21:17
+  |INT:32
+\_integer_typespec: , line:22:19, endln:22:20
+  |INT:8
+\_integer_typespec: , line:22:15, endln:22:17
+  |INT:32
+\_integer_typespec: , line:24:15, endln:24:17
+  |INT:16
+\_integer_typespec: , line:25:15, endln:25:17
+  |INT:16
+\_integer_typespec: , line:26:15, endln:26:16
+  |INT:4
+\_integer_typespec: , line:27:19, endln:27:20
+  |INT:4
+\_integer_typespec: , line:27:15, endln:27:17
+  |INT:32
+\_integer_typespec: , line:28:16, endln:28:18
+  |INT:32
+\_integer_typespec: , line:29:16, endln:29:18
+  |INT:32
+\_int_typespec: 
+  |vpiSigned:1
+\_integer_typespec: , line:34:16, endln:34:18
+  |INT:32
+\_int_typespec: 
+  |vpiSigned:1
+\_int_typespec: 
+  |vpiSigned:1
+\_integer_typespec: , line:35:16, endln:35:18
+  |INT:16
+\_int_typespec: 
+  |vpiSigned:1
+\_integer_typespec: , line:36:16, endln:36:18
+  |INT:16
+\_integer_typespec: , line:37:29, endln:37:30
+  |INT:8
+\_integer_typespec: , line:37:15, endln:37:17
+  |INT:32
+\_int_typespec: 
+  |vpiSigned:1
+\_integer_typespec: , line:39:15, endln:39:17
+  |INT:32
+\_integer_typespec: , line:40:15, endln:40:17
+  |INT:32
+\_integer_typespec: , line:42:15, endln:42:17
+  |INT:16
+\_integer_typespec: , line:43:15, endln:43:17
+  |INT:16
+\_logic_typespec: 
+  |vpiSigned:1
+\_logic_typespec: 
+  |vpiSigned:1
+\_logic_typespec: 
+  |vpiSigned:1
+\_logic_typespec: 
+  |vpiSigned:1
+\_logic_typespec: , line:4:19, endln:4:38
+  |vpiRange:
+  \_range: , line:4:32, endln:4:38
+    |vpiParent:
+    \_logic_typespec: , line:4:19, endln:4:38
+    |vpiLeftRange:
+    \_constant: , line:4:33, endln:4:35
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:4:36, endln:4:37
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiSigned:1
+\_logic_typespec: , line:6:19, endln:6:31
+  |vpiRange:
+  \_range: , line:6:25, endln:6:31
+    |vpiParent:
+    \_logic_typespec: , line:6:19, endln:6:31
+    |vpiLeftRange:
+    \_constant: , line:6:26, endln:6:28
+      |vpiParent:
+      \_range: , line:6:25, endln:6:31
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:6:29, endln:6:30
+      |vpiParent:
+      \_range: , line:6:25, endln:6:31
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:7:19, endln:7:30
+  |vpiRange:
+  \_range: , line:7:25, endln:7:30
+    |vpiParent:
+    \_logic_typespec: , line:7:19, endln:7:30
+    |vpiLeftRange:
+    \_constant: , line:7:26, endln:7:27
+      |vpiParent:
+      \_range: , line:7:25, endln:7:30
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:7:28, endln:7:29
+      |vpiParent:
+      \_range: , line:7:25, endln:7:30
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:4:19, endln:4:38
+  |vpiRange:
+  \_range: , line:4:32, endln:4:38
+    |vpiParent:
+    \_logic_typespec: , line:4:19, endln:4:38
+    |vpiLeftRange:
+    \_constant: , line:4:33, endln:4:35
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:4:36, endln:4:37
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiSigned:1
+\_logic_typespec: , line:6:19, endln:6:31
+  |vpiRange:
+  \_range: , line:6:25, endln:6:31
+    |vpiParent:
+    \_logic_typespec: , line:6:19, endln:6:31
+    |vpiLeftRange:
+    \_constant: , line:6:26, endln:6:28
+      |vpiParent:
+      \_range: , line:6:25, endln:6:31
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:6:29, endln:6:30
+      |vpiParent:
+      \_range: , line:6:25, endln:6:31
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:7:19, endln:7:30
+  |vpiRange:
+  \_range: , line:7:25, endln:7:30
+    |vpiParent:
+    \_logic_typespec: , line:7:19, endln:7:30
+    |vpiLeftRange:
+    \_constant: , line:7:26, endln:7:27
+      |vpiParent:
+      \_range: , line:7:25, endln:7:30
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:7:28, endln:7:29
+      |vpiParent:
+      \_range: , line:7:25, endln:7:30
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:4:19, endln:4:38
+  |vpiRange:
+  \_range: , line:4:32, endln:4:38
+    |vpiParent:
+    \_logic_typespec: , line:4:19, endln:4:38
+    |vpiLeftRange:
+    \_constant: , line:4:33, endln:4:35
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:4:36, endln:4:37
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiSigned:1
+\_logic_typespec: , line:4:19, endln:4:38
+  |vpiRange:
+  \_range: , line:4:32, endln:4:38
+    |vpiParent:
+    \_logic_typespec: , line:4:19, endln:4:38
+    |vpiLeftRange:
+    \_constant: , line:4:33, endln:4:35
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:4:36, endln:4:37
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiSigned:1
+\_logic_typespec: , line:4:19, endln:4:38
+  |vpiRange:
+  \_range: , line:4:32, endln:4:38
+    |vpiParent:
+    \_logic_typespec: , line:4:19, endln:4:38
+    |vpiLeftRange:
+    \_constant: , line:4:33, endln:4:35
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:4:36, endln:4:37
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiSigned:1
+\_logic_typespec: , line:4:19, endln:4:38
+  |vpiRange:
+  \_range: , line:4:32, endln:4:38
+    |vpiParent:
+    \_logic_typespec: , line:4:19, endln:4:38
+    |vpiLeftRange:
+    \_constant: , line:4:33, endln:4:35
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:4:36, endln:4:37
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiSigned:1
+\_logic_typespec: , line:4:19, endln:4:38
+  |vpiRange:
+  \_range: , line:4:32, endln:4:38
+    |vpiParent:
+    \_logic_typespec: , line:4:19, endln:4:38
+    |vpiLeftRange:
+    \_constant: , line:4:33, endln:4:35
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:4:36, endln:4:37
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiSigned:1
+\_logic_typespec: , line:4:19, endln:4:38
+  |vpiRange:
+  \_range: , line:4:32, endln:4:38
+    |vpiParent:
+    \_logic_typespec: , line:4:19, endln:4:38
+    |vpiLeftRange:
+    \_constant: , line:4:33, endln:4:35
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:4:36, endln:4:37
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiSigned:1
+\_logic_typespec: , line:4:19, endln:4:38
+  |vpiRange:
+  \_range: , line:4:32, endln:4:38
+    |vpiParent:
+    \_logic_typespec: , line:4:19, endln:4:38
+    |vpiLeftRange:
+    \_constant: , line:4:33, endln:4:35
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:4:36, endln:4:37
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiSigned:1
+\_logic_typespec: , line:4:19, endln:4:38
+  |vpiRange:
+  \_range: , line:4:32, endln:4:38
+    |vpiParent:
+    \_logic_typespec: , line:4:19, endln:4:38
+    |vpiLeftRange:
+    \_constant: , line:4:33, endln:4:35
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:4:36, endln:4:37
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiSigned:1
+\_logic_typespec: , line:4:19, endln:4:38
+  |vpiRange:
+  \_range: , line:4:32, endln:4:38
+    |vpiParent:
+    \_logic_typespec: , line:4:19, endln:4:38
+    |vpiLeftRange:
+    \_constant: , line:4:33, endln:4:35
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:4:36, endln:4:37
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiSigned:1
+\_logic_typespec: , line:4:19, endln:4:38
+  |vpiRange:
+  \_range: , line:4:32, endln:4:38
+    |vpiParent:
+    \_logic_typespec: , line:4:19, endln:4:38
+    |vpiLeftRange:
+    \_constant: , line:4:33, endln:4:35
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:4:36, endln:4:37
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiSigned:1
+\_logic_typespec: , line:4:19, endln:4:38
+  |vpiRange:
+  \_range: , line:4:32, endln:4:38
+    |vpiParent:
+    \_logic_typespec: , line:4:19, endln:4:38
+    |vpiLeftRange:
+    \_constant: , line:4:33, endln:4:35
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:4:36, endln:4:37
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiSigned:1
+\_logic_typespec: , line:4:19, endln:4:38
+  |vpiRange:
+  \_range: , line:4:32, endln:4:38
+    |vpiParent:
+    \_logic_typespec: , line:4:19, endln:4:38
+    |vpiLeftRange:
+    \_constant: , line:4:33, endln:4:35
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:4:36, endln:4:37
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiSigned:1
+\_logic_typespec: , line:4:19, endln:4:38
+  |vpiRange:
+  \_range: , line:4:32, endln:4:38
+    |vpiParent:
+    \_logic_typespec: , line:4:19, endln:4:38
+    |vpiLeftRange:
+    \_constant: , line:4:33, endln:4:35
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:4:36, endln:4:37
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiSigned:1
+\_logic_typespec: , line:4:19, endln:4:38
+  |vpiRange:
+  \_range: , line:4:32, endln:4:38
+    |vpiParent:
+    \_logic_typespec: , line:4:19, endln:4:38
+    |vpiLeftRange:
+    \_constant: , line:4:33, endln:4:35
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:4:36, endln:4:37
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiSigned:1
+\_logic_typespec: , line:4:19, endln:4:38
+  |vpiRange:
+  \_range: , line:4:32, endln:4:38
+    |vpiParent:
+    \_logic_typespec: , line:4:19, endln:4:38
+    |vpiLeftRange:
+    \_constant: , line:4:33, endln:4:35
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:4:36, endln:4:37
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiSigned:1
+\_logic_typespec: , line:4:19, endln:4:38
+  |vpiRange:
+  \_range: , line:4:32, endln:4:38
+    |vpiParent:
+    \_logic_typespec: , line:4:19, endln:4:38
+    |vpiLeftRange:
+    \_constant: , line:4:33, endln:4:35
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:4:36, endln:4:37
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiSigned:1
+\_logic_typespec: , line:4:19, endln:4:38
+  |vpiRange:
+  \_range: , line:4:32, endln:4:38
+    |vpiParent:
+    \_logic_typespec: , line:4:19, endln:4:38
+    |vpiLeftRange:
+    \_constant: , line:4:33, endln:4:35
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:4:36, endln:4:37
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiSigned:1
+\_logic_typespec: , line:4:19, endln:4:38
+  |vpiRange:
+  \_range: , line:4:32, endln:4:38
+    |vpiParent:
+    \_logic_typespec: , line:4:19, endln:4:38
+    |vpiLeftRange:
+    \_constant: , line:4:33, endln:4:35
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:4:36, endln:4:37
+      |vpiParent:
+      \_range: , line:4:32, endln:4:38
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiSigned:1
+\_logic_typespec: , line:6:19, endln:6:31
+  |vpiRange:
+  \_range: , line:6:25, endln:6:31
+    |vpiParent:
+    \_logic_typespec: , line:6:19, endln:6:31
+    |vpiLeftRange:
+    \_constant: , line:6:26, endln:6:28
+      |vpiParent:
+      \_range: , line:6:25, endln:6:31
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:6:29, endln:6:30
+      |vpiParent:
+      \_range: , line:6:25, endln:6:31
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:6:19, endln:6:31
+  |vpiRange:
+  \_range: , line:6:25, endln:6:31
+    |vpiParent:
+    \_logic_typespec: , line:6:19, endln:6:31
+    |vpiLeftRange:
+    \_constant: , line:6:26, endln:6:28
+      |vpiParent:
+      \_range: , line:6:25, endln:6:31
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:6:29, endln:6:30
+      |vpiParent:
+      \_range: , line:6:25, endln:6:31
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:6:19, endln:6:31
+  |vpiRange:
+  \_range: , line:6:25, endln:6:31
+    |vpiParent:
+    \_logic_typespec: , line:6:19, endln:6:31
+    |vpiLeftRange:
+    \_constant: , line:6:26, endln:6:28
+      |vpiParent:
+      \_range: , line:6:25, endln:6:31
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:6:29, endln:6:30
+      |vpiParent:
+      \_range: , line:6:25, endln:6:31
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:6:19, endln:6:31
+  |vpiRange:
+  \_range: , line:6:25, endln:6:31
+    |vpiParent:
+    \_logic_typespec: , line:6:19, endln:6:31
+    |vpiLeftRange:
+    \_constant: , line:6:26, endln:6:28
+      |vpiParent:
+      \_range: , line:6:25, endln:6:31
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:6:29, endln:6:30
+      |vpiParent:
+      \_range: , line:6:25, endln:6:31
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:6:19, endln:6:31
+  |vpiRange:
+  \_range: , line:6:25, endln:6:31
+    |vpiParent:
+    \_logic_typespec: , line:6:19, endln:6:31
+    |vpiLeftRange:
+    \_constant: , line:6:26, endln:6:28
+      |vpiParent:
+      \_range: , line:6:25, endln:6:31
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:6:29, endln:6:30
+      |vpiParent:
+      \_range: , line:6:25, endln:6:31
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:6:19, endln:6:31
+  |vpiRange:
+  \_range: , line:6:25, endln:6:31
+    |vpiParent:
+    \_logic_typespec: , line:6:19, endln:6:31
+    |vpiLeftRange:
+    \_constant: , line:6:26, endln:6:28
+      |vpiParent:
+      \_range: , line:6:25, endln:6:31
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:6:29, endln:6:30
+      |vpiParent:
+      \_range: , line:6:25, endln:6:31
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:6:19, endln:6:31
+  |vpiRange:
+  \_range: , line:6:25, endln:6:31
+    |vpiParent:
+    \_logic_typespec: , line:6:19, endln:6:31
+    |vpiLeftRange:
+    \_constant: , line:6:26, endln:6:28
+      |vpiParent:
+      \_range: , line:6:25, endln:6:31
+      |vpiDecompile:31
+      |vpiSize:64
+      |UINT:31
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:6:29, endln:6:30
+      |vpiParent:
+      \_range: , line:6:25, endln:6:31
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:7:19, endln:7:30
+  |vpiRange:
+  \_range: , line:7:25, endln:7:30
+    |vpiParent:
+    \_logic_typespec: , line:7:19, endln:7:30
+    |vpiLeftRange:
+    \_constant: , line:7:26, endln:7:27
+      |vpiParent:
+      \_range: , line:7:25, endln:7:30
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:7:28, endln:7:29
+      |vpiParent:
+      \_range: , line:7:25, endln:7:30
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:8:14, endln:8:32
+  |vpiParent:
+  \_ref_typespec: (work@top.S8)
+  |vpiRange:
+  \_range: , line:8:27, endln:8:32
+    |vpiParent:
+    \_logic_typespec: , line:8:14, endln:8:32
+    |vpiLeftRange:
+    \_constant: , line:8:28, endln:8:29
+      |vpiParent:
+      \_range: , line:8:27, endln:8:32
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:8:30, endln:8:31
+      |vpiParent:
+      \_range: , line:8:27, endln:8:32
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiSigned:1
+\_int_typespec: , line:9:13, endln:9:19
+  |vpiParent:
+  \_ref_typespec: (work@top.PS8)
+  |vpiSigned:1
+  |vpiRange:
+  \_range: , line:9:20, endln:9:25
+    |vpiParent:
+    \_int_typespec: , line:9:13, endln:9:19
+    |vpiLeftRange:
+    \_constant: , line:9:21, endln:9:22
+      |vpiParent:
+      \_range: , line:9:20, endln:9:25
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:9:23, endln:9:24
+      |vpiParent:
+      \_range: , line:9:20, endln:9:25
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:10:14, endln:10:25
+  |vpiParent:
+  \_ref_typespec: (work@top.LU)
+  |vpiRange:
+  \_range: , line:10:20, endln:10:25
+    |vpiParent:
+    \_logic_typespec: , line:10:14, endln:10:25
+    |vpiLeftRange:
+    \_constant: , line:10:21, endln:10:22
+      |vpiParent:
+      \_range: , line:10:20, endln:10:25
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:10:23, endln:10:24
+      |vpiParent:
+      \_range: , line:10:20, endln:10:25
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:12:14, endln:12:25
+  |vpiParent:
+  \_ref_typespec: (work@top.N4)
+  |vpiRange:
+  \_range: , line:12:20, endln:12:25
+    |vpiParent:
+    \_logic_typespec: , line:12:14, endln:12:25
+    |vpiLeftRange:
+    \_constant: , line:12:21, endln:12:22
+      |vpiParent:
+      \_range: , line:12:20, endln:12:25
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:12:23, endln:12:24
+      |vpiParent:
+      \_range: , line:12:20, endln:12:25
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_int_typespec: , line:13:14, endln:13:17
+  |vpiParent:
+  \_ref_typespec: (work@top.P1)
+  |vpiSigned:1
+\_int_typespec: , line:14:14, endln:14:17
+  |vpiParent:
+  \_ref_typespec: (work@top.P2)
+  |vpiSigned:1
+\_int_typespec: , line:15:14, endln:15:17
+  |vpiParent:
+  \_ref_typespec: (work@top.P3)
+  |vpiSigned:1
+\_int_typespec: , line:16:14, endln:16:17
+  |vpiParent:
+  \_ref_typespec: (work@top.P4)
+  |vpiSigned:1
+\_logic_typespec: 
+  |vpiSigned:1
+\_logic_typespec: 
+  |vpiSigned:1
+\_cont_assign: , line:19:10, endln:19:30
+  |vpiParent:
+  \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiRhs:
+  \_constant: 
+  |vpiLhs:
+  \_ref_obj: (work@top.o2), line:19:10, endln:19:12
+    |vpiParent:
+    \_cont_assign: , line:19:10, endln:19:30
+    |vpiName:o2
+    |vpiFullName:work@top.o2
+    |vpiActual:
+    \_logic_net: (work@top.o2), line:4:43, endln:4:45
+\_logic_typespec: 
+  |vpiSigned:1
+\_logic_typespec: 
+  |vpiSigned:1
+\_logic_typespec: 
+  |vpiSigned:1
+\_logic_typespec: 
+  |vpiSigned:1
+\_logic_typespec: 
+  |vpiRange:
+  \_range: 
+    |vpiParent:
+    \_logic_typespec: 
+    |vpiLeftRange:
+    \_constant: 
+      |UINT:7
+    |vpiRightRange:
+    \_constant: 
+      |UINT:0
+\_logic_typespec: 
+  |vpiSigned:1
+\_logic_typespec: 
+  |vpiSigned:1
+\_logic_typespec: 
+  |vpiSigned:1
+\_logic_typespec: 
+  |vpiSigned:1
+\_cont_assign: , line:30:10, endln:30:18
+  |vpiParent:
+  \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiRhs:
+  \_constant: , line:13:23, endln:13:43
+  |vpiLhs:
+  \_ref_obj: (work@top.o12), line:30:10, endln:30:13
+    |vpiParent:
+    \_cont_assign: , line:30:10, endln:30:18
+    |vpiName:o12
+    |vpiFullName:work@top.o12
+    |vpiActual:
+    \_logic_net: (work@top.o12), line:5:22, endln:5:25
+\_cont_assign: , line:31:10, endln:31:18
+  |vpiParent:
+  \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiRhs:
+  \_constant: , line:14:23, endln:14:30
+  |vpiLhs:
+  \_ref_obj: (work@top.o13), line:31:10, endln:31:13
+    |vpiParent:
+    \_cont_assign: , line:31:10, endln:31:18
+    |vpiName:o13
+    |vpiFullName:work@top.o13
+    |vpiActual:
+    \_logic_net: (work@top.o13), line:5:27, endln:5:30
+\_cont_assign: , line:32:10, endln:32:18
+  |vpiParent:
+  \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiRhs:
+  \_constant: , line:15:23, endln:15:29
+  |vpiLhs:
+  \_ref_obj: (work@top.o14), line:32:10, endln:32:13
+    |vpiParent:
+    \_cont_assign: , line:32:10, endln:32:18
+    |vpiName:o14
+    |vpiFullName:work@top.o14
+    |vpiActual:
+    \_logic_net: (work@top.o14), line:5:32, endln:5:35
+\_cont_assign: , line:33:10, endln:33:18
+  |vpiParent:
+  \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiRhs:
+  \_constant: , line:16:23, endln:16:43
+  |vpiLhs:
+  \_ref_obj: (work@top.o15), line:33:10, endln:33:13
+    |vpiParent:
+    \_cont_assign: , line:33:10, endln:33:18
+    |vpiName:o15
+    |vpiFullName:work@top.o15
+    |vpiActual:
+    \_logic_net: (work@top.o15), line:5:37, endln:5:40
+\_logic_typespec: 
+  |vpiSigned:1
+\_logic_typespec: 
+  |vpiSigned:1
+\_logic_typespec: 
+  |vpiSigned:1
+\_cont_assign: , line:38:10, endln:38:28
+  |vpiParent:
+  \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiRhs:
+  \_constant: 
+  |vpiLhs:
+  \_ref_obj: (work@top.u2), line:38:10, endln:38:12
+    |vpiParent:
+    \_cont_assign: , line:38:10, endln:38:28
+    |vpiName:u2
+    |vpiFullName:work@top.u2
+    |vpiActual:
+    \_logic_net: (work@top.u2), line:6:36, endln:6:38
+\_logic_typespec: 
+  |vpiRange:
+  \_range: 
+    |vpiParent:
+    \_logic_typespec: 
+    |vpiLeftRange:
+    \_constant: 
+      |UINT:7
+    |vpiRightRange:
+    \_constant: 
+      |UINT:0
+\_logic_typespec: 
+  |vpiSigned:1
+\_cont_assign: , line:41:10, endln:41:28
+  |vpiParent:
+  \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiRhs:
+  \_constant: , line:41:23, endln:41:27
+  |vpiLhs:
+  \_ref_obj: (work@top.u5), line:41:10, endln:41:12
+    |vpiParent:
+    \_cont_assign: , line:41:10, endln:41:28
+    |vpiName:u5
+    |vpiFullName:work@top.u5
+    |vpiActual:
+    \_logic_net: (work@top.u5), line:6:48, endln:6:50
+\_logic_typespec: 
+  |vpiRange:
+  \_range: 
+    |vpiParent:
+    \_logic_typespec: 
+    |vpiLeftRange:
+    \_constant: 
+      |UINT:7
+    |vpiRightRange:
+    \_constant: 
+      |UINT:0
+\_logic_typespec: 
+  |vpiSigned:1
+\_logic_typespec: 
+  |vpiRange:
+  \_range: 
+    |vpiParent:
+    \_logic_typespec: 
+    |vpiLeftRange:
+    \_constant: 
+      |UINT:7
+    |vpiRightRange:
+    \_constant: 
+      |UINT:0
+\_cont_assign: , line:44:10, endln:44:17
+  |vpiParent:
+  \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
+  |vpiRhs:
+  \_constant: , line:12:31, endln:12:37
+  |vpiLhs:
+  \_ref_obj: (work@top.b1), line:44:10, endln:44:12
+    |vpiParent:
+    \_cont_assign: , line:44:10, endln:44:17
+    |vpiName:b1
+    |vpiFullName:work@top.b1
+    |vpiActual:
+    \_logic_net: (work@top.b1), line:7:31, endln:7:33
+===================
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 1
+[   NOTE] : 5
