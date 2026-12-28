@@ -201,8 +201,9 @@ def pkey(n):
 
 
 def tcn(n):
-    """The SystemVerilog testbench's name for a port."""
-    return "tc_" + re.sub(r"\W", "_", n)
+    """The SystemVerilog testbench's name for a port: "tcp_" + its name,
+    apart from the testbench's own names (tc_fd, tc_k, ...)."""
+    return "tcp_" + re.sub(r"\W", "_", n)
 
 
 def gold_wrapper(ports, sv_ports, rtypes, path):
