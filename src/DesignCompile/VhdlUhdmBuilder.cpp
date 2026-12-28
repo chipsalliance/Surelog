@@ -13452,16 +13452,23 @@ class VhdlUhdmBuilder::Impl {
         // The type of its operands; with an integer (or real) one, the
         // other's (`u + 1`, `t * n`).  Of two other types, not known: the
         // predefined `std_logic or r_clk` is no operation of r_clk (#4715).
+        // Of integer literals only, an integer literal: `-3` is a universal
+        // integer, which no UNSIGNED formal takes -- minimum(-3, 5) was
+        // numeric_std's MINIMUM(UNSIGNED, NATURAL), the first overload an
+        // unknown type fits (#4951).
         std::string fam;
+        bool intLiterals = op->Operands() && !op->Operands()->empty();
         if (op->Operands())
           for (const any* o : *op->Operands()) {
             const std::string f = exprFamily(o);
+            if (f != "#int") intLiterals = false;
             if (f.empty() || f.front() == '#' || f == fam) continue;
             if (fam.empty() || fam == "integer" || fam == "real")
               fam = f;
             else if (f != "integer" && f != "real")
               return "";
           }
+        if (intLiterals) return "#int";
         return fam;
       }
       case uhdmattribute_name: {

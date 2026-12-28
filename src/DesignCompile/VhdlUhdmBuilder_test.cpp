@@ -743,6 +743,80 @@ std::string lower(std::string_view s) {
   return out;
 }
 
+TEST(VhdlUhdmBuilder, NegatedIntegerLiteralIsNoUnsignedActual) {
+  // -3 is a universal integer: minimum(-3, 5) is the predefined INTEGER
+  // minimum, not numeric_std's MINIMUM(UNSIGNED, NATURAL), the first
+  // overload an expression of no known type fits (#4951).  The package
+  // declares its array overloads first, as numeric_std does.
+  VhdlDesign d({{"mn.vhd", R"(
+package nm is
+  type uns is array (natural range <>) of bit;
+  function minimum (l : uns; r : natural) return uns;
+  function maximum (l : uns; r : natural) return uns;
+  function to_s (l : uns; n : natural) return integer;
+  function to_s (i : integer; n : natural) return integer;
+end package;
+package body nm is
+  function minimum (l : uns; r : natural) return uns is
+  begin return l; end function;
+  function maximum (l : uns; r : natural) return uns is
+  begin return l; end function;
+  function to_s (l : uns; n : natural) return integer is
+  begin return n; end function;
+  function to_s (i : integer; n : natural) return integer is
+  begin return i; end function;
+end package body;
+use work.nm.all;
+entity mn is
+  port (a : in uns(3 downto 0);
+        y, z, w, s : out integer;
+        u, v : out uns(3 downto 0));
+end entity;
+architecture r of mn is
+begin
+  y <= minimum(-3, 5);
+  z <= maximum(-3, -5);
+  w <= minimum(-(3), 2 + 1);
+  s <= to_s(-3, 8);
+  u <= minimum(a, 3);
+  v <= maximum(a, -(-3));
+end architecture;
+)"}},
+               {});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  Serializer r;
+  const std::vector<vpiHandle> restored = r.Restore(d.uhdm());
+  ASSERT_FALSE(restored.empty());
+  const design* rd = UhdmDesignFromVpiHandle(restored[0]);
+  ASSERT_NE(rd, nullptr);
+  struct Calls : public UhdmListener {
+    // Per line of the architecture: the type of the first formal of the
+    // function the call there is bound to, "" if unbound.
+    std::map<uint32_t, std::string> firstFormal;
+    void enterFunc_call(const func_call* fc) override {
+      if (fc->VpiLineNo() < 27) return;
+      std::string t;
+      if (const function* f = fc->Function()) {
+        t = "?";
+        if (f->Io_decls() && !f->Io_decls()->empty())
+          if (const ref_typespec* rt = f->Io_decls()->front()->Typespec())
+            if (const typespec* ts = rt->Actual_typespec())
+              t = lower(ts->VpiName());
+      }
+      firstFormal.emplace(fc->VpiLineNo(), t);
+    }
+  } calls;
+  calls.listenAny(rd);
+  ASSERT_EQ(calls.firstFormal.size(), 6u);
+  EXPECT_EQ(calls.firstFormal[27], "");         // minimum(-3, 5)
+  EXPECT_EQ(calls.firstFormal[28], "");         // maximum(-3, -5)
+  EXPECT_EQ(calls.firstFormal[29], "");         // minimum(-(3), 2 + 1)
+  EXPECT_EQ(calls.firstFormal[30], "integer");  // to_s(-3, 8)
+  EXPECT_EQ(calls.firstFormal[31], "uns");      // minimum(a, 3)
+  EXPECT_EQ(calls.firstFormal[32], "uns");      // maximum(a, -(-3))
+}
+
 // The value a module instance gives one of its parameters.
 const param_assign* findNamedLhs(const VectorOfparam_assign* pas,
                                  std::string_view name) {
