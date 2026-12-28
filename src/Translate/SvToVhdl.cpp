@@ -1453,7 +1453,12 @@ class SvToVhdl::Impl {
   // context is signed).
   std::string exs(const any* e, const std::string& w, bool s) {
     if (e == nullptr) refuse(e, "missing expression");
-    if (intOnly(e))
+    // Of integers: a VHDL integer expression, its 32 bits extended.  In an
+    // unsigned context an operation is of the context's width, its
+    // operands converted to it first (IEEE 1800-2017 11.8.2): `-1` there
+    // is all ones, not 32 of them zero-extended.  It is the operation of
+    // vectors below; a primary is zero-extended.
+    if (intOnly(e) && (s || any_cast<const operation*>(e) == nullptr))
       return std::string(s ? "sv_int(" : "sv_intu(") + intex(e) + ", " + w +
              ")";
     if (const any* a = castArg(e))

@@ -732,6 +732,36 @@ TEST(Translator, Generate) {
   EXPECT_FALSE(fs::exists(d / "out" / "comb.vhd"));
   EXPECT_FALSE(fs::exists(d / "out" / "clash.vhd"));
 }
+// In an unsigned context wider than 32 bits an operation of integers is
+// of the context's width (IEEE 1800-2017 11.8.2): `wide == -1` holds for
+// all ones.  A primary is its 32 bits zero-extended; a signed context
+// sign-extends.
+TEST(Translator, IntegerOperationInWideContext) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "wi.sv");
+    f << "module wi #(parameter int N = 5)\n"
+         "    (input logic [63:0] wide, output logic e1, e2, e3,\n"
+         "     output logic [39:0] y);\n"
+         "  assign e1 = (wide == -1);\n"
+         "  assign e2 = (wide == N - 6);\n"
+         "  assign e3 = (wide == N);\n"
+         "  assign y = 0 - 1;\n"
+         "endmodule\n";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out wi.sv", log);
+  const std::string vhd = readFile(d / "out" / "wi.vhd");
+  for (const char* x : {
+           "sv_neg(sv_intu(1, maximum(wide'length, 32)))",
+           ("(sv_intu(N, maximum(wide'length, 32)) - sv_intu(6, "
+            "maximum(wide'length, 32)))"),
+           "sv_intu(N, maximum(wide'length, 32))",
+           "sv_int((0 - 1), maximum(y'length, 32))",
+       })
+    EXPECT_NE(vhd.find(x), std::string::npos) << x << "\n" << vhd << log;
+  EXPECT_EQ(vhd.find("sv_intu((-1)"), std::string::npos) << vhd;
+}
 // VHDL analyses an entity before the architecture that instantiates it:
 // of a file's modules, each comes after the ones it instantiates, in the
 // source order otherwise.
