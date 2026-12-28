@@ -191,6 +191,12 @@ class Source:
                 'psl' in path.lower())
     text = re.sub(r'--[^\n]*', ' ', text)
     text = re.sub(r'"[^"\n]*"', '""', text)
+    # The pathname of an external name (<<constant @work.pack.foo :
+    # integer>>) names an object of the elaborated design, which its file
+    # does not need to compile: nvc analyzes parse/external.vhd alone, and
+    # it was given error8.vhd, one of ten files declaring a `pack`.  Its
+    # subtype indication is analyzed with the file, and kept.
+    text = re.sub(r'<<[^:>]*:(.*?)>>', r' \1 ', text, flags=re.S)
     self.psl = self.psl or any(rx.search(text) for rx in PSL)
     self.declares = set()
     for rx in DECLARES:
