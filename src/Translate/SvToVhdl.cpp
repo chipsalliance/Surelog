@@ -597,6 +597,162 @@ class SvToVhdl::Impl {
     return false;
   }
 
+  // A parameter of a declared bit or logic type (`parameter logic [7:0]
+  // P`), not an integer.
+  static bool vecParamType(const parameter* p, const typespec* ts) {
+    return ts != nullptr && !untypedParam(p) &&
+           (any_cast<const logic_typespec*>(ts) ||
+            any_cast<const bit_typespec*>(ts));
+  }
+
+  // `parameter P = 8'hA5`, of no type: the type of its value (IEEE
+  // 1800-2017 6.20.2), a vector of the literal's width; `n` that width.
+  static bool untypedVec(const parameter* p, const any* v, int64_t& n) {
+    if (!untypedParam(p)) return false;
+    const constant* k = any_cast<const constant*>(v);
+    char c;
+    if (k == nullptr || unsized(k) || fill(k, c)) return false;
+    n = declSize(k);
+    return true;
+  }
+
+  // The width a sized literal is written with (`8'h12`: 8).  The
+  // elaborated model may share the constant with a use of the parameter
+  // and size it to that context (#4967).
+  static int64_t declSize(const constant* k) {
+    const std::string_view d = k->VpiDecompile();
+    const size_t q = d.find('\'');
+    if (q == 0 || q == std::string_view::npos) return constSize(k);
+    int64_t n = 0;
+    for (size_t i = 0; i < q; i++) {
+      if (d[i] == '_' || d[i] == ' ') continue;
+      if (!std::isdigit(static_cast<unsigned char>(d[i]))) return constSize(k);
+      n = n * 10 + (d[i] - '0');
+      if (n > (int64_t{1} << 20)) return constSize(k);
+    }
+    return n > 0 ? n : constSize(k);
+  }
+
+  // The bits of a vector parameter's value, MSB first, `n` of them: a
+  // literal (a fill too), or an expression of integers at the parameters'
+  // values here.  False of another value, or of X or Z bits.
+  bool paramBits(const any* v, int64_t n, std::string& bits) {
+    if (const constant* k = any_cast<const constant*>(v)) {
+      char c;
+      if (fill(k, c)) {
+        if (c != '0' && c != '1') return false;
+        bits = std::string(n, c);
+        return true;
+      }
+      return constBits(k, n, bits);
+    }
+    int64_t x;
+    if (!intOnly(v) || !constEval(v, x)) return false;
+    return valueBits("INT:" + std::to_string(x), n, bits);
+  }
+
+  static std::string bitsLiteral(const std::string& bits, bool scalar) {
+    return scalar ? "'" + bits + "'" : "\"" + bits + "\"";
+  }
+
+  // A parameter's value where the definition keeps an expression of no
+  // literal value (a replication, a pattern, a cast): the one value of
+  // the elaborated instances, reduced.
+  bool elabParamBits(const std::string& raw, int64_t n, std::string& bits) {
+    const auto it = m_elabByDef.find(std::string(m_module->VpiDefName()));
+    if (it == m_elabByDef.end() || it->second.empty()) return false;
+    std::set<std::string> vs;
+    for (const module_inst* m : it->second) {
+      std::string b;
+      bool found = false;
+      if (m->Param_assigns())
+        for (const param_assign* pa : *m->Param_assigns())
+          if (pa->Lhs() && pa->Lhs()->VpiName() == raw) {
+            if (any_cast<const constant*>(pa->Rhs()) == nullptr ||
+                !paramBits(pa->Rhs(), n, b))
+              return false;
+            found = true;
+          }
+      if (!found) return false;
+      vs.insert(b);
+    }
+    if (vs.size() != 1) return false;
+    bits = *vs.begin();
+    return true;
+  }
+
+  // `parameter logic [7:0] P = 8'hA5`: `P : std_logic_vector(7 downto 0)
+  // := "10100101"`, an object of its type.  Its bounds are constants that
+  // no parameter changes.
+  template <typename Declare>
+  std::string vecParam(const param_assign* pa, const parameter* p,
+                       const typespec* ts, int64_t untypedWidth,
+                       Declare& declare) {
+    if (ts == nullptr) {
+      // Of no type: an unsigned vector of its value's width.
+      const constant* k = any_cast<const constant*>(pa->Rhs());
+      if (constSigned(k)) refuse(p, "signed parameter of a vector type");
+      const int64_t n = untypedWidth;
+      std::string bits;
+      if (!paramBits(k, n, bits))
+        refuse(p, "parameter whose value is not a constant of 0 and 1 bits");
+      const std::string raw(p->VpiName());
+      declare(p, raw);
+      const std::string vn = vname(raw);
+      Shape sh;
+      sh.width = "1";
+      std::string t = "std_logic";
+      if (n > 1) {
+        sh.k = Shape::Vec;
+        sh.width = vn + "'length";
+        t = "std_logic_vector(" + std::to_string(n - 1) + " downto 0)";
+      }
+      m_vecParams.insert(p);
+      m_paramByName[raw] = p;
+      if (n <= 62) m_paramValues[p] = std::stoll(bits, nullptr, 2);
+      addObj(p, vn, sh, t, nullptr);
+      m_objs[p].sgn = false;
+      m_objByName[raw].sgn = false;
+      if (n > 1) {
+        m_downto[vn] = true;
+        m_widths[vn] = n;
+        m_bounds[vn] = {0, n - 1};
+      }
+      return vn + " : " + t + " := " + bitsLiteral(bits, n == 1);
+    }
+    const VectorOfrange* rs = nullptr;
+    if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts))
+      rs = lt->Ranges();
+    else if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts))
+      rs = bt->Ranges();
+    if (rs && rs->size() > 1) refuse(p, "parameter of more than one dimension");
+    if (tsSigned(ts)) refuse(p, "signed parameter of a vector type");
+    int64_t n = 1;
+    if (rs && !rs->empty()) {
+      const range* rg = rs->front();
+      if (readsModuleParam(rg->Left_expr()) ||
+          readsModuleParam(rg->Right_expr()))
+        refuse(p, "parameter whose width is a parameter");
+      int64_t l = 0, r = 0;
+      if (!vecBounds(ts, l, r))
+        refuse(p, "parameter of bounds that are not constant");
+      n = (l > r ? l - r : r - l) + 1;
+    }
+    std::string bits;
+    const std::string raw(p->VpiName());
+    if (!paramBits(pa->Rhs(), n, bits) && !elabParamBits(raw, n, bits))
+      refuse(p, "parameter whose value is not a constant of 0 and 1 bits");
+    declare(p, raw);
+    const std::string vn = vname(raw);
+    Shape sh;
+    const std::string t = vhdlType(ts, p, sh, vn);
+    m_vecParams.insert(p);
+    m_paramByName[raw] = p;
+    if (n <= 62) m_paramValues[p] = std::stoll(bits, nullptr, 2);
+    addObj(p, vn, sh, t, ts);
+    return vn + " : " + t + " := " + bitsLiteral(bits, sh.k == Shape::Bit);
+  }
+
   const parameter* paramOf(const any* e) const {
     if (const ref_obj* r = any_cast<const ref_obj*>(e))
       if (e->UhdmType() == uhdmref_obj) {
@@ -711,7 +867,8 @@ class SvToVhdl::Impl {
   bool intOnly(const any* e) const {
     if (e == nullptr) return false;
     if (const constant* k = any_cast<const constant*>(e)) return unsized(k);
-    if (paramOf(e) || loopVarOf(e)) return true;
+    if (const parameter* p = paramOf(e)) return !m_vecParams.count(p);
+    if (loopVarOf(e)) return true;
     if (const operation* o = any_cast<const operation*>(e)) {
       switch (o->VpiOpType()) {
         case vpiMinusOp:
@@ -852,7 +1009,16 @@ class SvToVhdl::Impl {
       (void)k;
       return std::to_string(v);
     }
-    if (const parameter* p = paramOf(e)) return vname(p->VpiName());
+    if (const parameter* p = paramOf(e)) {
+      if (!m_vecParams.count(p)) return vname(p->VpiName());
+      // A vector parameter as an integer: its unsigned value, which a VHDL
+      // integer holds up to 31 bits.
+      const std::string vn = vname(p->VpiName());
+      if (const auto w = m_widths.find(vn);
+          w == m_widths.end() || w->second > 31)
+        refuse(e, "parameter of more than 31 bits as an integer");
+      return "to_integer(sv_u(" + vn + "))";
+    }
     if (const std::string* k = loopVarOf(e)) return *k;
     if (const operation* o = any_cast<const operation*>(e)) {
       std::vector<const any*> ops;
@@ -1305,6 +1471,7 @@ class SvToVhdl::Impl {
     if (e == nullptr) return false;
     if (const constant* k = any_cast<const constant*>(e)) return constSigned(k);
     if (const parameter* p = paramOf(e)) {
+      if (m_vecParams.count(p)) return false;  // refused when signed
       const typespec* ts = actualTs(p->Typespec());
       return ts == nullptr || tsSigned(ts);
     }
@@ -3248,9 +3415,42 @@ class SvToVhdl::Impl {
         {std::string(parent->VpiDefName()), std::string(rm->VpiName())});
     std::map<std::string, int64_t> defaults;
     std::set<std::string> untyped;
+    // The child's vector parameters: their widths, and their default
+    // bits.
+    std::map<std::string, std::pair<int64_t, bool>> vecW;
+    std::map<std::string, std::string> vecDefault;
+    std::map<std::string, int64_t> untypedW;  // of no type: its width
+    std::set<std::string> localNames;
     if (def->Param_assigns())
       for (const param_assign* pa : *def->Param_assigns()) {
         int64_t v;
+        if (const parameter* p = any_cast<const parameter*>(pa->Lhs())) {
+          const typespec* ts = actualTs(p->Typespec());
+          // A local parameter is a constant of the architecture.
+          if (p->VpiLocalParam() && (vecParamType(p, ts) || untypedParam(p))) {
+            localNames.insert(std::string(p->VpiName()));
+            continue;
+          }
+          int64_t un = 0;
+          if (untypedVec(p, pa->Rhs(), un)) {
+            const std::string raw(p->VpiName());
+            vecW[raw] = {un, un == 1};
+            untypedW[raw] = un;
+            std::string bits;
+            if (paramBits(pa->Rhs(), un, bits)) vecDefault[raw] = bits;
+            continue;
+          }
+          if (vecParamType(p, ts)) {
+            int64_t l = 0, r = 0, n = 1;
+            const bool scalar = !vecBounds(ts, l, r);
+            if (!scalar) n = (l > r ? l - r : r - l) + 1;
+            const std::string raw(p->VpiName());
+            vecW[raw] = {n, scalar};
+            std::string bits;
+            if (paramBits(pa->Rhs(), n, bits)) vecDefault[raw] = bits;
+            continue;
+          }
+        }
         if (pa->Lhs() && constEval(pa->Rhs(), v))
           defaults[std::string(pa->Lhs()->VpiName())] = v;
         // An untyped parameter of a sized default: the definition is
@@ -3259,6 +3459,7 @@ class SvToVhdl::Impl {
           if (untypedParam(p) && intOnly(pa->Rhs()))
             untyped.insert(std::string(p->VpiName()));
       }
+    std::map<std::string, std::set<std::string>> vecSeen;
     if (it != m_elabInsts.end()) {
       std::map<std::string, std::set<int64_t>> seen;
       for (const module_inst* ei : it->second)
@@ -3266,6 +3467,27 @@ class SvToVhdl::Impl {
           for (const param_assign* pa : *ei->Param_assigns()) {
             int64_t v;
             if (pa->Lhs() == nullptr) continue;
+            const std::string raw(pa->Lhs()->VpiName());
+            if (localNames.count(raw)) continue;
+            if (const auto w = vecW.find(raw); w != vecW.end()) {
+              // Of no type, the value gives the type: one of another
+              // width or sign would change the generic's type.
+              if (const auto u = untypedW.find(raw); u != untypedW.end()) {
+                const constant* k = any_cast<const constant*>(pa->Rhs());
+                if (k == nullptr || unsized(k) || constSigned(k) ||
+                    declSize(k) != u->second)
+                  refuse(rm,
+                         "parameter of no type whose value changes its "
+                         "type");
+              }
+              std::string bits;
+              if (!paramBits(pa->Rhs(), w->second.first, bits))
+                refuse(rm,
+                       "parameter value that is not a constant of 0 and 1 "
+                       "bits");
+              vecSeen[raw].insert(bits);
+              continue;
+            }
             if (!constEval(pa->Rhs(), v))
               refuse(rm, "parameter value that is not an integer");
             // A parameter with no type takes the type of its value.
@@ -3285,6 +3507,17 @@ class SvToVhdl::Impl {
                  "model keeps the values, not the expressions)");
         if (vs.size() != 1) refuse(rm, "parameter of several values");
         generics[n] = std::to_string(*vs.begin());
+      }
+      for (const auto& [n, vs] : vecSeen) {
+        auto d = vecDefault.find(n);
+        if (vs.size() == 1 && d != vecDefault.end() && *vs.begin() == d->second)
+          continue;
+        if (parent->Parameters() && !parent->Parameters()->empty())
+          refuse(rm,
+                 "parameter override in a module with parameters (the "
+                 "model keeps the values, not the expressions)");
+        if (vs.size() != 1) refuse(rm, "parameter of several values");
+        generics[n] = bitsLiteral(*vs.begin(), vecW[n].second);
       }
     }
     if (!generics.empty()) {
@@ -3382,7 +3615,13 @@ class SvToVhdl::Impl {
         if (const parameter* pp = any_cast<const parameter*>(pa->Lhs()))
           m_paramByName[std::string(pp->VpiName())] = pp;
         auto g = generics.find(std::string(pa->Lhs()->VpiName()));
-        if (g != generics.end())
+        if (g != generics.end() && !g->second.empty() &&
+            (g->second[0] == '"' || g->second[0] == '\'')) {
+          // A vector's bits.
+          const std::string b = g->second.substr(1, g->second.size() - 2);
+          if (b.size() <= 62)
+            m_paramValues[pa->Lhs()] = std::stoll(b, nullptr, 2);
+        } else if (g != generics.end())
           m_paramValues[pa->Lhs()] = std::stoll(g->second);
         else if (constEval(pa->Rhs(), v))
           m_paramValues[pa->Lhs()] = v;
@@ -3746,6 +3985,7 @@ class SvToVhdl::Impl {
     m_netOfName.clear();
     m_paramValues.clear();
     m_paramByName.clear();
+    m_vecParams.clear();
     m_objByName.clear();
     m_keyByName.clear();
     m_fns.clear();
@@ -3790,6 +4030,16 @@ class SvToVhdl::Impl {
         const parameter* p = any_cast<const parameter*>(pa->Lhs());
         if (p == nullptr) refuse(pa, "parameter that is not a value");
         const typespec* ts = actualTs(p->Typespec());
+        int64_t un = 0;
+        if (vecParamType(p, ts) || untypedVec(p, pa->Rhs(), un)) {
+          const std::string text =
+              vecParam(pa, p, un ? nullptr : ts, un, declare);
+          if (p->VpiLocalParam())
+            consts += "  constant " + text + ";\n";
+          else
+            gens += std::string(gens.empty() ? "" : ";\n") + "    " + text;
+          continue;
+        }
         if (ts && !any_cast<const int_typespec*>(ts) &&
             !any_cast<const integer_typespec*>(ts))
           refuse(p, "parameter that is not an integer");
@@ -4118,6 +4368,9 @@ class SvToVhdl::Impl {
   std::map<std::string, const any*> m_netOfName;
   std::map<const any*, int64_t> m_paramValues;
   std::map<std::string, const parameter*> m_paramByName;
+  // The parameters of a bit or vector type: VHDL generics (constants) of
+  // std_logic or std_logic_vector, read as the objects of that type.
+  std::set<const parameter*> m_vecParams;
   std::map<std::string, Obj> m_objByName;
   std::map<std::string, const any*> m_keyByName;
   std::set<std::string> m_procVars;

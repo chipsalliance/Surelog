@@ -163,8 +163,21 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
 
 - **Types.** A bit (`logic`, `reg`, `wire`, `bit`) is `std_logic`, a packed
   one-dimensional vector `std_logic_vector` of the same range. A parameter
-  of type `int` / `integer` (or none) is an `integer` generic, a localparam
-  a constant.
+  of type `int` / `integer` (or none, of an unsized value) is an `integer`
+  generic, a localparam a constant.
+- **Vector parameters.** A parameter of a bit or vector type,
+  `parameter logic [7:0] K = 8'hA5`, is a generic of that type,
+  `K : std_logic_vector(7 downto 0) := "10100101"`, read as an object of
+  that type (a select of it too); a localparam a constant. Of no type and
+  a sized value, `parameter P = 4'h3`, it is a vector of the value's width
+  (IEEE 1800-2017 6.20.2). The value is a literal, an expression of
+  integers, or else the one value of the elaborated instances (a
+  replication, a pattern, a cast); an override is a literal of the generic
+  map. As an integer (a bound, a generate condition) it is
+  `to_integer(sv_u(K))`, up to 31 bits. Refused: a signed one, more than
+  one dimension, a width that is a parameter, a value of X or Z bits, and
+  of no type an override of another width or sign (it would change the
+  generic's type).
 - **Signed values.** A signed vector and an object of an integer type
   (`int`, `integer`, `shortint`, `longint`, `byte`) are `std_logic_vector`s
   of their bits (`31 downto 0` for an `int`). An expression is signed when
