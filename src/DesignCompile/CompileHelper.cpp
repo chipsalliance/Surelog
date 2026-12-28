@@ -1022,7 +1022,8 @@ const DataType* CompileHelper::compileTypeDef(DesignComponent* scope,
           const std::string nm =
               std::string(enumName).append(std::to_string(i));
           Value* v = m_exprBuilder.getValueFactory().newLValue();
-          v->set(baseInt + (i - firstIdx), Value::Type::Integer, baseSize);
+          v->set(baseInt + (i - firstIdx) * step, Value::Type::Integer,
+                 baseSize);
           the_enum->addValue(nm, fC->Line(enumNameId), v);
           if (scope) scope->setValue(nm, v, m_exprBuilder);
           Variable* variable =

@@ -1509,7 +1509,8 @@ UHDM::typespec* CompileHelper::compileTypespec(
             const std::string nm =
                 std::string(enumName).append(std::to_string(i));
             Value* v = m_exprBuilder.getValueFactory().newLValue();
-            v->set(baseInt + (i - firstIdx), Value::Type::Integer, baseSize);
+            v->set(baseInt + (i - firstIdx) * step, Value::Type::Integer,
+                   baseSize);
             if (component) component->setValue(nm, v, m_exprBuilder);
             Variable* variable =
                 new Variable(nullptr, fC, enumValueId, InvalidNodeId, nm);
