@@ -180,49 +180,57 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 2.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
+assignment                                             2
 begin                                                  2
-bit_select                                             2
-constant                                              13
+bit_select                                             3
+constant                                              16
 design                                                 1
+gen_for                                                1
 gen_if                                                 1
 gen_region                                             2
 gen_scope                                              3
 gen_scope_array                                        3
-int_typespec                                           4
+int_typespec                                           5
+int_var                                                1
 logic_net                                              5
 logic_typespec                                         7
 module_inst                                            5
-named_begin                                            1
-operation                                              1
+named_begin                                            2
+operation                                              3
 param_assign                                           2
 parameter                                              4
-port                                                   3
+port                                                   4
 range                                                  4
-ref_obj                                                4
-ref_typespec                                          13
+ref_module                                             1
+ref_obj                                                8
+ref_typespec                                          14
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
+assignment                                             2
 begin                                                  2
-bit_select                                             4
-constant                                              13
+bit_select                                             5
+constant                                              16
 design                                                 1
+gen_for                                                1
 gen_if                                                 1
 gen_region                                             2
 gen_scope                                              5
 gen_scope_array                                        5
-int_typespec                                           4
+int_typespec                                           5
+int_var                                                1
 logic_net                                              5
 logic_typespec                                         7
 module_inst                                            7
-named_begin                                            1
-operation                                              1
+named_begin                                            2
+operation                                              3
 param_assign                                           2
 parameter                                              4
-port                                                   5
+port                                                   6
 range                                                  4
-ref_obj                                                6
-ref_typespec                                          15
+ref_module                                             1
+ref_obj                                               10
+ref_typespec                                          16
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/GenerateBlock2/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/GenerateBlock2/slpp_all/checker/surelog.chk.html ...
@@ -334,6 +342,112 @@ design: (work@dut)
       |vpiParent:
       \_gen_region: 
       |vpiFullName:work@dut
+      |vpiStmt:
+      \_gen_for: , line:14:5, endln:19:8
+        |vpiParent:
+        \_begin: (work@dut)
+        |vpiForInitStmt:
+        \_assignment: , line:14:10, endln:14:22
+          |vpiParent:
+          \_gen_for: , line:14:5, endln:19:8
+          |vpiRhs:
+          \_constant: , line:14:21, endln:14:22
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@dut.loop_int), line:14:10, endln:14:18
+            |vpiParent:
+            \_assignment: , line:14:10, endln:14:22
+            |vpiTypespec:
+            \_ref_typespec: (work@dut.loop_int)
+              |vpiParent:
+              \_int_var: (work@dut.loop_int), line:14:10, endln:14:18
+              |vpiFullName:work@dut.loop_int
+              |vpiActual:
+              \_int_typespec: , line:14:10, endln:14:18
+            |vpiName:loop_int
+            |vpiFullName:work@dut.loop_int
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:14:24, endln:14:36
+          |vpiParent:
+          \_gen_for: , line:14:5, endln:19:8
+          |vpiOpType:20
+          |vpiOperand:
+          \_ref_obj: (work@dut.loop_int), line:14:24, endln:14:32
+            |vpiParent:
+            \_operation: , line:14:24, endln:14:36
+            |vpiName:loop_int
+            |vpiFullName:work@dut.loop_int
+          |vpiOperand:
+          \_constant: , line:14:35, endln:14:36
+            |vpiParent:
+            \_operation: , line:14:24, endln:14:36
+            |vpiDecompile:2
+            |vpiSize:64
+            |UINT:2
+            |vpiConstType:9
+        |vpiForIncStmt:
+        \_assignment: , line:14:38, endln:14:61
+          |vpiParent:
+          \_gen_for: , line:14:5, endln:19:8
+          |vpiOpType:82
+          |vpiRhs:
+          \_operation: , line:14:49, endln:14:61
+            |vpiParent:
+            \_assignment: , line:14:38, endln:14:61
+            |vpiOpType:24
+            |vpiOperand:
+            \_ref_obj: (work@dut.loop_int), line:14:49, endln:14:57
+              |vpiParent:
+              \_operation: , line:14:49, endln:14:61
+              |vpiName:loop_int
+              |vpiFullName:work@dut.loop_int
+            |vpiOperand:
+            \_constant: , line:14:60, endln:14:61
+              |vpiParent:
+              \_operation: , line:14:49, endln:14:61
+              |vpiDecompile:1
+              |vpiSize:64
+              |UINT:1
+              |vpiConstType:9
+          |vpiLhs:
+          \_ref_obj: (work@dut.loop_int), line:14:38, endln:14:46
+            |vpiParent:
+            \_assignment: , line:14:38, endln:14:61
+            |vpiName:loop_int
+            |vpiFullName:work@dut.loop_int
+        |vpiStmt:
+        \_named_begin: (work@dut.gen_blk)
+          |vpiParent:
+          \_gen_for: , line:14:5, endln:19:8
+          |vpiName:gen_blk
+          |vpiFullName:work@dut.gen_blk
+          |vpiStmt:
+          \_ref_module: work@sub (sub_i), line:16:13, endln:16:18
+            |vpiParent:
+            \_named_begin: (work@dut.gen_blk)
+            |vpiName:sub_i
+            |vpiDefName:work@sub
+            |vpiPort:
+            \_port: (int_status), line:17:11, endln:17:44
+              |vpiParent:
+              \_ref_module: work@sub (sub_i), line:16:13, endln:16:18
+              |vpiName:int_status
+              |vpiHighConn:
+              \_bit_select: (work@dut.gen_blk.sub_i.int_status), line:17:34, endln:17:42
+                |vpiParent:
+                \_port: (int_status), line:17:11, endln:17:44
+                |vpiName:int_status
+                |vpiFullName:work@dut.gen_blk.sub_i.int_status
+                |vpiIndex:
+                \_ref_obj: (work@dut.gen_blk.sub_i.loop_int), line:17:34, endln:17:42
+                  |vpiParent:
+                  \_bit_select: (work@dut.gen_blk.sub_i.int_status), line:17:34, endln:17:42
+                  |vpiName:loop_int
+                  |vpiFullName:work@dut.gen_blk.sub_i.loop_int
 |uhdmallModules:
 \_module_inst: work@sub (work@sub), file:${SURELOG_DIR}/tests/GenerateBlock2/dut.sv, line:2:1, endln:3:10
   |vpiParent:
@@ -624,6 +738,7 @@ design: (work@dut)
     |vpiRightRange:
     \_constant: 
       |INT:0
+\_int_typespec: , line:14:10, endln:14:18
 \_logic_typespec: , line:13:5, endln:13:16
   |vpiParent:
   \_logic_net: (work@dut.int_status), line:13:18, endln:13:28

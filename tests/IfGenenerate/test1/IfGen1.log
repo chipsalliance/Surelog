@@ -192,38 +192,44 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 0.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
+assignment                                             1
 begin                                                  1
-constant                                               9
+constant                                              11
 design                                                 1
+gen_for                                                1
 gen_if_else                                            1
 gen_scope                                             17
 gen_scope_array                                       17
-int_typespec                                          25
+int_typespec                                          26
+int_var                                                1
 module_inst                                            2
-named_begin                                            1
-operation                                              3
+named_begin                                            2
+operation                                              6
 param_assign                                           9
 parameter                                             25
-ref_obj                                                4
-ref_typespec                                          32
+ref_obj                                                7
+ref_typespec                                          33
 sys_func_call                                          1
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
+assignment                                             1
 begin                                                  1
-constant                                               9
+constant                                              11
 design                                                 1
+gen_for                                                1
 gen_if_else                                            1
 gen_scope                                             34
 gen_scope_array                                       34
-int_typespec                                          25
+int_typespec                                          26
+int_var                                                1
 module_inst                                            2
-named_begin                                            1
-operation                                              3
+named_begin                                            2
+operation                                              6
 param_assign                                          10
 parameter                                             25
-ref_obj                                                4
-ref_typespec                                          33
+ref_obj                                                7
+ref_typespec                                          34
 sys_func_call                                          1
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/IfGen1/slpp_all/surelog.uhdm ...
@@ -432,6 +438,81 @@ design: (work@lzc)
           |vpiLocalParam:1
           |vpiName:POWER
           |vpiFullName:work@lzc.POWER
+      |vpiStmt:
+      \_gen_for: , line:13:7, endln:14:10
+        |vpiParent:
+        \_begin: (work@lzc)
+        |vpiForInitStmt:
+        \_assignment: , line:13:12, endln:13:24
+          |vpiParent:
+          \_gen_for: , line:13:7, endln:14:10
+          |vpiRhs:
+          \_constant: , line:13:23, endln:13:24
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@lzc.l), line:13:19, endln:13:20
+            |vpiParent:
+            \_assignment: , line:13:12, endln:13:24
+            |vpiTypespec:
+            \_ref_typespec: (work@lzc.l)
+              |vpiParent:
+              \_int_var: (work@lzc.l), line:13:19, endln:13:20
+              |vpiFullName:work@lzc.l
+              |vpiActual:
+              \_int_typespec: , line:13:19, endln:13:20
+            |vpiName:l
+            |vpiFullName:work@lzc.l
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:13:26, endln:13:38
+          |vpiParent:
+          \_gen_for: , line:13:7, endln:14:10
+          |vpiOpType:20
+          |vpiOperand:
+          \_ref_obj: (work@lzc.l), line:13:26, endln:13:27
+            |vpiParent:
+            \_operation: , line:13:26, endln:13:38
+            |vpiName:l
+            |vpiFullName:work@lzc.l
+          |vpiOperand:
+          \_operation: , line:13:30, endln:13:38
+            |vpiParent:
+            \_operation: , line:13:26, endln:13:38
+            |vpiOpType:43
+            |vpiOperand:
+            \_constant: , line:13:30, endln:13:31
+              |vpiParent:
+              \_operation: , line:13:30, endln:13:38
+              |vpiDecompile:2
+              |vpiSize:64
+              |UINT:2
+              |vpiConstType:9
+            |vpiOperand:
+            \_ref_obj: (work@lzc.level), line:13:33, endln:13:38
+              |vpiParent:
+              \_operation: , line:13:30, endln:13:38
+              |vpiName:level
+              |vpiFullName:work@lzc.level
+        |vpiForIncStmt:
+        \_operation: , line:13:40, endln:13:41
+          |vpiParent:
+          \_gen_for: , line:13:7, endln:14:10
+          |vpiOpType:62
+          |vpiOperand:
+          \_ref_obj: (work@lzc.l)
+            |vpiParent:
+            \_gen_for: , line:13:7, endln:14:10
+            |vpiName:l
+            |vpiFullName:work@lzc.l
+        |vpiStmt:
+        \_named_begin: (work@lzc.g_level)
+          |vpiParent:
+          \_gen_for: , line:13:7, endln:14:10
+          |vpiName:g_level
+          |vpiFullName:work@lzc.g_level
   |vpiEndLabel:lzc
 |uhdmtopModules:
 \_module_inst: work@lzc (work@lzc), file:${SURELOG_DIR}/tests/IfGenenerate/test1/dut1.sv, line:1:1, endln:19:16
@@ -1027,6 +1108,7 @@ design: (work@lzc)
   |vpiSigned:1
 \_int_typespec: , line:12:18, endln:12:21
   |vpiSigned:1
+\_int_typespec: , line:13:19, endln:13:20
 \_int_typespec: , line:12:18, endln:12:21
   |vpiParent:
   \_parameter: (POWER), line:12:22, endln:12:27

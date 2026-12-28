@@ -143,23 +143,39 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
+assignment                                             1
 begin                                                  1
+constant                                               2
 design                                                 1
+gen_for                                                1
 gen_region                                             1
-int_typespec                                           1
+int_typespec                                           2
+int_var                                                1
 logic_net                                              1
 module_inst                                            4
-ref_typespec                                           1
+named_begin                                            1
+operation                                              2
+ref_module                                             1
+ref_obj                                                2
+ref_typespec                                           2
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
+assignment                                             1
 begin                                                  1
+constant                                               2
 design                                                 1
+gen_for                                                1
 gen_region                                             1
-int_typespec                                           1
+int_typespec                                           2
+int_var                                                1
 logic_net                                              1
 module_inst                                            4
-ref_typespec                                           1
+named_begin                                            1
+operation                                              2
+ref_module                                             1
+ref_obj                                                2
+ref_typespec                                           2
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/BlackBoxInstTop/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/BlackBoxInstTop/slpp_all/checker/surelog.chk.html ...
@@ -204,6 +220,76 @@ design: (work@top)
       |vpiParent:
       \_gen_region: 
       |vpiFullName:work@nyuzi
+      |vpiStmt:
+      \_gen_for: , line:16:9, endln:19:12
+        |vpiParent:
+        \_begin: (work@nyuzi)
+        |vpiForInitStmt:
+        \_assignment: , line:16:14, endln:16:26
+          |vpiParent:
+          \_gen_for: , line:16:9, endln:19:12
+          |vpiRhs:
+          \_constant: , line:16:25, endln:16:26
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@nyuzi.core_idx), line:16:14, endln:16:22
+            |vpiParent:
+            \_assignment: , line:16:14, endln:16:26
+            |vpiTypespec:
+            \_ref_typespec: (work@nyuzi.core_idx)
+              |vpiParent:
+              \_int_var: (work@nyuzi.core_idx), line:16:14, endln:16:22
+              |vpiFullName:work@nyuzi.core_idx
+              |vpiActual:
+              \_int_typespec: , line:16:14, endln:16:22
+            |vpiName:core_idx
+            |vpiFullName:work@nyuzi.core_idx
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:16:28, endln:16:40
+          |vpiParent:
+          \_gen_for: , line:16:9, endln:19:12
+          |vpiOpType:20
+          |vpiOperand:
+          \_ref_obj: (work@nyuzi.core_idx), line:16:28, endln:16:36
+            |vpiParent:
+            \_operation: , line:16:28, endln:16:40
+            |vpiName:core_idx
+            |vpiFullName:work@nyuzi.core_idx
+          |vpiOperand:
+          \_constant: , line:16:39, endln:16:40
+            |vpiParent:
+            \_operation: , line:16:28, endln:16:40
+            |vpiDecompile:1
+            |vpiSize:64
+            |UINT:1
+            |vpiConstType:9
+        |vpiForIncStmt:
+        \_operation: , line:16:42, endln:16:50
+          |vpiParent:
+          \_gen_for: , line:16:9, endln:19:12
+          |vpiOpType:62
+          |vpiOperand:
+          \_ref_obj: (work@nyuzi.core_idx)
+            |vpiParent:
+            \_gen_for: , line:16:9, endln:19:12
+            |vpiName:core_idx
+            |vpiFullName:work@nyuzi.core_idx
+        |vpiStmt:
+        \_named_begin: (work@nyuzi.core_gen)
+          |vpiParent:
+          \_gen_for: , line:16:9, endln:19:12
+          |vpiName:core_gen
+          |vpiFullName:work@nyuzi.core_gen
+          |vpiStmt:
+          \_ref_module: work@core (core), line:18:19, endln:18:23
+            |vpiParent:
+            \_named_begin: (work@nyuzi.core_gen)
+            |vpiName:core
+            |vpiDefName:work@core
 |uhdmallModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/BlackBox/dut.sv, line:25:1, endln:34:10
   |vpiParent:
@@ -219,6 +305,7 @@ design: (work@top)
   |vpiTop:1
   |vpiTopModule:1
 \_weaklyReferenced:
+\_int_typespec: , line:16:14, endln:16:22
 \_int_typespec: , line:7:1, endln:7:4
   |vpiSigned:1
 ===================

@@ -385,56 +385,66 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 0.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-begin                                                  1
+assignment                                             2
+begin                                                  3
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                               5
-cont_assign                                            2
+constant                                               9
+cont_assign                                            4
 design                                                 1
 enum_const                                             5
 enum_typespec                                          1
 enum_var                                               1
 function                                              10
+gen_for                                                1
+gen_if_else                                            1
 gen_region                                             1
 gen_scope                                              4
 gen_scope_array                                        4
-int_typespec                                          11
-int_var                                                4
+int_typespec                                          12
+int_var                                                5
 io_decl                                               11
 logic_var                                              1
 module_inst                                            2
+named_begin                                            1
+operation                                              3
 package                                                2
 parameter                                              2
-ref_obj                                                4
-ref_typespec                                          15
+ref_obj                                               12
+ref_typespec                                          16
 task                                                   8
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-begin                                                  1
+assignment                                             2
+begin                                                  3
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                               5
-cont_assign                                            2
+constant                                               9
+cont_assign                                            4
 design                                                 1
 enum_const                                            10
 enum_typespec                                          2
 enum_var                                               1
 function                                              19
+gen_for                                                1
+gen_if_else                                            1
 gen_region                                             1
 gen_scope                                              4
 gen_scope_array                                        4
-int_typespec                                          11
-int_var                                                4
+int_typespec                                          12
+int_var                                                5
 io_decl                                               17
 logic_var                                              1
 module_inst                                            2
+named_begin                                            1
+operation                                              3
 package                                                2
 parameter                                              2
-ref_obj                                                4
-ref_typespec                                          18
+ref_obj                                               12
+ref_typespec                                          19
 task                                                   8
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/GenIf/slpp_all/surelog.uhdm ...
@@ -943,6 +953,154 @@ design: (work@gen_test4)
       |vpiParent:
       \_gen_region: 
       |vpiFullName:work@gen_test4
+      |vpiStmt:
+      \_gen_for: , line:7:9, endln:12:12
+        |vpiParent:
+        \_begin: (work@gen_test4)
+        |vpiForInitStmt:
+        \_assignment: , line:7:14, endln:7:17
+          |vpiParent:
+          \_gen_for: , line:7:9, endln:12:12
+          |vpiRhs:
+          \_constant: , line:7:16, endln:7:17
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@gen_test4.i), line:7:14, endln:7:15
+            |vpiParent:
+            \_assignment: , line:7:14, endln:7:17
+            |vpiTypespec:
+            \_ref_typespec: (work@gen_test4.i)
+              |vpiParent:
+              \_int_var: (work@gen_test4.i), line:7:14, endln:7:15
+              |vpiFullName:work@gen_test4.i
+              |vpiActual:
+              \_int_typespec: , line:7:14, endln:7:15
+            |vpiName:i
+            |vpiFullName:work@gen_test4.i
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:7:19, endln:7:24
+          |vpiParent:
+          \_gen_for: , line:7:9, endln:12:12
+          |vpiOpType:20
+          |vpiOperand:
+          \_ref_obj: (work@gen_test4.i), line:7:19, endln:7:20
+            |vpiParent:
+            \_operation: , line:7:19, endln:7:24
+            |vpiName:i
+            |vpiFullName:work@gen_test4.i
+          |vpiOperand:
+          \_constant: , line:7:23, endln:7:24
+            |vpiParent:
+            \_operation: , line:7:19, endln:7:24
+            |vpiDecompile:2
+            |vpiSize:64
+            |UINT:2
+            |vpiConstType:9
+        |vpiForIncStmt:
+        \_assignment: , line:7:26, endln:7:31
+          |vpiParent:
+          \_gen_for: , line:7:9, endln:12:12
+          |vpiOpType:82
+          |vpiRhs:
+          \_operation: , line:7:28, endln:7:31
+            |vpiParent:
+            \_assignment: , line:7:26, endln:7:31
+            |vpiOpType:24
+            |vpiOperand:
+            \_ref_obj: (work@gen_test4.i), line:7:28, endln:7:29
+              |vpiParent:
+              \_operation: , line:7:28, endln:7:31
+              |vpiName:i
+              |vpiFullName:work@gen_test4.i
+            |vpiOperand:
+            \_constant: , line:7:30, endln:7:31
+              |vpiParent:
+              \_operation: , line:7:28, endln:7:31
+              |vpiDecompile:1
+              |vpiSize:64
+              |UINT:1
+              |vpiConstType:9
+          |vpiLhs:
+          \_ref_obj: (work@gen_test4.i), line:7:26, endln:7:27
+            |vpiParent:
+            \_assignment: , line:7:26, endln:7:31
+            |vpiName:i
+            |vpiFullName:work@gen_test4.i
+        |vpiStmt:
+        \_named_begin: (work@gen_test4.foo)
+          |vpiParent:
+          \_gen_for: , line:7:9, endln:12:12
+          |vpiName:foo
+          |vpiFullName:work@gen_test4.foo
+          |vpiStmt:
+          \_gen_if_else: , line:8:17, endln:11:42
+            |vpiParent:
+            \_named_begin: (work@gen_test4.foo)
+            |vpiCondition:
+            \_operation: , line:8:21, endln:8:27
+              |vpiParent:
+              \_gen_if_else: , line:8:17, endln:11:42
+              |vpiOpType:14
+              |vpiOperand:
+              \_ref_obj: (work@gen_test4.foo.i), line:8:21, endln:8:22
+                |vpiParent:
+                \_operation: , line:8:21, endln:8:27
+                |vpiName:i
+                |vpiFullName:work@gen_test4.foo.i
+              |vpiOperand:
+              \_constant: , line:8:26, endln:8:27
+                |vpiParent:
+                \_operation: , line:8:21, endln:8:27
+                |vpiDecompile:0
+                |vpiSize:64
+                |UINT:0
+                |vpiConstType:9
+            |vpiStmt:
+            \_begin: (work@gen_test4.foo)
+              |vpiParent:
+              \_gen_if_else: , line:8:17, endln:11:42
+              |vpiFullName:work@gen_test4.foo
+              |vpiStmt:
+              \_cont_assign: , line:9:32, endln:9:41
+                |vpiParent:
+                \_begin: (work@gen_test4.foo)
+                |vpiRhs:
+                \_ref_obj: (work@gen_test4.foo.a), line:9:40, endln:9:41
+                  |vpiParent:
+                  \_cont_assign: , line:9:32, endln:9:41
+                  |vpiName:a
+                  |vpiFullName:work@gen_test4.foo.a
+                |vpiLhs:
+                \_ref_obj: (work@gen_test4.foo.temp1), line:9:32, endln:9:37
+                  |vpiParent:
+                  \_cont_assign: , line:9:32, endln:9:41
+                  |vpiName:temp1
+                  |vpiFullName:work@gen_test4.foo.temp1
+            |vpiElseStmt:
+            \_begin: (work@gen_test4.foo)
+              |vpiParent:
+              \_gen_if_else: , line:8:17, endln:11:42
+              |vpiFullName:work@gen_test4.foo
+              |vpiStmt:
+              \_cont_assign: , line:11:32, endln:11:41
+                |vpiParent:
+                \_begin: (work@gen_test4.foo)
+                |vpiRhs:
+                \_ref_obj: (work@gen_test4.foo.b), line:11:40, endln:11:41
+                  |vpiParent:
+                  \_cont_assign: , line:11:32, endln:11:41
+                  |vpiName:b
+                  |vpiFullName:work@gen_test4.foo.b
+                |vpiLhs:
+                \_ref_obj: (work@gen_test4.foo.temp2), line:11:32, endln:11:37
+                  |vpiParent:
+                  \_cont_assign: , line:11:32, endln:11:41
+                  |vpiName:temp2
+                  |vpiFullName:work@gen_test4.foo.temp2
 |uhdmtopModules:
 \_module_inst: work@gen_test4 (work@gen_test4), file:${SURELOG_DIR}/tests/GenIf/dut.sv, line:1:1, endln:14:10
   |vpiParent:
@@ -1058,6 +1216,7 @@ design: (work@gen_test4)
               |vpiName:temp2
               |vpiFullName:work@gen_test4.foo[1].genblk1.temp2
 \_weaklyReferenced:
+\_int_typespec: , line:7:14, endln:7:15
 \_function: (work@mailbox::new), line:3:5, endln:4:16
   |vpiParent:
   \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/GenIf/builtin.sv, line:1:3, endln:27:11

@@ -722,49 +722,59 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 0.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-begin                                                  1
-bit_select                                           214
-constant                                              74
-cont_assign                                          106
+assignment                                             6
+begin                                                  5
+bit_select                                           225
+constant                                              83
+cont_assign                                          110
 design                                                 1
+gen_for                                                3
+gen_if_else                                            2
 gen_region                                             1
 gen_scope                                            192
 gen_scope_array                                      192
-hier_path                                             57
-int_typespec                                         166
+hier_path                                             61
+int_typespec                                         169
+int_var                                                3
 logic_net                                            109
 logic_typespec                                       111
 module_inst                                            2
-operation                                             67
-param_assign                                          31
-parameter                                            139
+named_begin                                            3
+operation                                             82
+param_assign                                          34
+parameter                                            142
 port                                                   4
 range                                                  3
-ref_obj                                              396
-ref_typespec                                         281
+ref_obj                                              437
+ref_typespec                                         284
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-begin                                                  1
-bit_select                                           428
-constant                                              74
-cont_assign                                          212
+assignment                                             6
+begin                                                  5
+bit_select                                           439
+constant                                              83
+cont_assign                                          216
 design                                                 1
+gen_for                                                3
+gen_if_else                                            2
 gen_region                                             1
 gen_scope                                            384
 gen_scope_array                                      384
-hier_path                                            114
-int_typespec                                         166
+hier_path                                            118
+int_typespec                                         169
+int_var                                                3
 logic_net                                            109
 logic_typespec                                       111
 module_inst                                            2
-operation                                            133
-param_assign                                          58
-parameter                                            139
+named_begin                                            3
+operation                                            148
+param_assign                                          61
+parameter                                            142
 port                                                   4
 range                                                  3
-ref_obj                                              787
-ref_typespec                                         308
+ref_obj                                              828
+ref_typespec                                         311
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/GenScopeHierPath3/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/GenScopeHierPath3/slpp_all/checker/surelog.chk.html ...
@@ -962,6 +972,675 @@ design: (work@gen_test)
       |vpiParent:
       \_gen_region: 
       |vpiFullName:work@gen_test
+      |vpiStmt:
+      \_gen_for: , line:15:3, endln:34:6
+        |vpiParent:
+        \_begin: (work@gen_test)
+        |vpiForInitStmt:
+        \_assignment: , line:15:8, endln:15:16
+          |vpiParent:
+          \_gen_for: , line:15:3, endln:34:6
+          |vpiRhs:
+          \_constant: , line:15:15, endln:15:16
+            |vpiDecompile:1
+            |vpiSize:64
+            |UINT:1
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@gen_test.step), line:15:8, endln:15:12
+            |vpiParent:
+            \_assignment: , line:15:8, endln:15:16
+            |vpiTypespec:
+            \_ref_typespec: (work@gen_test.step)
+              |vpiParent:
+              \_int_var: (work@gen_test.step), line:15:8, endln:15:12
+              |vpiFullName:work@gen_test.step
+              |vpiActual:
+              \_int_typespec: , line:15:8, endln:15:12
+            |vpiName:step
+            |vpiFullName:work@gen_test.step
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:15:18, endln:15:31
+          |vpiParent:
+          \_gen_for: , line:15:3, endln:34:6
+          |vpiOpType:21
+          |vpiOperand:
+          \_ref_obj: (work@gen_test.step), line:15:18, endln:15:22
+            |vpiParent:
+            \_operation: , line:15:18, endln:15:31
+            |vpiName:step
+            |vpiFullName:work@gen_test.step
+          |vpiOperand:
+          \_ref_obj: (work@gen_test.WIDTH), line:15:26, endln:15:31
+            |vpiParent:
+            \_operation: , line:15:18, endln:15:31
+            |vpiName:WIDTH
+            |vpiFullName:work@gen_test.WIDTH
+        |vpiForIncStmt:
+        \_assignment: , line:15:33, endln:15:52
+          |vpiParent:
+          \_gen_for: , line:15:3, endln:34:6
+          |vpiOpType:82
+          |vpiRhs:
+          \_operation: , line:15:40, endln:15:52
+            |vpiParent:
+            \_assignment: , line:15:33, endln:15:52
+            |vpiOpType:25
+            |vpiOperand:
+            \_ref_obj: (work@gen_test.step), line:15:40, endln:15:44
+              |vpiParent:
+              \_operation: , line:15:40, endln:15:52
+              |vpiName:step
+              |vpiFullName:work@gen_test.step
+            |vpiOperand:
+            \_ref_obj: (work@gen_test.CHUNK), line:15:47, endln:15:52
+              |vpiParent:
+              \_operation: , line:15:40, endln:15:52
+              |vpiName:CHUNK
+              |vpiFullName:work@gen_test.CHUNK
+          |vpiLhs:
+          \_ref_obj: (work@gen_test.step), line:15:33, endln:15:37
+            |vpiParent:
+            \_assignment: , line:15:33, endln:15:52
+            |vpiName:step
+            |vpiFullName:work@gen_test.step
+        |vpiStmt:
+        \_named_begin: (work@gen_test.steps)
+          |vpiParent:
+          \_gen_for: , line:15:3, endln:34:6
+          |vpiName:steps
+          |vpiFullName:work@gen_test.steps
+          |vpiStmt:
+          \_param_assign: , line:16:16, endln:16:35
+            |vpiParent:
+            \_named_begin: (work@gen_test.steps)
+            |vpiRhs:
+            \_operation: , line:16:23, endln:16:35
+              |vpiParent:
+              \_param_assign: , line:16:16, endln:16:35
+              |vpiOpType:12
+              |vpiOperand:
+              \_ref_obj: (work@gen_test.steps.step), line:16:23, endln:16:27
+                |vpiParent:
+                \_operation: , line:16:23, endln:16:35
+                |vpiName:step
+                |vpiFullName:work@gen_test.steps.step
+              |vpiOperand:
+              \_ref_obj: (work@gen_test.steps.CHUNK), line:16:30, endln:16:35
+                |vpiParent:
+                \_operation: , line:16:23, endln:16:35
+                |vpiName:CHUNK
+                |vpiFullName:work@gen_test.steps.CHUNK
+            |vpiLhs:
+            \_parameter: (work@gen_test.steps.PREV), line:16:16, endln:16:35
+              |vpiParent:
+              \_param_assign: , line:16:16, endln:16:35
+              |vpiLocalParam:1
+              |vpiName:PREV
+              |vpiFullName:work@gen_test.steps.PREV
+          |vpiStmt:
+          \_param_assign: , line:17:16, endln:17:34
+            |vpiParent:
+            \_named_begin: (work@gen_test.steps)
+            |vpiRhs:
+            \_operation: , line:17:22, endln:17:34
+              |vpiParent:
+              \_param_assign: , line:17:16, endln:17:34
+              |vpiOpType:12
+              |vpiOperand:
+              \_ref_obj: (work@gen_test.steps.WIDTH), line:17:22, endln:17:27
+                |vpiParent:
+                \_operation: , line:17:22, endln:17:34
+                |vpiName:WIDTH
+                |vpiFullName:work@gen_test.steps.WIDTH
+              |vpiOperand:
+              \_ref_obj: (work@gen_test.steps.step), line:17:30, endln:17:34
+                |vpiParent:
+                \_operation: , line:17:22, endln:17:34
+                |vpiName:step
+                |vpiFullName:work@gen_test.steps.step
+            |vpiLhs:
+            \_parameter: (work@gen_test.steps.DIM), line:17:16, endln:17:34
+              |vpiParent:
+              \_param_assign: , line:17:16, endln:17:34
+              |vpiLocalParam:1
+              |vpiName:DIM
+              |vpiFullName:work@gen_test.steps.DIM
+          |vpiStmt:
+          \_gen_for: , line:18:5, endln:33:8
+            |vpiParent:
+            \_named_begin: (work@gen_test.steps)
+            |vpiForInitStmt:
+            \_assignment: , line:18:10, endln:18:15
+              |vpiParent:
+              \_gen_for: , line:18:5, endln:33:8
+              |vpiRhs:
+              \_constant: , line:18:14, endln:18:15
+                |vpiDecompile:0
+                |vpiSize:64
+                |UINT:0
+                |vpiConstType:9
+              |vpiLhs:
+              \_int_var: (work@gen_test.steps.i), line:18:10, endln:18:11
+                |vpiParent:
+                \_assignment: , line:18:10, endln:18:15
+                |vpiTypespec:
+                \_ref_typespec: (work@gen_test.steps.i)
+                  |vpiParent:
+                  \_int_var: (work@gen_test.steps.i), line:18:10, endln:18:11
+                  |vpiFullName:work@gen_test.steps.i
+                  |vpiActual:
+                  \_int_typespec: , line:18:10, endln:18:11
+                |vpiName:i
+                |vpiFullName:work@gen_test.steps.i
+                |vpiSigned:1
+            |vpiCondition:
+            \_operation: , line:18:17, endln:18:24
+              |vpiParent:
+              \_gen_for: , line:18:5, endln:33:8
+              |vpiOpType:20
+              |vpiOperand:
+              \_ref_obj: (work@gen_test.steps.i), line:18:17, endln:18:18
+                |vpiParent:
+                \_operation: , line:18:17, endln:18:24
+                |vpiName:i
+                |vpiFullName:work@gen_test.steps.i
+              |vpiOperand:
+              \_ref_obj: (work@gen_test.steps.DIM), line:18:21, endln:18:24
+                |vpiParent:
+                \_operation: , line:18:17, endln:18:24
+                |vpiName:DIM
+                |vpiFullName:work@gen_test.steps.DIM
+            |vpiForIncStmt:
+            \_assignment: , line:18:26, endln:18:35
+              |vpiParent:
+              \_gen_for: , line:18:5, endln:33:8
+              |vpiOpType:82
+              |vpiRhs:
+              \_operation: , line:18:30, endln:18:35
+                |vpiParent:
+                \_assignment: , line:18:26, endln:18:35
+                |vpiOpType:24
+                |vpiOperand:
+                \_ref_obj: (work@gen_test.steps.i), line:18:30, endln:18:31
+                  |vpiParent:
+                  \_operation: , line:18:30, endln:18:35
+                  |vpiName:i
+                  |vpiFullName:work@gen_test.steps.i
+                |vpiOperand:
+                \_constant: , line:18:34, endln:18:35
+                  |vpiParent:
+                  \_operation: , line:18:30, endln:18:35
+                  |vpiDecompile:1
+                  |vpiSize:64
+                  |UINT:1
+                  |vpiConstType:9
+              |vpiLhs:
+              \_ref_obj: (work@gen_test.steps.i), line:18:26, endln:18:27
+                |vpiParent:
+                \_assignment: , line:18:26, endln:18:35
+                |vpiName:i
+                |vpiFullName:work@gen_test.steps.i
+            |vpiStmt:
+            \_named_begin: (work@gen_test.steps.outer)
+              |vpiParent:
+              \_gen_for: , line:18:5, endln:33:8
+              |vpiName:outer
+              |vpiFullName:work@gen_test.steps.outer
+              |vpiStmt:
+              \_param_assign: , line:19:18, endln:19:40
+                |vpiParent:
+                \_named_begin: (work@gen_test.steps.outer)
+                |vpiRhs:
+                \_operation: , line:19:31, endln:19:40
+                  |vpiParent:
+                  \_param_assign: , line:19:18, endln:19:40
+                  |vpiOpType:25
+                  |vpiOperand:
+                  \_ref_obj: (work@gen_test.steps.outer.i), line:19:31, endln:19:32
+                    |vpiParent:
+                    \_operation: , line:19:31, endln:19:40
+                    |vpiName:i
+                    |vpiFullName:work@gen_test.steps.outer.i
+                  |vpiOperand:
+                  \_ref_obj: (work@gen_test.steps.outer.CHUNK), line:19:35, endln:19:40
+                    |vpiParent:
+                    \_operation: , line:19:31, endln:19:40
+                    |vpiName:CHUNK
+                    |vpiFullName:work@gen_test.steps.outer.CHUNK
+                |vpiLhs:
+                \_parameter: (work@gen_test.steps.outer.LAST_START), line:19:18, endln:19:40
+                  |vpiParent:
+                  \_param_assign: , line:19:18, endln:19:40
+                  |vpiLocalParam:1
+                  |vpiName:LAST_START
+                  |vpiFullName:work@gen_test.steps.outer.LAST_START
+              |vpiStmt:
+              \_gen_for: , line:20:7, endln:30:10
+                |vpiParent:
+                \_named_begin: (work@gen_test.steps.outer)
+                |vpiForInitStmt:
+                \_assignment: , line:20:12, endln:20:17
+                  |vpiParent:
+                  \_gen_for: , line:20:7, endln:30:10
+                  |vpiRhs:
+                  \_constant: , line:20:16, endln:20:17
+                    |vpiDecompile:0
+                    |vpiSize:64
+                    |UINT:0
+                    |vpiConstType:9
+                  |vpiLhs:
+                  \_int_var: (work@gen_test.steps.outer.j), line:20:12, endln:20:13
+                    |vpiParent:
+                    \_assignment: , line:20:12, endln:20:17
+                    |vpiTypespec:
+                    \_ref_typespec: (work@gen_test.steps.outer.j)
+                      |vpiParent:
+                      \_int_var: (work@gen_test.steps.outer.j), line:20:12, endln:20:13
+                      |vpiFullName:work@gen_test.steps.outer.j
+                      |vpiActual:
+                      \_int_typespec: , line:20:12, endln:20:13
+                    |vpiName:j
+                    |vpiFullName:work@gen_test.steps.outer.j
+                    |vpiSigned:1
+                |vpiCondition:
+                \_operation: , line:20:19, endln:20:28
+                  |vpiParent:
+                  \_gen_for: , line:20:7, endln:30:10
+                  |vpiOpType:20
+                  |vpiOperand:
+                  \_ref_obj: (work@gen_test.steps.outer.j), line:20:19, endln:20:20
+                    |vpiParent:
+                    \_operation: , line:20:19, endln:20:28
+                    |vpiName:j
+                    |vpiFullName:work@gen_test.steps.outer.j
+                  |vpiOperand:
+                  \_ref_obj: (work@gen_test.steps.outer.CHUNK), line:20:23, endln:20:28
+                    |vpiParent:
+                    \_operation: , line:20:19, endln:20:28
+                    |vpiName:CHUNK
+                    |vpiFullName:work@gen_test.steps.outer.CHUNK
+                |vpiForIncStmt:
+                \_assignment: , line:20:30, endln:20:39
+                  |vpiParent:
+                  \_gen_for: , line:20:7, endln:30:10
+                  |vpiOpType:82
+                  |vpiRhs:
+                  \_operation: , line:20:34, endln:20:39
+                    |vpiParent:
+                    \_assignment: , line:20:30, endln:20:39
+                    |vpiOpType:24
+                    |vpiOperand:
+                    \_ref_obj: (work@gen_test.steps.outer.j), line:20:34, endln:20:35
+                      |vpiParent:
+                      \_operation: , line:20:34, endln:20:39
+                      |vpiName:j
+                      |vpiFullName:work@gen_test.steps.outer.j
+                    |vpiOperand:
+                    \_constant: , line:20:38, endln:20:39
+                      |vpiParent:
+                      \_operation: , line:20:34, endln:20:39
+                      |vpiDecompile:1
+                      |vpiSize:64
+                      |UINT:1
+                      |vpiConstType:9
+                  |vpiLhs:
+                  \_ref_obj: (work@gen_test.steps.outer.j), line:20:30, endln:20:31
+                    |vpiParent:
+                    \_assignment: , line:20:30, endln:20:39
+                    |vpiName:j
+                    |vpiFullName:work@gen_test.steps.outer.j
+                |vpiStmt:
+                \_named_begin: (work@gen_test.steps.outer.inner)
+                  |vpiParent:
+                  \_gen_for: , line:20:7, endln:30:10
+                  |vpiName:inner
+                  |vpiFullName:work@gen_test.steps.outer.inner
+                  |vpiStmt:
+                  \_gen_if_else: , line:22:9, endln:29:53
+                    |vpiParent:
+                    \_named_begin: (work@gen_test.steps.outer.inner)
+                    |vpiCondition:
+                    \_operation: , line:22:13, endln:22:22
+                      |vpiParent:
+                      \_gen_if_else: , line:22:9, endln:29:53
+                      |vpiOpType:14
+                      |vpiOperand:
+                      \_ref_obj: (work@gen_test.steps.outer.inner.step), line:22:13, endln:22:17
+                        |vpiParent:
+                        \_operation: , line:22:13, endln:22:22
+                        |vpiName:step
+                        |vpiFullName:work@gen_test.steps.outer.inner.step
+                      |vpiOperand:
+                      \_constant: , line:22:21, endln:22:22
+                        |vpiParent:
+                        \_operation: , line:22:13, endln:22:22
+                        |vpiDecompile:1
+                        |vpiSize:64
+                        |UINT:1
+                        |vpiConstType:9
+                    |vpiStmt:
+                    \_begin: (work@gen_test.steps.outer.inner)
+                      |vpiParent:
+                      \_gen_if_else: , line:22:9, endln:29:53
+                      |vpiFullName:work@gen_test.steps.outer.inner
+                      |vpiStmt:
+                      \_cont_assign: , line:23:18, endln:23:38
+                        |vpiParent:
+                        \_begin: (work@gen_test.steps.outer.inner)
+                        |vpiRhs:
+                        \_bit_select: (work@gen_test.steps.outer.inner.input_bits), line:23:36, endln:23:37
+                          |vpiParent:
+                          \_cont_assign: , line:23:18, endln:23:38
+                          |vpiName:input_bits
+                          |vpiFullName:work@gen_test.steps.outer.inner.input_bits
+                          |vpiIndex:
+                          \_ref_obj: (work@gen_test.steps.outer.inner.i), line:23:36, endln:23:37
+                            |vpiParent:
+                            \_bit_select: (work@gen_test.steps.outer.inner.input_bits), line:23:36, endln:23:37
+                            |vpiName:i
+                            |vpiFullName:work@gen_test.steps.outer.inner.i
+                        |vpiLhs:
+                        \_ref_obj: (work@gen_test.steps.outer.inner.temp), line:23:18, endln:23:22
+                          |vpiParent:
+                          \_cont_assign: , line:23:18, endln:23:38
+                          |vpiName:temp
+                          |vpiFullName:work@gen_test.steps.outer.inner.temp
+                    |vpiElseStmt:
+                    \_begin: (work@gen_test.steps.outer.inner)
+                      |vpiParent:
+                      \_gen_if_else: , line:22:9, endln:29:53
+                      |vpiFullName:work@gen_test.steps.outer.inner
+                      |vpiStmt:
+                      \_gen_if_else: , line:24:14, endln:29:53
+                        |vpiParent:
+                        \_begin: (work@gen_test.steps.outer.inner)
+                        |vpiCondition:
+                        \_operation: , line:24:18, endln:24:24
+                          |vpiParent:
+                          \_gen_if_else: , line:24:14, endln:29:53
+                          |vpiOpType:14
+                          |vpiOperand:
+                          \_ref_obj: (work@gen_test.steps.outer.inner.j), line:24:18, endln:24:19
+                            |vpiParent:
+                            \_operation: , line:24:18, endln:24:24
+                            |vpiName:j
+                            |vpiFullName:work@gen_test.steps.outer.inner.j
+                          |vpiOperand:
+                          \_constant: , line:24:23, endln:24:24
+                            |vpiParent:
+                            \_operation: , line:24:18, endln:24:24
+                            |vpiDecompile:0
+                            |vpiSize:64
+                            |UINT:0
+                            |vpiConstType:9
+                        |vpiStmt:
+                        \_begin: (work@gen_test.steps.outer.inner)
+                          |vpiParent:
+                          \_gen_if_else: , line:24:14, endln:29:53
+                          |vpiFullName:work@gen_test.steps.outer.inner
+                          |vpiStmt:
+                          \_cont_assign: , line:25:18, endln:25:58
+                            |vpiParent:
+                            \_begin: (work@gen_test.steps.outer.inner)
+                            |vpiRhs:
+                            \_hier_path: (steps[PREV].outer[LAST_START].val), line:25:25, endln:25:58
+                              |vpiParent:
+                              \_cont_assign: , line:25:18, endln:25:58
+                              |vpiActual:
+                              \_bit_select: (steps[PREV]), line:25:25, endln:25:30
+                                |vpiParent:
+                                \_hier_path: (steps[PREV].outer[LAST_START].val), line:25:25, endln:25:58
+                                |vpiName:steps
+                                |vpiFullName:steps[PREV]
+                                |vpiActual:
+                                \_named_begin: (work@gen_test.steps)
+                                |vpiIndex:
+                                \_ref_obj: (work@gen_test.steps.outer.inner.PREV), line:25:31, endln:25:35
+                                  |vpiParent:
+                                  \_hier_path: (steps[PREV].outer[LAST_START].val), line:25:25, endln:25:58
+                                  |vpiName:PREV
+                                  |vpiFullName:work@gen_test.steps.outer.inner.PREV
+                              |vpiActual:
+                              \_bit_select: (steps[PREV].outer[LAST_START]), line:25:37, endln:25:42
+                                |vpiParent:
+                                \_hier_path: (steps[PREV].outer[LAST_START].val), line:25:25, endln:25:58
+                                |vpiName:outer
+                                |vpiFullName:steps[PREV].outer[LAST_START]
+                                |vpiActual:
+                                \_named_begin: (work@gen_test.steps.outer)
+                                |vpiIndex:
+                                \_ref_obj: (work@gen_test.steps.outer.inner.LAST_START), line:25:43, endln:25:53
+                                  |vpiParent:
+                                  \_hier_path: (steps[PREV].outer[LAST_START].val), line:25:25, endln:25:58
+                                  |vpiName:LAST_START
+                                  |vpiFullName:work@gen_test.steps.outer.inner.LAST_START
+                              |vpiActual:
+                              \_ref_obj: (work@gen_test.steps.outer.inner.val), line:25:55, endln:25:58
+                                |vpiParent:
+                                \_hier_path: (steps[PREV].outer[LAST_START].val), line:25:25, endln:25:58
+                                |vpiName:val
+                                |vpiFullName:work@gen_test.steps.outer.inner.val
+                              |vpiName:steps[PREV].outer[LAST_START].val
+                            |vpiLhs:
+                            \_ref_obj: (work@gen_test.steps.outer.inner.temp), line:25:18, endln:25:22
+                              |vpiParent:
+                              \_cont_assign: , line:25:18, endln:25:58
+                              |vpiName:temp
+                              |vpiFullName:work@gen_test.steps.outer.inner.temp
+                        |vpiElseStmt:
+                        \_begin: (work@gen_test.steps.outer.inner)
+                          |vpiParent:
+                          \_gen_if_else: , line:24:14, endln:29:53
+                          |vpiFullName:work@gen_test.steps.outer.inner
+                          |vpiStmt:
+                          \_cont_assign: , line:27:18, endln:29:52
+                            |vpiParent:
+                            \_begin: (work@gen_test.steps.outer.inner)
+                            |vpiRhs:
+                            \_operation: , line:28:15, endln:29:52
+                              |vpiParent:
+                              \_cont_assign: , line:27:18, endln:29:52
+                              |vpiOpType:28
+                              |vpiOperand:
+                              \_hier_path: (steps[step].outer[i].inner[j - 1].temp), line:28:15, endln:28:51
+                                |vpiParent:
+                                \_operation: , line:28:15, endln:29:52
+                                |vpiActual:
+                                \_bit_select: (steps[step]), line:28:15, endln:28:20
+                                  |vpiParent:
+                                  \_hier_path: (steps[step].outer[i].inner[j - 1].temp), line:28:15, endln:28:51
+                                  |vpiName:steps
+                                  |vpiFullName:steps[step]
+                                  |vpiActual:
+                                  \_named_begin: (work@gen_test.steps)
+                                  |vpiIndex:
+                                  \_ref_obj: (work@gen_test.steps.outer.inner.step), line:28:21, endln:28:25
+                                    |vpiParent:
+                                    \_hier_path: (steps[step].outer[i].inner[j - 1].temp), line:28:15, endln:28:51
+                                    |vpiName:step
+                                    |vpiFullName:work@gen_test.steps.outer.inner.step
+                                |vpiActual:
+                                \_bit_select: (steps[step].outer[i]), line:28:27, endln:28:32
+                                  |vpiParent:
+                                  \_hier_path: (steps[step].outer[i].inner[j - 1].temp), line:28:15, endln:28:51
+                                  |vpiName:outer
+                                  |vpiFullName:steps[step].outer[i]
+                                  |vpiActual:
+                                  \_named_begin: (work@gen_test.steps.outer)
+                                  |vpiIndex:
+                                  \_ref_obj: (work@gen_test.steps.outer.inner.i), line:28:33, endln:28:34
+                                    |vpiParent:
+                                    \_hier_path: (steps[step].outer[i].inner[j - 1].temp), line:28:15, endln:28:51
+                                    |vpiName:i
+                                    |vpiFullName:work@gen_test.steps.outer.inner.i
+                                |vpiActual:
+                                \_bit_select: (steps[step].outer[i].inner[j - 1]), line:28:36, endln:28:41
+                                  |vpiParent:
+                                  \_hier_path: (steps[step].outer[i].inner[j - 1].temp), line:28:15, endln:28:51
+                                  |vpiName:inner
+                                  |vpiFullName:steps[step].outer[i].inner[j - 1]
+                                  |vpiActual:
+                                  \_named_begin: (work@gen_test.steps.outer.inner)
+                                  |vpiIndex:
+                                  \_operation: , line:28:42, endln:28:45
+                                    |vpiParent:
+                                    \_hier_path: (steps[step].outer[i].inner[j - 1].temp), line:28:15, endln:28:51
+                                    |vpiOpType:11
+                                    |vpiOperand:
+                                    \_ref_obj: (work@gen_test.steps.outer.inner.steps[step].outer[i].inner[j - 1].temp.j), line:28:42, endln:28:43
+                                      |vpiParent:
+                                      \_operation: , line:28:42, endln:28:45
+                                      |vpiName:j
+                                      |vpiFullName:work@gen_test.steps.outer.inner.steps[step].outer[i].inner[j - 1].temp.j
+                                    |vpiOperand:
+                                    \_constant: , line:28:44, endln:28:45
+                                      |vpiParent:
+                                      \_operation: , line:28:42, endln:28:45
+                                      |vpiDecompile:1
+                                      |vpiSize:64
+                                      |UINT:1
+                                      |vpiConstType:9
+                                |vpiActual:
+                                \_ref_obj: (work@gen_test.steps.outer.inner.temp), line:28:47, endln:28:51
+                                  |vpiParent:
+                                  \_hier_path: (steps[step].outer[i].inner[j - 1].temp), line:28:15, endln:28:51
+                                  |vpiName:temp
+                                  |vpiFullName:work@gen_test.steps.outer.inner.temp
+                                |vpiName:steps[step].outer[i].inner[j - 1].temp
+                              |vpiOperand:
+                              \_hier_path: (steps[PREV].outer[LAST_START + j].val), line:29:15, endln:29:52
+                                |vpiParent:
+                                \_operation: , line:28:15, endln:29:52
+                                |vpiActual:
+                                \_bit_select: (steps[PREV]), line:29:15, endln:29:20
+                                  |vpiParent:
+                                  \_hier_path: (steps[PREV].outer[LAST_START + j].val), line:29:15, endln:29:52
+                                  |vpiName:steps
+                                  |vpiFullName:steps[PREV]
+                                  |vpiActual:
+                                  \_named_begin: (work@gen_test.steps)
+                                  |vpiIndex:
+                                  \_ref_obj: (work@gen_test.steps.outer.inner.PREV), line:29:21, endln:29:25
+                                    |vpiParent:
+                                    \_hier_path: (steps[PREV].outer[LAST_START + j].val), line:29:15, endln:29:52
+                                    |vpiName:PREV
+                                    |vpiFullName:work@gen_test.steps.outer.inner.PREV
+                                |vpiActual:
+                                \_bit_select: (steps[PREV].outer[LAST_START + j]), line:29:27, endln:29:32
+                                  |vpiParent:
+                                  \_hier_path: (steps[PREV].outer[LAST_START + j].val), line:29:15, endln:29:52
+                                  |vpiName:outer
+                                  |vpiFullName:steps[PREV].outer[LAST_START + j]
+                                  |vpiActual:
+                                  \_named_begin: (work@gen_test.steps.outer)
+                                  |vpiIndex:
+                                  \_operation: , line:29:33, endln:29:47
+                                    |vpiParent:
+                                    \_hier_path: (steps[PREV].outer[LAST_START + j].val), line:29:15, endln:29:52
+                                    |vpiOpType:24
+                                    |vpiOperand:
+                                    \_ref_obj: (work@gen_test.steps.outer.inner.steps[PREV].outer[LAST_START + j].val.LAST_START), line:29:33, endln:29:43
+                                      |vpiParent:
+                                      \_operation: , line:29:33, endln:29:47
+                                      |vpiName:LAST_START
+                                      |vpiFullName:work@gen_test.steps.outer.inner.steps[PREV].outer[LAST_START + j].val.LAST_START
+                                    |vpiOperand:
+                                    \_ref_obj: (work@gen_test.steps.outer.inner.steps[PREV].outer[LAST_START + j].val.j), line:29:46, endln:29:47
+                                      |vpiParent:
+                                      \_operation: , line:29:33, endln:29:47
+                                      |vpiName:j
+                                      |vpiFullName:work@gen_test.steps.outer.inner.steps[PREV].outer[LAST_START + j].val.j
+                                |vpiActual:
+                                \_ref_obj: (work@gen_test.steps.outer.inner.val), line:29:49, endln:29:52
+                                  |vpiParent:
+                                  \_hier_path: (steps[PREV].outer[LAST_START + j].val), line:29:15, endln:29:52
+                                  |vpiName:val
+                                  |vpiFullName:work@gen_test.steps.outer.inner.val
+                                |vpiName:steps[PREV].outer[LAST_START + j].val
+                            |vpiLhs:
+                            \_ref_obj: (work@gen_test.steps.outer.inner.temp), line:27:18, endln:27:22
+                              |vpiParent:
+                              \_cont_assign: , line:27:18, endln:29:52
+                              |vpiName:temp
+                              |vpiFullName:work@gen_test.steps.outer.inner.temp
+              |vpiStmt:
+              \_cont_assign: , line:32:14, endln:32:62
+                |vpiParent:
+                \_named_begin: (work@gen_test.steps.outer)
+                |vpiRhs:
+                \_hier_path: (steps[step].outer[i].inner[CHUNK - 1].temp), line:32:20, endln:32:62
+                  |vpiParent:
+                  \_cont_assign: , line:32:14, endln:32:62
+                  |vpiActual:
+                  \_bit_select: (steps[step]), line:32:20, endln:32:25
+                    |vpiParent:
+                    \_hier_path: (steps[step].outer[i].inner[CHUNK - 1].temp), line:32:20, endln:32:62
+                    |vpiName:steps
+                    |vpiFullName:steps[step]
+                    |vpiActual:
+                    \_named_begin: (work@gen_test.steps)
+                    |vpiIndex:
+                    \_ref_obj: (work@gen_test.steps.outer.step), line:32:26, endln:32:30
+                      |vpiParent:
+                      \_hier_path: (steps[step].outer[i].inner[CHUNK - 1].temp), line:32:20, endln:32:62
+                      |vpiName:step
+                      |vpiFullName:work@gen_test.steps.outer.step
+                  |vpiActual:
+                  \_bit_select: (steps[step].outer[i]), line:32:32, endln:32:37
+                    |vpiParent:
+                    \_hier_path: (steps[step].outer[i].inner[CHUNK - 1].temp), line:32:20, endln:32:62
+                    |vpiName:outer
+                    |vpiFullName:steps[step].outer[i]
+                    |vpiActual:
+                    \_named_begin: (work@gen_test.steps.outer)
+                    |vpiIndex:
+                    \_ref_obj: (work@gen_test.steps.outer.i), line:32:38, endln:32:39
+                      |vpiParent:
+                      \_hier_path: (steps[step].outer[i].inner[CHUNK - 1].temp), line:32:20, endln:32:62
+                      |vpiName:i
+                      |vpiFullName:work@gen_test.steps.outer.i
+                  |vpiActual:
+                  \_bit_select: (steps[step].outer[i].inner[CHUNK - 1]), line:32:41, endln:32:46
+                    |vpiParent:
+                    \_hier_path: (steps[step].outer[i].inner[CHUNK - 1].temp), line:32:20, endln:32:62
+                    |vpiName:inner
+                    |vpiFullName:steps[step].outer[i].inner[CHUNK - 1]
+                    |vpiActual:
+                    \_named_begin: (work@gen_test.steps.outer.inner)
+                    |vpiIndex:
+                    \_operation: , line:32:47, endln:32:56
+                      |vpiParent:
+                      \_hier_path: (steps[step].outer[i].inner[CHUNK - 1].temp), line:32:20, endln:32:62
+                      |vpiOpType:11
+                      |vpiOperand:
+                      \_ref_obj: (work@gen_test.steps.outer.steps[step].outer[i].inner[CHUNK - 1].temp.CHUNK), line:32:47, endln:32:52
+                        |vpiParent:
+                        \_operation: , line:32:47, endln:32:56
+                        |vpiName:CHUNK
+                        |vpiFullName:work@gen_test.steps.outer.steps[step].outer[i].inner[CHUNK - 1].temp.CHUNK
+                      |vpiOperand:
+                      \_constant: , line:32:55, endln:32:56
+                        |vpiParent:
+                        \_operation: , line:32:47, endln:32:56
+                        |vpiDecompile:1
+                        |vpiSize:64
+                        |UINT:1
+                        |vpiConstType:9
+                  |vpiActual:
+                  \_ref_obj: (work@gen_test.steps.outer.temp), line:32:58, endln:32:62
+                    |vpiParent:
+                    \_hier_path: (steps[step].outer[i].inner[CHUNK - 1].temp), line:32:20, endln:32:62
+                    |vpiName:temp
+                    |vpiFullName:work@gen_test.steps.outer.temp
+                  |vpiName:steps[step].outer[i].inner[CHUNK - 1].temp
+                |vpiLhs:
+                \_ref_obj: (work@gen_test.steps.outer.val), line:32:14, endln:32:17
+                  |vpiParent:
+                  \_cont_assign: , line:32:14, endln:32:62
+                  |vpiName:val
+                  |vpiFullName:work@gen_test.steps.outer.val
 |uhdmtopModules:
 \_module_inst: work@gen_test (work@gen_test), file:${SURELOG_DIR}/tests/GenScopeHierPath3/dut.sv, line:5:1, endln:37:10
   |vpiParent:
@@ -12693,6 +13372,9 @@ design: (work@gen_test)
 \_weaklyReferenced:
 \_int_typespec: , line:7:1, endln:7:21
 \_int_typespec: , line:8:1, endln:8:20
+\_int_typespec: , line:15:8, endln:15:12
+\_int_typespec: , line:18:10, endln:18:11
+\_int_typespec: , line:20:12, endln:20:13
 \_logic_typespec: , line:10:7, endln:10:18
   |vpiRange:
   \_range: , line:10:7, endln:10:18

@@ -17,6 +17,8 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <functional>
+#include <map>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -306,6 +308,67 @@ endmodule
     EXPECT_EQ(ca->VpiStrength1(), vpiWeakDrive);
     EXPECT_NE(ca->Delay(), nullptr);
   }
+}
+
+// A generate loop inside a `generate ... endgenerate` region, and one
+// inside another loop's block, is a gen_for of the definition (#4956): the
+// definition dropped both, the elaborated model kept them.
+TEST(Uhdm, DefinitionGenerateLoopInRegionAndBlock) {
+  ElaboratorHarness eharness;
+  Design* design;
+  FileContent* fC;
+  CompileDesign* compileDesign;
+  std::tie(design, fC, compileDesign) = eharness.elaborate(R"(
+module top #(parameter W = 4) (input logic [W-1:0] a, output logic [W-1:0] y,
+                               output logic [W-1:0] z);
+  genvar i;
+  generate
+    for (i = 0; i < W; i = i + 1) begin : inv
+      assign y[i] = ~a[i];
+    end
+  endgenerate
+  for (genvar j = 0; j < 1; j++) begin : outer
+    for (genvar k = 0; k < W; k++) begin : inner
+      assign z[k] = a[k];
+    end
+  end
+endmodule
+)");
+  Compiler* compiler = compileDesign->getCompiler();
+  UHDM::design* udesign = UhdmDesignFromVpiHandle(compiler->getUhdmDesign());
+  ASSERT_NE(udesign->AllModules(), nullptr);
+  const UHDM::module_inst* def = udesign->AllModules()->front();
+  ASSERT_NE(def->Gen_stmts(), nullptr);
+  // The gen_for statements of the definition, by the name of their block,
+  // each with whether its block holds a continuous assignment.
+  std::map<std::string, bool> loops;
+  std::function<void(const UHDM::any*)> walk = [&](const UHDM::any* x) {
+    if (x == nullptr) return;
+    const UHDM::VectorOfany* st = nullptr;
+    if (const auto* r = any_cast<const UHDM::gen_region*>(x)) {
+      walk(r->VpiStmt());
+    } else if (const auto* f = any_cast<const UHDM::gen_for*>(x)) {
+      std::string name;
+      bool assigns = false;
+      if (const auto* nb = any_cast<const UHDM::named_begin*>(f->VpiStmt())) {
+        name = std::string(nb->VpiName());
+        if (nb->Stmts())
+          for (const UHDM::any* y : *nb->Stmts())
+            assigns = assigns || y->UhdmType() == UHDM::uhdmcont_assign;
+      }
+      loops[name] = assigns;
+      walk(f->VpiStmt());
+    } else if (const auto* nb = any_cast<const UHDM::named_begin*>(x)) {
+      st = nb->Stmts();
+    } else if (const auto* b = any_cast<const UHDM::begin*>(x)) {
+      st = b->Stmts();
+    }
+    if (st)
+      for (const UHDM::any* y : *st) walk(y);
+  };
+  for (const UHDM::gen_stmt* g : *def->Gen_stmts()) walk(g);
+  EXPECT_EQ(loops, (std::map<std::string, bool>{
+                       {"inv", true}, {"outer", false}, {"inner", true}}));
 }
 
 TEST(Uhdm, DefinitionParameterReferences) {

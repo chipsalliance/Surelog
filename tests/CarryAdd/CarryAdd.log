@@ -370,49 +370,59 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 0.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-begin                                                  1
-bit_select                                             8
-constant                                              18
-cont_assign                                           10
+assignment                                             2
+begin                                                  3
+bit_select                                            11
+constant                                              23
+cont_assign                                           15
 design                                                 1
+gen_for                                                1
+gen_if_else                                            1
 gen_region                                             1
 gen_scope                                              4
 gen_scope_array                                        4
-hier_path                                              2
-int_typespec                                           4
+hier_path                                              4
+int_typespec                                           5
+int_var                                                1
 logic_net                                             14
 logic_typespec                                        11
 module_inst                                            2
-operation                                             13
+named_begin                                            1
+operation                                             26
 param_assign                                           2
 parameter                                              4
 port                                                   6
 range                                                  7
-ref_obj                                               35
-ref_typespec                                          23
+ref_obj                                               60
+ref_typespec                                          24
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-begin                                                  1
-bit_select                                            16
-constant                                              18
-cont_assign                                           20
+assignment                                             2
+begin                                                  3
+bit_select                                            19
+constant                                              23
+cont_assign                                           25
 design                                                 1
+gen_for                                                1
+gen_if_else                                            1
 gen_region                                             1
 gen_scope                                              8
 gen_scope_array                                        8
-hier_path                                              4
-int_typespec                                           4
+hier_path                                              6
+int_typespec                                           5
+int_var                                                1
 logic_net                                             14
 logic_typespec                                        11
 module_inst                                            2
-operation                                             23
+named_begin                                            1
+operation                                             36
 param_assign                                           2
 parameter                                              4
 port                                                   6
 range                                                  7
-ref_obj                                               61
-ref_typespec                                          23
+ref_obj                                               86
+ref_typespec                                          24
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/CarryAdd/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/CarryAdd/slpp_all/checker/surelog.chk.html ...
@@ -553,6 +563,358 @@ design: (work@carryadd)
       |vpiParent:
       \_gen_region: 
       |vpiFullName:work@carryadd
+      |vpiStmt:
+      \_gen_for: , line:10:9, endln:19:12
+        |vpiParent:
+        \_begin: (work@carryadd)
+        |vpiForInitStmt:
+        \_assignment: , line:10:14, endln:10:19
+          |vpiParent:
+          \_gen_for: , line:10:9, endln:19:12
+          |vpiRhs:
+          \_constant: , line:10:18, endln:10:19
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@carryadd.i), line:10:14, endln:10:15
+            |vpiParent:
+            \_assignment: , line:10:14, endln:10:19
+            |vpiTypespec:
+            \_ref_typespec: (work@carryadd.i)
+              |vpiParent:
+              \_int_var: (work@carryadd.i), line:10:14, endln:10:15
+              |vpiFullName:work@carryadd.i
+              |vpiActual:
+              \_int_typespec: , line:10:14, endln:10:15
+            |vpiName:i
+            |vpiFullName:work@carryadd.i
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:10:21, endln:10:30
+          |vpiParent:
+          \_gen_for: , line:10:9, endln:19:12
+          |vpiOpType:20
+          |vpiOperand:
+          \_ref_obj: (work@carryadd.i), line:10:21, endln:10:22
+            |vpiParent:
+            \_operation: , line:10:21, endln:10:30
+            |vpiName:i
+            |vpiFullName:work@carryadd.i
+          |vpiOperand:
+          \_ref_obj: (work@carryadd.WIDTH), line:10:25, endln:10:30
+            |vpiParent:
+            \_operation: , line:10:21, endln:10:30
+            |vpiName:WIDTH
+            |vpiFullName:work@carryadd.WIDTH
+        |vpiForIncStmt:
+        \_assignment: , line:10:32, endln:10:39
+          |vpiParent:
+          \_gen_for: , line:10:9, endln:19:12
+          |vpiOpType:82
+          |vpiRhs:
+          \_operation: , line:10:36, endln:10:39
+            |vpiParent:
+            \_assignment: , line:10:32, endln:10:39
+            |vpiOpType:24
+            |vpiOperand:
+            \_ref_obj: (work@carryadd.i), line:10:36, endln:10:37
+              |vpiParent:
+              \_operation: , line:10:36, endln:10:39
+              |vpiName:i
+              |vpiFullName:work@carryadd.i
+            |vpiOperand:
+            \_constant: , line:10:38, endln:10:39
+              |vpiParent:
+              \_operation: , line:10:36, endln:10:39
+              |vpiDecompile:1
+              |vpiSize:64
+              |UINT:1
+              |vpiConstType:9
+          |vpiLhs:
+          \_ref_obj: (work@carryadd.i), line:10:32, endln:10:33
+            |vpiParent:
+            \_assignment: , line:10:32, endln:10:39
+            |vpiName:i
+            |vpiFullName:work@carryadd.i
+        |vpiStmt:
+        \_named_begin: (work@carryadd.STAGE)
+          |vpiParent:
+          \_gen_for: , line:10:9, endln:19:12
+          |vpiName:STAGE
+          |vpiFullName:work@carryadd.STAGE
+          |vpiStmt:
+          \_gen_if_else: , line:13:17, endln:17:61
+            |vpiParent:
+            \_named_begin: (work@carryadd.STAGE)
+            |vpiCondition:
+            \_operation: , line:13:21, endln:13:27
+              |vpiParent:
+              \_gen_if_else: , line:13:17, endln:17:61
+              |vpiOpType:14
+              |vpiOperand:
+              \_ref_obj: (work@carryadd.STAGE.i), line:13:21, endln:13:22
+                |vpiParent:
+                \_operation: , line:13:21, endln:13:27
+                |vpiName:i
+                |vpiFullName:work@carryadd.STAGE.i
+              |vpiOperand:
+              \_constant: , line:13:26, endln:13:27
+                |vpiParent:
+                \_operation: , line:13:21, endln:13:27
+                |vpiDecompile:0
+                |vpiSize:64
+                |UINT:0
+                |vpiConstType:9
+            |vpiStmt:
+            \_begin: (work@carryadd.STAGE)
+              |vpiParent:
+              \_gen_if_else: , line:13:17, endln:17:61
+              |vpiFullName:work@carryadd.STAGE
+              |vpiStmt:
+              \_cont_assign: , line:14:32, endln:14:60
+                |vpiParent:
+                \_begin: (work@carryadd.STAGE)
+                |vpiRhs:
+                \_operation: , line:14:36, endln:14:45
+                  |vpiParent:
+                  \_cont_assign: , line:14:32, endln:14:60
+                  |vpiOpType:28
+                  |vpiOperand:
+                  \_ref_obj: (work@carryadd.STAGE.IN1), line:14:36, endln:14:39
+                    |vpiParent:
+                    \_operation: , line:14:36, endln:14:45
+                    |vpiName:IN1
+                    |vpiFullName:work@carryadd.STAGE.IN1
+                  |vpiOperand:
+                  \_ref_obj: (work@carryadd.STAGE.IN2), line:14:42, endln:14:45
+                    |vpiParent:
+                    \_operation: , line:14:36, endln:14:45
+                    |vpiName:IN2
+                    |vpiFullName:work@carryadd.STAGE.IN2
+                |vpiLhs:
+                \_ref_obj: (work@carryadd.STAGE.C), line:14:32, endln:14:33
+                  |vpiParent:
+                  \_cont_assign: , line:14:32, endln:14:60
+                  |vpiName:C
+                  |vpiFullName:work@carryadd.STAGE.C
+              |vpiStmt:
+              \_cont_assign: , line:14:32, endln:14:60
+                |vpiParent:
+                \_begin: (work@carryadd.STAGE)
+                |vpiRhs:
+                \_operation: , line:14:51, endln:14:60
+                  |vpiParent:
+                  \_cont_assign: , line:14:32, endln:14:60
+                  |vpiOpType:30
+                  |vpiOperand:
+                  \_ref_obj: (work@carryadd.STAGE.IN1), line:14:51, endln:14:54
+                    |vpiParent:
+                    \_operation: , line:14:51, endln:14:60
+                    |vpiName:IN1
+                    |vpiFullName:work@carryadd.STAGE.IN1
+                  |vpiOperand:
+                  \_ref_obj: (work@carryadd.STAGE.IN2), line:14:57, endln:14:60
+                    |vpiParent:
+                    \_operation: , line:14:51, endln:14:60
+                    |vpiName:IN2
+                    |vpiFullName:work@carryadd.STAGE.IN2
+                |vpiLhs:
+                \_ref_obj: (work@carryadd.STAGE.Y), line:14:47, endln:14:48
+                  |vpiParent:
+                  \_cont_assign: , line:14:32, endln:14:60
+                  |vpiName:Y
+                  |vpiFullName:work@carryadd.STAGE.Y
+            |vpiElseStmt:
+            \_begin: (work@carryadd.STAGE)
+              |vpiParent:
+              \_gen_if_else: , line:13:17, endln:17:61
+              |vpiFullName:work@carryadd.STAGE
+              |vpiStmt:
+              \_cont_assign: , line:16:32, endln:17:60
+                |vpiParent:
+                \_begin: (work@carryadd.STAGE)
+                |vpiRhs:
+                \_operation: , line:16:36, endln:16:78
+                  |vpiParent:
+                  \_cont_assign: , line:16:32, endln:17:60
+                  |vpiOpType:29
+                  |vpiOperand:
+                  \_operation: , line:16:37, endln:16:46
+                    |vpiParent:
+                    \_operation: , line:16:36, endln:16:78
+                    |vpiOpType:28
+                    |vpiOperand:
+                    \_ref_obj: (work@carryadd.STAGE.IN1), line:16:37, endln:16:40
+                      |vpiParent:
+                      \_operation: , line:16:37, endln:16:46
+                      |vpiName:IN1
+                      |vpiFullName:work@carryadd.STAGE.IN1
+                    |vpiOperand:
+                    \_ref_obj: (work@carryadd.STAGE.IN2), line:16:43, endln:16:46
+                      |vpiParent:
+                      \_operation: , line:16:37, endln:16:46
+                      |vpiName:IN2
+                      |vpiFullName:work@carryadd.STAGE.IN2
+                  |vpiOperand:
+                  \_operation: , line:16:51, endln:16:77
+                    |vpiParent:
+                    \_operation: , line:16:36, endln:16:78
+                    |vpiOpType:28
+                    |vpiOperand:
+                    \_operation: , line:16:52, endln:16:61
+                      |vpiParent:
+                      \_operation: , line:16:51, endln:16:77
+                      |vpiOpType:29
+                      |vpiOperand:
+                      \_ref_obj: (work@carryadd.STAGE.IN1), line:16:52, endln:16:55
+                        |vpiParent:
+                        \_operation: , line:16:52, endln:16:61
+                        |vpiName:IN1
+                        |vpiFullName:work@carryadd.STAGE.IN1
+                      |vpiOperand:
+                      \_ref_obj: (work@carryadd.STAGE.IN2), line:16:58, endln:16:61
+                        |vpiParent:
+                        \_operation: , line:16:52, endln:16:61
+                        |vpiName:IN2
+                        |vpiFullName:work@carryadd.STAGE.IN2
+                    |vpiOperand:
+                    \_hier_path: (STAGE[i - 1].C), line:16:65, endln:16:77
+                      |vpiParent:
+                      \_operation: , line:16:51, endln:16:77
+                      |vpiActual:
+                      \_bit_select: (STAGE[i - 1]), line:16:65, endln:16:70
+                        |vpiParent:
+                        \_hier_path: (STAGE[i - 1].C), line:16:65, endln:16:77
+                        |vpiName:STAGE
+                        |vpiFullName:STAGE[i - 1]
+                        |vpiActual:
+                        \_named_begin: (work@carryadd.STAGE)
+                        |vpiIndex:
+                        \_operation: , line:16:71, endln:16:74
+                          |vpiParent:
+                          \_hier_path: (STAGE[i - 1].C), line:16:65, endln:16:77
+                          |vpiOpType:11
+                          |vpiOperand:
+                          \_ref_obj: (work@carryadd.STAGE.STAGE[i - 1].C.i), line:16:71, endln:16:72
+                            |vpiParent:
+                            \_operation: , line:16:71, endln:16:74
+                            |vpiName:i
+                            |vpiFullName:work@carryadd.STAGE.STAGE[i - 1].C.i
+                          |vpiOperand:
+                          \_constant: , line:16:73, endln:16:74
+                            |vpiParent:
+                            \_operation: , line:16:71, endln:16:74
+                            |vpiDecompile:1
+                            |vpiSize:64
+                            |UINT:1
+                            |vpiConstType:9
+                      |vpiActual:
+                      \_ref_obj: (work@carryadd.STAGE.C), line:16:76, endln:16:77
+                        |vpiParent:
+                        \_hier_path: (STAGE[i - 1].C), line:16:65, endln:16:77
+                        |vpiName:C
+                        |vpiFullName:work@carryadd.STAGE.C
+                      |vpiName:STAGE[i - 1].C
+                |vpiLhs:
+                \_ref_obj: (work@carryadd.STAGE.C), line:16:32, endln:16:33
+                  |vpiParent:
+                  \_cont_assign: , line:16:32, endln:17:60
+                  |vpiName:C
+                  |vpiFullName:work@carryadd.STAGE.C
+              |vpiStmt:
+              \_cont_assign: , line:16:32, endln:17:60
+                |vpiParent:
+                \_begin: (work@carryadd.STAGE)
+                |vpiRhs:
+                \_operation: , line:17:36, endln:17:60
+                  |vpiParent:
+                  \_cont_assign: , line:16:32, endln:17:60
+                  |vpiOpType:30
+                  |vpiOperand:
+                  \_operation: , line:17:36, endln:17:45
+                    |vpiParent:
+                    \_operation: , line:17:36, endln:17:60
+                    |vpiOpType:30
+                    |vpiOperand:
+                    \_ref_obj: (work@carryadd.STAGE.IN1), line:17:36, endln:17:39
+                      |vpiParent:
+                      \_operation: , line:17:36, endln:17:45
+                      |vpiName:IN1
+                      |vpiFullName:work@carryadd.STAGE.IN1
+                    |vpiOperand:
+                    \_ref_obj: (work@carryadd.STAGE.IN2), line:17:42, endln:17:45
+                      |vpiParent:
+                      \_operation: , line:17:36, endln:17:45
+                      |vpiName:IN2
+                      |vpiFullName:work@carryadd.STAGE.IN2
+                  |vpiOperand:
+                  \_hier_path: (STAGE[i - 1].C), line:17:48, endln:17:60
+                    |vpiParent:
+                    \_operation: , line:17:36, endln:17:60
+                    |vpiActual:
+                    \_bit_select: (STAGE[i - 1]), line:17:48, endln:17:53
+                      |vpiParent:
+                      \_hier_path: (STAGE[i - 1].C), line:17:48, endln:17:60
+                      |vpiName:STAGE
+                      |vpiFullName:STAGE[i - 1]
+                      |vpiActual:
+                      \_named_begin: (work@carryadd.STAGE)
+                      |vpiIndex:
+                      \_operation: , line:17:54, endln:17:57
+                        |vpiParent:
+                        \_hier_path: (STAGE[i - 1].C), line:17:48, endln:17:60
+                        |vpiOpType:11
+                        |vpiOperand:
+                        \_ref_obj: (work@carryadd.STAGE.STAGE[i - 1].C.i), line:17:54, endln:17:55
+                          |vpiParent:
+                          \_operation: , line:17:54, endln:17:57
+                          |vpiName:i
+                          |vpiFullName:work@carryadd.STAGE.STAGE[i - 1].C.i
+                        |vpiOperand:
+                        \_constant: , line:17:56, endln:17:57
+                          |vpiParent:
+                          \_operation: , line:17:54, endln:17:57
+                          |vpiDecompile:1
+                          |vpiSize:64
+                          |UINT:1
+                          |vpiConstType:9
+                    |vpiActual:
+                    \_ref_obj: (work@carryadd.STAGE.C), line:17:59, endln:17:60
+                      |vpiParent:
+                      \_hier_path: (STAGE[i - 1].C), line:17:48, endln:17:60
+                      |vpiName:C
+                      |vpiFullName:work@carryadd.STAGE.C
+                    |vpiName:STAGE[i - 1].C
+                |vpiLhs:
+                \_ref_obj: (work@carryadd.STAGE.Y), line:17:32, endln:17:33
+                  |vpiParent:
+                  \_cont_assign: , line:16:32, endln:17:60
+                  |vpiName:Y
+                  |vpiFullName:work@carryadd.STAGE.Y
+          |vpiStmt:
+          \_cont_assign: , line:18:24, endln:18:32
+            |vpiParent:
+            \_named_begin: (work@carryadd.STAGE)
+            |vpiRhs:
+            \_ref_obj: (work@carryadd.STAGE.Y), line:18:31, endln:18:32
+              |vpiParent:
+              \_cont_assign: , line:18:24, endln:18:32
+              |vpiName:Y
+              |vpiFullName:work@carryadd.STAGE.Y
+            |vpiLhs:
+            \_bit_select: (work@carryadd.STAGE.y), line:18:24, endln:18:28
+              |vpiParent:
+              \_cont_assign: , line:18:24, endln:18:32
+              |vpiName:y
+              |vpiFullName:work@carryadd.STAGE.y
+              |vpiIndex:
+              \_ref_obj: (work@carryadd.STAGE.i), line:18:26, endln:18:27
+                |vpiParent:
+                \_bit_select: (work@carryadd.STAGE.y), line:18:24, endln:18:28
+                |vpiName:i
+                |vpiFullName:work@carryadd.STAGE.i
 |uhdmtopModules:
 \_module_inst: work@carryadd (work@carryadd), file:${SURELOG_DIR}/tests/CarryAdd/dut.sv, line:1:1, endln:24:10
   |vpiParent:
@@ -1262,6 +1624,7 @@ design: (work@carryadd)
               \_logic_net: (work@carryadd.STAGE[1].Y), line:12:25, endln:12:26
 \_weaklyReferenced:
 \_int_typespec: , line:3:1, endln:3:20
+\_int_typespec: , line:10:14, endln:10:15
 \_logic_typespec: , line:5:7, endln:5:18
   |vpiRange:
   \_range: , line:5:7, endln:5:18

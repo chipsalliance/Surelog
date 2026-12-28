@@ -43,33 +43,35 @@ Instance tree:
 [NTE:EL0523] ${SURELOG_DIR}/tests/ForElab/top.v:41:10: Instance "work@tlul_socket_m1.gen_tree_arb.u_reqarb.gen_normal_case.gen_tree[2].gate".
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-assignment                                             1
+assignment                                             2
 begin                                                  1
 bit_select                                             1
 bit_typespec                                           2
-constant                                              32
+constant                                              39
 cont_assign                                            1
 design                                                 1
 gate                                                   3
+gen_for                                                1
 gen_if_else                                            3
 gen_scope                                              5
 gen_scope_array                                        5
-int_typespec                                          22
+int_typespec                                          25
+int_var                                                1
 logic_net                                             15
 logic_typespec                                         8
 logic_var                                              2
 module_inst                                            4
-named_begin                                            5
-operation                                              4
+named_begin                                            6
+operation                                             12
 package                                                2
-param_assign                                          25
-parameter                                             28
+param_assign                                          27
+parameter                                             30
 port                                                   6
 prim_term                                              9
 range                                                  2
 ref_module                                             1
-ref_obj                                               21
-ref_typespec                                          57
+ref_obj                                               26
+ref_typespec                                          60
 string_typespec                                        4
 sys_func_call                                          3
 === UHDM Object Stats End ===
@@ -440,6 +442,194 @@ design: (work@tlul_socket_m1)
             \_logic_typespec: , line:35:5, endln:35:18
           |vpiName:req
           |vpiFullName:work@prim_arbiter_tree.gen_normal_case.req
+      |vpiStmt:
+      \_gen_for: , line:37:5, endln:43:19
+        |vpiParent:
+        \_named_begin: (work@prim_arbiter_tree.gen_normal_case)
+        |vpiForInitStmt:
+        \_assignment: , line:37:10, endln:37:26
+          |vpiParent:
+          \_gen_for: , line:37:5, endln:43:19
+          |vpiRhs:
+          \_constant: , line:37:25, endln:37:26
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@prim_arbiter_tree.gen_normal_case.level), line:37:17, endln:37:22
+            |vpiParent:
+            \_assignment: , line:37:10, endln:37:26
+            |vpiTypespec:
+            \_ref_typespec: (work@prim_arbiter_tree.gen_normal_case.level)
+              |vpiParent:
+              \_int_var: (work@prim_arbiter_tree.gen_normal_case.level), line:37:17, endln:37:22
+              |vpiFullName:work@prim_arbiter_tree.gen_normal_case.level
+              |vpiActual:
+              \_int_typespec: , line:37:17, endln:37:22
+            |vpiName:level
+            |vpiFullName:work@prim_arbiter_tree.gen_normal_case.level
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:37:28, endln:37:46
+          |vpiParent:
+          \_gen_for: , line:37:5, endln:43:19
+          |vpiOpType:20
+          |vpiOperand:
+          \_ref_obj: (work@prim_arbiter_tree.gen_normal_case.level), line:37:28, endln:37:33
+            |vpiParent:
+            \_operation: , line:37:28, endln:37:46
+            |vpiName:level
+            |vpiFullName:work@prim_arbiter_tree.gen_normal_case.level
+          |vpiOperand:
+          \_operation: , line:37:36, endln:37:46
+            |vpiParent:
+            \_operation: , line:37:28, endln:37:46
+            |vpiOpType:24
+            |vpiOperand:
+            \_ref_obj: (work@prim_arbiter_tree.gen_normal_case.N_LEVELS), line:37:36, endln:37:44
+              |vpiParent:
+              \_operation: , line:37:36, endln:37:46
+              |vpiName:N_LEVELS
+              |vpiFullName:work@prim_arbiter_tree.gen_normal_case.N_LEVELS
+            |vpiOperand:
+            \_constant: , line:37:45, endln:37:46
+              |vpiParent:
+              \_operation: , line:37:36, endln:37:46
+              |vpiDecompile:1
+              |vpiSize:64
+              |UINT:1
+              |vpiConstType:9
+        |vpiForIncStmt:
+        \_operation: , line:37:48, endln:37:53
+          |vpiParent:
+          \_gen_for: , line:37:5, endln:43:19
+          |vpiOpType:62
+          |vpiOperand:
+          \_ref_obj: (work@prim_arbiter_tree.gen_normal_case.level)
+            |vpiParent:
+            \_gen_for: , line:37:5, endln:43:19
+            |vpiName:level
+            |vpiFullName:work@prim_arbiter_tree.gen_normal_case.level
+        |vpiStmt:
+        \_named_begin: (work@prim_arbiter_tree.gen_normal_case.gen_tree)
+          |vpiParent:
+          \_gen_for: , line:37:5, endln:43:19
+          |vpiName:gen_tree
+          |vpiFullName:work@prim_arbiter_tree.gen_normal_case.gen_tree
+          |vpiStmt:
+          \_param_assign: , line:39:31, endln:39:51
+            |vpiParent:
+            \_named_begin: (work@prim_arbiter_tree.gen_normal_case.gen_tree)
+            |vpiRhs:
+            \_operation: , line:39:39, endln:39:51
+              |vpiParent:
+              \_param_assign: , line:39:31, endln:39:51
+              |vpiOpType:11
+              |vpiOperand:
+              \_operation: , line:39:40, endln:39:48
+                |vpiParent:
+                \_operation: , line:39:39, endln:39:51
+                |vpiOpType:43
+                |vpiOperand:
+                \_constant: , line:39:40, endln:39:41
+                  |vpiParent:
+                  \_operation: , line:39:40, endln:39:48
+                  |vpiDecompile:2
+                  |vpiSize:64
+                  |UINT:2
+                  |vpiConstType:9
+                |vpiOperand:
+                \_ref_obj: (work@prim_arbiter_tree.gen_normal_case.gen_tree.level), line:39:43, endln:39:48
+                  |vpiParent:
+                  \_operation: , line:39:40, endln:39:48
+                  |vpiName:level
+                  |vpiFullName:work@prim_arbiter_tree.gen_normal_case.gen_tree.level
+              |vpiOperand:
+              \_constant: , line:39:50, endln:39:51
+                |vpiParent:
+                \_operation: , line:39:39, endln:39:51
+                |vpiDecompile:1
+                |vpiSize:64
+                |UINT:1
+                |vpiConstType:9
+            |vpiLhs:
+            \_parameter: (work@prim_arbiter_tree.gen_normal_case.gen_tree.base0), line:39:31, endln:39:51
+              |vpiParent:
+              \_param_assign: , line:39:31, endln:39:51
+              |vpiTypespec:
+              \_ref_typespec: (work@prim_arbiter_tree.gen_normal_case.gen_tree.base0)
+                |vpiParent:
+                \_parameter: (work@prim_arbiter_tree.gen_normal_case.gen_tree.base0), line:39:31, endln:39:51
+                |vpiFullName:work@prim_arbiter_tree.gen_normal_case.gen_tree.base0
+                |vpiActual:
+                \_int_typespec: , line:39:18, endln:39:30
+              |vpiLocalParam:1
+              |vpiName:base0
+              |vpiFullName:work@prim_arbiter_tree.gen_normal_case.gen_tree.base0
+          |vpiStmt:
+          \_param_assign: , line:40:31, endln:40:55
+            |vpiParent:
+            \_named_begin: (work@prim_arbiter_tree.gen_normal_case.gen_tree)
+            |vpiRhs:
+            \_operation: , line:40:39, endln:40:55
+              |vpiParent:
+              \_param_assign: , line:40:31, endln:40:55
+              |vpiOpType:11
+              |vpiOperand:
+              \_operation: , line:40:40, endln:40:52
+                |vpiParent:
+                \_operation: , line:40:39, endln:40:55
+                |vpiOpType:43
+                |vpiOperand:
+                \_constant: , line:40:40, endln:40:41
+                  |vpiParent:
+                  \_operation: , line:40:40, endln:40:52
+                  |vpiDecompile:2
+                  |vpiSize:64
+                  |UINT:2
+                  |vpiConstType:9
+                |vpiOperand:
+                \_operation: , line:40:44, endln:40:51
+                  |vpiParent:
+                  \_operation: , line:40:40, endln:40:52
+                  |vpiOpType:24
+                  |vpiOperand:
+                  \_ref_obj: (work@prim_arbiter_tree.gen_normal_case.gen_tree.level), line:40:44, endln:40:49
+                    |vpiParent:
+                    \_operation: , line:40:44, endln:40:51
+                    |vpiName:level
+                    |vpiFullName:work@prim_arbiter_tree.gen_normal_case.gen_tree.level
+                  |vpiOperand:
+                  \_constant: , line:40:50, endln:40:51
+                    |vpiParent:
+                    \_operation: , line:40:44, endln:40:51
+                    |vpiDecompile:1
+                    |vpiSize:64
+                    |UINT:1
+                    |vpiConstType:9
+              |vpiOperand:
+              \_constant: , line:40:54, endln:40:55
+                |vpiParent:
+                \_operation: , line:40:39, endln:40:55
+                |vpiDecompile:1
+                |vpiSize:64
+                |UINT:1
+                |vpiConstType:9
+            |vpiLhs:
+            \_parameter: (work@prim_arbiter_tree.gen_normal_case.gen_tree.base1), line:40:31, endln:40:55
+              |vpiParent:
+              \_param_assign: , line:40:31, endln:40:55
+              |vpiTypespec:
+              \_ref_typespec: (work@prim_arbiter_tree.gen_normal_case.gen_tree.base1)
+                |vpiParent:
+                \_parameter: (work@prim_arbiter_tree.gen_normal_case.gen_tree.base1), line:40:31, endln:40:55
+                |vpiFullName:work@prim_arbiter_tree.gen_normal_case.gen_tree.base1
+                |vpiActual:
+                \_int_typespec: , line:40:18, endln:40:30
+              |vpiLocalParam:1
+              |vpiName:base1
+              |vpiFullName:work@prim_arbiter_tree.gen_normal_case.gen_tree.base1
 |uhdmallModules:
 \_module_inst: work@tlul_socket_m1 (work@tlul_socket_m1), file:${SURELOG_DIR}/tests/ForElab/top.v, line:49:1, endln:68:10
   |vpiParent:
@@ -1430,6 +1620,9 @@ design: (work@tlul_socket_m1)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_int_typespec: , line:37:17, endln:37:22
+\_int_typespec: , line:39:18, endln:39:30
+\_int_typespec: , line:40:18, endln:40:30
 \_string_typespec: 
   |vpiParent:
   \_ref_typespec: (work@tlul_socket_m1)

@@ -212,19 +212,22 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 0.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
+assignment                                             1
 begin                                                  1
-bit_select                                             4
-constant                                              13
-cont_assign                                            4
+bit_select                                             5
+constant                                              15
+cont_assign                                            5
 design                                                 1
 enum_const                                             2
 enum_typespec                                          2
 enum_var                                               1
+gen_for                                                1
 gen_region                                             1
 gen_scope                                              2
 gen_scope_array                                        2
-hier_path                                              4
-int_typespec                                           4
+hier_path                                              5
+int_typespec                                           5
+int_var                                                1
 interface_array                                        1
 interface_inst                                         5
 interface_typespec                                     1
@@ -234,29 +237,33 @@ logic_var                                              2
 module_array                                           1
 module_inst                                            2
 module_typespec                                        1
-operation                                              2
+named_begin                                            1
+operation                                              4
 param_assign                                           2
 parameter                                              4
 range                                                  4
-ref_obj                                               10
-ref_typespec                                          15
+ref_obj                                               15
+ref_typespec                                          16
 sys_func_call                                          1
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
+assignment                                             1
 begin                                                  1
-bit_select                                             7
-constant                                              13
-cont_assign                                            7
+bit_select                                             8
+constant                                              15
+cont_assign                                            8
 design                                                 1
 enum_const                                             2
 enum_typespec                                          2
 enum_var                                               1
+gen_for                                                1
 gen_region                                             1
 gen_scope                                              4
 gen_scope_array                                        4
-hier_path                                              7
-int_typespec                                           4
+hier_path                                              8
+int_typespec                                           5
+int_var                                                1
 interface_array                                        1
 interface_inst                                         5
 interface_typespec                                     1
@@ -266,12 +273,13 @@ logic_var                                              2
 module_array                                           1
 module_inst                                            2
 module_typespec                                        1
-operation                                              2
+named_begin                                            1
+operation                                              4
 param_assign                                           2
 parameter                                              4
 range                                                  4
-ref_obj                                               16
-ref_typespec                                          15
+ref_obj                                               21
+ref_typespec                                          16
 sys_func_call                                          1
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/InterfArrayBind/slpp_all/surelog.uhdm ...
@@ -449,6 +457,103 @@ design: (work@soc_tb)
       |vpiParent:
       \_gen_region: 
       |vpiFullName:work@soc_tb
+      |vpiStmt:
+      \_gen_for: , line:20:9, endln:23:12
+        |vpiParent:
+        \_begin: (work@soc_tb)
+        |vpiForInitStmt:
+        \_assignment: , line:20:14, endln:20:24
+          |vpiParent:
+          \_gen_for: , line:20:9, endln:23:12
+          |vpiRhs:
+          \_constant: , line:20:23, endln:20:24
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@soc_tb.io_idx), line:20:14, endln:20:20
+            |vpiParent:
+            \_assignment: , line:20:14, endln:20:24
+            |vpiTypespec:
+            \_ref_typespec: (work@soc_tb.io_idx)
+              |vpiParent:
+              \_int_var: (work@soc_tb.io_idx), line:20:14, endln:20:20
+              |vpiFullName:work@soc_tb.io_idx
+              |vpiActual:
+              \_int_typespec: , line:20:14, endln:20:20
+            |vpiName:io_idx
+            |vpiFullName:work@soc_tb.io_idx
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:20:26, endln:20:51
+          |vpiParent:
+          \_gen_for: , line:20:9, endln:23:12
+          |vpiOpType:20
+          |vpiOperand:
+          \_ref_obj: (work@soc_tb.io_idx), line:20:26, endln:20:32
+            |vpiParent:
+            \_operation: , line:20:26, endln:20:51
+            |vpiName:io_idx
+            |vpiFullName:work@soc_tb.io_idx
+          |vpiOperand:
+          \_ref_obj: (work@soc_tb.NUM_PERIPHERALS), line:20:36, endln:20:51
+            |vpiParent:
+            \_operation: , line:20:26, endln:20:51
+            |vpiName:NUM_PERIPHERALS
+            |vpiFullName:work@soc_tb.NUM_PERIPHERALS
+        |vpiForIncStmt:
+        \_operation: , line:20:53, endln:20:59
+          |vpiParent:
+          \_gen_for: , line:20:9, endln:23:12
+          |vpiOpType:62
+          |vpiOperand:
+          \_ref_obj: (work@soc_tb.io_idx)
+            |vpiParent:
+            \_gen_for: , line:20:9, endln:23:12
+            |vpiName:io_idx
+            |vpiFullName:work@soc_tb.io_idx
+        |vpiStmt:
+        \_named_begin: (work@soc_tb.io_gen)
+          |vpiParent:
+          \_gen_for: , line:20:9, endln:23:12
+          |vpiName:io_gen
+          |vpiFullName:work@soc_tb.io_gen
+          |vpiStmt:
+          \_cont_assign: , line:22:20, endln:22:58
+            |vpiParent:
+            \_named_begin: (work@soc_tb.io_gen)
+            |vpiRhs:
+            \_constant: , line:22:57, endln:22:58
+              |vpiParent:
+              \_cont_assign: , line:22:20, endln:22:58
+              |vpiDecompile:1
+              |vpiSize:64
+              |UINT:1
+              |vpiConstType:9
+            |vpiLhs:
+            \_hier_path: (peripheral_io_bus[io_idx].write_en), line:22:20, endln:22:37
+              |vpiParent:
+              \_cont_assign: , line:22:20, endln:22:58
+              |vpiActual:
+              \_bit_select: (peripheral_io_bus[io_idx]), line:22:20, endln:22:37
+                |vpiParent:
+                \_hier_path: (peripheral_io_bus[io_idx].write_en), line:22:20, endln:22:37
+                |vpiName:peripheral_io_bus
+                |vpiFullName:peripheral_io_bus[io_idx]
+                |vpiIndex:
+                \_ref_obj: (work@soc_tb.io_gen.io_idx), line:22:38, endln:22:44
+                  |vpiParent:
+                  \_hier_path: (peripheral_io_bus[io_idx].write_en), line:22:20, endln:22:37
+                  |vpiName:io_idx
+                  |vpiFullName:work@soc_tb.io_gen.io_idx
+              |vpiActual:
+              \_ref_obj: (peripheral_io_bus[io_idx].write_en), line:22:46, endln:22:54
+                |vpiParent:
+                \_hier_path: (peripheral_io_bus[io_idx].write_en), line:22:20, endln:22:37
+                |vpiName:write_en
+                |vpiFullName:peripheral_io_bus[io_idx].write_en
+              |vpiName:peripheral_io_bus[io_idx].write_en
 |uhdmtopModules:
 \_module_inst: work@soc_tb (work@soc_tb), file:${SURELOG_DIR}/tests/InterfArrayBind/dut.sv, line:6:1, endln:26:10
   |vpiParent:
@@ -784,6 +889,7 @@ design: (work@soc_tb)
   |vpiParent:
   \_module_array: (work@io_bus_interface), line:14:22, endln:14:39
   |vpiName:io_bus_interface
+\_int_typespec: , line:20:14, endln:20:20
 \_enum_typespec: 
   |vpiParent:
   \_enum_var: (work@soc_tb.io_bus_source), line:12:7, endln:12:20

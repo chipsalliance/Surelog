@@ -10764,41 +10764,53 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 2.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
+assignment                                             2
 begin                                                  1
-bit_select                                            88
-constant                                            1648
+bit_select                                            92
+constant                                            1662
+cont_assign                                            1
 design                                                 1
+gen_for                                                1
 gen_region                                             1
-int_typespec                                         395
+int_typespec                                         396
+int_var                                                1
 logic_typespec                                         1
 module_inst                                            6
-operation                                             60
+named_begin                                            1
+operation                                             72
 param_assign                                         711
 parameter                                            711
-part_select                                          146
+part_select                                          149
+port                                                   8
 range                                                373
-ref_module                                             1
-ref_obj                                              148
-ref_typespec                                         700
+ref_module                                             3
+ref_obj                                              163
+ref_typespec                                         701
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
+assignment                                             2
 begin                                                  1
-bit_select                                            88
-constant                                            1648
+bit_select                                            92
+constant                                            1662
+cont_assign                                            1
 design                                                 1
+gen_for                                                1
 gen_region                                             1
-int_typespec                                         395
+int_typespec                                         396
+int_var                                                1
 logic_typespec                                         1
 module_inst                                            6
-operation                                             60
+named_begin                                            1
+operation                                             72
 param_assign                                         711
 parameter                                            711
-part_select                                          146
+part_select                                          149
+port                                                   8
 range                                                373
-ref_module                                             1
-ref_obj                                              148
-ref_typespec                                         700
+ref_module                                             3
+ref_obj                                              163
+ref_typespec                                         701
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/DecimalSize/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/DecimalSize/slpp_all/checker/surelog.chk.html ...
@@ -24248,6 +24260,399 @@ design: (work@gem_gxl)
       |vpiParent:
       \_gen_region: 
       |vpiFullName:work@gem_top
+      |vpiStmt:
+      \_gen_for: , line:848:10, endln:866:7
+        |vpiParent:
+        \_begin: (work@gem_top)
+        |vpiForInitStmt:
+        \_assignment: , line:848:15, endln:848:18
+          |vpiParent:
+          \_gen_for: , line:848:10, endln:866:7
+          |vpiRhs:
+          \_constant: , line:848:17, endln:848:18
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@gem_top.m), line:848:15, endln:848:16
+            |vpiParent:
+            \_assignment: , line:848:15, endln:848:18
+            |vpiTypespec:
+            \_ref_typespec: (work@gem_top.m)
+              |vpiParent:
+              \_int_var: (work@gem_top.m), line:848:15, endln:848:16
+              |vpiFullName:work@gem_top.m
+              |vpiActual:
+              \_int_typespec: , line:848:15, endln:848:16
+            |vpiName:m
+            |vpiFullName:work@gem_top.m
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:848:20, endln:848:41
+          |vpiParent:
+          \_gen_for: , line:848:10, endln:866:7
+          |vpiOpType:20
+          |vpiOperand:
+          \_ref_obj: (work@gem_top.m), line:848:20, endln:848:21
+            |vpiParent:
+            \_operation: , line:848:20, endln:848:41
+            |vpiName:m
+            |vpiFullName:work@gem_top.m
+          |vpiOperand:
+          \_part_select: p_edma_queues (work@gem_top.p_edma_queues), line:848:22, endln:848:41
+            |vpiParent:
+            \_operation: , line:848:20, endln:848:41
+            |vpiName:p_edma_queues
+            |vpiFullName:work@gem_top.p_edma_queues
+            |vpiDefName:p_edma_queues
+            |vpiConstantSelect:1
+            |vpiLeftRange:
+            \_constant: , line:848:36, endln:848:38
+              |vpiDecompile:31
+              |vpiSize:64
+              |UINT:31
+              |vpiConstType:9
+            |vpiRightRange:
+            \_constant: , line:848:39, endln:848:40
+              |vpiDecompile:0
+              |vpiSize:64
+              |UINT:0
+              |vpiConstType:9
+        |vpiForIncStmt:
+        \_assignment: , line:848:43, endln:848:48
+          |vpiParent:
+          \_gen_for: , line:848:10, endln:866:7
+          |vpiOpType:82
+          |vpiRhs:
+          \_operation: , line:848:45, endln:848:48
+            |vpiParent:
+            \_assignment: , line:848:43, endln:848:48
+            |vpiOpType:24
+            |vpiOperand:
+            \_ref_obj: (work@gem_top.m), line:848:45, endln:848:46
+              |vpiParent:
+              \_operation: , line:848:45, endln:848:48
+              |vpiName:m
+              |vpiFullName:work@gem_top.m
+            |vpiOperand:
+            \_constant: , line:848:47, endln:848:48
+              |vpiParent:
+              \_operation: , line:848:45, endln:848:48
+              |vpiDecompile:1
+              |vpiSize:64
+              |UINT:1
+              |vpiConstType:9
+          |vpiLhs:
+          \_ref_obj: (work@gem_top.m), line:848:43, endln:848:44
+            |vpiParent:
+            \_assignment: , line:848:43, endln:848:48
+            |vpiName:m
+            |vpiFullName:work@gem_top.m
+        |vpiStmt:
+        \_named_begin: (work@gem_top.gen_rx_q_flush_sync_rx_clk)
+          |vpiParent:
+          \_gen_for: , line:848:10, endln:866:7
+          |vpiName:gen_rx_q_flush_sync_rx_clk
+          |vpiFullName:work@gem_top.gen_rx_q_flush_sync_rx_clk
+          |vpiStmt:
+          \_ref_module: work@cdnsdru_datasync_v1 (i_rx_q_flush_bit0_rxclk), line:851:26, endln:851:49
+            |vpiParent:
+            \_named_begin: (work@gem_top.gen_rx_q_flush_sync_rx_clk)
+            |vpiName:i_rx_q_flush_bit0_rxclk
+            |vpiDefName:work@cdnsdru_datasync_v1
+            |vpiPort:
+            \_port: (clk), line:852:8, endln:852:24
+              |vpiParent:
+              \_ref_module: work@cdnsdru_datasync_v1 (i_rx_q_flush_bit0_rxclk), line:851:26, endln:851:49
+              |vpiName:clk
+              |vpiHighConn:
+              \_ref_obj: (work@gem_top.gen_rx_q_flush_sync_rx_clk.i_rx_q_flush_bit0_rxclk.clk.rx_clk), line:852:17, endln:852:23
+                |vpiParent:
+                \_port: (clk), line:852:8, endln:852:24
+                |vpiName:rx_clk
+                |vpiFullName:work@gem_top.gen_rx_q_flush_sync_rx_clk.i_rx_q_flush_bit0_rxclk.clk.rx_clk
+            |vpiPort:
+            \_port: (reset_n), line:853:8, endln:853:27
+              |vpiParent:
+              \_ref_module: work@cdnsdru_datasync_v1 (i_rx_q_flush_bit0_rxclk), line:851:26, endln:851:49
+              |vpiName:reset_n
+              |vpiHighConn:
+              \_ref_obj: (work@gem_top.gen_rx_q_flush_sync_rx_clk.i_rx_q_flush_bit0_rxclk.reset_n.n_rxreset), line:853:17, endln:853:26
+                |vpiParent:
+                \_port: (reset_n), line:853:8, endln:853:27
+                |vpiName:n_rxreset
+                |vpiFullName:work@gem_top.gen_rx_q_flush_sync_rx_clk.i_rx_q_flush_bit0_rxclk.reset_n.n_rxreset
+            |vpiPort:
+            \_port: (din), line:854:8, endln:854:39
+              |vpiParent:
+              \_ref_module: work@cdnsdru_datasync_v1 (i_rx_q_flush_bit0_rxclk), line:851:26, endln:851:49
+              |vpiName:din
+              |vpiHighConn:
+              \_bit_select: (work@gem_top.gen_rx_q_flush_sync_rx_clk.i_rx_q_flush_bit0_rxclk.rx_q_flush_pclk), line:854:33, endln:854:37
+                |vpiParent:
+                \_port: (din), line:854:8, endln:854:39
+                |vpiName:rx_q_flush_pclk
+                |vpiFullName:work@gem_top.gen_rx_q_flush_sync_rx_clk.i_rx_q_flush_bit0_rxclk.rx_q_flush_pclk
+                |vpiIndex:
+                \_operation: , line:854:33, endln:854:37
+                  |vpiParent:
+                  \_bit_select: (work@gem_top.gen_rx_q_flush_sync_rx_clk.i_rx_q_flush_bit0_rxclk.rx_q_flush_pclk), line:854:33, endln:854:37
+                  |vpiOpType:25
+                  |vpiOperand:
+                  \_constant: , line:854:33, endln:854:35
+                    |vpiParent:
+                    \_operation: , line:854:33, endln:854:37
+                    |vpiDecompile:32
+                    |vpiSize:64
+                    |UINT:32
+                    |vpiConstType:9
+                  |vpiOperand:
+                  \_ref_obj: (work@gem_top.gen_rx_q_flush_sync_rx_clk.i_rx_q_flush_bit0_rxclk.rx_q_flush_pclk.m), line:854:36, endln:854:37
+                    |vpiParent:
+                    \_operation: , line:854:33, endln:854:37
+                    |vpiName:m
+                    |vpiFullName:work@gem_top.gen_rx_q_flush_sync_rx_clk.i_rx_q_flush_bit0_rxclk.rx_q_flush_pclk.m
+            |vpiPort:
+            \_port: (dout), line:855:8, endln:855:43
+              |vpiParent:
+              \_ref_module: work@cdnsdru_datasync_v1 (i_rx_q_flush_bit0_rxclk), line:851:26, endln:851:49
+              |vpiName:dout
+              |vpiHighConn:
+              \_bit_select: (work@gem_top.gen_rx_q_flush_sync_rx_clk.i_rx_q_flush_bit0_rxclk.drop_all_frames_rx_clk), line:855:40, endln:855:41
+                |vpiParent:
+                \_port: (dout), line:855:8, endln:855:43
+                |vpiName:drop_all_frames_rx_clk
+                |vpiFullName:work@gem_top.gen_rx_q_flush_sync_rx_clk.i_rx_q_flush_bit0_rxclk.drop_all_frames_rx_clk
+                |vpiIndex:
+                \_ref_obj: (work@gem_top.gen_rx_q_flush_sync_rx_clk.i_rx_q_flush_bit0_rxclk.m), line:855:40, endln:855:41
+                  |vpiParent:
+                  \_bit_select: (work@gem_top.gen_rx_q_flush_sync_rx_clk.i_rx_q_flush_bit0_rxclk.drop_all_frames_rx_clk), line:855:40, endln:855:41
+                  |vpiName:m
+                  |vpiFullName:work@gem_top.gen_rx_q_flush_sync_rx_clk.i_rx_q_flush_bit0_rxclk.m
+          |vpiStmt:
+          \_ref_module: work@cdnsdru_datasync_v1 (i_rx_q_flush_bit3_rxclk), line:859:26, endln:859:49
+            |vpiParent:
+            \_named_begin: (work@gem_top.gen_rx_q_flush_sync_rx_clk)
+            |vpiName:i_rx_q_flush_bit3_rxclk
+            |vpiDefName:work@cdnsdru_datasync_v1
+            |vpiPort:
+            \_port: (clk), line:860:8, endln:860:24
+              |vpiParent:
+              \_ref_module: work@cdnsdru_datasync_v1 (i_rx_q_flush_bit3_rxclk), line:859:26, endln:859:49
+              |vpiName:clk
+              |vpiHighConn:
+              \_ref_obj: (work@gem_top.gen_rx_q_flush_sync_rx_clk.i_rx_q_flush_bit3_rxclk.clk.rx_clk), line:860:17, endln:860:23
+                |vpiParent:
+                \_port: (clk), line:860:8, endln:860:24
+                |vpiName:rx_clk
+                |vpiFullName:work@gem_top.gen_rx_q_flush_sync_rx_clk.i_rx_q_flush_bit3_rxclk.clk.rx_clk
+            |vpiPort:
+            \_port: (reset_n), line:861:8, endln:861:27
+              |vpiParent:
+              \_ref_module: work@cdnsdru_datasync_v1 (i_rx_q_flush_bit3_rxclk), line:859:26, endln:859:49
+              |vpiName:reset_n
+              |vpiHighConn:
+              \_ref_obj: (work@gem_top.gen_rx_q_flush_sync_rx_clk.i_rx_q_flush_bit3_rxclk.reset_n.n_rxreset), line:861:17, endln:861:26
+                |vpiParent:
+                \_port: (reset_n), line:861:8, endln:861:27
+                |vpiName:n_rxreset
+                |vpiFullName:work@gem_top.gen_rx_q_flush_sync_rx_clk.i_rx_q_flush_bit3_rxclk.reset_n.n_rxreset
+            |vpiPort:
+            \_port: (din), line:862:8, endln:862:43
+              |vpiParent:
+              \_ref_module: work@cdnsdru_datasync_v1 (i_rx_q_flush_bit3_rxclk), line:859:26, endln:859:49
+              |vpiName:din
+              |vpiHighConn:
+              \_bit_select: (work@gem_top.gen_rx_q_flush_sync_rx_clk.i_rx_q_flush_bit3_rxclk.rx_q_flush_pclk), line:862:33, endln:862:41
+                |vpiParent:
+                \_port: (din), line:862:8, endln:862:43
+                |vpiName:rx_q_flush_pclk
+                |vpiFullName:work@gem_top.gen_rx_q_flush_sync_rx_clk.i_rx_q_flush_bit3_rxclk.rx_q_flush_pclk
+                |vpiIndex:
+                \_operation: , line:862:33, endln:862:41
+                  |vpiParent:
+                  \_bit_select: (work@gem_top.gen_rx_q_flush_sync_rx_clk.i_rx_q_flush_bit3_rxclk.rx_q_flush_pclk), line:862:33, endln:862:41
+                  |vpiOpType:24
+                  |vpiOperand:
+                  \_operation: , line:862:34, endln:862:38
+                    |vpiParent:
+                    \_operation: , line:862:33, endln:862:41
+                    |vpiOpType:25
+                    |vpiOperand:
+                    \_constant: , line:862:34, endln:862:36
+                      |vpiParent:
+                      \_operation: , line:862:34, endln:862:38
+                      |vpiDecompile:32
+                      |vpiSize:64
+                      |UINT:32
+                      |vpiConstType:9
+                    |vpiOperand:
+                    \_ref_obj: (work@gem_top.gen_rx_q_flush_sync_rx_clk.i_rx_q_flush_bit3_rxclk.rx_q_flush_pclk.m), line:862:37, endln:862:38
+                      |vpiParent:
+                      \_operation: , line:862:34, endln:862:38
+                      |vpiName:m
+                      |vpiFullName:work@gem_top.gen_rx_q_flush_sync_rx_clk.i_rx_q_flush_bit3_rxclk.rx_q_flush_pclk.m
+                  |vpiOperand:
+                  \_constant: , line:862:40, endln:862:41
+                    |vpiParent:
+                    \_operation: , line:862:33, endln:862:41
+                    |vpiDecompile:3
+                    |vpiSize:64
+                    |UINT:3
+                    |vpiConstType:9
+            |vpiPort:
+            \_port: (dout), line:863:8, endln:863:45
+              |vpiParent:
+              \_ref_module: work@cdnsdru_datasync_v1 (i_rx_q_flush_bit3_rxclk), line:859:26, endln:859:49
+              |vpiName:dout
+              |vpiHighConn:
+              \_bit_select: (work@gem_top.gen_rx_q_flush_sync_rx_clk.i_rx_q_flush_bit3_rxclk.limit_frames_size_rx_clk), line:863:42, endln:863:43
+                |vpiParent:
+                \_port: (dout), line:863:8, endln:863:45
+                |vpiName:limit_frames_size_rx_clk
+                |vpiFullName:work@gem_top.gen_rx_q_flush_sync_rx_clk.i_rx_q_flush_bit3_rxclk.limit_frames_size_rx_clk
+                |vpiIndex:
+                \_ref_obj: (work@gem_top.gen_rx_q_flush_sync_rx_clk.i_rx_q_flush_bit3_rxclk.m), line:863:42, endln:863:43
+                  |vpiParent:
+                  \_bit_select: (work@gem_top.gen_rx_q_flush_sync_rx_clk.i_rx_q_flush_bit3_rxclk.limit_frames_size_rx_clk), line:863:42, endln:863:43
+                  |vpiName:m
+                  |vpiFullName:work@gem_top.gen_rx_q_flush_sync_rx_clk.i_rx_q_flush_bit3_rxclk.m
+          |vpiStmt:
+          \_cont_assign: , line:865:13, endln:865:86
+            |vpiParent:
+            \_named_begin: (work@gem_top.gen_rx_q_flush_sync_rx_clk)
+            |vpiRhs:
+            \_part_select: rx_q_flush_pclk (work@gem_top.gen_rx_q_flush_sync_rx_clk.rx_q_flush_pclk), line:865:49, endln:865:86
+              |vpiParent:
+              \_cont_assign: , line:865:13, endln:865:86
+              |vpiName:rx_q_flush_pclk
+              |vpiFullName:work@gem_top.gen_rx_q_flush_sync_rx_clk.rx_q_flush_pclk
+              |vpiDefName:rx_q_flush_pclk
+              |vpiConstantSelect:1
+              |vpiLeftRange:
+              \_operation: , line:865:66, endln:865:75
+                |vpiParent:
+                \_part_select: rx_q_flush_pclk (work@gem_top.gen_rx_q_flush_sync_rx_clk.rx_q_flush_pclk), line:865:49, endln:865:86
+                |vpiOpType:24
+                |vpiOperand:
+                \_operation: , line:865:67, endln:865:71
+                  |vpiParent:
+                  \_operation: , line:865:66, endln:865:75
+                  |vpiOpType:25
+                  |vpiOperand:
+                  \_constant: , line:865:67, endln:865:69
+                    |vpiParent:
+                    \_operation: , line:865:67, endln:865:71
+                    |vpiDecompile:32
+                    |vpiSize:64
+                    |UINT:32
+                    |vpiConstType:9
+                  |vpiOperand:
+                  \_ref_obj: (work@gem_top.gen_rx_q_flush_sync_rx_clk.rx_q_flush_pclk.m), line:865:70, endln:865:71
+                    |vpiParent:
+                    \_operation: , line:865:67, endln:865:71
+                    |vpiName:m
+                    |vpiFullName:work@gem_top.gen_rx_q_flush_sync_rx_clk.rx_q_flush_pclk.m
+                |vpiOperand:
+                \_constant: , line:865:73, endln:865:75
+                  |vpiParent:
+                  \_operation: , line:865:66, endln:865:75
+                  |vpiDecompile:31
+                  |vpiSize:64
+                  |UINT:31
+                  |vpiConstType:9
+              |vpiRightRange:
+              \_operation: , line:865:76, endln:865:85
+                |vpiParent:
+                \_part_select: rx_q_flush_pclk (work@gem_top.gen_rx_q_flush_sync_rx_clk.rx_q_flush_pclk), line:865:49, endln:865:86
+                |vpiOpType:24
+                |vpiOperand:
+                \_operation: , line:865:77, endln:865:81
+                  |vpiParent:
+                  \_operation: , line:865:76, endln:865:85
+                  |vpiOpType:25
+                  |vpiOperand:
+                  \_constant: , line:865:77, endln:865:79
+                    |vpiParent:
+                    \_operation: , line:865:77, endln:865:81
+                    |vpiDecompile:32
+                    |vpiSize:64
+                    |UINT:32
+                    |vpiConstType:9
+                  |vpiOperand:
+                  \_ref_obj: (work@gem_top.gen_rx_q_flush_sync_rx_clk.rx_q_flush_pclk.m), line:865:80, endln:865:81
+                    |vpiParent:
+                    \_operation: , line:865:77, endln:865:81
+                    |vpiName:m
+                    |vpiFullName:work@gem_top.gen_rx_q_flush_sync_rx_clk.rx_q_flush_pclk.m
+                |vpiOperand:
+                \_constant: , line:865:83, endln:865:85
+                  |vpiParent:
+                  \_operation: , line:865:76, endln:865:85
+                  |vpiDecompile:16
+                  |vpiSize:64
+                  |UINT:16
+                  |vpiConstType:9
+            |vpiLhs:
+            \_part_select: max_val_pclk (work@gem_top.gen_rx_q_flush_sync_rx_clk.max_val_pclk), line:865:13, endln:865:46
+              |vpiParent:
+              \_cont_assign: , line:865:13, endln:865:86
+              |vpiName:max_val_pclk
+              |vpiFullName:work@gem_top.gen_rx_q_flush_sync_rx_clk.max_val_pclk
+              |vpiDefName:max_val_pclk
+              |vpiConstantSelect:1
+              |vpiLeftRange:
+              \_operation: , line:865:28, endln:865:37
+                |vpiParent:
+                \_part_select: max_val_pclk (work@gem_top.gen_rx_q_flush_sync_rx_clk.max_val_pclk), line:865:13, endln:865:46
+                |vpiOpType:24
+                |vpiOperand:
+                \_constant: , line:865:28, endln:865:30
+                  |vpiParent:
+                  \_operation: , line:865:28, endln:865:37
+                  |vpiDecompile:15
+                  |vpiSize:64
+                  |UINT:15
+                  |vpiConstType:9
+                |vpiOperand:
+                \_operation: , line:865:32, endln:865:36
+                  |vpiParent:
+                  \_operation: , line:865:28, endln:865:37
+                  |vpiOpType:25
+                  |vpiOperand:
+                  \_ref_obj: (work@gem_top.gen_rx_q_flush_sync_rx_clk.max_val_pclk.m), line:865:32, endln:865:33
+                    |vpiParent:
+                    \_operation: , line:865:32, endln:865:36
+                    |vpiName:m
+                    |vpiFullName:work@gem_top.gen_rx_q_flush_sync_rx_clk.max_val_pclk.m
+                  |vpiOperand:
+                  \_constant: , line:865:34, endln:865:36
+                    |vpiParent:
+                    \_operation: , line:865:32, endln:865:36
+                    |vpiDecompile:16
+                    |vpiSize:64
+                    |UINT:16
+                    |vpiConstType:9
+              |vpiRightRange:
+              \_operation: , line:865:40, endln:865:44
+                |vpiParent:
+                \_part_select: max_val_pclk (work@gem_top.gen_rx_q_flush_sync_rx_clk.max_val_pclk), line:865:13, endln:865:46
+                |vpiOpType:25
+                |vpiOperand:
+                \_ref_obj: (work@gem_top.gen_rx_q_flush_sync_rx_clk.max_val_pclk.m), line:865:40, endln:865:41
+                  |vpiParent:
+                  \_operation: , line:865:40, endln:865:44
+                  |vpiName:m
+                  |vpiFullName:work@gem_top.gen_rx_q_flush_sync_rx_clk.max_val_pclk.m
+                |vpiOperand:
+                \_constant: , line:865:42, endln:865:44
+                  |vpiParent:
+                  \_operation: , line:865:40, endln:865:44
+                  |vpiDecompile:16
+                  |vpiSize:64
+                  |UINT:16
+                  |vpiConstType:9
 |uhdmtopModules:
 \_module_inst: work@gem_gxl (work@gem_gxl), file:${SURELOG_DIR}/tests/DecimalSize/dut.sv, line:4:1, endln:552:10
   |vpiParent:
@@ -37975,6 +38380,7 @@ design: (work@gem_gxl)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_int_typespec: , line:848:15, endln:848:16
 \_int_typespec: 
   |UINT:1
 \_logic_typespec: 

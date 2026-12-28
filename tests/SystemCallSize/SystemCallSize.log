@@ -239,49 +239,55 @@ AST_DEBUG_END
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 array_typespec                                         8
 array_var                                              4
-begin                                                  1
-bit_select                                             2
-constant                                              22
-cont_assign                                            2
+assignment                                             1
+begin                                                  2
+bit_select                                             3
+constant                                              24
+cont_assign                                            3
 design                                                 1
+gen_for                                                1
 gen_region                                             1
 gen_scope                                              2
 gen_scope_array                                        2
-int_typespec                                           2
+int_typespec                                           3
+int_var                                                1
 logic_net                                              4
 logic_typespec                                         8
 logic_var                                              4
 module_inst                                            2
-operation                                              5
+operation                                              7
 parameter                                              2
 range                                                 10
-ref_obj                                                6
-ref_typespec                                          18
-sys_func_call                                          4
+ref_obj                                               10
+ref_typespec                                          19
+sys_func_call                                          5
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 array_typespec                                         8
 array_var                                              4
-begin                                                  1
-bit_select                                             4
-constant                                              22
-cont_assign                                            4
+assignment                                             1
+begin                                                  2
+bit_select                                             5
+constant                                              24
+cont_assign                                            5
 design                                                 1
+gen_for                                                1
 gen_region                                             1
 gen_scope                                              4
 gen_scope_array                                        4
-int_typespec                                           2
+int_typespec                                           3
+int_var                                                1
 logic_net                                              4
 logic_typespec                                         8
 logic_var                                              4
 module_inst                                            2
-operation                                              5
+operation                                              7
 parameter                                              2
 range                                                 10
-ref_obj                                                8
-ref_typespec                                          18
-sys_func_call                                          4
+ref_obj                                               12
+ref_typespec                                          19
+sys_func_call                                          5
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/SystemCallSize/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/SystemCallSize/slpp_all/checker/surelog.chk.html ...
@@ -362,6 +368,96 @@ design: (work@top)
       |vpiParent:
       \_gen_region: 
       |vpiFullName:work@top
+      |vpiStmt:
+      \_gen_for: , line:13:5, endln:15:8
+        |vpiParent:
+        \_begin: (work@top)
+        |vpiForInitStmt:
+        \_assignment: , line:13:10, endln:13:20
+          |vpiParent:
+          \_gen_for: , line:13:5, endln:15:8
+          |vpiRhs:
+          \_constant: , line:13:19, endln:13:20
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@top.i), line:13:17, endln:13:18
+            |vpiParent:
+            \_assignment: , line:13:10, endln:13:20
+            |vpiTypespec:
+            \_ref_typespec: (work@top.i)
+              |vpiParent:
+              \_int_var: (work@top.i), line:13:17, endln:13:18
+              |vpiFullName:work@top.i
+              |vpiActual:
+              \_int_typespec: , line:13:17, endln:13:18
+            |vpiName:i
+            |vpiFullName:work@top.i
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:13:22, endln:13:32
+          |vpiParent:
+          \_gen_for: , line:13:5, endln:15:8
+          |vpiOpType:20
+          |vpiOperand:
+          \_ref_obj: (work@top.i), line:13:22, endln:13:23
+            |vpiParent:
+            \_operation: , line:13:22, endln:13:32
+            |vpiName:i
+            |vpiFullName:work@top.i
+          |vpiOperand:
+          \_sys_func_call: ($size), line:13:24, endln:13:32
+            |vpiParent:
+            \_operation: , line:13:22, endln:13:32
+            |vpiArgument:
+            \_ref_obj: (work@top.a), line:13:30, endln:13:31
+              |vpiParent:
+              \_sys_func_call: ($size), line:13:24, endln:13:32
+              |vpiName:a
+              |vpiFullName:work@top.a
+            |vpiName:$size
+        |vpiForIncStmt:
+        \_operation: , line:13:34, endln:13:35
+          |vpiParent:
+          \_gen_for: , line:13:5, endln:15:8
+          |vpiOpType:62
+          |vpiOperand:
+          \_ref_obj: (work@top.i)
+            |vpiParent:
+            \_gen_for: , line:13:5, endln:15:8
+            |vpiName:i
+            |vpiFullName:work@top.i
+        |vpiStmt:
+        \_begin: (work@top)
+          |vpiParent:
+          \_gen_for: , line:13:5, endln:15:8
+          |vpiFullName:work@top
+          |vpiStmt:
+          \_cont_assign: , line:14:16, endln:14:24
+            |vpiParent:
+            \_begin: (work@top)
+            |vpiRhs:
+            \_constant: , line:14:23, endln:14:24
+              |vpiParent:
+              \_cont_assign: , line:14:16, endln:14:24
+              |vpiDecompile:0
+              |vpiSize:64
+              |UINT:0
+              |vpiConstType:9
+            |vpiLhs:
+            \_bit_select: (work@top.c), line:14:16, endln:14:20
+              |vpiParent:
+              \_cont_assign: , line:14:16, endln:14:24
+              |vpiName:c
+              |vpiFullName:work@top.c
+              |vpiIndex:
+              \_ref_obj: (work@top.i), line:14:18, endln:14:19
+                |vpiParent:
+                \_bit_select: (work@top.c), line:14:16, endln:14:20
+                |vpiName:i
+                |vpiFullName:work@top.i
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SystemCallSize/dut.sv, line:1:1, endln:18:10
   |vpiParent:
@@ -675,6 +771,7 @@ design: (work@top)
             |vpiActual:
             \_parameter: (work@top.genblk1[1].i), line:13:0
 \_weaklyReferenced:
+\_int_typespec: , line:13:17, endln:13:18
 \_logic_typespec: , line:3:1, endln:3:13
   |vpiParent:
   \_logic_var: (work@top.a), line:3:14, endln:3:15

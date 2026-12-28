@@ -1105,71 +1105,75 @@ AST_DEBUG_END
 [WRN:EL0513] Nb undefined instances: 4.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-always                                                 7
-assignment                                            10
-begin                                                  6
-bit_select                                            12
-constant                                             105
+always                                                 8
+assignment                                            14
+begin                                                  7
+bit_select                                            14
+constant                                             109
 cont_assign                                           11
 design                                                 1
-event_control                                          7
+event_control                                          8
 func_call                                              3
+gen_for                                                2
 gen_if_else                                            2
 gen_region                                             7
 gen_scope                                             12
 gen_scope_array                                       12
 hier_path                                              4
 if_else                                                2
-int_typespec                                          31
+int_typespec                                          33
+int_var                                                2
 logic_net                                             16
 logic_typespec                                        19
 logic_var                                              1
 module_inst                                           16
-named_begin                                            5
-operation                                             40
+named_begin                                            6
+operation                                             46
 param_assign                                          31
 parameter                                             38
 part_select                                            8
 port                                                   9
 range                                                 19
-ref_module                                             2
-ref_obj                                               68
-ref_typespec                                          77
+ref_module                                             3
+ref_obj                                               78
+ref_typespec                                          79
 string_typespec                                        4
 sys_func_call                                          1
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-always                                                12
-assignment                                            16
-begin                                                  6
-bit_select                                            21
-constant                                             105
+always                                                13
+assignment                                            20
+begin                                                  7
+bit_select                                            23
+constant                                             109
 cont_assign                                           17
 design                                                 1
-event_control                                         12
+event_control                                         13
 func_call                                              4
+gen_for                                                2
 gen_if_else                                            2
 gen_region                                             7
 gen_scope                                             20
 gen_scope_array                                       20
 hier_path                                              6
 if_else                                                3
-int_typespec                                          31
+int_typespec                                          33
+int_var                                                2
 logic_net                                             16
 logic_typespec                                        19
 logic_var                                              1
 module_inst                                           16
-named_begin                                            5
-operation                                             60
+named_begin                                            6
+operation                                             66
 param_assign                                          31
 parameter                                             38
 part_select                                           12
 port                                                   9
 range                                                 19
-ref_module                                             2
-ref_obj                                               92
-ref_typespec                                          77
+ref_module                                             3
+ref_obj                                              102
+ref_typespec                                          79
 string_typespec                                        4
 sys_func_call                                          1
 === UHDM Object Stats End ===
@@ -1635,6 +1639,149 @@ design: (work@oh_delay)
                 |UINT:0
                 |vpiConstType:9
         |vpiAlwaysType:1
+      |vpiStmt:
+      \_gen_for: , line:14:5, endln:17:8
+        |vpiParent:
+        \_begin: (work@oh_delay)
+        |vpiForInitStmt:
+        \_assignment: , line:14:9, endln:14:12
+          |vpiParent:
+          \_gen_for: , line:14:5, endln:17:8
+          |vpiRhs:
+          \_constant: , line:14:11, endln:14:12
+            |vpiDecompile:1
+            |vpiSize:64
+            |UINT:1
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@oh_delay.i), line:14:9, endln:14:10
+            |vpiParent:
+            \_assignment: , line:14:9, endln:14:12
+            |vpiTypespec:
+            \_ref_typespec: (work@oh_delay.i)
+              |vpiParent:
+              \_int_var: (work@oh_delay.i), line:14:9, endln:14:10
+              |vpiFullName:work@oh_delay.i
+              |vpiActual:
+              \_int_typespec: , line:14:9, endln:14:10
+            |vpiName:i
+            |vpiFullName:work@oh_delay.i
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:14:13, endln:14:23
+          |vpiParent:
+          \_gen_for: , line:14:5, endln:17:8
+          |vpiOpType:20
+          |vpiOperand:
+          \_ref_obj: (work@oh_delay.i), line:14:13, endln:14:14
+            |vpiParent:
+            \_operation: , line:14:13, endln:14:23
+            |vpiName:i
+            |vpiFullName:work@oh_delay.i
+          |vpiOperand:
+          \_ref_obj: (work@oh_delay.MAXDELAY), line:14:15, endln:14:23
+            |vpiParent:
+            \_operation: , line:14:13, endln:14:23
+            |vpiName:MAXDELAY
+            |vpiFullName:work@oh_delay.MAXDELAY
+        |vpiForIncStmt:
+        \_assignment: , line:14:24, endln:14:29
+          |vpiParent:
+          \_gen_for: , line:14:5, endln:17:8
+          |vpiOpType:82
+          |vpiRhs:
+          \_operation: , line:14:26, endln:14:29
+            |vpiParent:
+            \_assignment: , line:14:24, endln:14:29
+            |vpiOpType:24
+            |vpiOperand:
+            \_ref_obj: (work@oh_delay.i), line:14:26, endln:14:27
+              |vpiParent:
+              \_operation: , line:14:26, endln:14:29
+              |vpiName:i
+              |vpiFullName:work@oh_delay.i
+            |vpiOperand:
+            \_constant: , line:14:28, endln:14:29
+              |vpiParent:
+              \_operation: , line:14:26, endln:14:29
+              |vpiDecompile:1
+              |vpiSize:64
+              |UINT:1
+              |vpiConstType:9
+          |vpiLhs:
+          \_ref_obj: (work@oh_delay.i), line:14:24, endln:14:25
+            |vpiParent:
+            \_assignment: , line:14:24, endln:14:29
+            |vpiName:i
+            |vpiFullName:work@oh_delay.i
+        |vpiStmt:
+        \_named_begin: (work@oh_delay.gen_pipe)
+          |vpiParent:
+          \_gen_for: , line:14:5, endln:17:8
+          |vpiName:gen_pipe
+          |vpiFullName:work@oh_delay.gen_pipe
+          |vpiStmt:
+          \_always: , line:15:8, endln:16:39
+            |vpiParent:
+            \_named_begin: (work@oh_delay.gen_pipe)
+            |vpiStmt:
+            \_event_control: , line:15:15, endln:15:30
+              |vpiParent:
+              \_always: , line:15:8, endln:16:39
+              |vpiCondition:
+              \_operation: , line:15:18, endln:15:29
+                |vpiParent:
+                \_event_control: , line:15:15, endln:15:30
+                |vpiOpType:39
+                |vpiOperand:
+                \_ref_obj: (work@oh_delay.gen_pipe.clk), line:15:26, endln:15:29
+                  |vpiParent:
+                  \_operation: , line:15:18, endln:15:29
+                  |vpiName:clk
+                  |vpiFullName:work@oh_delay.gen_pipe.clk
+              |vpiStmt:
+              \_assignment: , line:16:10, endln:16:38
+                |vpiParent:
+                \_event_control: , line:15:15, endln:15:30
+                |vpiOpType:82
+                |vpiRhs:
+                \_bit_select: (work@oh_delay.gen_pipe.sync_pipe), line:16:34, endln:16:37
+                  |vpiParent:
+                  \_assignment: , line:16:10, endln:16:38
+                  |vpiName:sync_pipe
+                  |vpiFullName:work@oh_delay.gen_pipe.sync_pipe
+                  |vpiIndex:
+                  \_operation: , line:16:34, endln:16:37
+                    |vpiParent:
+                    \_bit_select: (work@oh_delay.gen_pipe.sync_pipe), line:16:34, endln:16:37
+                    |vpiOpType:11
+                    |vpiOperand:
+                    \_ref_obj: (work@oh_delay.gen_pipe.sync_pipe.i), line:16:34, endln:16:35
+                      |vpiParent:
+                      \_operation: , line:16:34, endln:16:37
+                      |vpiName:i
+                      |vpiFullName:work@oh_delay.gen_pipe.sync_pipe.i
+                    |vpiOperand:
+                    \_constant: , line:16:36, endln:16:37
+                      |vpiParent:
+                      \_operation: , line:16:34, endln:16:37
+                      |vpiDecompile:1
+                      |vpiSize:64
+                      |UINT:1
+                      |vpiConstType:9
+                |vpiLhs:
+                \_bit_select: (work@oh_delay.gen_pipe.sync_pipe), line:16:10, endln:16:22
+                  |vpiParent:
+                  \_assignment: , line:16:10, endln:16:38
+                  |vpiName:sync_pipe
+                  |vpiFullName:work@oh_delay.gen_pipe.sync_pipe
+                  |vpiIndex:
+                  \_ref_obj: (work@oh_delay.gen_pipe.i), line:16:20, endln:16:21
+                    |vpiParent:
+                    \_bit_select: (work@oh_delay.gen_pipe.sync_pipe), line:16:10, endln:16:22
+                    |vpiName:i
+                    |vpiFullName:work@oh_delay.gen_pipe.i
+            |vpiAlwaysType:1
 |uhdmallModules:
 \_module_inst: work@oh_rsync (work@oh_rsync), file:${SURELOG_DIR}/tests/GenerateRegion/dut.sv, line:93:1, endln:123:10
   |vpiParent:
@@ -2585,6 +2732,73 @@ design: (work@oh_delay)
       |vpiParent:
       \_gen_region: 
       |vpiFullName:work@test
+      |vpiStmt:
+      \_gen_for: , line:83:4, endln:85:7
+        |vpiParent:
+        \_begin: (work@test)
+        |vpiForInitStmt:
+        \_assignment: , line:83:9, endln:83:14
+          |vpiParent:
+          \_gen_for: , line:83:4, endln:85:7
+          |vpiRhs:
+          \_constant: , line:83:13, endln:83:14
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@test.i), line:83:9, endln:83:10
+            |vpiParent:
+            \_assignment: , line:83:9, endln:83:14
+            |vpiTypespec:
+            \_ref_typespec: (work@test.i)
+              |vpiParent:
+              \_int_var: (work@test.i), line:83:9, endln:83:10
+              |vpiFullName:work@test.i
+              |vpiActual:
+              \_int_typespec: , line:83:9, endln:83:10
+            |vpiName:i
+            |vpiFullName:work@test.i
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:83:16, endln:83:29
+          |vpiParent:
+          \_gen_for: , line:83:4, endln:85:7
+          |vpiOpType:20
+          |vpiOperand:
+          \_ref_obj: (work@test.i), line:83:16, endln:83:17
+            |vpiParent:
+            \_operation: , line:83:16, endln:83:29
+            |vpiName:i
+            |vpiFullName:work@test.i
+          |vpiOperand:
+          \_ref_obj: (work@test.MaskWidth), line:83:20, endln:83:29
+            |vpiParent:
+            \_operation: , line:83:16, endln:83:29
+            |vpiName:MaskWidth
+            |vpiFullName:work@test.MaskWidth
+        |vpiForIncStmt:
+        \_operation: , line:83:31, endln:83:32
+          |vpiParent:
+          \_gen_for: , line:83:4, endln:85:7
+          |vpiOpType:62
+          |vpiOperand:
+          \_ref_obj: (work@test.i)
+            |vpiParent:
+            \_gen_for: , line:83:4, endln:85:7
+            |vpiName:i
+            |vpiFullName:work@test.i
+        |vpiStmt:
+        \_begin: (work@test)
+          |vpiParent:
+          \_gen_for: , line:83:4, endln:85:7
+          |vpiFullName:work@test
+          |vpiStmt:
+          \_ref_module: work@G1 (u), line:84:10, endln:84:11
+            |vpiParent:
+            \_begin: (work@test)
+            |vpiName:u
+            |vpiDefName:work@G1
 |uhdmtopModules:
 \_module_inst: work@oh_delay (work@oh_delay), file:${SURELOG_DIR}/tests/GenerateRegion/dut.sv, line:1:1, endln:20:10
   |vpiParent:
@@ -4060,6 +4274,7 @@ design: (work@oh_delay)
 \_weaklyReferenced:
 \_int_typespec: , line:2:3, endln:2:25
 \_int_typespec: , line:3:3, endln:3:25
+\_int_typespec: , line:14:9, endln:14:10
 \_int_typespec: , line:94:5, endln:94:27
 \_string_typespec: 
 \_string_typespec: 
@@ -4110,6 +4325,7 @@ design: (work@oh_delay)
   |vpiParent:
   \_parameter: (work@test.MaskWidth), line:80:24, endln:80:33
   |vpiSigned:1
+\_int_typespec: , line:83:9, endln:83:10
 \_logic_typespec: , line:30:7, endln:30:20
   |vpiRange:
   \_range: , line:30:7, endln:30:20

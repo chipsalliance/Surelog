@@ -351,49 +351,57 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 0.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
+assignment                                             2
 begin                                                  1
-bit_select                                            58
-constant                                             266
-cont_assign                                          116
+bit_select                                            59
+constant                                             268
+cont_assign                                          117
 design                                                 1
+gen_for                                                1
 gen_region                                             1
 gen_scope                                             58
 gen_scope_array                                       58
-int_typespec                                          62
+int_typespec                                          63
+int_var                                                1
 logic_net                                            124
 logic_typespec                                       128
 module_inst                                            4
-operation                                            176
+named_begin                                            1
+operation                                            180
 param_assign                                           6
 parameter                                             64
 port                                                  10
 range                                                130
 ref_module                                             1
-ref_obj                                              304
-ref_typespec                                         194
+ref_obj                                              311
+ref_typespec                                         195
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
+assignment                                             2
 begin                                                  1
-bit_select                                           116
-constant                                             266
-cont_assign                                          232
+bit_select                                           117
+constant                                             268
+cont_assign                                          233
 design                                                 1
+gen_for                                                1
 gen_region                                             1
 gen_scope                                            116
 gen_scope_array                                      116
-int_typespec                                          62
+int_typespec                                          63
+int_var                                                1
 logic_net                                            124
 logic_typespec                                       128
 module_inst                                            4
-operation                                            350
+named_begin                                            1
+operation                                            354
 param_assign                                           6
 parameter                                             64
 port                                                  10
 range                                                130
 ref_module                                             1
-ref_obj                                              594
-ref_typespec                                         194
+ref_obj                                              601
+ref_typespec                                         195
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/UntypedParamOverrideSize/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/UntypedParamOverrideSize/slpp_all/checker/surelog.chk.html ...
@@ -680,6 +688,125 @@ design: (work@dut)
       |vpiParent:
       \_gen_region: 
       |vpiFullName:work@lfsr_like
+      |vpiStmt:
+      \_gen_for: , line:15:1, endln:18:4
+        |vpiParent:
+        \_begin: (work@lfsr_like)
+        |vpiForInitStmt:
+        \_assignment: , line:15:6, endln:15:11
+          |vpiParent:
+          \_gen_for: , line:15:1, endln:18:4
+          |vpiRhs:
+          \_constant: , line:15:10, endln:15:11
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@lfsr_like.n), line:15:6, endln:15:7
+            |vpiParent:
+            \_assignment: , line:15:6, endln:15:11
+            |vpiTypespec:
+            \_ref_typespec: (work@lfsr_like.n)
+              |vpiParent:
+              \_int_var: (work@lfsr_like.n), line:15:6, endln:15:7
+              |vpiFullName:work@lfsr_like.n
+              |vpiActual:
+              \_int_typespec: , line:15:6, endln:15:7
+            |vpiName:n
+            |vpiFullName:work@lfsr_like.n
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:15:13, endln:15:27
+          |vpiParent:
+          \_gen_for: , line:15:1, endln:18:4
+          |vpiOpType:20
+          |vpiOperand:
+          \_ref_obj: (work@lfsr_like.n), line:15:13, endln:15:14
+            |vpiParent:
+            \_operation: , line:15:13, endln:15:27
+            |vpiName:n
+            |vpiFullName:work@lfsr_like.n
+          |vpiOperand:
+          \_ref_obj: (work@lfsr_like.LFSR_WIDTH), line:15:17, endln:15:27
+            |vpiParent:
+            \_operation: , line:15:13, endln:15:27
+            |vpiName:LFSR_WIDTH
+            |vpiFullName:work@lfsr_like.LFSR_WIDTH
+        |vpiForIncStmt:
+        \_assignment: , line:15:29, endln:15:38
+          |vpiParent:
+          \_gen_for: , line:15:1, endln:18:4
+          |vpiOpType:82
+          |vpiRhs:
+          \_operation: , line:15:33, endln:15:38
+            |vpiParent:
+            \_assignment: , line:15:29, endln:15:38
+            |vpiOpType:24
+            |vpiOperand:
+            \_ref_obj: (work@lfsr_like.n), line:15:33, endln:15:34
+              |vpiParent:
+              \_operation: , line:15:33, endln:15:38
+              |vpiName:n
+              |vpiFullName:work@lfsr_like.n
+            |vpiOperand:
+            \_constant: , line:15:37, endln:15:38
+              |vpiParent:
+              \_operation: , line:15:33, endln:15:38
+              |vpiDecompile:1
+              |vpiSize:64
+              |UINT:1
+              |vpiConstType:9
+          |vpiLhs:
+          \_ref_obj: (work@lfsr_like.n), line:15:29, endln:15:30
+            |vpiParent:
+            \_assignment: , line:15:29, endln:15:38
+            |vpiName:n
+            |vpiFullName:work@lfsr_like.n
+        |vpiStmt:
+        \_named_begin: (work@lfsr_like.g)
+          |vpiParent:
+          \_gen_for: , line:15:1, endln:18:4
+          |vpiName:g
+          |vpiFullName:work@lfsr_like.g
+          |vpiStmt:
+          \_cont_assign: , line:17:12, endln:17:45
+            |vpiParent:
+            \_named_begin: (work@lfsr_like.g)
+            |vpiRhs:
+            \_operation: , line:17:27, endln:17:45
+              |vpiParent:
+              \_cont_assign: , line:17:12, endln:17:45
+              |vpiOpType:9
+              |vpiOperand:
+              \_operation: , line:17:29, endln:17:44
+                |vpiParent:
+                \_operation: , line:17:27, endln:17:45
+                |vpiOpType:28
+                |vpiOperand:
+                \_ref_obj: (work@lfsr_like.g.state_in), line:17:29, endln:17:37
+                  |vpiParent:
+                  \_operation: , line:17:29, endln:17:44
+                  |vpiName:state_in
+                  |vpiFullName:work@lfsr_like.g.state_in
+                |vpiOperand:
+                \_ref_obj: (work@lfsr_like.g.mask), line:17:40, endln:17:44
+                  |vpiParent:
+                  \_operation: , line:17:29, endln:17:44
+                  |vpiName:mask
+                  |vpiFullName:work@lfsr_like.g.mask
+            |vpiLhs:
+            \_bit_select: (work@lfsr_like.g.state_out), line:17:12, endln:17:24
+              |vpiParent:
+              \_cont_assign: , line:17:12, endln:17:45
+              |vpiName:state_out
+              |vpiFullName:work@lfsr_like.g.state_out
+              |vpiIndex:
+              \_ref_obj: (work@lfsr_like.g.n), line:17:22, endln:17:23
+                |vpiParent:
+                \_bit_select: (work@lfsr_like.g.state_out), line:17:12, endln:17:24
+                |vpiName:n
+                |vpiFullName:work@lfsr_like.g.n
 |uhdmtopModules:
 \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UntypedParamOverrideSize/dut.sv, line:22:1, endln:30:10
   |vpiParent:
@@ -6690,6 +6817,7 @@ design: (work@dut)
     |vpiRightRange:
     \_constant: 
       |INT:0
+\_int_typespec: , line:15:6, endln:15:7
 \_logic_typespec: , line:22:19, endln:22:30
   |vpiRange:
   \_range: , line:22:24, endln:22:30

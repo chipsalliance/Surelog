@@ -424,39 +424,41 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 0.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-assignment                                             1
-constant                                               7
+assignment                                             2
+constant                                              10
 design                                                 1
-gen_for                                                1
+gen_for                                                2
+gen_if_else                                            1
 gen_scope                                            260
 gen_scope_array                                      260
-int_typespec                                         139
-int_var                                                1
+int_typespec                                         140
+int_var                                                2
 module_inst                                            2
-named_begin                                            1
-operation                                              2
+named_begin                                            4
+operation                                              7
 param_assign                                           6
 parameter                                            138
-ref_obj                                                3
-ref_typespec                                         145
+ref_obj                                                8
+ref_typespec                                         146
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-assignment                                             1
-constant                                               7
+assignment                                             2
+constant                                              10
 design                                                 1
-gen_for                                                1
+gen_for                                                2
+gen_if_else                                            1
 gen_scope                                            260
 gen_scope_array                                      260
-int_typespec                                         139
-int_var                                                1
+int_typespec                                         140
+int_var                                                2
 module_inst                                            2
-named_begin                                            1
-operation                                              2
+named_begin                                            4
+operation                                              7
 param_assign                                           6
 parameter                                            138
-ref_obj                                                3
-ref_typespec                                         145
+ref_obj                                                8
+ref_typespec                                         146
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/ParamOverload4/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/ParamOverload4/slpp_all/checker/surelog.chk.html ...
@@ -645,6 +647,129 @@ design: (work@ibex_pmp)
       \_gen_for: 
       |vpiName:g_addr_exp
       |vpiFullName:work@ibex_pmp.g_addr_exp
+      |vpiStmt:
+      \_gen_for: , line:23:5, endln:29:8
+        |vpiParent:
+        \_named_begin: (work@ibex_pmp.g_addr_exp)
+        |vpiForInitStmt:
+        \_assignment: , line:23:10, endln:23:37
+          |vpiParent:
+          \_gen_for: , line:23:5, endln:29:8
+          |vpiRhs:
+          \_operation: , line:23:21, endln:23:37
+            |vpiParent:
+            \_assignment: , line:23:10, endln:23:37
+            |vpiOpType:24
+            |vpiOperand:
+            \_ref_obj: (work@ibex_pmp.g_addr_exp.PMPGranularity), line:23:21, endln:23:35
+              |vpiParent:
+              \_operation: , line:23:21, endln:23:37
+              |vpiName:PMPGranularity
+              |vpiFullName:work@ibex_pmp.g_addr_exp.PMPGranularity
+            |vpiOperand:
+            \_constant: , line:23:36, endln:23:37
+              |vpiParent:
+              \_operation: , line:23:21, endln:23:37
+              |vpiDecompile:2
+              |vpiSize:64
+              |UINT:2
+              |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@ibex_pmp.g_addr_exp.b), line:23:17, endln:23:18
+            |vpiParent:
+            \_assignment: , line:23:10, endln:23:37
+            |vpiTypespec:
+            \_ref_typespec: (work@ibex_pmp.g_addr_exp.b)
+              |vpiParent:
+              \_int_var: (work@ibex_pmp.g_addr_exp.b), line:23:17, endln:23:18
+              |vpiFullName:work@ibex_pmp.g_addr_exp.b
+              |vpiActual:
+              \_int_typespec: , line:23:17, endln:23:18
+            |vpiName:b
+            |vpiFullName:work@ibex_pmp.g_addr_exp.b
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:23:39, endln:23:45
+          |vpiParent:
+          \_gen_for: , line:23:5, endln:29:8
+          |vpiOpType:20
+          |vpiOperand:
+          \_ref_obj: (work@ibex_pmp.g_addr_exp.b), line:23:39, endln:23:40
+            |vpiParent:
+            \_operation: , line:23:39, endln:23:45
+            |vpiName:b
+            |vpiFullName:work@ibex_pmp.g_addr_exp.b
+          |vpiOperand:
+          \_constant: , line:23:43, endln:23:45
+            |vpiParent:
+            \_operation: , line:23:39, endln:23:45
+            |vpiDecompile:34
+            |vpiSize:64
+            |UINT:34
+            |vpiConstType:9
+        |vpiForIncStmt:
+        \_operation: , line:23:47, endln:23:48
+          |vpiParent:
+          \_gen_for: , line:23:5, endln:29:8
+          |vpiOpType:62
+          |vpiOperand:
+          \_ref_obj: (work@ibex_pmp.g_addr_exp.b)
+            |vpiParent:
+            \_gen_for: , line:23:5, endln:29:8
+            |vpiName:b
+            |vpiFullName:work@ibex_pmp.g_addr_exp.b
+        |vpiStmt:
+        \_named_begin: (work@ibex_pmp.g_addr_exp.g_bitmask)
+          |vpiParent:
+          \_gen_for: , line:23:5, endln:29:8
+          |vpiName:g_bitmask
+          |vpiFullName:work@ibex_pmp.g_addr_exp.g_bitmask
+          |vpiStmt:
+          \_gen_if_else: , line:24:7, endln:28:10
+            |vpiParent:
+            \_named_begin: (work@ibex_pmp.g_addr_exp.g_bitmask)
+            |vpiCondition:
+            \_operation: , line:24:11, endln:24:32
+              |vpiParent:
+              \_gen_if_else: , line:24:7, endln:28:10
+              |vpiOpType:14
+              |vpiOperand:
+              \_ref_obj: (work@ibex_pmp.g_addr_exp.g_bitmask.b), line:24:11, endln:24:12
+                |vpiParent:
+                \_operation: , line:24:11, endln:24:32
+                |vpiName:b
+                |vpiFullName:work@ibex_pmp.g_addr_exp.g_bitmask.b
+              |vpiOperand:
+              \_operation: , line:24:16, endln:24:32
+                |vpiParent:
+                \_operation: , line:24:11, endln:24:32
+                |vpiOpType:24
+                |vpiOperand:
+                \_ref_obj: (work@ibex_pmp.g_addr_exp.g_bitmask.PMPGranularity), line:24:16, endln:24:30
+                  |vpiParent:
+                  \_operation: , line:24:16, endln:24:32
+                  |vpiName:PMPGranularity
+                  |vpiFullName:work@ibex_pmp.g_addr_exp.g_bitmask.PMPGranularity
+                |vpiOperand:
+                \_constant: , line:24:31, endln:24:32
+                  |vpiParent:
+                  \_operation: , line:24:16, endln:24:32
+                  |vpiDecompile:2
+                  |vpiSize:64
+                  |UINT:2
+                  |vpiConstType:9
+            |vpiStmt:
+            \_named_begin: (work@ibex_pmp.g_addr_exp.g_bitmask.g_bit0)
+              |vpiParent:
+              \_gen_if_else: , line:24:7, endln:28:10
+              |vpiName:g_bit0
+              |vpiFullName:work@ibex_pmp.g_addr_exp.g_bitmask.g_bit0
+            |vpiElseStmt:
+            \_named_begin: (work@ibex_pmp.g_addr_exp.g_bitmask.g_others)
+              |vpiParent:
+              \_gen_if_else: , line:24:7, endln:28:10
+              |vpiName:g_others
+              |vpiFullName:work@ibex_pmp.g_addr_exp.g_bitmask.g_others
 |uhdmtopModules:
 \_module_inst: work@ibex_pmp (work@ibex_pmp), file:${SURELOG_DIR}/tests/ParamOverload4/dut.sv, line:2:1, endln:34:10
   |vpiParent:
@@ -5609,6 +5734,7 @@ design: (work@ibex_pmp)
   |vpiParent:
   \_parameter: (work@ibex_pmp.PMPNumRegions), line:9:28, endln:9:41
 \_int_typespec: , line:20:15, endln:20:16
+\_int_typespec: , line:23:17, endln:23:18
 \_int_typespec: , line:5:15, endln:5:27
   |vpiParent:
   \_ref_typespec: (work@ibex_pmp.PMPGranularity)

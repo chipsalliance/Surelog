@@ -772,41 +772,51 @@ there are 1 more instances of this message.
 [NTE:EL0511] Nb leaf instances: 0.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-begin                                                  5
-constant                                              60
-cont_assign                                           20
+assignment                                            20
+begin                                                 14
+constant                                              90
+cont_assign                                           25
 design                                                 1
+gen_for                                               10
 gen_region                                             5
 gen_scope                                             30
 gen_scope_array                                       30
-int_typespec                                          30
+int_typespec                                          40
+int_var                                               10
 logic_net                                             20
 logic_typespec                                        20
 module_inst                                           10
+named_begin                                            1
+operation                                             25
 parameter                                             30
 port                                                  20
 range                                                 20
-ref_obj                                               40
-ref_typespec                                          60
+ref_obj                                               85
+ref_typespec                                          70
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-begin                                                  5
-constant                                              60
-cont_assign                                           20
+assignment                                            20
+begin                                                 14
+constant                                              90
+cont_assign                                           25
 design                                                 1
+gen_for                                               10
 gen_region                                             5
 gen_scope                                             30
 gen_scope_array                                       30
-int_typespec                                          30
+int_typespec                                          40
+int_var                                               10
 logic_net                                             20
 logic_typespec                                        20
 module_inst                                           10
+named_begin                                            1
+operation                                             25
 parameter                                             30
 port                                                  20
 range                                                 20
-ref_obj                                               40
-ref_typespec                                          60
+ref_obj                                               85
+ref_typespec                                          70
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/DoubleLoop/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/DoubleLoop/slpp_all/checker/surelog.chk.html ...
@@ -885,6 +895,198 @@ design: (work@constpower1)
       |vpiParent:
       \_gen_region: 
       |vpiFullName:work@constpower1
+      |vpiStmt:
+      \_gen_for: , line:9:2, endln:13:5
+        |vpiParent:
+        \_begin: (work@constpower1)
+        |vpiForInitStmt:
+        \_assignment: , line:9:7, endln:9:12
+          |vpiParent:
+          \_gen_for: , line:9:2, endln:13:5
+          |vpiRhs:
+          \_constant: , line:9:11, endln:9:12
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@constpower1.i), line:9:7, endln:9:8
+            |vpiParent:
+            \_assignment: , line:9:7, endln:9:12
+            |vpiTypespec:
+            \_ref_typespec: (work@constpower1.i)
+              |vpiParent:
+              \_int_var: (work@constpower1.i), line:9:7, endln:9:8
+              |vpiFullName:work@constpower1.i
+              |vpiActual:
+              \_int_typespec: , line:9:7, endln:9:8
+            |vpiName:i
+            |vpiFullName:work@constpower1.i
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:9:14, endln:9:19
+          |vpiParent:
+          \_gen_for: , line:9:2, endln:13:5
+          |vpiOpType:20
+          |vpiOperand:
+          \_ref_obj: (work@constpower1.i), line:9:14, endln:9:15
+            |vpiParent:
+            \_operation: , line:9:14, endln:9:19
+            |vpiName:i
+            |vpiFullName:work@constpower1.i
+          |vpiOperand:
+          \_constant: , line:9:18, endln:9:19
+            |vpiParent:
+            \_operation: , line:9:14, endln:9:19
+            |vpiDecompile:2
+            |vpiSize:64
+            |UINT:2
+            |vpiConstType:9
+        |vpiForIncStmt:
+        \_assignment: , line:9:21, endln:9:28
+          |vpiParent:
+          \_gen_for: , line:9:2, endln:13:5
+          |vpiOpType:82
+          |vpiRhs:
+          \_operation: , line:9:25, endln:9:28
+            |vpiParent:
+            \_assignment: , line:9:21, endln:9:28
+            |vpiOpType:24
+            |vpiOperand:
+            \_ref_obj: (work@constpower1.i), line:9:25, endln:9:26
+              |vpiParent:
+              \_operation: , line:9:25, endln:9:28
+              |vpiName:i
+              |vpiFullName:work@constpower1.i
+            |vpiOperand:
+            \_constant: , line:9:27, endln:9:28
+              |vpiParent:
+              \_operation: , line:9:25, endln:9:28
+              |vpiDecompile:1
+              |vpiSize:64
+              |UINT:1
+              |vpiConstType:9
+          |vpiLhs:
+          \_ref_obj: (work@constpower1.i), line:9:21, endln:9:22
+            |vpiParent:
+            \_assignment: , line:9:21, endln:9:28
+            |vpiName:i
+            |vpiFullName:work@constpower1.i
+        |vpiStmt:
+        \_begin: (work@constpower1)
+          |vpiParent:
+          \_gen_for: , line:9:2, endln:13:5
+          |vpiFullName:work@constpower1
+          |vpiStmt:
+          \_gen_for: , line:10:2, endln:13:5
+            |vpiParent:
+            \_begin: (work@constpower1)
+            |vpiForInitStmt:
+            \_assignment: , line:10:7, endln:10:12
+              |vpiParent:
+              \_gen_for: , line:10:2, endln:13:5
+              |vpiRhs:
+              \_constant: , line:10:11, endln:10:12
+                |vpiDecompile:0
+                |vpiSize:64
+                |UINT:0
+                |vpiConstType:9
+              |vpiLhs:
+              \_int_var: (work@constpower1.j), line:10:7, endln:10:8
+                |vpiParent:
+                \_assignment: , line:10:7, endln:10:12
+                |vpiTypespec:
+                \_ref_typespec: (work@constpower1.j)
+                  |vpiParent:
+                  \_int_var: (work@constpower1.j), line:10:7, endln:10:8
+                  |vpiFullName:work@constpower1.j
+                  |vpiActual:
+                  \_int_typespec: , line:10:7, endln:10:8
+                |vpiName:j
+                |vpiFullName:work@constpower1.j
+                |vpiSigned:1
+            |vpiCondition:
+            \_operation: , line:10:14, endln:10:19
+              |vpiParent:
+              \_gen_for: , line:10:2, endln:13:5
+              |vpiOpType:20
+              |vpiOperand:
+              \_ref_obj: (work@constpower1.j), line:10:14, endln:10:15
+                |vpiParent:
+                \_operation: , line:10:14, endln:10:19
+                |vpiName:j
+                |vpiFullName:work@constpower1.j
+              |vpiOperand:
+              \_constant: , line:10:18, endln:10:19
+                |vpiParent:
+                \_operation: , line:10:14, endln:10:19
+                |vpiDecompile:2
+                |vpiSize:64
+                |UINT:2
+                |vpiConstType:9
+            |vpiForIncStmt:
+            \_assignment: , line:10:21, endln:10:28
+              |vpiParent:
+              \_gen_for: , line:10:2, endln:13:5
+              |vpiOpType:82
+              |vpiRhs:
+              \_operation: , line:10:25, endln:10:28
+                |vpiParent:
+                \_assignment: , line:10:21, endln:10:28
+                |vpiOpType:24
+                |vpiOperand:
+                \_ref_obj: (work@constpower1.j), line:10:25, endln:10:26
+                  |vpiParent:
+                  \_operation: , line:10:25, endln:10:28
+                  |vpiName:j
+                  |vpiFullName:work@constpower1.j
+                |vpiOperand:
+                \_constant: , line:10:27, endln:10:28
+                  |vpiParent:
+                  \_operation: , line:10:25, endln:10:28
+                  |vpiDecompile:1
+                  |vpiSize:64
+                  |UINT:1
+                  |vpiConstType:9
+              |vpiLhs:
+              \_ref_obj: (work@constpower1.j), line:10:21, endln:10:22
+                |vpiParent:
+                \_assignment: , line:10:21, endln:10:28
+                |vpiName:j
+                |vpiFullName:work@constpower1.j
+            |vpiStmt:
+            \_named_begin: (work@constpower1.W)
+              |vpiParent:
+              \_gen_for: , line:10:2, endln:13:5
+              |vpiName:W
+              |vpiFullName:work@constpower1.W
+              |vpiStmt:
+              \_cont_assign: , line:11:10, endln:11:19
+                |vpiParent:
+                \_named_begin: (work@constpower1.W)
+                |vpiRhs:
+                \_operation: , line:11:14, endln:11:19
+                  |vpiParent:
+                  \_cont_assign: , line:11:10, endln:11:19
+                  |vpiOpType:24
+                  |vpiOperand:
+                  \_ref_obj: (work@constpower1.W.i), line:11:14, endln:11:15
+                    |vpiParent:
+                    \_operation: , line:11:14, endln:11:19
+                    |vpiName:i
+                    |vpiFullName:work@constpower1.W.i
+                  |vpiOperand:
+                  \_ref_obj: (work@constpower1.W.j), line:11:18, endln:11:19
+                    |vpiParent:
+                    \_operation: , line:11:14, endln:11:19
+                    |vpiName:j
+                    |vpiFullName:work@constpower1.W.j
+                |vpiLhs:
+                \_ref_obj: (work@constpower1.W.ys), line:11:10, endln:11:12
+                  |vpiParent:
+                  \_cont_assign: , line:11:10, endln:11:19
+                  |vpiName:ys
+                  |vpiFullName:work@constpower1.W.ys
 |uhdmallModules:
 \_module_inst: work@constpower2 (work@constpower2), file:${SURELOG_DIR}/tests/DoubleLoop/dut.sv, line:19:1, endln:34:10
   |vpiParent:
@@ -954,6 +1156,197 @@ design: (work@constpower1)
       |vpiParent:
       \_gen_region: 
       |vpiFullName:work@constpower2
+      |vpiStmt:
+      \_gen_for: , line:26:2, endln:30:5
+        |vpiParent:
+        \_begin: (work@constpower2)
+        |vpiForInitStmt:
+        \_assignment: , line:26:7, endln:26:12
+          |vpiParent:
+          \_gen_for: , line:26:2, endln:30:5
+          |vpiRhs:
+          \_constant: , line:26:11, endln:26:12
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@constpower2.i), line:26:7, endln:26:8
+            |vpiParent:
+            \_assignment: , line:26:7, endln:26:12
+            |vpiTypespec:
+            \_ref_typespec: (work@constpower2.i)
+              |vpiParent:
+              \_int_var: (work@constpower2.i), line:26:7, endln:26:8
+              |vpiFullName:work@constpower2.i
+              |vpiActual:
+              \_int_typespec: , line:26:7, endln:26:8
+            |vpiName:i
+            |vpiFullName:work@constpower2.i
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:26:14, endln:26:19
+          |vpiParent:
+          \_gen_for: , line:26:2, endln:30:5
+          |vpiOpType:20
+          |vpiOperand:
+          \_ref_obj: (work@constpower2.i), line:26:14, endln:26:15
+            |vpiParent:
+            \_operation: , line:26:14, endln:26:19
+            |vpiName:i
+            |vpiFullName:work@constpower2.i
+          |vpiOperand:
+          \_constant: , line:26:18, endln:26:19
+            |vpiParent:
+            \_operation: , line:26:14, endln:26:19
+            |vpiDecompile:2
+            |vpiSize:64
+            |UINT:2
+            |vpiConstType:9
+        |vpiForIncStmt:
+        \_assignment: , line:26:21, endln:26:28
+          |vpiParent:
+          \_gen_for: , line:26:2, endln:30:5
+          |vpiOpType:82
+          |vpiRhs:
+          \_operation: , line:26:25, endln:26:28
+            |vpiParent:
+            \_assignment: , line:26:21, endln:26:28
+            |vpiOpType:24
+            |vpiOperand:
+            \_ref_obj: (work@constpower2.i), line:26:25, endln:26:26
+              |vpiParent:
+              \_operation: , line:26:25, endln:26:28
+              |vpiName:i
+              |vpiFullName:work@constpower2.i
+            |vpiOperand:
+            \_constant: , line:26:27, endln:26:28
+              |vpiParent:
+              \_operation: , line:26:25, endln:26:28
+              |vpiDecompile:1
+              |vpiSize:64
+              |UINT:1
+              |vpiConstType:9
+          |vpiLhs:
+          \_ref_obj: (work@constpower2.i), line:26:21, endln:26:22
+            |vpiParent:
+            \_assignment: , line:26:21, endln:26:28
+            |vpiName:i
+            |vpiFullName:work@constpower2.i
+        |vpiStmt:
+        \_begin: (work@constpower2)
+          |vpiParent:
+          \_gen_for: , line:26:2, endln:30:5
+          |vpiFullName:work@constpower2
+          |vpiStmt:
+          \_gen_for: , line:27:2, endln:30:5
+            |vpiParent:
+            \_begin: (work@constpower2)
+            |vpiForInitStmt:
+            \_assignment: , line:27:7, endln:27:12
+              |vpiParent:
+              \_gen_for: , line:27:2, endln:30:5
+              |vpiRhs:
+              \_constant: , line:27:11, endln:27:12
+                |vpiDecompile:0
+                |vpiSize:64
+                |UINT:0
+                |vpiConstType:9
+              |vpiLhs:
+              \_int_var: (work@constpower2.j), line:27:7, endln:27:8
+                |vpiParent:
+                \_assignment: , line:27:7, endln:27:12
+                |vpiTypespec:
+                \_ref_typespec: (work@constpower2.j)
+                  |vpiParent:
+                  \_int_var: (work@constpower2.j), line:27:7, endln:27:8
+                  |vpiFullName:work@constpower2.j
+                  |vpiActual:
+                  \_int_typespec: , line:27:7, endln:27:8
+                |vpiName:j
+                |vpiFullName:work@constpower2.j
+                |vpiSigned:1
+            |vpiCondition:
+            \_operation: , line:27:14, endln:27:19
+              |vpiParent:
+              \_gen_for: , line:27:2, endln:30:5
+              |vpiOpType:20
+              |vpiOperand:
+              \_ref_obj: (work@constpower2.j), line:27:14, endln:27:15
+                |vpiParent:
+                \_operation: , line:27:14, endln:27:19
+                |vpiName:j
+                |vpiFullName:work@constpower2.j
+              |vpiOperand:
+              \_constant: , line:27:18, endln:27:19
+                |vpiParent:
+                \_operation: , line:27:14, endln:27:19
+                |vpiDecompile:2
+                |vpiSize:64
+                |UINT:2
+                |vpiConstType:9
+            |vpiForIncStmt:
+            \_assignment: , line:27:21, endln:27:28
+              |vpiParent:
+              \_gen_for: , line:27:2, endln:30:5
+              |vpiOpType:82
+              |vpiRhs:
+              \_operation: , line:27:25, endln:27:28
+                |vpiParent:
+                \_assignment: , line:27:21, endln:27:28
+                |vpiOpType:24
+                |vpiOperand:
+                \_ref_obj: (work@constpower2.j), line:27:25, endln:27:26
+                  |vpiParent:
+                  \_operation: , line:27:25, endln:27:28
+                  |vpiName:j
+                  |vpiFullName:work@constpower2.j
+                |vpiOperand:
+                \_constant: , line:27:27, endln:27:28
+                  |vpiParent:
+                  \_operation: , line:27:25, endln:27:28
+                  |vpiDecompile:1
+                  |vpiSize:64
+                  |UINT:1
+                  |vpiConstType:9
+              |vpiLhs:
+              \_ref_obj: (work@constpower2.j), line:27:21, endln:27:22
+                |vpiParent:
+                \_assignment: , line:27:21, endln:27:28
+                |vpiName:j
+                |vpiFullName:work@constpower2.j
+            |vpiStmt:
+            \_begin: (work@constpower2)
+              |vpiParent:
+              \_gen_for: , line:27:2, endln:30:5
+              |vpiFullName:work@constpower2
+              |vpiStmt:
+              \_cont_assign: , line:28:10, endln:28:19
+                |vpiParent:
+                \_begin: (work@constpower2)
+                |vpiRhs:
+                \_operation: , line:28:14, endln:28:19
+                  |vpiParent:
+                  \_cont_assign: , line:28:10, endln:28:19
+                  |vpiOpType:24
+                  |vpiOperand:
+                  \_ref_obj: (work@constpower2.i), line:28:14, endln:28:15
+                    |vpiParent:
+                    \_operation: , line:28:14, endln:28:19
+                    |vpiName:i
+                    |vpiFullName:work@constpower2.i
+                  |vpiOperand:
+                  \_ref_obj: (work@constpower2.j), line:28:18, endln:28:19
+                    |vpiParent:
+                    \_operation: , line:28:14, endln:28:19
+                    |vpiName:j
+                    |vpiFullName:work@constpower2.j
+                |vpiLhs:
+                \_ref_obj: (work@constpower2.ys), line:28:10, endln:28:12
+                  |vpiParent:
+                  \_cont_assign: , line:28:10, endln:28:19
+                  |vpiName:ys
+                  |vpiFullName:work@constpower2.ys
 |uhdmallModules:
 \_module_inst: work@constpower3 (work@constpower3), file:${SURELOG_DIR}/tests/DoubleLoop/dut.sv, line:36:1, endln:51:10
   |vpiParent:
@@ -1023,6 +1416,197 @@ design: (work@constpower1)
       |vpiParent:
       \_gen_region: 
       |vpiFullName:work@constpower3
+      |vpiStmt:
+      \_gen_for: , line:43:2, endln:47:5
+        |vpiParent:
+        \_begin: (work@constpower3)
+        |vpiForInitStmt:
+        \_assignment: , line:43:7, endln:43:12
+          |vpiParent:
+          \_gen_for: , line:43:2, endln:47:5
+          |vpiRhs:
+          \_constant: , line:43:11, endln:43:12
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@constpower3.i), line:43:7, endln:43:8
+            |vpiParent:
+            \_assignment: , line:43:7, endln:43:12
+            |vpiTypespec:
+            \_ref_typespec: (work@constpower3.i)
+              |vpiParent:
+              \_int_var: (work@constpower3.i), line:43:7, endln:43:8
+              |vpiFullName:work@constpower3.i
+              |vpiActual:
+              \_int_typespec: , line:43:7, endln:43:8
+            |vpiName:i
+            |vpiFullName:work@constpower3.i
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:43:14, endln:43:19
+          |vpiParent:
+          \_gen_for: , line:43:2, endln:47:5
+          |vpiOpType:20
+          |vpiOperand:
+          \_ref_obj: (work@constpower3.i), line:43:14, endln:43:15
+            |vpiParent:
+            \_operation: , line:43:14, endln:43:19
+            |vpiName:i
+            |vpiFullName:work@constpower3.i
+          |vpiOperand:
+          \_constant: , line:43:18, endln:43:19
+            |vpiParent:
+            \_operation: , line:43:14, endln:43:19
+            |vpiDecompile:2
+            |vpiSize:64
+            |UINT:2
+            |vpiConstType:9
+        |vpiForIncStmt:
+        \_assignment: , line:43:21, endln:43:28
+          |vpiParent:
+          \_gen_for: , line:43:2, endln:47:5
+          |vpiOpType:82
+          |vpiRhs:
+          \_operation: , line:43:25, endln:43:28
+            |vpiParent:
+            \_assignment: , line:43:21, endln:43:28
+            |vpiOpType:24
+            |vpiOperand:
+            \_ref_obj: (work@constpower3.i), line:43:25, endln:43:26
+              |vpiParent:
+              \_operation: , line:43:25, endln:43:28
+              |vpiName:i
+              |vpiFullName:work@constpower3.i
+            |vpiOperand:
+            \_constant: , line:43:27, endln:43:28
+              |vpiParent:
+              \_operation: , line:43:25, endln:43:28
+              |vpiDecompile:1
+              |vpiSize:64
+              |UINT:1
+              |vpiConstType:9
+          |vpiLhs:
+          \_ref_obj: (work@constpower3.i), line:43:21, endln:43:22
+            |vpiParent:
+            \_assignment: , line:43:21, endln:43:28
+            |vpiName:i
+            |vpiFullName:work@constpower3.i
+        |vpiStmt:
+        \_begin: (work@constpower3)
+          |vpiParent:
+          \_gen_for: , line:43:2, endln:47:5
+          |vpiFullName:work@constpower3
+          |vpiStmt:
+          \_gen_for: , line:44:2, endln:45:20
+            |vpiParent:
+            \_begin: (work@constpower3)
+            |vpiForInitStmt:
+            \_assignment: , line:44:7, endln:44:12
+              |vpiParent:
+              \_gen_for: , line:44:2, endln:45:20
+              |vpiRhs:
+              \_constant: , line:44:11, endln:44:12
+                |vpiDecompile:0
+                |vpiSize:64
+                |UINT:0
+                |vpiConstType:9
+              |vpiLhs:
+              \_int_var: (work@constpower3.j), line:44:7, endln:44:8
+                |vpiParent:
+                \_assignment: , line:44:7, endln:44:12
+                |vpiTypespec:
+                \_ref_typespec: (work@constpower3.j)
+                  |vpiParent:
+                  \_int_var: (work@constpower3.j), line:44:7, endln:44:8
+                  |vpiFullName:work@constpower3.j
+                  |vpiActual:
+                  \_int_typespec: , line:44:7, endln:44:8
+                |vpiName:j
+                |vpiFullName:work@constpower3.j
+                |vpiSigned:1
+            |vpiCondition:
+            \_operation: , line:44:14, endln:44:19
+              |vpiParent:
+              \_gen_for: , line:44:2, endln:45:20
+              |vpiOpType:20
+              |vpiOperand:
+              \_ref_obj: (work@constpower3.j), line:44:14, endln:44:15
+                |vpiParent:
+                \_operation: , line:44:14, endln:44:19
+                |vpiName:j
+                |vpiFullName:work@constpower3.j
+              |vpiOperand:
+              \_constant: , line:44:18, endln:44:19
+                |vpiParent:
+                \_operation: , line:44:14, endln:44:19
+                |vpiDecompile:2
+                |vpiSize:64
+                |UINT:2
+                |vpiConstType:9
+            |vpiForIncStmt:
+            \_assignment: , line:44:21, endln:44:28
+              |vpiParent:
+              \_gen_for: , line:44:2, endln:45:20
+              |vpiOpType:82
+              |vpiRhs:
+              \_operation: , line:44:25, endln:44:28
+                |vpiParent:
+                \_assignment: , line:44:21, endln:44:28
+                |vpiOpType:24
+                |vpiOperand:
+                \_ref_obj: (work@constpower3.j), line:44:25, endln:44:26
+                  |vpiParent:
+                  \_operation: , line:44:25, endln:44:28
+                  |vpiName:j
+                  |vpiFullName:work@constpower3.j
+                |vpiOperand:
+                \_constant: , line:44:27, endln:44:28
+                  |vpiParent:
+                  \_operation: , line:44:25, endln:44:28
+                  |vpiDecompile:1
+                  |vpiSize:64
+                  |UINT:1
+                  |vpiConstType:9
+              |vpiLhs:
+              \_ref_obj: (work@constpower3.j), line:44:21, endln:44:22
+                |vpiParent:
+                \_assignment: , line:44:21, endln:44:28
+                |vpiName:j
+                |vpiFullName:work@constpower3.j
+            |vpiStmt:
+            \_begin: (work@constpower3)
+              |vpiParent:
+              \_gen_for: , line:44:2, endln:45:20
+              |vpiFullName:work@constpower3
+              |vpiStmt:
+              \_cont_assign: , line:45:10, endln:45:19
+                |vpiParent:
+                \_begin: (work@constpower3)
+                |vpiRhs:
+                \_operation: , line:45:14, endln:45:19
+                  |vpiParent:
+                  \_cont_assign: , line:45:10, endln:45:19
+                  |vpiOpType:24
+                  |vpiOperand:
+                  \_ref_obj: (work@constpower3.i), line:45:14, endln:45:15
+                    |vpiParent:
+                    \_operation: , line:45:14, endln:45:19
+                    |vpiName:i
+                    |vpiFullName:work@constpower3.i
+                  |vpiOperand:
+                  \_ref_obj: (work@constpower3.j), line:45:18, endln:45:19
+                    |vpiParent:
+                    \_operation: , line:45:14, endln:45:19
+                    |vpiName:j
+                    |vpiFullName:work@constpower3.j
+                |vpiLhs:
+                \_ref_obj: (work@constpower3.ys), line:45:10, endln:45:12
+                  |vpiParent:
+                  \_cont_assign: , line:45:10, endln:45:19
+                  |vpiName:ys
+                  |vpiFullName:work@constpower3.ys
 |uhdmallModules:
 \_module_inst: work@constpower4 (work@constpower4), file:${SURELOG_DIR}/tests/DoubleLoop/dut.sv, line:53:1, endln:69:10
   |vpiParent:
@@ -1092,6 +1676,197 @@ design: (work@constpower1)
       |vpiParent:
       \_gen_region: 
       |vpiFullName:work@constpower4
+      |vpiStmt:
+      \_gen_for: , line:60:2, endln:65:12
+        |vpiParent:
+        \_begin: (work@constpower4)
+        |vpiForInitStmt:
+        \_assignment: , line:60:7, endln:60:12
+          |vpiParent:
+          \_gen_for: , line:60:2, endln:65:12
+          |vpiRhs:
+          \_constant: , line:60:11, endln:60:12
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@constpower4.i), line:60:7, endln:60:8
+            |vpiParent:
+            \_assignment: , line:60:7, endln:60:12
+            |vpiTypespec:
+            \_ref_typespec: (work@constpower4.i)
+              |vpiParent:
+              \_int_var: (work@constpower4.i), line:60:7, endln:60:8
+              |vpiFullName:work@constpower4.i
+              |vpiActual:
+              \_int_typespec: , line:60:7, endln:60:8
+            |vpiName:i
+            |vpiFullName:work@constpower4.i
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:60:14, endln:60:19
+          |vpiParent:
+          \_gen_for: , line:60:2, endln:65:12
+          |vpiOpType:20
+          |vpiOperand:
+          \_ref_obj: (work@constpower4.i), line:60:14, endln:60:15
+            |vpiParent:
+            \_operation: , line:60:14, endln:60:19
+            |vpiName:i
+            |vpiFullName:work@constpower4.i
+          |vpiOperand:
+          \_constant: , line:60:18, endln:60:19
+            |vpiParent:
+            \_operation: , line:60:14, endln:60:19
+            |vpiDecompile:2
+            |vpiSize:64
+            |UINT:2
+            |vpiConstType:9
+        |vpiForIncStmt:
+        \_assignment: , line:60:21, endln:60:28
+          |vpiParent:
+          \_gen_for: , line:60:2, endln:65:12
+          |vpiOpType:82
+          |vpiRhs:
+          \_operation: , line:60:25, endln:60:28
+            |vpiParent:
+            \_assignment: , line:60:21, endln:60:28
+            |vpiOpType:24
+            |vpiOperand:
+            \_ref_obj: (work@constpower4.i), line:60:25, endln:60:26
+              |vpiParent:
+              \_operation: , line:60:25, endln:60:28
+              |vpiName:i
+              |vpiFullName:work@constpower4.i
+            |vpiOperand:
+            \_constant: , line:60:27, endln:60:28
+              |vpiParent:
+              \_operation: , line:60:25, endln:60:28
+              |vpiDecompile:1
+              |vpiSize:64
+              |UINT:1
+              |vpiConstType:9
+          |vpiLhs:
+          \_ref_obj: (work@constpower4.i), line:60:21, endln:60:22
+            |vpiParent:
+            \_assignment: , line:60:21, endln:60:28
+            |vpiName:i
+            |vpiFullName:work@constpower4.i
+        |vpiStmt:
+        \_begin: (work@constpower4)
+          |vpiParent:
+          \_gen_for: , line:60:2, endln:65:12
+          |vpiFullName:work@constpower4
+          |vpiStmt:
+          \_gen_for: , line:61:2, endln:64:5
+            |vpiParent:
+            \_begin: (work@constpower4)
+            |vpiForInitStmt:
+            \_assignment: , line:61:7, endln:61:12
+              |vpiParent:
+              \_gen_for: , line:61:2, endln:64:5
+              |vpiRhs:
+              \_constant: , line:61:11, endln:61:12
+                |vpiDecompile:0
+                |vpiSize:64
+                |UINT:0
+                |vpiConstType:9
+              |vpiLhs:
+              \_int_var: (work@constpower4.j), line:61:7, endln:61:8
+                |vpiParent:
+                \_assignment: , line:61:7, endln:61:12
+                |vpiTypespec:
+                \_ref_typespec: (work@constpower4.j)
+                  |vpiParent:
+                  \_int_var: (work@constpower4.j), line:61:7, endln:61:8
+                  |vpiFullName:work@constpower4.j
+                  |vpiActual:
+                  \_int_typespec: , line:61:7, endln:61:8
+                |vpiName:j
+                |vpiFullName:work@constpower4.j
+                |vpiSigned:1
+            |vpiCondition:
+            \_operation: , line:61:14, endln:61:19
+              |vpiParent:
+              \_gen_for: , line:61:2, endln:64:5
+              |vpiOpType:20
+              |vpiOperand:
+              \_ref_obj: (work@constpower4.j), line:61:14, endln:61:15
+                |vpiParent:
+                \_operation: , line:61:14, endln:61:19
+                |vpiName:j
+                |vpiFullName:work@constpower4.j
+              |vpiOperand:
+              \_constant: , line:61:18, endln:61:19
+                |vpiParent:
+                \_operation: , line:61:14, endln:61:19
+                |vpiDecompile:2
+                |vpiSize:64
+                |UINT:2
+                |vpiConstType:9
+            |vpiForIncStmt:
+            \_assignment: , line:61:21, endln:61:28
+              |vpiParent:
+              \_gen_for: , line:61:2, endln:64:5
+              |vpiOpType:82
+              |vpiRhs:
+              \_operation: , line:61:25, endln:61:28
+                |vpiParent:
+                \_assignment: , line:61:21, endln:61:28
+                |vpiOpType:24
+                |vpiOperand:
+                \_ref_obj: (work@constpower4.j), line:61:25, endln:61:26
+                  |vpiParent:
+                  \_operation: , line:61:25, endln:61:28
+                  |vpiName:j
+                  |vpiFullName:work@constpower4.j
+                |vpiOperand:
+                \_constant: , line:61:27, endln:61:28
+                  |vpiParent:
+                  \_operation: , line:61:25, endln:61:28
+                  |vpiDecompile:1
+                  |vpiSize:64
+                  |UINT:1
+                  |vpiConstType:9
+              |vpiLhs:
+              \_ref_obj: (work@constpower4.j), line:61:21, endln:61:22
+                |vpiParent:
+                \_assignment: , line:61:21, endln:61:28
+                |vpiName:j
+                |vpiFullName:work@constpower4.j
+            |vpiStmt:
+            \_begin: (work@constpower4)
+              |vpiParent:
+              \_gen_for: , line:61:2, endln:64:5
+              |vpiFullName:work@constpower4
+              |vpiStmt:
+              \_cont_assign: , line:62:10, endln:62:19
+                |vpiParent:
+                \_begin: (work@constpower4)
+                |vpiRhs:
+                \_operation: , line:62:14, endln:62:19
+                  |vpiParent:
+                  \_cont_assign: , line:62:10, endln:62:19
+                  |vpiOpType:24
+                  |vpiOperand:
+                  \_ref_obj: (work@constpower4.i), line:62:14, endln:62:15
+                    |vpiParent:
+                    \_operation: , line:62:14, endln:62:19
+                    |vpiName:i
+                    |vpiFullName:work@constpower4.i
+                  |vpiOperand:
+                  \_ref_obj: (work@constpower4.j), line:62:18, endln:62:19
+                    |vpiParent:
+                    \_operation: , line:62:14, endln:62:19
+                    |vpiName:j
+                    |vpiFullName:work@constpower4.j
+                |vpiLhs:
+                \_ref_obj: (work@constpower4.ys), line:62:10, endln:62:12
+                  |vpiParent:
+                  \_cont_assign: , line:62:10, endln:62:19
+                  |vpiName:ys
+                  |vpiFullName:work@constpower4.ys
 |uhdmallModules:
 \_module_inst: work@constpower5 (work@constpower5), file:${SURELOG_DIR}/tests/DoubleLoop/dut.sv, line:72:1, endln:88:10
   |vpiParent:
@@ -1161,6 +1936,197 @@ design: (work@constpower1)
       |vpiParent:
       \_gen_region: 
       |vpiFullName:work@constpower5
+      |vpiStmt:
+      \_gen_for: , line:79:2, endln:81:20
+        |vpiParent:
+        \_begin: (work@constpower5)
+        |vpiForInitStmt:
+        \_assignment: , line:79:7, endln:79:12
+          |vpiParent:
+          \_gen_for: , line:79:2, endln:81:20
+          |vpiRhs:
+          \_constant: , line:79:11, endln:79:12
+            |vpiDecompile:0
+            |vpiSize:64
+            |UINT:0
+            |vpiConstType:9
+          |vpiLhs:
+          \_int_var: (work@constpower5.i), line:79:7, endln:79:8
+            |vpiParent:
+            \_assignment: , line:79:7, endln:79:12
+            |vpiTypespec:
+            \_ref_typespec: (work@constpower5.i)
+              |vpiParent:
+              \_int_var: (work@constpower5.i), line:79:7, endln:79:8
+              |vpiFullName:work@constpower5.i
+              |vpiActual:
+              \_int_typespec: , line:79:7, endln:79:8
+            |vpiName:i
+            |vpiFullName:work@constpower5.i
+            |vpiSigned:1
+        |vpiCondition:
+        \_operation: , line:79:14, endln:79:19
+          |vpiParent:
+          \_gen_for: , line:79:2, endln:81:20
+          |vpiOpType:20
+          |vpiOperand:
+          \_ref_obj: (work@constpower5.i), line:79:14, endln:79:15
+            |vpiParent:
+            \_operation: , line:79:14, endln:79:19
+            |vpiName:i
+            |vpiFullName:work@constpower5.i
+          |vpiOperand:
+          \_constant: , line:79:18, endln:79:19
+            |vpiParent:
+            \_operation: , line:79:14, endln:79:19
+            |vpiDecompile:2
+            |vpiSize:64
+            |UINT:2
+            |vpiConstType:9
+        |vpiForIncStmt:
+        \_assignment: , line:79:21, endln:79:28
+          |vpiParent:
+          \_gen_for: , line:79:2, endln:81:20
+          |vpiOpType:82
+          |vpiRhs:
+          \_operation: , line:79:25, endln:79:28
+            |vpiParent:
+            \_assignment: , line:79:21, endln:79:28
+            |vpiOpType:24
+            |vpiOperand:
+            \_ref_obj: (work@constpower5.i), line:79:25, endln:79:26
+              |vpiParent:
+              \_operation: , line:79:25, endln:79:28
+              |vpiName:i
+              |vpiFullName:work@constpower5.i
+            |vpiOperand:
+            \_constant: , line:79:27, endln:79:28
+              |vpiParent:
+              \_operation: , line:79:25, endln:79:28
+              |vpiDecompile:1
+              |vpiSize:64
+              |UINT:1
+              |vpiConstType:9
+          |vpiLhs:
+          \_ref_obj: (work@constpower5.i), line:79:21, endln:79:22
+            |vpiParent:
+            \_assignment: , line:79:21, endln:79:28
+            |vpiName:i
+            |vpiFullName:work@constpower5.i
+        |vpiStmt:
+        \_begin: (work@constpower5)
+          |vpiParent:
+          \_gen_for: , line:79:2, endln:81:20
+          |vpiFullName:work@constpower5
+          |vpiStmt:
+          \_gen_for: , line:80:2, endln:81:20
+            |vpiParent:
+            \_begin: (work@constpower5)
+            |vpiForInitStmt:
+            \_assignment: , line:80:7, endln:80:12
+              |vpiParent:
+              \_gen_for: , line:80:2, endln:81:20
+              |vpiRhs:
+              \_constant: , line:80:11, endln:80:12
+                |vpiDecompile:0
+                |vpiSize:64
+                |UINT:0
+                |vpiConstType:9
+              |vpiLhs:
+              \_int_var: (work@constpower5.j), line:80:7, endln:80:8
+                |vpiParent:
+                \_assignment: , line:80:7, endln:80:12
+                |vpiTypespec:
+                \_ref_typespec: (work@constpower5.j)
+                  |vpiParent:
+                  \_int_var: (work@constpower5.j), line:80:7, endln:80:8
+                  |vpiFullName:work@constpower5.j
+                  |vpiActual:
+                  \_int_typespec: , line:80:7, endln:80:8
+                |vpiName:j
+                |vpiFullName:work@constpower5.j
+                |vpiSigned:1
+            |vpiCondition:
+            \_operation: , line:80:14, endln:80:19
+              |vpiParent:
+              \_gen_for: , line:80:2, endln:81:20
+              |vpiOpType:20
+              |vpiOperand:
+              \_ref_obj: (work@constpower5.j), line:80:14, endln:80:15
+                |vpiParent:
+                \_operation: , line:80:14, endln:80:19
+                |vpiName:j
+                |vpiFullName:work@constpower5.j
+              |vpiOperand:
+              \_constant: , line:80:18, endln:80:19
+                |vpiParent:
+                \_operation: , line:80:14, endln:80:19
+                |vpiDecompile:2
+                |vpiSize:64
+                |UINT:2
+                |vpiConstType:9
+            |vpiForIncStmt:
+            \_assignment: , line:80:21, endln:80:28
+              |vpiParent:
+              \_gen_for: , line:80:2, endln:81:20
+              |vpiOpType:82
+              |vpiRhs:
+              \_operation: , line:80:25, endln:80:28
+                |vpiParent:
+                \_assignment: , line:80:21, endln:80:28
+                |vpiOpType:24
+                |vpiOperand:
+                \_ref_obj: (work@constpower5.j), line:80:25, endln:80:26
+                  |vpiParent:
+                  \_operation: , line:80:25, endln:80:28
+                  |vpiName:j
+                  |vpiFullName:work@constpower5.j
+                |vpiOperand:
+                \_constant: , line:80:27, endln:80:28
+                  |vpiParent:
+                  \_operation: , line:80:25, endln:80:28
+                  |vpiDecompile:1
+                  |vpiSize:64
+                  |UINT:1
+                  |vpiConstType:9
+              |vpiLhs:
+              \_ref_obj: (work@constpower5.j), line:80:21, endln:80:22
+                |vpiParent:
+                \_assignment: , line:80:21, endln:80:28
+                |vpiName:j
+                |vpiFullName:work@constpower5.j
+            |vpiStmt:
+            \_begin: (work@constpower5)
+              |vpiParent:
+              \_gen_for: , line:80:2, endln:81:20
+              |vpiFullName:work@constpower5
+              |vpiStmt:
+              \_cont_assign: , line:81:10, endln:81:19
+                |vpiParent:
+                \_begin: (work@constpower5)
+                |vpiRhs:
+                \_operation: , line:81:14, endln:81:19
+                  |vpiParent:
+                  \_cont_assign: , line:81:10, endln:81:19
+                  |vpiOpType:24
+                  |vpiOperand:
+                  \_ref_obj: (work@constpower5.i), line:81:14, endln:81:15
+                    |vpiParent:
+                    \_operation: , line:81:14, endln:81:19
+                    |vpiName:i
+                    |vpiFullName:work@constpower5.i
+                  |vpiOperand:
+                  \_ref_obj: (work@constpower5.j), line:81:18, endln:81:19
+                    |vpiParent:
+                    \_operation: , line:81:14, endln:81:19
+                    |vpiName:j
+                    |vpiFullName:work@constpower5.j
+                |vpiLhs:
+                \_ref_obj: (work@constpower5.ys), line:81:10, endln:81:12
+                  |vpiParent:
+                  \_cont_assign: , line:81:10, endln:81:19
+                  |vpiName:ys
+                  |vpiFullName:work@constpower5.ys
 |uhdmtopModules:
 \_module_inst: work@constpower1 (work@constpower1), file:${SURELOG_DIR}/tests/DoubleLoop/dut.sv, line:2:1, endln:17:10
   |vpiParent:
@@ -2702,6 +3668,16 @@ design: (work@constpower1)
               |vpiActual:
               \_logic_net: (work@constpower5.ys), line:72:20, endln:72:22
 \_weaklyReferenced:
+\_int_typespec: , line:9:7, endln:9:8
+\_int_typespec: , line:10:7, endln:10:8
+\_int_typespec: , line:26:7, endln:26:8
+\_int_typespec: , line:27:7, endln:27:8
+\_int_typespec: , line:43:7, endln:43:8
+\_int_typespec: , line:44:7, endln:44:8
+\_int_typespec: , line:60:7, endln:60:8
+\_int_typespec: , line:61:7, endln:61:8
+\_int_typespec: , line:79:7, endln:79:8
+\_int_typespec: , line:80:7, endln:80:8
 \_logic_typespec: , line:4:8, endln:4:13
   |vpiRange:
   \_range: , line:4:8, endln:4:13
