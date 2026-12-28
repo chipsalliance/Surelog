@@ -129,6 +129,25 @@ static bool hasParameterPortList(const FileContent* fC, NodeId module) {
   return false;
 }
 
+// Is `item` an arm of an if/case generate that is nothing but another
+// conditional generate construct, with no begin/end (`if (A) if (B) ...`,
+// `4: if (B) ...`)?  Such an arm is not a scope of its own (LRM 27.5,
+// "directly nested"), unlike `if (A) begin if (B) ... end`.
+static bool isDirectlyNestedArm(const FileContent* fC, NodeId item) {
+  if (!item || fC->Type(item) != VObjectType::paGenerate_item) return false;
+  const VObjectType up = fC->Type(fC->Parent(item));
+  if (up != VObjectType::paIf_generate_construct &&
+      up != VObjectType::paCase_generate_item)
+    return false;
+  NodeId moduleItem = fC->Child(item);
+  if (fC->Type(moduleItem) != VObjectType::paModule_or_generate_item)
+    return false;
+  NodeId commonItem = fC->Child(moduleItem);
+  if (fC->Type(commonItem) != VObjectType::paModule_common_item) return false;
+  return fC->Type(fC->Child(commonItem)) ==
+         VObjectType::paConditional_generate_construct;
+}
+
 static bool isLocalParamDecl(const Parameter* p) {
   const FileContent* fC = p->getFileContent();
   if (fC == nullptr) return false;
@@ -1212,6 +1231,7 @@ void DesignElaboration::elaborateInstance_(
             VObjectType::paGenerate_interface_named_block};
 
         std::vector<NodeId> blockIds;
+        const uint32_t constructIndex = genBlkIndex;
         genBlkIndex++;
         instName = modName;
         std::string fullName;
@@ -1498,6 +1518,9 @@ void DesignElaboration::elaborateInstance_(
             } else {  // Else branch
               if (!tmp) continue;
               bool activeBranch = false;
+              // The arm an `else if (C)` picked: its block shares the scope
+              // of the whole if-else-if chain (LRM 27.5).
+              NodeId elseIfArm;
               while (true) {
                 if (tmp) {
                   tmp = fC->Sibling(tmp);  // Else
@@ -1571,6 +1594,10 @@ void DesignElaboration::elaborateInstance_(
                   if (condVal > 0) {
                     activeBranch = true;
                     childId = tmp;
+                    if (Cond &&
+                        fC->Type(Cond) == VObjectType::paConstant_expression) {
+                      elseIfArm = fC->Sibling(Cond);
+                    }
                     break;
                   } else {
                     // Else branch
@@ -1652,6 +1679,11 @@ void DesignElaboration::elaborateInstance_(
                     modName = fC->SymName(blockNameId);
                     subInstanceId = fC->Sibling(blockNameId);
                     childId = subInstanceId;
+                  } else if (elseIfArm) {
+                    // An unnamed arm is the chain's own genblkN, not a
+                    // genblk1 nested inside it.
+                    childId = elseIfArm;
+                    subInstanceId = childId;
                   } else {
                     subInstanceId = childId;
                   }
@@ -1713,6 +1745,11 @@ void DesignElaboration::elaborateInstance_(
 
         child = factory->newModuleInstance(def, fC, blockId, parent, instName,
                                            indexedModName);
+        if (isDirectlyNestedArm(fC, blockId)) {
+          // The nested construct shares this construct's genblkN: an unnamed
+          // block it picks is `genblkN` too, folded in reduceUnnamedBlocks_.
+          m_genBlkIndex[child] = constructIndex;
+        }
         while (blockId) {
           elaborateInstance_(def->getFileContents()[0], blockId, paramOverride,
                              factory, child, config, allSubInstances);
@@ -3318,6 +3355,12 @@ void DesignElaboration::reduceUnnamedBlocks_() {
         if (typeP == VObjectType::paGenerate_region) {
           parent->getParent()->overrideParentChild(parent->getParent(), parent,
                                                    current, s);
+        } else if (!isDirectlyNestedArm(fCP, idP)) {
+          // An unnamed block with begin/end is a generate block of its own
+          // (LRM 27.5): `else begin if (C) begin : a` is `genblkN.a`, and
+          // `if (C) begin if (D) begin` is `genblkN.genblk1`.  Folding
+          // it into its parent named them `a` and `genblkN`
+          // (chipsalliance/Surelog#4961).
         } else if (fullModName.find("genblk") != std::string::npos) {
           if (fullModName == fullModNameP) {
             if (fullModNameP.find('[') == std::string::npos) {
