@@ -80,6 +80,7 @@
 #include <algorithm>
 #include <climits>
 #include <cstdint>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <functional>
@@ -4801,6 +4802,59 @@ UHDM::constant* CompileHelper::adjustSize(const UHDM::typespec* ts,
         c->VpiValue("BIN:" + v);
         c->VpiDecompile(std::to_string(size) + "'b" + v);
         c->VpiConstType(vpiBinaryConst);
+        c->VpiSize(size);
+        return result;
+      }
+    }
+  }
+
+  // A signed sized literal widened into a wider target is sign-extended
+  // (IEEE 1800-2017 5.7.1, 11.8.2): `logic [15:0] e = 12'shFFE` is 16'hFFFE,
+  // not 16'h0FFE (#4977).  A binary literal into an `int` keeps the path
+  // below, which already does it.
+  if (orig_size > 0 && orig_size < 64 && size > orig_size && size <= 64 &&
+      !(c->VpiConstType() == vpiBinaryConst &&
+        ts->UhdmType() == uhdmint_typespec)) {
+    bool literalSigned = false;
+    switch (c->VpiConstType()) {
+      case vpiBinaryConst:
+      case vpiHexConst:
+      case vpiOctConst:
+      case vpiDecConst: {
+        std::string_view deco = c->VpiDecompile();
+        size_t q = deco.find('\'');
+        literalSigned = q != std::string_view::npos && q > 0 &&
+                        q + 1 < deco.size() &&
+                        (deco[q + 1] == 's' || deco[q + 1] == 'S');
+        break;
+      }
+      default:
+        break;
+    }
+    if (literalSigned) {
+      bool invalid = false;
+      UHDM::ExprEval eval;
+      const uint64_t bits = (uint64_t)eval.get_value(invalid, c);
+      const uint64_t origMask = NumUtils::getMask(orig_size);
+      if (!invalid && ((bits & origMask) >> (orig_size - 1))) {
+        const uint64_t ext = (bits | ~origMask) & NumUtils::getMask(size);
+        // As the binary path below: an `int` typespec stamped on the literal
+        // is unsigned when its target is.
+        if (const ref_typespec* crt = c->Typespec()) {
+          if (const int_typespec* its = crt->Actual_typespec<int_typespec>()) {
+            if (!signedLhs) ((int_typespec*)its)->VpiSigned(false);
+          }
+        }
+        if (uniquify) {
+          UHDM::ElaboratorContext elaboratorContext(&s, false, true);
+          c = (UHDM::constant*)UHDM::clone_tree(c, &elaboratorContext);
+          result = c;
+        }
+        char hex[32];
+        std::snprintf(hex, sizeof(hex), "%llX", (unsigned long long)ext);
+        c->VpiValue(std::string("HEX:") + hex);
+        c->VpiDecompile(std::to_string(size) + "'sh" + hex);
+        c->VpiConstType(vpiHexConst);
         c->VpiSize(size);
         return result;
       }
