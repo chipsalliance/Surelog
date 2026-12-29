@@ -49,6 +49,7 @@
 
 #include "Surelog/Translate/SvToVhdl.h"
 
+#include <uhdm/UhdmListener.h>
 #include <uhdm/uhdm.h>
 #include <uhdm/uhdm_vpi_user.h>
 
@@ -190,6 +191,14 @@ class SvToVhdl::Impl {
       ordered.push_back(u);
     };
     for (const any* u : v) visit(u);
+    std::vector<const any*> ifcs;
+    if (m_design->AllInterfaces())
+      for (const interface_inst* i : *m_design->AllInterfaces())
+        if (same(i->VpiFile())) ifcs.push_back(i);
+    std::stable_sort(ifcs.begin(), ifcs.end(), [](const any* a, const any* b) {
+      return a->VpiLineNo() < b->VpiLineNo();
+    });
+    ordered.insert(ordered.begin(), ifcs.begin(), ifcs.end());
     return ordered;
   }
 
@@ -205,6 +214,11 @@ class SvToVhdl::Impl {
   const std::vector<Note>& notes() const { return m_notes; }
 
   std::string translate(const any* unit) {
+    // An interface is flattened into the modules that use it.
+    if (const interface_inst* i = any_cast<const interface_inst*>(unit))
+      return "-- interface " + plainDef(i->VpiDefName()) +
+             ": flattened into the modules that use it, its members their\n"
+             "-- signals and ports (<instance>_<member>, <port>_<member>).\n";
     const module_inst* m = any_cast<const module_inst*>(unit);
     if (m == nullptr) refuse(unit, "design unit that is not a module");
     m_notes.clear();
@@ -219,6 +233,386 @@ class SvToVhdl::Impl {
 
  private:
   std::vector<Note> m_notes;
+
+  // ------------------------------------------- interfaces (flattened)
+
+  // An interface instance or port of the module is flattened: each member
+  // of it is a signal or a port of its own, `<name>_<member>`, a net made
+  // here standing for it.
+  UHDM::Serializer m_ser;
+  struct IfcMember {
+    std::string raw;           // the member's name
+    const any* key = nullptr;  // the net that stands for it
+    int dir = 0;  // of a port: its modport's direction of the member
+  };
+  struct Ifc {
+    const port* p = nullptr;  // a port, else an instance
+    const interface_inst* def = nullptr;
+    std::vector<IfcMember> ms;
+  };
+  std::map<std::string, Ifc> m_ifcs;  // by the name of the instance or port
+  std::map<const any*, int> m_ifcChildWrites;  // instances writing a member
+  std::set<std::string> m_ifcFlat;  // the flattened names, lower case
+
+  const interface_inst* ifcDef(std::string_view defName) const {
+    if (m_design->AllInterfaces())
+      for (const interface_inst* i : *m_design->AllInterfaces())
+        if (i->VpiDefName() == defName) return i;
+    return nullptr;
+  }
+
+  // The members of an interface the flattening keeps exactly: nets and
+  // variables of bits, no logic of the interface (it would run once per
+  // instance in each of its users).
+  std::vector<std::pair<const any*, const typespec*>> ifcMembers(
+      const interface_inst* d, const any* at) {
+    const std::string n = plainDef(d->VpiDefName());
+    auto no = [&](bool b, const std::string& what) {
+      if (b) refuse(at, "interface " + what + ": " + n);
+    };
+    no(d->Ports() && !d->Ports()->empty(), "with ports");
+    no(d->Param_assigns() && !d->Param_assigns()->empty(), "with parameters");
+    no(d->Cont_assigns() && !d->Cont_assigns()->empty(),
+       "with a continuous assignment");
+    no(d->Process() && !d->Process()->empty(), "with a process");
+    no(d->Task_funcs() && !d->Task_funcs()->empty(),
+       "with a function or a task");
+    no(d->Clocking_blocks() && !d->Clocking_blocks()->empty(),
+       "with a clocking block");
+    no(d->Assertions() && !d->Assertions()->empty(), "with an assertion");
+    no(d->Array_nets() && !d->Array_nets()->empty(), "with an array");
+    std::vector<std::pair<const any*, const typespec*>> v;
+    if (d->Nets())
+      for (const nets* x : *d->Nets()) {
+        if (x->UhdmType() != uhdmlogic_net)
+          refuse(at, "interface member that is not of bits: " + n + "." +
+                         std::string(x->VpiName()));
+        if (x->Expr())
+          refuse(at, "interface member with an initial value: " + n + "." +
+                         std::string(x->VpiName()));
+        v.emplace_back(x, actualTs(x->Typespec()));
+      }
+    if (d->Variables())
+      for (const variables* x : *d->Variables()) {
+        if (x->Expr())
+          refuse(at, "interface member with an initial value: " + n + "." +
+                         std::string(x->VpiName()));
+        v.emplace_back(x, actualTs(x->Typespec()));
+      }
+    for (const auto& [x, ts] : v) {
+      if (ts == nullptr || any_cast<const array_typespec*>(ts) ||
+          (any_cast<const logic_typespec*>(ts) == nullptr &&
+           any_cast<const bit_typespec*>(ts) == nullptr))
+        refuse(at, "interface member that is not a bit or a vector: " + n +
+                       "." + std::string(x->VpiName()));
+      if (tsSigned(ts))
+        refuse(at, "signed interface member: " + n + "." +
+                       std::string(x->VpiName()));
+    }
+    std::stable_sort(v.begin(), v.end(), [](const auto& a, const auto& b) {
+      return a.first->VpiLineNo() < b.first->VpiLineNo();
+    });
+    return v;
+  }
+
+  // The net standing for `<base>_<member>`, its object declared: refused
+  // when its name is another's (VHDL does not tell case).
+  const any* ifcFlat(const std::string& base, const any* member,
+                     const typespec* ts, const any* at,
+                     std::set<std::string>& names) {
+    const std::string raw = base + "_" + std::string(member->VpiName());
+    if (!names.insert(lower(raw)).second)
+      refuse(at,
+             "flattened interface member of a name declared elsewhere: " + raw);
+    m_ifcFlat.insert(lower(raw));
+    logic_net* n = m_ser.MakeLogic_net();
+    n->VpiName(raw);
+    n->VpiFile(at->VpiFile());
+    n->VpiLineNo(at->VpiLineNo());
+    n->VpiColumnNo(at->VpiColumnNo());
+    ref_typespec* rt = m_ser.MakeRef_typespec();
+    rt->Actual_typespec(const_cast<typespec*>(ts));
+    n->Typespec(rt);
+    Shape sh;
+    const std::string vn = vname(raw);
+    const std::string t = vhdlType(ts, n, sh, vn);
+    addObj(n, vn, sh, t, ts);
+    return n;
+  }
+
+  // `b.m` of an interface port or instance b: the net of its member.
+  const any* ifcRef(const any* e) {
+    const hier_path* hp = any_cast<const hier_path*>(e);
+    if (hp == nullptr || hp->Path_elems() == nullptr ||
+        hp->Path_elems()->empty())
+      return nullptr;
+    const any* b = hp->Path_elems()->front();
+    if (b->UhdmType() != uhdmref_obj) return nullptr;
+    const auto it = m_ifcs.find(std::string(b->VpiName()));
+    if (it == m_ifcs.end()) return nullptr;
+    const auto t =
+        hp->Path_elems()->size() == 2 ? (*hp->Path_elems())[1]->UhdmType() : 0;
+    if (t != uhdmref_obj && t != uhdmbit_select && t != uhdmpart_select)
+      refuse(e, "select or member of an interface member");
+    const std::string_view mn = (*hp->Path_elems())[1]->VpiName();
+    for (const IfcMember& mm : it->second.ms)
+      if (mm.raw == mn) return mm.key;
+    refuse(e, "interface member that its modport does not have: " +
+                  std::string(hp->VpiName()));
+  }
+
+  // The interface and the members of an interface port of a module, with
+  // their directions: of its modport, else from their use in the module
+  // and in the instances it connects the port to (0: no use).
+  struct IfcDirs {
+    const interface_inst* def = nullptr;
+    std::vector<std::pair<std::string, int>> ms;
+  };
+  std::map<std::pair<std::string, std::string>, IfcDirs> m_ifcDirs;
+  std::set<std::pair<std::string, std::string>> m_ifcDirsOpen;
+
+  // The members `<port>.<member>` that the statements read and write.
+  class IfcUse : public UhdmListener {
+   public:
+    IfcUse(const module_inst* def, std::string_view port)
+        : m_def(def), m_port(port) {}
+    std::set<std::string> read, written;
+    void enterAssignment(const assignment* a) final { lhs.insert(a->Lhs()); }
+    void enterCont_assign(const cont_assign* a) final { lhs.insert(a->Lhs()); }
+    void enterHier_path(const hier_path* h) final {
+      const VectorOfany* el = h->Path_elems();
+      if (el == nullptr || el->size() < 2 || el->front()->VpiName() != m_port)
+        return;
+      // Of the module only: the walk may follow references out of it.
+      const any* up = h->VpiParent();
+      while (up && up->UhdmType() != uhdmmodule_inst) up = up->VpiParent();
+      if (up != m_def) return;
+      const std::string m((*el)[1]->VpiName());
+      // The target, or a part of a concatenation that is the target.
+      bool w = lhs.count(h) != 0;
+      if (!w && !callstack.empty())
+        if (const operation* op = any_cast<const operation*>(callstack.back()))
+          w = op->VpiOpType() == vpiConcatOp && lhs.count(op) != 0;
+      (w ? written : read).insert(m);
+    }
+
+   private:
+    const module_inst* m_def;
+    std::string m_port;
+    std::set<const any*> lhs;
+  };
+
+  // The formal of a connection of an instance: by name, else by position.
+  static const port* formalOf(const module_inst* cd, const ref_module* rm,
+                              const port* c) {
+    if (cd->Ports() == nullptr || rm->Ports() == nullptr) return nullptr;
+    if (!c->VpiName().empty()) {
+      for (const port* f : *cd->Ports())
+        if (lower(f->VpiName()) == lower(c->VpiName())) return f;
+      return nullptr;
+    }
+    const auto& v = *rm->Ports();
+    const size_t i = std::find(v.begin(), v.end(), c) - v.begin();
+    return i < cd->Ports()->size() ? cd->Ports()->at(i) : nullptr;
+  }
+
+  const IfcDirs& ifcDirs(const module_inst* def, const port* f) {
+    const std::pair<std::string, std::string> key{
+        std::string(def->VpiDefName()), std::string(f->VpiName())};
+    if (const auto it = m_ifcDirs.find(key); it != m_ifcDirs.end())
+      return it->second;
+    if (!m_ifcDirsOpen.insert(key).second)
+      refuse(f, "interface port of a module that instantiates itself");
+    const ref_obj* lc = any_cast<const ref_obj*>(f->Low_conn());
+    const any* act = lc ? lc->Actual_group() : nullptr;
+    IfcDirs r;
+    // The members the module and the instances it connects the port to
+    // read and write.
+    IfcUse u(def, f->VpiName());
+    if (def->Cont_assigns())
+      for (const cont_assign* ca : *def->Cont_assigns()) u.listenAny(ca);
+    if (def->Process())
+      for (const process_stmt* ps : *def->Process()) u.listenAny(ps);
+    if (def->Gen_stmts())
+      for (const any* g : *def->Gen_stmts()) u.listenAny(g);
+    if (def->Ref_modules())
+      for (const ref_module* rm : *def->Ref_modules()) {
+        const module_inst* cd = defOf(rm->VpiDefName());
+        if (cd == nullptr || rm->Ports() == nullptr) continue;
+        for (const port* cp : *rm->Ports()) {
+          const any* hc = cp->High_conn();
+          if (hc == nullptr || hc->UhdmType() != uhdmref_obj ||
+              hc->VpiName() != f->VpiName())
+            continue;
+          const port* cf = formalOf(cd, rm, cp);
+          if (cf == nullptr ||
+              !any_cast<const interface_typespec*>(actualTs(cf->Typespec())))
+            continue;
+          for (const auto& [m, dir] : ifcDirs(cd, cf).ms) {
+            if (dir == vpiOutput || dir == vpiInout) u.written.insert(m);
+            if (dir == vpiInput || dir == vpiInout) u.read.insert(m);
+          }
+        }
+      }
+    if (const modport* mp = any_cast<const modport*>(act)) {
+      r.def = mp->Interface_inst();
+      if (r.def == nullptr)
+        r.def = any_cast<const interface_inst*>(mp->VpiParent());
+      if (mp->Io_decls())
+        for (const io_decl* io : *mp->Io_decls()) {
+          if (io->Expr()) refuse(f, "modport expression");
+          int dir = io->VpiDirection();
+          if (dir != vpiInput && dir != vpiOutput && dir != vpiInout)
+            refuse(f, "modport member of no direction");
+          const std::string m(io->VpiName());
+          // An output the module leaves alone: another drives it, and a
+          // port of it would be a driver of no value.  Read and not
+          // written, the port would contradict its use.
+          if (dir == vpiOutput && !u.written.count(m)) {
+            if (u.read.count(m))
+              refuse(f,
+                     "interface member that its modport declares an output "
+                     "and the module reads and does not write: " +
+                         std::string(f->VpiName()) + "." + m);
+            dir = 0;
+          }
+          r.ms.emplace_back(m, dir);
+        }
+    } else if (const interface_inst* d = any_cast<const interface_inst*>(act)) {
+      // No modport: each member by its use.
+      r.def = d;
+      for (const auto& [x, ts] : ifcMembers(d, f)) {
+        const std::string m(x->VpiName());
+        r.ms.emplace_back(m, u.written.count(m) ? vpiOutput
+                             : u.read.count(m)  ? vpiInput
+                                                : 0);
+      }
+    } else {
+      refuse(f, "interface port of no interface");
+    }
+    if (r.def == nullptr) refuse(f, "interface port of an interface not known");
+    m_ifcDirsOpen.erase(key);
+    return m_ifcDirs[key] = r;
+  }
+
+  // An interface port: a port of each member of its modport, or of each
+  // member the module uses.
+  std::string ifcPort(const port* p, std::set<std::string>& names) {
+    const IfcDirs& dirs = ifcDirs(m_module, p);
+    const auto members = ifcMembers(dirs.def, p);
+    Ifc ifc;
+    ifc.p = p;
+    ifc.def = dirs.def;
+    std::string out;
+    const std::string base(p->VpiName());
+    for (const auto& [name, dir] : dirs.ms) {
+      if (dir == 0) continue;  // a member it does not use
+      const auto mit = std::find_if(
+          members.begin(), members.end(),
+          [&](const auto& x) { return x.first->VpiName() == name; });
+      if (mit == members.end())
+        refuse(p, "modport member that is not a net or a variable: " + name);
+      IfcMember mm;
+      mm.raw = name;
+      mm.dir = dir;
+      mm.key = ifcFlat(base, mit->first, mit->second, p, names);
+      if (mm.dir == vpiInout && !any_cast<const nets*>(mit->first))
+        refuse(p, "inout modport member that is not a net");
+      const char* mode = mm.dir == vpiInput    ? "in"
+                         : mm.dir == vpiOutput ? "out"
+                                               : "inout";
+      const Obj& o = m_objs.at(mm.key);
+      out += std::string(out.empty() ? "" : ";\n") + "    " + o.name + " : " +
+             mode + " " + m_types.at(o.name);
+      ifc.ms.push_back(mm);
+    }
+    m_ifcs[base] = ifc;
+    return out;
+  }
+
+  // An interface instance of the module: a signal of each member.
+  std::string ifcInstance(const ref_module* rm, const interface_inst* d,
+                          std::set<std::string>& names) {
+    if (rm->Ports() && !rm->Ports()->empty())
+      refuse(rm, "interface instance with port connections");
+    const auto members = ifcMembers(d, rm);
+    Ifc ifc;
+    ifc.def = d;
+    std::string out;
+    const std::string base(rm->VpiName());
+    for (const auto& [x, ts] : members) {
+      IfcMember mm;
+      mm.raw = std::string(x->VpiName());
+      mm.key = ifcFlat(base, x, ts, rm, names);
+      const Obj& o = m_objs.at(mm.key);
+      out += "  signal " + o.name + " : " + m_types.at(o.name) +
+             (twoState(ts)
+                  ? (o.sh.k == Shape::Bit ? " := '0'" : " := (others => '0')")
+                  : "") +
+             ";\n";
+      ifc.ms.push_back(mm);
+    }
+    m_ifcs[base] = ifc;
+    return out;
+  }
+
+  // After the statements: each member of an interface port is written as
+  // its modport says, and no member has two writers (the module's
+  // processes and assignments, and its instances' output members).
+  void ifcCheckWrites(const std::map<const any*, int>& drivers) {
+    for (const auto& [n, ifc] : m_ifcs)
+      for (const IfcMember& mm : ifc.ms) {
+        const auto d = drivers.find(mm.key);
+        const int own = d == drivers.end() ? 0 : d->second;
+        const auto c = m_ifcChildWrites.find(mm.key);
+        const int kids = c == m_ifcChildWrites.end() ? 0 : c->second;
+        const std::string what = n + "." + mm.raw;
+        const any* at = ifc.p ? static_cast<const any*>(ifc.p) : mm.key;
+        if (own + kids > 1)
+          refuse(at, "interface member of two writers: " + what);
+        if (ifc.p && mm.dir == vpiInput && own + kids > 0)
+          refuse(at,
+                 "interface member that its modport declares an input and "
+                 "the module writes: " +
+                     what);
+        if (ifc.p && mm.dir == vpiOutput && own + kids == 0)
+          refuse(at,
+                 "interface member that its modport declares an output and "
+                 "the module does not write: " +
+                     what);
+      }
+  }
+
+  // The port map of an instance's interface port `.b(x)`: each member of
+  // the formal's port to the member of x, an interface instance or port
+  // of the parent.
+  std::string ifcConnect(const module_inst* cd, const port* p, const port* f) {
+    const IfcDirs& dirs = ifcDirs(cd, f);
+    const any* hc = p->High_conn();
+    if (hc == nullptr || hc->UhdmType() != uhdmref_obj)
+      refuse(p, "interface port connected to an expression or left open");
+    const auto it = m_ifcs.find(std::string(hc->VpiName()));
+    if (it == m_ifcs.end())
+      refuse(p, "interface port connected to what is not an interface");
+    if (it->second.def == nullptr ||
+        it->second.def->VpiDefName() != dirs.def->VpiDefName())
+      refuse(p, "interface port connected to another interface");
+    std::string pm;
+    for (const auto& [name, dir] : dirs.ms) {
+      if (dir == 0) continue;
+      const IfcMember* pmm = nullptr;
+      for (const IfcMember& x : it->second.ms)
+        if (x.raw == name) pmm = &x;
+      if (pmm == nullptr)
+        refuse(p, "interface member that the parent's port does not have: " +
+                      std::string(hc->VpiName()) + "." + name);
+      if (dir == vpiOutput || dir == vpiInout) m_ifcChildWrites[pmm->key]++;
+      pm += std::string(pm.empty() ? "" : ",\n") + "      " +
+            vname(std::string(f->VpiName()) + "_" + name) + " => " +
+            m_objs.at(pmm->key).name;
+    }
+    return pm;
+  }
 
   // A concurrent assertion (`assert property`, `assume property`, `cover
   // property`, `restrict property`, a checker instance): no logic of the
@@ -1527,9 +1921,62 @@ class SvToVhdl::Impl {
     bool bit = false;  // a member of one bit that is not a vector: std_logic
     const any* idx = nullptr;  // the index of the element
     const any* at = nullptr;   // its select
+    bool whole = false;        // a flattened interface member, all of it
   };
 
+  // A select `[i]`, `[l:r]` of the member [m.hi:m.lo] of type `mts`.
+  void memberSelect(Member& m, const typespec* mts, const any* x,
+                    const any* e) {
+    int64_t l = 0, r = 0;
+    if (m.bit || !vecBounds(mts, l, r))
+      refuse(e, "select of a member that is not a vector");
+    if (!pdims(mts, e).empty())
+      refuse(e, "select of a member of more than one dimension");
+    auto at = [&](int64_t k, int64_t& b) {
+      if (k < std::min(l, r) || k > std::max(l, r)) return false;
+      b = m.lo + (l >= r ? k - r : r - k);
+      return true;
+    };
+    int64_t a = 0, b = 0, hiBit = 0, loBit = 0;
+    if (const bit_select* bs = any_cast<const bit_select*>(x)) {
+      if (!intOnly(bs->VpiIndex()) || !constEval(bs->VpiIndex(), a) ||
+          readsModuleParam(bs->VpiIndex()) || !at(a, loBit))
+        refuse(e, "select of a member at an index that is not constant");
+      m.hi = m.lo = loBit;
+      m.bit = true;
+    } else {
+      const part_select* ps = any_cast<const part_select*>(x);
+      if (!intOnly(ps->Left_range()) || !intOnly(ps->Right_range()) ||
+          !constEval(ps->Left_range(), a) || !constEval(ps->Right_range(), b) ||
+          readsModuleParam(ps->Left_range()) ||
+          readsModuleParam(ps->Right_range()) || !at(a, hiBit) ||
+          !at(b, loBit) || (a >= b) != (l >= r))
+        refuse(e,
+               "part select of a member of bounds that are not "
+               "constant, or against its direction");
+      m.hi = std::max(hiBit, loBit);
+      m.lo = std::min(hiBit, loBit);
+    }
+  }
+
   Member member(const any* e) {
+    if (const any* k = ifcRef(e)) {
+      Member m;
+      m.base = &m_objs.at(k);
+      m.bit = m.base->sh.k == Shape::Bit;
+      m.hi = packedWidth(m.base->ts, e) - 1;
+      const any* x = any_cast<const hier_path*>(e)->Path_elems()->at(1);
+      if (x->UhdmType() == uhdmref_obj) {
+        m.whole = true;
+        return m;
+      }
+      // Of a member [n:0]: its bits are its indexes.
+      int64_t l = 0, r = 0;
+      if (m.bit || !vecBounds(m.base->ts, l, r) || r != 0 || l < r)
+        refuse(e, "select of an interface member that is not a vector [n:0]");
+      memberSelect(m, m.base->ts, x, e);
+      return m;
+    }
     const hier_path* hp = any_cast<const hier_path*>(e);
     if (hp == nullptr || hp->Path_elems() == nullptr ||
         hp->Path_elems()->size() < 2)
@@ -1600,38 +2047,7 @@ class SvToVhdl::Impl {
               any_cast<const union_typespec*>(mts) == nullptr;
       ts = mts;
       if (!sel) continue;
-      // A select of the member, in the bounds of its vector type.
-      int64_t l = 0, r = 0;
-      if (m.bit || !vecBounds(mts, l, r))
-        refuse(e, "select of a member that is not a vector");
-      if (!pdims(mts, e).empty())
-        refuse(e, "select of a member of more than one dimension");
-      auto at = [&](int64_t k, int64_t& b) {
-        if (k < std::min(l, r) || k > std::max(l, r)) return false;
-        b = m.lo + (l >= r ? k - r : r - k);
-        return true;
-      };
-      int64_t a = 0, b = 0, hiBit = 0, loBit = 0;
-      if (const bit_select* bs = any_cast<const bit_select*>(x)) {
-        if (!intOnly(bs->VpiIndex()) || !constEval(bs->VpiIndex(), a) ||
-            readsModuleParam(bs->VpiIndex()) || !at(a, loBit))
-          refuse(e, "select of a member at an index that is not constant");
-        m.hi = m.lo = loBit;
-        m.bit = true;
-      } else {
-        const part_select* ps = any_cast<const part_select*>(x);
-        if (!intOnly(ps->Left_range()) || !intOnly(ps->Right_range()) ||
-            !constEval(ps->Left_range(), a) ||
-            !constEval(ps->Right_range(), b) ||
-            readsModuleParam(ps->Left_range()) ||
-            readsModuleParam(ps->Right_range()) || !at(a, hiBit) ||
-            !at(b, loBit) || (a >= b) != (l >= r))
-          refuse(e,
-                 "part select of a member of bounds that are not "
-                 "constant, or against its direction");
-        m.hi = std::max(hiBit, loBit);
-        m.lo = std::min(hiBit, loBit);
-      }
+      memberSelect(m, mts, x, e);
     }
     return m;
   }
@@ -1639,6 +2055,7 @@ class SvToVhdl::Impl {
   // `guard`, of a write: the test that the element's index is known.
   std::string memberText(const Member& m, const std::string& n,
                          std::string* guard = nullptr) {
+    if (m.whole) return n;
     const std::string b = m.idx ? element(*m.base, n, m.idx, m.at, guard) : n;
     if (m.bit) return b + "(" + std::to_string(m.lo) + ")";
     return b + "(" + std::to_string(m.hi) + " downto " + std::to_string(m.lo) +
@@ -2617,6 +3034,7 @@ class SvToVhdl::Impl {
 
   // The object an assignment target writes.
   const any* writtenObj(const any* lhs) {
+    if (const any* k = ifcRef(lhs)) return k;
     // A member writes its structure.
     if (const hier_path* hp = any_cast<const hier_path*>(lhs))
       if (hp->Path_elems() && !hp->Path_elems()->empty())
@@ -2691,6 +3109,10 @@ class SvToVhdl::Impl {
     if (e == nullptr) return;
     switch (e->UhdmType()) {
       case uhdmhier_path:
+        if (const any* k = ifcRef(e)) {
+          r.insert(m_objs.at(k).name);
+          return;
+        }
         if (const hier_path* hp = any_cast<const hier_path*>(e))
           if (hp->Path_elems() && !hp->Path_elems()->empty())
             reads(hp->Path_elems()->front(), r);
@@ -4658,6 +5080,11 @@ class SvToVhdl::Impl {
         }
         pos++;
         if (f == nullptr) refuse(p, "connection to a port that is not known");
+        if (any_cast<const interface_typespec*>(actualTs(f->Typespec()))) {
+          const std::string t = ifcConnect(def, p, f);
+          if (!t.empty()) pm += std::string(pm.empty() ? "" : ",\n") + t;
+          continue;
+        }
         const any* hc = p->High_conn();
         std::string actual;
         // An inout is connected as an output is: to a net or a part of one.
@@ -5131,6 +5558,9 @@ class SvToVhdl::Impl {
     m_genNamed.clear();
     m_genUnnamed.clear();
     m_loopOnly = loopOnlyVars(m);
+    m_ifcs.clear();
+    m_ifcChildWrites.clear();
+    m_ifcFlat.clear();
     const std::string ent = vname(unitName(m->VpiDefName()));
     if (m->Gen_scope_arrays() && !m->Gen_scope_arrays()->empty())
       refuse(m, "generate");
@@ -5259,6 +5689,12 @@ class SvToVhdl::Impl {
     std::string ports, portTypes;
     if (m->Ports())
       for (const port* p : *m->Ports()) {
+        if (any_cast<const interface_typespec*>(actualTs(p->Typespec()))) {
+          const std::string t = ifcPort(p, names);
+          if (!ports.empty() && !t.empty()) ports += ";\n";
+          ports += t;
+          continue;
+        }
         const std::string n = vname(p->VpiName());
         const array_typespec* pat =
             any_cast<const array_typespec*>(actualTs(p->Typespec()));
@@ -5329,8 +5765,15 @@ class SvToVhdl::Impl {
         if (const ref_obj* lc = any_cast<const ref_obj*>(p->Low_conn()))
           if (lc->Actual_group()) m_objs[lc->Actual_group()] = m_objs[p];
       }
+    // Interface instances: signals of their members.
+    std::string ifcSigs;
+    if (m->Ref_modules())
+      for (const ref_module* rm : *m->Ref_modules())
+        if (defOf(rm->VpiDefName()) == nullptr)
+          if (const interface_inst* d = ifcDef(rm->VpiDefName()))
+            ifcSigs += ifcInstance(rm, d, names);
     // Nets and variables.
-    std::string sigs;
+    std::string sigs = ifcSigs;
     auto sig = [&](const any* o, const typespec* ts, const expr* init) {
       const std::string raw(o->VpiName());
       const array_typespec* at = any_cast<const array_typespec*>(ts);
@@ -5340,6 +5783,9 @@ class SvToVhdl::Impl {
       if (init == nullptr && m_elabInits.count(raw))
         refuse(o, "variable initializer that the definition does not hold");
       if (m_netOfName.count(lower(raw))) return;  // a port's net
+      if (m_ifcFlat.count(lower(raw)))
+        refuse(o, "flattened interface member of a name declared elsewhere: " +
+                      raw);
       for (const auto& [k, ob] : m_objs)
         if (lower(ob.name) == lower(vname(raw))) return;
       declare(o, raw);
@@ -5390,6 +5836,8 @@ class SvToVhdl::Impl {
     if (m->Nets())
       for (const nets* n : *m->Nets()) {
         if (m_loopOnly.count(n)) continue;  // a loop parameter
+        // The net of an interface port or instance's name: flattened.
+        if (m_ifcs.count(std::string(n->VpiName()))) continue;
         if (n->UhdmType() != uhdmlogic_net)
           refuse(n, "net that is not of bits");
         if (m_netOfName.count(lower(n->VpiName()))) {
@@ -5438,7 +5886,11 @@ class SvToVhdl::Impl {
       }
     checkGenScopes(m);
     if (m->Ref_modules())
-      for (const ref_module* rm : *m->Ref_modules()) body += instance(m, rm);
+      for (const ref_module* rm : *m->Ref_modules())
+        if (!m_ifcs.count(std::string(rm->VpiName())) ||
+            defOf(rm->VpiDefName()) != nullptr)
+          body += instance(m, rm);
+    ifcCheckWrites(drivers);
     std::string out =
         "library ieee;\nuse ieee.std_logic_1164.all;\n"
         "use ieee.numeric_std.all;\nuse work.sv2vhd_pkg.all;\n\n";

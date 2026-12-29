@@ -1278,6 +1278,130 @@ TEST(Translator, DroppedConcurrentAssertions) {
       << vhd;
 }
 
+// An interface is flattened: a member of an interface instance is a signal
+// `<instance>_<member>`, of an interface port a port `<port>_<member>`
+// of the direction of its modport, else of its use.  The interface's file
+// holds only a comment.
+TEST(Translator, Interfaces) {
+  const fs::path d = scratch();
+  const char* src[][2] = {
+      {"bus_if",
+       "interface bus_if;\n"
+       "  logic [3:0] data;\n"
+       "  logic valid;\n"
+       "  modport src(output data, output valid);\n"
+       "  modport dst(input data, input valid);\n"
+       "endinterface\n"},
+      {"mods",
+       "module prod(input logic clk, input logic [3:0] d, bus_if.src b);\n"
+       "  always_ff @(posedge clk) begin\n"
+       "    b.data <= d;\n"
+       "    b.valid <= 1'b1;\n"
+       "  end\n"
+       "endmodule\n"
+       "module cons(bus_if b, output logic [3:0] q);\n"
+       "  assign q = b.data;\n"
+       "endmodule\n"
+       "module top(input logic clk, input logic [3:0] d, output logic [3:0] "
+       "q);\n"
+       "  bus_if u_bus();\n"
+       "  prod p(.clk(clk), .d(d), .b(u_bus));\n"
+       "  cons c(.b(u_bus), .q(q));\n"
+       "endmodule\n"},
+      {"ia",
+       "module ia(input logic [3:0] d, output logic [3:0] q);\n"
+       "  bus_if u();\n"
+       "  logic [3:0] U_DATA;\n"
+       "  assign u.data = d;\n"
+       "  assign q = u.data;\n"
+       "endmodule\n"},
+      {"ib",
+       "module ib(bus_if.dst b, output logic [3:0] q);\n"
+       "  assign b.data = 4'd1;\n"
+       "  assign q = b.data;\n"
+       "endmodule\n"},
+      {"ic",
+       "module ic(bus_if.src b, output logic [3:0] q);\n"
+       "  assign b.valid = 1'b0;\n"
+       "  assign q = b.data;\n"
+       "endmodule\n"},
+      {"id",
+       "module idw(bus_if.src b, input logic [3:0] d);\n"
+       "  assign b.data = d;\n"
+       "  assign b.valid = 1'b1;\n"
+       "endmodule\n"
+       "module id(input logic [3:0] d, output logic [3:0] q);\n"
+       "  bus_if u();\n"
+       "  idw w1(.b(u), .d(d));\n"
+       "  idw w2(.b(u), .d(d));\n"
+       "  assign q = u.data;\n"
+       "endmodule\n"},
+      {"ie",
+       "interface lif;\n"
+       "  logic [3:0] a;\n"
+       "  logic [3:0] b;\n"
+       "  assign b = a + 4'd1;\n"
+       "endinterface\n"
+       "module ie(input logic [3:0] d, output logic [3:0] q);\n"
+       "  lif l();\n"
+       "  assign l.a = d;\n"
+       "  assign q = l.b;\n"
+       "endmodule\n"},
+  };
+  std::string files;
+  for (const auto& x : src) {
+    std::ofstream f(d / (std::string(x[0]) + ".sv"));
+    f << x[1];
+    files += std::string(" ") + x[0] + ".sv";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out" + files, log);
+  log = generic(log);
+  const std::string no = " Cannot translate into the target language: ";
+  for (const std::string& x : {
+           "ia.sv:3:15:" + no +
+               "flattened interface member of a name declared elsewhere: "
+               "U_DATA",
+           "ib.sv:1:22:" + no +
+               "interface member that its modport declares an input and the "
+               "module writes: b.data",
+           "ic.sv:1:22:" + no +
+               "interface member that its modport declares an output and the "
+               "module reads and does not write: b.data",
+           "id.sv:6:10:" + no + "interface member of two writers: u.data",
+           "ie.sv:7:7:" + no + "interface with a continuous assignment: lif",
+       })
+    EXPECT_NE(log.find(x), std::string::npos) << x << "\n" << log;
+  for (const char* x : {"ia", "ib", "ic", "id", "ie"})
+    EXPECT_FALSE(fs::exists(d / "out" / (std::string(x) + ".vhd"))) << x;
+  const std::string ifc = readFile(d / "out" / "bus_if.vhd");
+  EXPECT_NE(ifc.find("-- interface bus_if: flattened into the modules that "
+                     "use it"),
+            std::string::npos)
+      << ifc;
+  EXPECT_EQ(ifc.find("entity"), std::string::npos) << ifc;
+  const std::string vhd = readFile(d / "out" / "mods.vhd");
+  for (const char* x : {
+           // Of the modport src.
+           "    b_data : out std_logic_vector(3 downto 0);\n"
+           "    b_valid : out std_logic);\n"
+           "end entity prod;",
+           "      b_data <= ",
+           // No modport: b.data read, b.valid not used.
+           "    b_data : in std_logic_vector(3 downto 0);\n"
+           "    q : out std_logic_vector(3 downto 0));\n"
+           "end entity cons;",
+           "  signal u_bus_data : std_logic_vector(3 downto 0);\n"
+           "  signal u_bus_valid : std_logic;\n",
+           "      b_data => u_bus_data,\n"
+           "      b_valid => u_bus_valid);\n",
+           "      b_data => u_bus_data,\n"
+           "      q => q);\n",
+       })
+    EXPECT_NE(vhd.find(x), std::string::npos) << x << "\n" << vhd << log;
+  EXPECT_EQ(vhd.find("u_bus :"), std::string::npos) << vhd;
+}
+
 TEST(Translator, UnitOrderInFile) {
   const fs::path d = scratch();
   {
