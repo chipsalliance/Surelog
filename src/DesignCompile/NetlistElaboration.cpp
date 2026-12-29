@@ -642,22 +642,27 @@ bool NetlistElaboration::elab_parameters_(ModuleInstance* instance,
       if (value && value->isValid()) {
         constant* c = s.MakeConstant();
         const any* orig_p = mod_assign->Lhs();
-        if (orig_p->UhdmType() == uhdmparameter) {
-          if (ref_typespec* rt = ((parameter*)orig_p)->Typespec()) {
-            if (typespec* ag = rt->Actual_typespec()) {
-              ref_typespec* crt = s.MakeRef_typespec();
-              crt->VpiParent(c);
-              crt->Actual_typespec(ag);
-              c->Typespec(crt);
+        // An untyped parameter's override is not of the type its default
+        // gave the parameter (see untypedOverride): `$bits(P)` read that
+        // typespec, 4 bits for `P = 4'h3` overridden with 8'h12 (#4970).
+        if (!untypedOverride) {
+          if (orig_p->UhdmType() == uhdmparameter) {
+            if (ref_typespec* rt = ((parameter*)orig_p)->Typespec()) {
+              if (typespec* ag = rt->Actual_typespec()) {
+                ref_typespec* crt = s.MakeRef_typespec();
+                crt->VpiParent(c);
+                crt->Actual_typespec(ag);
+                c->Typespec(crt);
+              }
             }
-          }
-        } else {
-          if (ref_typespec* rt = ((type_parameter*)orig_p)->Typespec()) {
-            if (typespec* ag = rt->Actual_typespec()) {
-              ref_typespec* crt = s.MakeRef_typespec();
-              crt->VpiParent(c);
-              crt->Actual_typespec(ag);
-              c->Typespec(crt);
+          } else {
+            if (ref_typespec* rt = ((type_parameter*)orig_p)->Typespec()) {
+              if (typespec* ag = rt->Actual_typespec()) {
+                ref_typespec* crt = s.MakeRef_typespec();
+                crt->VpiParent(c);
+                crt->Actual_typespec(ag);
+                c->Typespec(crt);
+              }
             }
           }
         }
@@ -666,7 +671,8 @@ bool NetlistElaboration::elab_parameters_(ModuleInstance* instance,
         c->VpiSize(value->getSize());
         c->VpiConstType(value->vpiValType());
         c->VpiParent(inst_assign);
-        if (const typespec* ts = value->getTypespec()) {
+        if (const typespec* ts =
+                untypedOverride ? nullptr : value->getTypespec()) {
           if (c->Typespec() == nullptr) {
             ref_typespec* tsRef = s.MakeRef_typespec();
             tsRef->VpiParent(c);

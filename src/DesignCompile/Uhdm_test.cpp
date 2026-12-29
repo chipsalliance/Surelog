@@ -597,5 +597,50 @@ endmodule
   EXPECT_EQ(terms["g0"], (std::vector<std::string>{
                              "z", "op" + std::to_string(vpiBitOrOp), "c"}));
 }
+
+TEST(Uhdm, BitsOfOverriddenUntypedParameter) {
+  // An untyped parameter takes the type of its final value (IEEE 1800-2017
+  // 6.20.2): `$bits(P)` is the width of the value the instance gives it,
+  // not of the default (#4970).
+  ElaboratorHarness eharness;
+  Design* design;
+  FileContent* fC;
+  CompileDesign* compileDesign;
+  std::tie(design, fC, compileDesign) = eharness.elaborate(R"(
+module ul #(parameter P = 4'h3) (output logic [15:0] z);
+  assign z = $bits(P);
+endmodule
+module up(output logic [15:0] z0, z1, z2, z3, z4);
+  ul u0(.z(z0));
+  ul #(.P(8'h12)) u1(.z(z1));
+  ul #(.P(5)) u2(.z(z2));
+  ul #(.P(12'sd7)) u3(.z(z3));
+  ul #(.P("abc")) u4(.z(z4));
+endmodule
+)");
+  Compiler* compiler = compileDesign->getCompiler();
+  UHDM::design* udesign = UhdmDesignFromVpiHandle(compiler->getUhdmDesign());
+  ASSERT_NE(udesign->TopModules(), nullptr);
+  std::map<std::string, int64_t> bits;
+  for (const UHDM::module_inst* top : *udesign->TopModules()) {
+    if (top->Modules() == nullptr) continue;
+    for (const UHDM::module_inst* m : *top->Modules()) {
+      if (m->Cont_assigns() == nullptr) continue;
+      for (const UHDM::cont_assign* ca : *m->Cont_assigns()) {
+        const UHDM::constant* c = any_cast<const UHDM::constant*>(ca->Rhs());
+        if (c == nullptr) continue;
+        UHDM::ExprEval eval;
+        bool invalid = false;
+        int64_t v = eval.get_value(invalid, c);
+        if (!invalid) bits[std::string(m->VpiName())] = v;
+      }
+    }
+  }
+  EXPECT_EQ(bits["u0"], 4);
+  EXPECT_EQ(bits["u1"], 8);
+  EXPECT_EQ(bits["u2"], 32);
+  EXPECT_EQ(bits["u3"], 12);
+  EXPECT_EQ(bits["u4"], 24);
+}
 }  // namespace
 }  // namespace SURELOG
