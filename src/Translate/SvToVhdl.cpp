@@ -254,6 +254,165 @@ class SvToVhdl::Impl {
   std::map<const any*, int> m_ifcChildWrites;  // instances writing a member
   std::set<std::string> m_ifcFlat;  // the flattened names, lower case
 
+  // The elaborated instances of each interface, of the whole design.
+  std::map<std::string, std::vector<const interface_inst*>> m_elabIfcs;
+  bool m_elabIfcsDone = false;
+  // Of an interface of parameters: their values, the same at each of its
+  // instances.
+  std::map<std::string, std::map<std::string, int64_t>> m_ifcParams;
+  std::map<const interface_inst*,
+           std::vector<std::pair<const any*, const typespec*>>>
+      m_ifcMembers;
+
+  void walkIfcs(const any* s) {
+    auto inst = [&](const UHDM::instance* i) {
+      if (const interface_inst* ii = any_cast<const interface_inst*>(i))
+        m_elabIfcs[std::string(ii->VpiDefName())].push_back(ii);
+      walkIfcs(i);
+    };
+    auto arrays = [&](const auto* v) {
+      if (v)
+        for (const instance_array* a : *v)
+          if (a->Instances())
+            for (const UHDM::instance* i : *a->Instances()) inst(i);
+    };
+    auto list = [&](const auto* v) {
+      if (v)
+        for (const UHDM::instance* i : *v) inst(i);
+    };
+    auto gens = [&](const VectorOfgen_scope_array* v) {
+      if (v)
+        for (const gen_scope_array* g : *v)
+          if (g->Gen_scopes())
+            for (const gen_scope* sc : *g->Gen_scopes()) walkIfcs(sc);
+    };
+    if (const module_inst* m = any_cast<const module_inst*>(s)) {
+      // The interface of a port is the instance connected to it, counted
+      // where it is declared: the view of it here keeps the defaults of
+      // the parameters, not the instance's values (#4988).
+      std::set<std::string> ports;
+      if (m->Ports())
+        for (const port* p : *m->Ports())
+          ports.insert(std::string(p->VpiName()));
+      if (m->Interfaces())
+        for (const interface_inst* i : *m->Interfaces())
+          if (!ports.count(std::string(i->VpiName()))) inst(i);
+      arrays(m->Interface_arrays());
+      list(m->Modules());
+      arrays(m->Module_arrays());
+      gens(m->Gen_scope_arrays());
+    } else if (const gen_scope* g = any_cast<const gen_scope*>(s)) {
+      list(g->Interfaces());
+      arrays(g->Interface_arrays());
+      list(g->Modules());
+      arrays(g->Module_arrays());
+      gens(g->Gen_scope_arrays());
+    } else if (const interface_inst* i = any_cast<const interface_inst*>(s)) {
+      list(i->Interfaces());
+      gens(i->Gen_scope_arrays());
+    }
+  }
+
+  const std::map<std::string, int64_t>& ifcParams(const interface_inst* d,
+                                                  const any* at) {
+    const std::string n = plainDef(d->VpiDefName());
+    if (const auto it = m_ifcParams.find(n); it != m_ifcParams.end())
+      return it->second;
+    if (!m_elabIfcsDone) {
+      m_elabIfcsDone = true;
+      if (m_design->TopModules())
+        for (const module_inst* m : *m_design->TopModules()) walkIfcs(m);
+    }
+    const auto it = m_elabIfcs.find(std::string(d->VpiDefName()));
+    if (it == m_elabIfcs.end() || it->second.empty())
+      refuse(at, "interface of parameters that is not instantiated: " + n);
+    // `<what>: <interface>.<parameter>`.
+    auto named = [&](const char* what, const std::string& pn) {
+      std::string r(what);
+      r.append(": ").append(n).append(".").append(pn);
+      return r;
+    };
+    std::map<std::string, int64_t> first;
+    bool have = false;
+    for (const interface_inst* e : it->second) {
+      std::map<std::string, int64_t> v;
+      if (e->Param_assigns())
+        for (const param_assign* pa : *e->Param_assigns()) {
+          const std::string pn(pa->Lhs() ? pa->Lhs()->VpiName() : "");
+          int64_t x = 0;
+          const constant* k = any_cast<const constant*>(pa->Rhs());
+          if (any_cast<const parameter*>(pa->Lhs()) == nullptr ||
+              k == nullptr || k->VpiValue().find(":-") != std::string::npos ||
+              !constEval(k, x))
+            refuse(at, named("interface parameter that is not an integer", pn));
+          v[pn] = x;
+        }
+      // Of no assignment: the parameter's value.
+      if (e->Parameters())
+        for (const any* x : *e->Parameters()) {
+          const parameter* pp = any_cast<const parameter*>(x);
+          const std::string pn(x->VpiName());
+          if (v.count(pn)) continue;
+          std::string bits;
+          if (pp == nullptr || pp->VpiValue().empty() ||
+              pp->VpiValue().find(":-") != std::string::npos ||
+              !valueBits(pp->VpiValue(), 62, bits))
+            refuse(at, named("interface parameter that is not an integer", pn));
+          v[pn] = std::stoll(bits, nullptr, 2);
+        }
+      if (!have) {
+        first = v;
+        have = true;
+        continue;
+      }
+      for (const auto& [pn, x] : v)
+        if (!first.count(pn) || first.at(pn) != x)
+          refuse(at, named("interface parameter of values that differ "
+                           "between its instances",
+                           pn));
+      if (v.size() != first.size())
+        refuse(at, std::string("interface parameters that differ between its "
+                               "instances: ")
+                       .append(n));
+    }
+    return m_ifcParams[n] = first;
+  }
+
+  // A vector type of the interface's parameters: of their values, its
+  // bounds constants.
+  const typespec* constTs(const typespec* ts, const any* at,
+                          const std::string& what) {
+    std::vector<const range*> rs;
+    if (!packedRanges(ts, rs))
+      refuse(at, "interface member that is not a bit or a vector: " + what);
+    VectorOfrange* nv = m_ser.MakeRangeVec();
+    for (const range* r : rs) {
+      int64_t l = 0, h = 0;
+      if (!constEval(r->Left_expr(), l) || !constEval(r->Right_expr(), h))
+        refuse(at, "interface member of bounds that are not known: " + what);
+      auto k = [&](int64_t v) {
+        constant* c = m_ser.MakeConstant();
+        c->VpiValue("INT:" + std::to_string(v));
+        c->VpiConstType(vpiIntConst);
+        c->VpiSize(64);
+        c->VpiDecompile(std::to_string(v));
+        return c;
+      };
+      range* nr = m_ser.MakeRange();
+      nr->Left_expr(k(l));
+      nr->Right_expr(k(h));
+      nv->push_back(nr);
+    }
+    if (any_cast<const bit_typespec*>(ts)) {
+      bit_typespec* b = m_ser.MakeBit_typespec();
+      b->Ranges(nv);
+      return b;
+    }
+    logic_typespec* t = m_ser.MakeLogic_typespec();
+    t->Ranges(nv);
+    return t;
+  }
+
   const interface_inst* ifcDef(std::string_view defName) const {
     if (m_design->AllInterfaces())
       for (const interface_inst* i : *m_design->AllInterfaces())
@@ -271,7 +430,6 @@ class SvToVhdl::Impl {
       if (b) refuse(at, "interface " + what + ": " + n);
     };
     no(d->Ports() && !d->Ports()->empty(), "with ports");
-    no(d->Param_assigns() && !d->Param_assigns()->empty(), "with parameters");
     no(d->Cont_assigns() && !d->Cont_assigns()->empty(),
        "with a continuous assignment");
     no(d->Process() && !d->Process()->empty(), "with a process");
@@ -312,6 +470,52 @@ class SvToVhdl::Impl {
     std::stable_sort(v.begin(), v.end(), [](const auto& a, const auto& b) {
       return a.first->VpiLineNo() < b.first->VpiLineNo();
     });
+    // Of parameters: the types at their values, the same at each instance.
+    if (d->Param_assigns() && !d->Param_assigns()->empty()) {
+      if (const auto it = m_ifcMembers.find(d); it != m_ifcMembers.end())
+        return it->second;
+      const std::map<std::string, int64_t>& vals = ifcParams(d, at);
+      const std::map<const any*, int64_t> savedV = m_paramValues;
+      const std::map<std::string, const parameter*> savedN = m_paramByName;
+      for (const param_assign* pa : *d->Param_assigns())
+        if (const parameter* pp = any_cast<const parameter*>(pa->Lhs()))
+          if (const auto vi = vals.find(std::string(pp->VpiName()));
+              vi != vals.end()) {
+            m_paramValues[pp] = vi->second;
+            m_paramByName[std::string(pp->VpiName())] = pp;
+          }
+      // The types may name the parameters of the definition or of any
+      // instance: all of the same values.
+      std::vector<const interface_inst*> scopes{d};
+      if (const auto ei = m_elabIfcs.find(std::string(d->VpiDefName()));
+          ei != m_elabIfcs.end())
+        scopes.insert(scopes.end(), ei->second.begin(), ei->second.end());
+      for (const interface_inst* sc : scopes) {
+        if (sc->Parameters())
+          for (const any* x : *sc->Parameters())
+            if (const parameter* pp = any_cast<const parameter*>(x))
+              if (const auto vi = vals.find(std::string(pp->VpiName()));
+                  vi != vals.end())
+                m_paramValues[pp] = vi->second;
+        if (sc->Param_assigns())
+          for (const param_assign* pa : *sc->Param_assigns())
+            if (const parameter* pp = any_cast<const parameter*>(pa->Lhs()))
+              if (const auto vi = vals.find(std::string(pp->VpiName()));
+                  vi != vals.end())
+                m_paramValues[pp] = vi->second;
+      }
+      try {
+        for (auto& [x, ts] : v)
+          ts = constTs(ts, at, n + "." + std::string(x->VpiName()));
+      } catch (...) {
+        m_paramValues = savedV;
+        m_paramByName = savedN;
+        throw;
+      }
+      m_paramValues = savedV;
+      m_paramByName = savedN;
+      m_ifcMembers[d] = v;
+    }
     return v;
   }
 

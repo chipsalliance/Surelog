@@ -1402,6 +1402,97 @@ TEST(Translator, Interfaces) {
   EXPECT_EQ(vhd.find("u_bus :"), std::string::npos) << vhd;
 }
 
+// An interface of parameters of the same values at each of its instances
+// is flattened at those values; of values that differ, refused.  The view
+// of an interface port keeps the defaults (#4988): the instance connected
+// to it holds the values.
+TEST(Translator, InterfaceParameters) {
+  const fs::path d = scratch();
+  const char* src[][2] = {
+      {"pif",
+       "interface pif #(parameter int W = 4, localparam int H = W / 2);\n"
+       "  logic [W-1:0] data;\n"
+       "  logic [H-1:0] half;\n"
+       "  modport src(output data, output half);\n"
+       "  modport dst(input data, input half);\n"
+       "endinterface\n"},
+      {"pu",
+       "module pr(input logic [7:0] d, pif.src b);\n"
+       "  assign b.data = d;\n"
+       "  assign b.half = d[7:4];\n"
+       "endmodule\n"
+       "module cs(pif.dst b, output logic [7:0] q, output logic [3:0] h);\n"
+       "  assign q = b.data;\n"
+       "  assign h = b.half;\n"
+       "endmodule\n"
+       "module pt(input logic [7:0] d, output logic [7:0] q, output logic "
+       "[3:0] h);\n"
+       "  pif #(.W(8)) u();\n"
+       "  pr p(.d(d), .b(u));\n"
+       "  cs c(.b(u), .q(q), .h(h));\n"
+       "endmodule\n"},
+      {"qif",
+       "interface qif #(parameter int W = 2);\n"
+       "  logic [W-1:0] data;\n"
+       "endinterface\n"},
+      {"pd",
+       "module qu(qif b, input logic [7:0] d);\n"
+       "  assign b.data = d[3:0];\n"
+       "endmodule\n"
+       "module pd(input logic [7:0] d, output logic [7:0] q);\n"
+       "  qif u();\n"
+       "  qif #(.W(8)) v();\n"
+       "  qu x(.b(u), .d(d));\n"
+       "  assign v.data = d;\n"
+       "  assign q = v.data;\n"
+       "endmodule\n"},
+      {"rif",
+       "interface rif #(parameter int W = 3);\n"
+       "  logic [W-1:0] data;\n"
+       "endinterface\n"},
+      {"pw",
+       "module rs(rif b);\n"
+       "  assign b.data = '1;\n"
+       "endmodule\n"
+       "module pw(output logic [21:0] q);\n"
+       "  rif #(.W(22)) u();\n"
+       "  rs s(.b(u));\n"
+       "  assign q = u.data;\n"
+       "endmodule\n"},
+  };
+  std::string files;
+  for (const auto& x : src) {
+    std::ofstream f(d / (std::string(x[0]) + ".sv"));
+    f << x[1];
+    files += std::string(" ") + x[0] + ".sv";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out" + files, log);
+  log = generic(log);
+  EXPECT_NE(log.find("pd.sv:5:7: Cannot translate into the target language: "
+                     "interface parameter of values that differ between its "
+                     "instances: qif.W"),
+            std::string::npos)
+      << log;
+  EXPECT_FALSE(fs::exists(d / "out" / "pd.vhd"));
+  const std::string pu = readFile(d / "out" / "pu.vhd");
+  for (const char* x : {
+           "    b_data : out std_logic_vector(7 downto 0);\n"
+           "    b_half : out std_logic_vector(3 downto 0));\n",
+           "    b_data : in std_logic_vector(7 downto 0);\n"
+           "    b_half : in std_logic_vector(3 downto 0);\n",
+           "  signal u_data : std_logic_vector(7 downto 0);\n"
+           "  signal u_half : std_logic_vector(3 downto 0);\n",
+       })
+    EXPECT_NE(pu.find(x), std::string::npos) << x << "\n" << pu << log;
+  const std::string pw = readFile(d / "out" / "pw.vhd");
+  for (const char* x : {
+           "    b_data : out std_logic_vector(21 downto 0));\n",
+           "  signal u_data : std_logic_vector(21 downto 0);\n",
+       })
+    EXPECT_NE(pw.find(x), std::string::npos) << x << "\n" << pw << log;
+}
+
 TEST(Translator, UnitOrderInFile) {
   const fs::path d = scratch();
   {

@@ -258,8 +258,12 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   member. These are refused by name: a flattened name that is another
   declared name (VHDL does not tell case); a member that its modport
   declares an `input` and the module writes, or an `output` that it reads
-  without writing; a member with two writers; an interface with
-  parameters, ports, logic (continuous assignments, processes, functions,
+  without writing; a member with two writers; an interface whose
+  parameters do not have the same integer values at each of its
+  instances. With the same values, the members are flattened at them:
+  `bus_if #(.W(8)) u()` gives `u_data : std_logic_vector(7 downto 0)`, and
+  a port of `bus_if` gives the same width. Also refused: an interface with
+  ports, logic (continuous assignments, processes, functions,
   tasks, clocking blocks, assertions), arrays, or members with an initial
   value or that are not vectors of bits; and arrays of interfaces,
   generic `interface` ports and modport expressions.
