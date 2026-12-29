@@ -280,8 +280,92 @@ class SvToVhdl::Impl {
     return false;
   }
 
+  // A packed dimension of a vector of bits of more than one: its bounds,
+  // VHDL integer expressions (literals when no parameter of the module
+  // sets them), and their values at the parameters' defaults.
+  struct PDim {
+    std::string l, r;
+    int64_t lv = 0, rv = 0;
+    bool fixed = true;
+    bool down() const { return lv >= rv; }
+    // The number of its indices.
+    std::string width() const {
+      if (fixed) return std::to_string((lv > rv ? lv - rv : rv - lv) + 1);
+      const std::string& hi = down() ? l : r;
+      const std::string& lo = down() ? r : l;
+      return lo == "0" ? "(" + hi + " + 1)" : "(" + hi + " - " + lo + " + 1)";
+    }
+  };
+
+  // The ranges of a vector of bits, outermost first: a logic type's own,
+  // then those of its element type (`byte_t [1:0]`).  False for an element
+  // that is not of bits.
+  static bool packedRanges(const typespec* ts, std::vector<const range*>& rs) {
+    if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts)) {
+      if (lt->Ranges())
+        for (const range* r : *lt->Ranges()) rs.push_back(r);
+      const typespec* el = actualTs(lt->Elem_typespec());
+      return el == nullptr || packedRanges(el, rs);
+    }
+    if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts)) {
+      if (bt->Ranges())
+        for (const range* r : *bt->Ranges()) rs.push_back(r);
+      return true;
+    }
+    return false;
+  }
+
+  // The dimensions of a packed vector of bits of more than one, outermost
+  // first: one VHDL vector of all its bits, the first dimension's highest
+  // element in its highest bits.  Empty for another type.
+  std::vector<PDim> pdims(const typespec* ts, const any* at) {
+    std::vector<PDim> ds;
+    std::vector<const range*> rs;
+    if (any_cast<const logic_typespec*>(ts) == nullptr &&
+        any_cast<const bit_typespec*>(ts) == nullptr)
+      return ds;
+    if (!packedRanges(ts, rs))
+      refuse(at, "packed array of an element that is not of bits");
+    if (rs.size() < 2) return ds;
+    for (const range* rg : rs) {
+      PDim d;
+      if (!constEval(rg->Left_expr(), d.lv) ||
+          !constEval(rg->Right_expr(), d.rv))
+        refuse(at, "vector range whose direction is not known");
+      if (d.lv < 0 || d.rv < 0)
+        refuse(at, "vector range with a negative bound");
+      d.fixed = !readsModuleParam(rg->Left_expr()) &&
+                !readsModuleParam(rg->Right_expr());
+      d.l = d.fixed ? std::to_string(d.lv) : intex(rg->Left_expr());
+      d.r = d.fixed ? std::to_string(d.rv) : intex(rg->Right_expr());
+      ds.push_back(d);
+    }
+    return ds;
+  }
+
+  // The number of bits of an element of the dimension `k` of `ds` (of all
+  // the bits at k = -1): a literal when the dimensions are fixed.
+  static std::string elemBits(const std::vector<PDim>& ds, int k) {
+    int64_t n = 1;
+    std::string t;
+    int terms = 0;
+    for (size_t j = k + 1; j < ds.size(); j++) {
+      if (ds[j].fixed) {
+        n *= (ds[j].lv > ds[j].rv ? ds[j].lv - ds[j].rv : ds[j].rv - ds[j].lv) +
+             1;
+      } else {
+        t += (t.empty() ? "" : " * ") + ds[j].width();
+        terms++;
+      }
+    }
+    if (t.empty()) return std::to_string(n);
+    if (n == 1 && terms == 1) return t;
+    return "(" + (n == 1 ? t : std::to_string(n) + " * " + t) + ")";
+  }
+
   // The vector range of a typespec: "" for a scalar.  Refuses what is not
-  // a bit or a one-dimensional packed vector of bits.
+  // a bit or a packed vector of bits; one of more than one dimension is
+  // one vector of all its bits (pdims).
   std::string rangeOf(const typespec* ts, const any* at, bool* scalar) {
     *scalar = true;
     if (ts == nullptr) return "";
@@ -289,21 +373,25 @@ class SvToVhdl::Impl {
       *scalar = false;
       return std::to_string(w - 1) + " downto 0";
     }
+    if (const std::vector<PDim> ds = pdims(ts, at); !ds.empty()) {
+      *scalar = false;
+      const std::string w = elemBits(ds, -1);
+      bool lit = true;
+      for (const PDim& d : ds) lit = lit && d.fixed;
+      return (lit ? std::to_string(std::stoll(w) - 1) : w + " - 1") +
+             " downto 0";
+    }
     if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts)) {
-      if (lt->Ranges() == nullptr || lt->Ranges()->empty()) return "";
-      if (lt->Ranges()->size() != 1)
-        refuse(at, "vector of more than one dimension");
       if (const logic_typespec* el =
               any_cast<const logic_typespec*>(actualTs(lt->Elem_typespec())))
-        if (el->Ranges() && !el->Ranges()->empty())
-          refuse(at, "vector of more than one dimension");
+        if (lt->Ranges() == nullptr || lt->Ranges()->empty())
+          return rangeOf(el, at, scalar);
+      if (lt->Ranges() == nullptr || lt->Ranges()->empty()) return "";
       *scalar = false;
       return rangeText(lt->Ranges()->front(), at);
     }
     if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts)) {
       if (bt->Ranges() == nullptr || bt->Ranges()->empty()) return "";
-      if (bt->Ranges()->size() != 1)
-        refuse(at, "vector of more than one dimension");
       *scalar = false;
       return rangeText(bt->Ranges()->front(), at);
     }
@@ -385,11 +473,14 @@ class SvToVhdl::Impl {
     bool scalar = true;
     rangeOf(ts, at, &scalar);
     if (scalar) return 1;
-    const range* rg = nullptr;
-    if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts))
-      rg = lt->Ranges()->front();
-    else if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts))
-      rg = bt->Ranges()->front();
+    if (const std::vector<PDim> ds = pdims(ts, at); !ds.empty()) {
+      for (const PDim& d : ds)
+        if (!d.fixed) refuse(at, "packed type of a width that is not constant");
+      return std::stoll(elemBits(ds, -1));
+    }
+    std::vector<const range*> rs;
+    packedRanges(ts, rs);
+    const range* rg = rs.empty() ? nullptr : rs.front();
     int64_t l = 0, r = 0;
     if (rg == nullptr || !constEval(rg->Left_expr(), l) ||
         !constEval(rg->Right_expr(), r) || readsModuleParam(rg->Left_expr()) ||
@@ -414,14 +505,21 @@ class SvToVhdl::Impl {
       r = 0;
       return true;
     }
-    const VectorOfrange* rs = nullptr;
-    if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts))
-      rs = lt->Ranges();
-    else if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts))
-      rs = bt->Ranges();
-    if (rs == nullptr || rs->empty()) return false;
-    return constEval(rs->front()->Left_expr(), l) &&
-           constEval(rs->front()->Right_expr(), r);
+    std::vector<const range*> rs;
+    packedRanges(ts, rs);
+    if (rs.empty()) return false;
+    // Of more than one dimension: the one vector of all its bits.
+    int64_t n = 1;
+    for (const range* rg : rs) {
+      if (!constEval(rg->Left_expr(), l) || !constEval(rg->Right_expr(), r))
+        return false;
+      n *= (l > r ? l - r : r - l) + 1;
+    }
+    if (rs.size() > 1) {
+      l = n - 1;
+      r = 0;
+    }
+    return true;
   }
 
   // The enumeration constant a reference names, or null.
@@ -1082,6 +1180,8 @@ class SvToVhdl::Impl {
     const typespec* ts = nullptr;
     // Signed (of an array: its elements).
     bool sgn = false;
+    // A packed vector of more than one dimension: its dimensions (pdims).
+    std::vector<PDim> dims;
   };
 
   // The functions of the module: the VHDL name, the result and the
@@ -1297,6 +1397,8 @@ class SvToVhdl::Impl {
       int64_t l = 0, r = 0;
       if (m.bit || !vecBounds(mts, l, r))
         refuse(e, "select of a member that is not a vector");
+      if (!pdims(mts, e).empty())
+        refuse(e, "select of a member of more than one dimension");
       auto at = [&](int64_t k, int64_t& b) {
         if (k < std::min(l, r) || k > std::max(l, r)) return false;
         b = m.lo + (l >= r ? k - r : r - k);
@@ -1337,6 +1439,257 @@ class SvToVhdl::Impl {
     return std::to_string(m.hi - m.lo + 1);
   }
 
+  // ------------------------------------------- packed arrays (pdims)
+
+  // A sum of a constant and of VHDL integer terms.
+  struct Lin {
+    int64_t c = 0;
+    std::vector<std::string> t;
+    bool literal() const { return t.empty(); }
+    std::string text() const {
+      std::string r;
+      for (const std::string& x : t) r += (r.empty() ? "" : " + ") + x;
+      if (r.empty()) return std::to_string(c);
+      if (c != 0) r += (c > 0 ? " + " : " - ") + std::to_string(c > 0 ? c : -c);
+      return r;
+    }
+  };
+
+  // Adds to `lo` the offset of the index of the dimension `d` of elements
+  // of `e` bits: of value v (isConst), or of the VHDL integer text x.
+  static void addPos(Lin& lo, const PDim& d, bool isConst, int64_t v,
+                     const std::string& x, const std::string& e) {
+    if (isConst && d.fixed && std::all_of(e.begin(), e.end(), ::isdigit)) {
+      lo.c += (d.down() ? v - d.rv : d.rv - v) * std::stoll(e);
+      return;
+    }
+    const std::string i = isConst ? std::to_string(v) : x;
+    const std::string pos = d.down()
+                                ? (d.r == "0" ? i : "(" + i + " - " + d.r + ")")
+                                : "(" + d.r + " - " + i + ")";
+    lo.t.push_back(e == "1" ? pos : pos + " * " + e);
+  }
+
+  // An index of a packed dimension, of `below` indices under it and
+  // `above` over it in the select: 1 a constant (its value v), 2 an
+  // integer of parameters or of loop parameters (its VHDL text), 0 a
+  // signal.  Refuses a constant out of the dimension, and a loop that may
+  // leave it.
+  int pidx(const any* idx, const PDim& d, const any* at, int64_t& v,
+           std::string& t, int64_t below = 0, int64_t above = 0) {
+    const int64_t lo = std::min(d.lv, d.rv), hi = std::max(d.lv, d.rv);
+    auto inDim = [&](int64_t x) {
+      if (d.fixed && (x - below < lo || x + above > hi))
+        refuse(at, "select beyond a dimension of a packed array");
+    };
+    if (intOnly(idx)) {
+      if (readsLoop(idx)) {
+        bool ok = d.fixed;
+        if (!ok) {
+          // Of generate parameters only: at the bounds here (other values
+          // of the generics stop the elaboration where the index leaves).
+          std::set<std::string> ks;
+          loopParams(idx, ks);
+          ok = true;
+          for (const std::string& k : ks) ok = ok && m_genParams.count(k);
+        }
+        if (!ok || !loopIndexIn(idx, lo + below, hi - above))
+          refuse(at, "select of a packed array of a loop that may leave it");
+        t = intex(idx);
+        return 2;
+      }
+      if (!readsModuleParam(idx) && constEval(idx, v)) {
+        inDim(v);
+        return 1;
+      }
+      t = intex(idx);
+      return 2;
+    }
+    if (any_cast<const constant*>(idx) && constEval(idx, v)) {
+      inDim(v);
+      return 1;
+    }
+    return 0;
+  }
+
+  // A select of a packed vector of more than one dimension (pdims): the
+  // bits [lo + w - 1 : lo] of the one VHDL vector of its bits.  At an
+  // index of a signal (`sig`, of the dimensions `sigDim`), lo is the
+  // offset of the other indices, and a function reads the bits (pkRead).
+  struct PSel {
+    const Obj* o = nullptr;
+    Lin lo;
+    std::string w;
+    bool bit = false;
+    std::vector<const any*> sig;
+    std::vector<size_t> sigDim;
+    std::string hi() const {
+      if (lo.literal() && std::all_of(w.begin(), w.end(), ::isdigit))
+        return std::to_string(lo.c + std::stoll(w) - 1);
+      return lo.text() + " + " + w + " - 1";
+    }
+  };
+
+  // Whether `e` selects a packed vector of more than one dimension: its
+  // select in `s`.
+  bool psel(const any* e, PSel& s) {
+    std::vector<const any*> idx;
+    const any* last = nullptr;
+    switch (e ? e->UhdmType() : 0) {
+      case uhdmbit_select:
+        idx.push_back(any_cast<const bit_select*>(e)->VpiIndex());
+        break;
+      case uhdmpart_select:
+      case uhdmindexed_part_select:
+        last = e;
+        break;
+      case uhdmvar_select:
+        if (const VectorOfexpr* xs = any_cast<const var_select*>(e)->Exprs())
+          for (const any* x : *xs) {
+            if (last) refuse(e, "select after a part select");
+            if (x->UhdmType() == uhdmpart_select ||
+                x->UhdmType() == uhdmindexed_part_select)
+              last = x;
+            else
+              idx.push_back(x);
+          }
+        break;
+      default:
+        return false;
+    }
+    const Obj& o = refObj(e);
+    if (o.dims.empty() || o.isArray) return false;
+    s.o = &o;
+    const std::vector<PDim>& ds = o.dims;
+    if (idx.size() + (last ? 1 : 0) > ds.size())
+      refuse(e, "select of more dimensions than its packed array has");
+    for (size_t k = 0; k < idx.size(); k++) {
+      int64_t v = 0;
+      std::string t;
+      const int kind = pidx(idx[k], ds[k], e, v, t);
+      if (kind == 0) {
+        s.sig.push_back(idx[k]);
+        s.sigDim.push_back(k);
+      } else {
+        addPos(s.lo, ds[k], kind == 1, v, t, elemBits(ds, k));
+      }
+    }
+    const size_t k = idx.size();
+    if (last == nullptr) {
+      s.w = elemBits(ds, static_cast<int>(k) - 1);
+      s.bit = k == ds.size();
+      return true;
+    }
+    const PDim& d = ds[k];
+    const std::string e1 = elemBits(ds, k);
+    auto times = [&](const std::string& n) {
+      if (std::all_of(n.begin(), n.end(), ::isdigit) &&
+          std::all_of(e1.begin(), e1.end(), ::isdigit))
+        return std::to_string(std::stoll(n) * std::stoll(e1));
+      return e1 == "1" ? n : "(" + n + " * " + e1 + ")";
+    };
+    if (const part_select* p = any_cast<const part_select*>(last)) {
+      int64_t a = 0, b = 0;
+      std::string ta, tb;
+      const int ka = pidx(p->Left_range(), d, e, a, ta),
+                kb = pidx(p->Right_range(), d, e, b, tb);
+      if (ka == 0 || kb == 0)
+        refuse(e, "part select of bounds that are not constant");
+      if (ka == 1 && kb == 1) {
+        if ((a >= b) != d.down() && a != b)
+          refuse(e, "part select against the direction of its vector");
+        addPos(s.lo, d, true, b, "", e1);
+        s.w = times(std::to_string((a > b ? a - b : b - a) + 1));
+        return true;
+      }
+      if (ka == 1) ta = std::to_string(a);
+      if (kb == 1) tb = std::to_string(b);
+      addPos(s.lo, d, false, 0, tb, e1);
+      s.w = times(d.down() ? "(" + ta + " - " + tb + " + 1)"
+                           : "(" + tb + " - " + ta + " + 1)");
+      return true;
+    }
+    const indexed_part_select* p = any_cast<const indexed_part_select*>(last);
+    int64_t n = 0;
+    if (!intOnly(p->Width_expr()) || !constEval(p->Width_expr(), n) ||
+        readsModuleParam(p->Width_expr()) || n < 1)
+      refuse(e, "indexed part select of a width that is not constant");
+    const bool up = p->VpiIndexedPartSelectType() != vpiNegIndexed;
+    // The index of the select's lowest bits, from its base: [b +: n] holds
+    // b .. b+n-1, [b -: n] b-n+1 .. b; the lowest of a descending
+    // dimension is the least index, of an ascending one the greatest.
+    const int64_t off = d.down() ? (up ? 0 : -(n - 1)) : (up ? n - 1 : 0);
+    int64_t v = 0;
+    std::string t;
+    const int kind =
+        pidx(p->Base_expr(), d, e, v, t, up ? 0 : n - 1, up ? n - 1 : 0);
+    if (kind == 0)
+      refuse(e, "indexed part select of a packed array at a signal base");
+    if (kind == 1)
+      addPos(s.lo, d, true, v + off, "", e1);
+    else
+      addPos(s.lo, d, false, 0,
+             off == 0 ? t
+                      : "(" + t + (off > 0 ? " + " : " - ") +
+                            std::to_string(off > 0 ? off : -off) + ")",
+             e1);
+    s.w = times(std::to_string(n));
+    return true;
+  }
+
+  // The bits a select of a packed array reads, unsigned, of the VHDL
+  // object `n`.  At a signal index, a function of the architecture reads
+  // them: every bit is X at an unknown index, or one beyond its dimension,
+  // as in SystemVerilog, where VHDL would stop.
+  std::string pkRead(const PSel& s, const std::string& n) {
+    if (s.sig.empty()) {
+      if (s.bit) return "sv_u(" + n + "(" + s.lo.text() + "))";
+      return "sv_u(" + n + "(" + s.hi() + " downto " + s.lo.text() + "))";
+    }
+    const Obj& o = *s.o;
+    std::string key = o.name + " [";
+    for (size_t d : s.sigDim) key += " " + std::to_string(d);
+    key += " ] " + s.w;
+    std::string fn;
+    if (auto h = m_helperOf.find(key); h != m_helperOf.end()) {
+      fn = h->second;
+    } else {
+      // Named like the package's functions: a SystemVerilog object of the
+      // same name would make the translation fail to analyse, not differ.
+      fn = "sv_pk" + std::to_string(m_helperOf.size());
+      m_helperOf[key] = fn;
+      const bool lit = std::all_of(s.w.begin(), s.w.end(), ::isdigit);
+      const std::string top =
+          lit ? std::to_string(std::stoll(s.w) - 1) : s.w + " - 1";
+      std::string args = "x : std_logic_vector; b : integer";
+      std::string body;
+      for (size_t j = 0; j < s.sigDim.size(); j++) {
+        const PDim& d = o.dims[s.sigDim[j]];
+        const std::string i = "i" + std::to_string(j);
+        args += "; " + i + " : unsigned";
+        const std::string lo = d.down() ? d.r : d.l, hi = d.down() ? d.l : d.r;
+        body += "    if not sv_known(" + i + ")";
+        if (lo != "0") body.append(" or ").append(i).append(" < ").append(lo);
+        body.append(" or ").append(i).append(" > ").append(hi);
+        body += " then\n      return r;\n    end if;\n";
+        Lin p;
+        addPos(p, d, false, 0, "to_integer(" + i + ")",
+               elemBits(o.dims, static_cast<int>(s.sigDim[j])));
+        body += "    lo := lo + " + p.text() + ";\n";
+      }
+      m_helpers[fn] = "  function " + fn + "(" + args +
+                      ") return unsigned is\n    variable r : unsigned(" + top +
+                      " downto 0) := (others => 'X');\n"
+                      "    variable lo : integer := b;\n  begin\n" +
+                      body + "    for k in 0 to " + top +
+                      " loop\n      r(k) := x(lo + k);\n    end loop;\n"
+                      "    return r;\n  end function;\n";
+    }
+    std::string call = fn + "(" + n + ", " + s.lo.text();
+    for (const any* i : s.sig) call += ", " + ex(i, width(i));
+    return call + ")";
+  }
+
   // --------------------------------------------------------- expressions
 
   // The self-determined width of an expression, a VHDL integer expression.
@@ -1352,6 +1705,7 @@ class SvToVhdl::Impl {
     if (const enum_const* c = enumOf(e)) return std::to_string(enumWidth(c));
     if (const func_call* fc = any_cast<const func_call*>(e))
       return fnOf(fc).res.sh.width;
+    if (PSel ps; psel(e, ps)) return ps.bit ? "1" : ps.w;
     switch (e->UhdmType()) {
       case uhdmhier_path:
         return memberWidth(member(e));
@@ -1646,6 +2000,8 @@ class SvToVhdl::Impl {
     if (const enum_const* c = enumOf(e)) return enumEx(c, e, w);
     if (const func_call* fc = any_cast<const func_call*>(e))
       return ext("sv_u(" + call(fc) + ")", fnOf(fc).res.sh.width, w, s);
+    if (PSel ps; psel(e, ps))
+      return resized(pkRead(ps, nameOf(*ps.o)), ps.bit ? "1" : ps.w, w);
     switch (e->UhdmType()) {
       case uhdmhier_path: {
         const Member m = member(e);
@@ -1900,6 +2256,9 @@ class SvToVhdl::Impl {
     std::string width;
     bool bit = false;
     std::string guard;  // a dynamic index: in range
+    // Of a packed array at a signal index: the loops over its indices
+    // (`k in 0 to 3`) the assignment is in; the guard picks the index.
+    std::vector<std::string> loops;
   };
 
   Target target(const any* lhs, bool inProcess) {
@@ -1912,6 +2271,34 @@ class SvToVhdl::Impl {
         t.bit = o->sh.k == Shape::Bit;
         return t;
       }
+    if (PSel ps; psel(lhs, ps)) {
+      // At a signal index, the assignment is in a loop over the indices of
+      // its dimension, guarded by the index: none is written at an unknown
+      // index or one beyond the dimension, as in SystemVerilog.
+      if (!ps.sig.empty() && !inProcess)
+        refuse(lhs,
+               "continuous assignment to a select of a packed array at a "
+               "signal index");
+      for (size_t j = 0; j < ps.sig.size(); j++) {
+        const PDim& d = ps.o->dims[ps.sigDim[j]];
+        const std::string k = "sv_loop" + std::to_string(++m_loopCount);
+        t.loops.push_back(k + " in " + (d.down() ? d.r : d.l) + " to " +
+                          (d.down() ? d.l : d.r));
+        const std::string i = ex(ps.sig[j], width(ps.sig[j]));
+        if (!t.guard.empty()) t.guard += " and ";
+        t.guard.append("sv_known(").append(i).append(") and ");
+        t.guard.append(i).append(" = ").append(k);
+        addPos(ps.lo, d, false, 0, k,
+               elemBits(ps.o->dims, static_cast<int>(ps.sigDim[j])));
+      }
+      const std::string n = inProcess ? nameOf(*ps.o) : ps.o->name;
+      t.text = n + "(" +
+               (ps.bit ? ps.lo.text() : ps.hi() + " downto " + ps.lo.text()) +
+               ")";
+      t.width = ps.bit ? "1" : ps.w;
+      t.bit = ps.bit;
+      return t;
+    }
     switch (lhs ? lhs->UhdmType() : 0) {
       case uhdmhier_path: {
         const Member m = member(lhs);
@@ -2086,6 +2473,7 @@ class SvToVhdl::Impl {
       case uhdmbit_select:
       case uhdmpart_select:
       case uhdmindexed_part_select:
+      case uhdmvar_select:
         if (enumOf(e)) return;
         if (const ref_obj* ro = any_cast<const ref_obj*>(e);
             ro && e->UhdmType() == uhdmref_obj &&
@@ -2102,6 +2490,15 @@ class SvToVhdl::Impl {
         if (const indexed_part_select* p =
                 any_cast<const indexed_part_select*>(e))
           reads(p->Base_expr(), r);
+        if (const var_select* v = any_cast<const var_select*>(e))
+          if (v->Exprs())
+            for (const any* x : *v->Exprs()) {
+              if (const indexed_part_select* p =
+                      any_cast<const indexed_part_select*>(x))
+                reads(p->Base_expr(), r);
+              else if (x->UhdmType() != uhdmpart_select)
+                reads(x, r);
+            }
         return;
       default:
         break;
@@ -2248,11 +2645,16 @@ class SvToVhdl::Impl {
         const Target t = target(a->Lhs(), true);
         const std::string op = blocking ? " := " : " <= ";
         const std::string line = t.text + op + value(t, a->Rhs()) + ";\n";
+        int dd = d;
+        for (const std::string& l : t.loops)
+          out += ind(dd++) + "for " + l + " loop\n";
         if (!t.guard.empty())
-          out += ind(d) + "if " + t.guard + " then\n" + ind(d + 1) + line +
-                 ind(d) + "end if;\n";
+          out += ind(dd) + "if " + t.guard + " then\n" + ind(dd + 1) + line +
+                 ind(dd) + "end if;\n";
         else
-          out += ind(d) + line;
+          out += ind(dd) + line;
+        for (size_t j = 0; j < t.loops.size(); j++)
+          out += ind(--dd) + "end loop;\n";
         return;
       }
       case uhdmif_stmt: {
@@ -2432,6 +2834,10 @@ class SvToVhdl::Impl {
           scan(any_cast<const indexed_part_select*>(x)->Base_expr());
           scan(any_cast<const indexed_part_select*>(x)->Width_expr());
           break;
+        case uhdmvar_select:
+          if (const VectorOfexpr* v = any_cast<const var_select*>(x)->Exprs())
+            for (const any* y : *v) scan(y);
+          break;
         case uhdmhier_path:
           if (const auto* v = any_cast<const hier_path*>(x)->Path_elems())
             for (const any* y : *v) scan(y);
@@ -2559,6 +2965,8 @@ class SvToVhdl::Impl {
       return p->Actual_group();
     if (const indexed_part_select* p = any_cast<const indexed_part_select*>(x))
       return p->Actual_group();
+    if (const var_select* v = any_cast<const var_select*>(x))
+      return v->Actual_group();
     return nullptr;
   }
 
@@ -3644,7 +4052,8 @@ class SvToVhdl::Impl {
           actual = "open";
         } else if (hc->UhdmType() == uhdmref_obj ||
                    hc->UhdmType() == uhdmbit_select ||
-                   hc->UhdmType() == uhdmpart_select) {
+                   hc->UhdmType() == uhdmpart_select ||
+                   hc->UhdmType() == uhdmvar_select) {
           if (isOut && parentIns.count(lower(hc->VpiName())))
             refuse(p, "output of an instance connected to an input port");
           const Target t = target(hc, false);
@@ -3682,8 +4091,8 @@ class SvToVhdl::Impl {
                    int64_t& w) {
     const logic_typespec* lt =
         any_cast<const logic_typespec*>(actualTs(f->Typespec()));
-    if (lt == nullptr || lt->Ranges() == nullptr || lt->Ranges()->size() != 1)
-      return false;
+    std::vector<const range*> rs;
+    if (lt == nullptr || !packedRanges(lt, rs) || rs.empty()) return false;
     // The child's parameters at the instance's values.
     std::map<const any*, int64_t> saved = m_paramValues;
     std::map<std::string, const parameter*> savedNames = m_paramByName;
@@ -3706,18 +4115,27 @@ class SvToVhdl::Impl {
         else if (constEval(pa->Rhs(), v))
           m_paramValues[pa->Lhs()] = v;
       }
-    int64_t l, r;
-    const range* rg = lt->Ranges()->front();
-    const bool ok =
-        constEval(rg->Left_expr(), l) && constEval(rg->Right_expr(), r);
+    // Of more than one dimension: all its bits.
+    bool ok = true;
+    w = 1;
+    for (const range* rg : rs) {
+      int64_t l = 0, r = 0;
+      ok =
+          ok && constEval(rg->Left_expr(), l) && constEval(rg->Right_expr(), r);
+      w *= (l > r ? l - r : r - l) + 1;
+    }
     m_paramValues = saved;
     m_paramByName = savedNames;
-    if (!ok) return false;
-    w = (l > r ? l - r : r - l) + 1;
-    return true;
+    return ok;
   }
 
   bool actualWidth(const any* hc, int64_t& w) {
+    if (PSel ps; psel(hc, ps)) {
+      const std::string n = ps.bit ? "1" : ps.w;
+      if (!std::all_of(n.begin(), n.end(), ::isdigit)) return false;
+      w = std::stoll(n);
+      return true;
+    }
     if (hc->UhdmType() == uhdmbit_select) {
       w = 1;
       return true;
@@ -3791,14 +4209,12 @@ class SvToVhdl::Impl {
   // Whether the range of a vector type reads no parameter of the module.
   bool fixedBounds(const typespec* ts) const {
     if (intTypeWidth(ts)) return true;
-    const VectorOfrange* rs = nullptr;
-    if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts))
-      rs = lt->Ranges();
-    else if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts))
-      rs = bt->Ranges();
-    if (rs == nullptr || rs->size() != 1) return false;
-    return !readsModuleParam(rs->front()->Left_expr()) &&
-           !readsModuleParam(rs->front()->Right_expr());
+    std::vector<const range*> rs;
+    if (!packedRanges(ts, rs) || rs.empty()) return false;
+    return std::none_of(rs.begin(), rs.end(), [&](const range* rg) {
+      return readsModuleParam(rg->Left_expr()) ||
+             readsModuleParam(rg->Right_expr());
+    });
   }
 
   // A variable of bits: logic, bit, or of an integer type.
@@ -4229,12 +4645,11 @@ class SvToVhdl::Impl {
         }
         Shape sh;
         const typespec* ts = actualTs(p->Typespec());
-        if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts))
-          if (lt->Ranges())
-            for (const range* rg : *lt->Ranges())
-              if (readsLocalParam(rg->Left_expr()) ||
-                  readsLocalParam(rg->Right_expr()))
-                refuse(p, "port whose range reads a local parameter");
+        if (std::vector<const range*> rs; packedRanges(ts, rs))
+          for (const range* rg : rs)
+            if (readsLocalParam(rg->Left_expr()) ||
+                readsLocalParam(rg->Right_expr()))
+              refuse(p, "port whose range reads a local parameter");
         if (!ports.empty()) ports += ";\n";
         ports.append("    ").append(n).append(" : ").append(mode).append(" ");
         if (pat) {
@@ -4379,17 +4794,18 @@ class SvToVhdl::Impl {
         any_cast<const enum_typespec*>(ts))
       return packedWidth(ts, ts);
     if (const int64_t w = intTypeWidth(ts)) return w;
-    const VectorOfrange* rs = nullptr;
-    if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts))
-      rs = lt->Ranges();
-    else if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts))
-      rs = bt->Ranges();
-    if (rs == nullptr || rs->empty()) return 1;
-    int64_t l, r;
-    const range* rg = rs->front();
-    if (!constEval(rg->Left_expr(), l) || !constEval(rg->Right_expr(), r))
-      return -1;
-    return (l > r ? l - r : r - l) + 1;
+    std::vector<const range*> rs;
+    packedRanges(ts, rs);
+    if (rs.empty()) return 1;
+    // Of more than one dimension: all its bits.
+    int64_t w = 1;
+    for (const range* rg : rs) {
+      int64_t l, r;
+      if (!constEval(rg->Left_expr(), l) || !constEval(rg->Right_expr(), r))
+        return -1;
+      w *= (l > r ? l - r : r - l) + 1;
+    }
+    return w;
   }
 
   // Whether an object is signed: its type, its declaration, or an
@@ -4414,6 +4830,7 @@ class SvToVhdl::Impl {
     ob.sh = sh;
     ob.ts = ts;
     ob.sgn = objSigned(o, ts);
+    if (ts && sh.k == Shape::Vec) ob.dims = pdims(ts, o);
     m_objs[o] = ob;
     if (byName) {
       m_objByName[std::string(o->VpiName())] = ob;
