@@ -329,40 +329,40 @@ AST_DEBUG_END
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 bit_typespec                                          10
-constant                                              54
+constant                                              57
 cont_assign                                            4
 design                                                 1
 int_typespec                                           2
 integer_typespec                                       5
 logic_net                                              6
-logic_typespec                                        13
+logic_typespec                                        14
 module_inst                                            2
 operation                                             14
 param_assign                                          12
 parameter                                             12
 port                                                   6
-range                                                 23
+range                                                 24
 ref_obj                                               26
-ref_typespec                                          33
+ref_typespec                                          34
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 bit_typespec                                          10
-constant                                              54
+constant                                              57
 cont_assign                                            5
 design                                                 1
 int_typespec                                           2
 integer_typespec                                       5
 logic_net                                              6
-logic_typespec                                        13
+logic_typespec                                        14
 module_inst                                            2
 operation                                             14
 param_assign                                          12
 parameter                                             12
 port                                                   6
-range                                                 23
+range                                                 24
 ref_obj                                               27
-ref_typespec                                          33
+ref_typespec                                          34
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/CastSize64/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/CastSize64/slpp_all/checker/surelog.chk.html ...
@@ -1005,7 +1005,7 @@ design: (work@dut)
     |vpiRhs:
     \_constant: , line:9:31, endln:9:48
       |vpiParent:
-      \_cont_assign: , line:11:10, endln:11:18
+      \_param_assign: , line:9:25, endln:9:48
       |vpiDecompile:768
       |vpiSize:64
       |INT:768
@@ -1211,6 +1211,19 @@ design: (work@dut)
     \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/CastSize64/dut.sv, line:3:1, endln:12:10
     |vpiRhs:
     \_constant: , line:9:31, endln:9:48
+      |vpiParent:
+      \_cont_assign: , line:11:10, endln:11:18
+      |vpiDecompile:768
+      |vpiSize:64
+      |INT:768
+      |vpiTypespec:
+      \_ref_typespec: (work@dut)
+        |vpiParent:
+        \_constant: , line:9:31, endln:9:48
+        |vpiFullName:work@dut
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:7
     |vpiLhs:
     \_ref_obj: (work@dut.o2), line:11:10, endln:11:12
       |vpiParent:
@@ -1700,6 +1713,23 @@ design: (work@dut)
       |UINT:63
     |vpiRightRange:
     \_constant: 
+      |UINT:0
+\_logic_typespec: 
+  |vpiParent:
+  \_ref_typespec: (work@dut)
+  |vpiRange:
+  \_range: 
+    |vpiParent:
+    \_logic_typespec: 
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: 
+      |UINT:63
+    |vpiRightRange:
+    \_constant: 
+      |vpiParent:
+      \_range: 
       |UINT:0
 \_cont_assign: , line:11:10, endln:11:18
   |vpiParent:

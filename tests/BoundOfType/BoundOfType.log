@@ -19,14 +19,14 @@ bit_typespec                                           4
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              85
+constant                                              87
 cont_assign                                           35
 design                                                 1
 enum_const                                             5
 enum_typespec                                          1
 enum_var                                               1
 function                                              10
-int_typespec                                          66
+int_typespec                                          68
 int_var                                               24
 io_decl                                               11
 logic_net                                             35
@@ -41,7 +41,7 @@ port                                                  45
 range                                                 14
 ref_module                                             2
 ref_obj                                              123
-ref_typespec                                         138
+ref_typespec                                         140
 sys_func_call                                         14
 task                                                   8
 === UHDM Object Stats End ===
@@ -51,14 +51,14 @@ bit_typespec                                           4
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              85
+constant                                              87
 cont_assign                                           51
 design                                                 1
 enum_const                                            10
 enum_typespec                                          2
 enum_var                                               1
 function                                              19
-int_typespec                                          66
+int_typespec                                          68
 int_var                                               24
 io_decl                                               17
 logic_net                                             35
@@ -73,7 +73,7 @@ port                                                  45
 range                                                 14
 ref_module                                             2
 ref_obj                                              149
-ref_typespec                                         141
+ref_typespec                                         143
 sys_func_call                                         14
 task                                                   8
 === UHDM Object Stats End ===
@@ -3098,7 +3098,7 @@ design: (work@top)
       |vpiRhs:
       \_constant: , line:7:22, endln:7:42
         |vpiParent:
-        \_cont_assign: , line:9:10, endln:9:15
+        \_param_assign: , line:7:18, endln:7:42
         |vpiDecompile:4
         |vpiSize:32
         |INT:4
@@ -3299,6 +3299,19 @@ design: (work@top)
       \_module_inst: work@m (work@top.u1), file:${SURELOG_DIR}/tests/BoundOfType/dut.sv, line:21:3, endln:21:53
       |vpiRhs:
       \_constant: , line:7:22, endln:7:42
+        |vpiParent:
+        \_cont_assign: , line:9:10, endln:9:15
+        |vpiDecompile:4
+        |vpiSize:32
+        |INT:4
+        |vpiTypespec:
+        \_ref_typespec: (work@top.u1)
+          |vpiParent:
+          \_constant: , line:7:22, endln:7:42
+          |vpiFullName:work@top.u1
+          |vpiActual:
+          \_int_typespec: , line:7:14, endln:7:17
+        |vpiConstType:7
       |vpiLhs:
       \_ref_obj: (work@top.u1.h), line:9:10, endln:9:11
         |vpiParent:
@@ -3556,7 +3569,7 @@ design: (work@top)
       |vpiRhs:
       \_constant: , line:7:22, endln:7:42
         |vpiParent:
-        \_cont_assign: , line:9:10, endln:9:15
+        \_param_assign: , line:7:18, endln:7:42
         |vpiDecompile:8
         |vpiSize:32
         |INT:8
@@ -3757,6 +3770,19 @@ design: (work@top)
       \_module_inst: work@m (work@top.u2), file:${SURELOG_DIR}/tests/BoundOfType/dut.sv, line:22:3, endln:22:62
       |vpiRhs:
       \_constant: , line:7:22, endln:7:42
+        |vpiParent:
+        \_cont_assign: , line:9:10, endln:9:15
+        |vpiDecompile:8
+        |vpiSize:32
+        |INT:8
+        |vpiTypespec:
+        \_ref_typespec: (work@top.u2)
+          |vpiParent:
+          \_constant: , line:7:22, endln:7:42
+          |vpiFullName:work@top.u2
+          |vpiActual:
+          \_int_typespec: , line:7:14, endln:7:17
+        |vpiConstType:7
       |vpiLhs:
       \_ref_obj: (work@top.u2.h), line:9:10, endln:9:11
         |vpiParent:
@@ -5229,6 +5255,10 @@ design: (work@top)
   |vpiParent:
   \_ref_typespec: (work@top.u1.L)
   |vpiSigned:1
+\_int_typespec: , line:7:14, endln:7:17
+  |vpiParent:
+  \_ref_typespec: (work@top.u1)
+  |vpiSigned:1
 \_cont_assign: , line:9:10, endln:9:15
   |vpiParent:
   \_module_inst: work@m (work@top.u1), file:${SURELOG_DIR}/tests/BoundOfType/dut.sv, line:21:3, endln:21:53
@@ -5313,6 +5343,10 @@ design: (work@top)
 \_int_typespec: , line:8:14, endln:8:17
   |vpiParent:
   \_ref_typespec: (work@top.u2.L)
+  |vpiSigned:1
+\_int_typespec: , line:7:14, endln:7:17
+  |vpiParent:
+  \_ref_typespec: (work@top.u2)
   |vpiSigned:1
 \_cont_assign: , line:9:10, endln:9:15
   |vpiParent:

@@ -2262,6 +2262,21 @@ void UhdmWriter::writeCont_assign(Netlist* netlist, Serializer& s,
                                   DesignComponent* mod, any* m,
                                   std::vector<cont_assign*>* assigns) {
   FileSystem* const fileSystem = FileSystem::getInstance();
+  // reduceExpr() can give back a constant that another object owns, such as
+  // a parameter's value, the Rhs of its param_assign.  The assignment sizes
+  // its Rhs to its target and becomes its parent, so it takes a copy: with
+  // the shared object, `assign y = P;` made an overridden `P = 8'h12` 4 bits
+  // wide in the param_assign and in every later use of P (#4967).
+  auto ownConstant = [&s](constant* c, const any* owner) -> constant* {
+    const any* parent = c->VpiParent();
+    if (parent == nullptr || parent == owner) return c;
+    ElaboratorContext elaboratorContext(&s, false, true);
+    constant* copy = (constant*)UHDM::clone_tree(c, &elaboratorContext);
+    // Like any other folded value, the copy has no parent until it is
+    // placed.
+    copy->VpiParent(nullptr);
+    return copy;
+  };
   if (netlist->cont_assigns()) {
     for (auto assign : *netlist->cont_assigns()) {
       const expr* lhs = assign->Lhs();
@@ -2323,10 +2338,12 @@ void UhdmWriter::writeCont_assign(Netlist* netlist, Serializer& s,
                 }
               }
               if ((invalidValue == false) && rhstmp) {
-                if (rhstmp->UhdmType() == uhdmconstant)
+                if (rhstmp->UhdmType() == uhdmconstant) {
+                  rhstmp = ownConstant((constant*)rhstmp, assign);
                   rhstmp = m_helper.adjustSize(tps, mod, m_compileDesign,
                                                netlist->getParent(),
                                                (constant*)rhstmp, true);
+                }
                 assign->Rhs((expr*)rhstmp);
               }
               rhs = assign->Rhs();
@@ -2435,6 +2452,7 @@ void UhdmWriter::writeCont_assign(Netlist* netlist, Serializer& s,
         m_helper.checkForLoops(false);
         if (invalidValue == false) {
           if (res && (res->UhdmType() == uhdmconstant)) {
+            res = ownConstant((constant*)res, assign);
             if (cloned == false) {
               ElaboratorContext elaboratorContext(&s, false, true);
               assign =

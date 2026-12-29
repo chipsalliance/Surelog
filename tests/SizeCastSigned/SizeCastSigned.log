@@ -10,40 +10,40 @@
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                             148
+constant                                             156
 cont_assign                                           52
 design                                                 1
 int_typespec                                          15
 integer_typespec                                      29
 logic_net                                             52
-logic_typespec                                        61
+logic_typespec                                        67
 module_inst                                            2
 operation                                             52
 param_assign                                          18
 parameter                                             18
 port                                                  52
-range                                                 44
+range                                                 45
 ref_obj                                              115
-ref_typespec                                         156
+ref_typespec                                         162
 sys_func_call                                          9
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                             148
+constant                                             156
 cont_assign                                           60
 design                                                 1
 int_typespec                                          15
 integer_typespec                                      29
 logic_net                                             52
-logic_typespec                                        61
+logic_typespec                                        67
 module_inst                                            2
 operation                                             52
 param_assign                                          18
 parameter                                             18
 port                                                  52
-range                                                 44
+range                                                 45
 ref_obj                                              123
-ref_typespec                                         156
+ref_typespec                                         162
 sys_func_call                                          9
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/SizeCastSigned/slpp_all/surelog.uhdm ...
@@ -2066,7 +2066,7 @@ design: (work@top)
       |vpiArgument:
       \_constant: , line:41:23, endln:41:27
         |vpiParent:
-        \_cont_assign: , line:41:10, endln:41:28
+        \_sys_func_call: ($signed), line:41:15, endln:41:22
         |vpiDecompile:8'd5
         |vpiSize:8
         |DEC:5
@@ -2384,7 +2384,7 @@ design: (work@top)
     |vpiRhs:
     \_constant: , line:12:31, endln:12:37
       |vpiParent:
-      \_cont_assign: , line:44:10, endln:44:17
+      \_param_assign: , line:12:26, endln:12:37
       |vpiDecompile:-5
       |vpiSize:8
       |INT:-5
@@ -2405,7 +2405,7 @@ design: (work@top)
     |vpiRhs:
     \_constant: , line:13:23, endln:13:43
       |vpiParent:
-      \_cont_assign: , line:30:10, endln:30:18
+      \_param_assign: , line:13:18, endln:13:43
       |vpiDecompile:-5
       |vpiSize:32
       |INT:-5
@@ -2426,7 +2426,7 @@ design: (work@top)
     |vpiRhs:
     \_constant: , line:14:23, endln:14:30
       |vpiParent:
-      \_cont_assign: , line:31:10, endln:31:18
+      \_param_assign: , line:14:18, endln:14:30
       |vpiDecompile:-5
       |vpiSize:32
       |INT:-5
@@ -2447,7 +2447,7 @@ design: (work@top)
     |vpiRhs:
     \_constant: , line:15:23, endln:15:29
       |vpiParent:
-      \_cont_assign: , line:32:10, endln:32:18
+      \_param_assign: , line:15:18, endln:15:29
       |vpiDecompile:-5
       |vpiSize:32
       |INT:-5
@@ -2468,7 +2468,7 @@ design: (work@top)
     |vpiRhs:
     \_constant: , line:16:23, endln:16:43
       |vpiParent:
-      \_cont_assign: , line:33:10, endln:33:18
+      \_param_assign: , line:16:18, endln:16:43
       |vpiDecompile:-5
       |vpiSize:32
       |INT:-5
@@ -3722,6 +3722,19 @@ design: (work@top)
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
     |vpiRhs:
     \_constant: , line:13:23, endln:13:43
+      |vpiParent:
+      \_cont_assign: , line:30:10, endln:30:18
+      |vpiDecompile:-5
+      |vpiSize:32
+      |INT:-5
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_constant: , line:13:23, endln:13:43
+        |vpiFullName:work@top
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:7
     |vpiLhs:
     \_ref_obj: (work@top.o12), line:30:10, endln:30:13
       |vpiParent:
@@ -3736,6 +3749,19 @@ design: (work@top)
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
     |vpiRhs:
     \_constant: , line:14:23, endln:14:30
+      |vpiParent:
+      \_cont_assign: , line:31:10, endln:31:18
+      |vpiDecompile:-5
+      |vpiSize:32
+      |INT:-5
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_constant: , line:14:23, endln:14:30
+        |vpiFullName:work@top
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:7
     |vpiLhs:
     \_ref_obj: (work@top.o13), line:31:10, endln:31:13
       |vpiParent:
@@ -3750,6 +3776,19 @@ design: (work@top)
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
     |vpiRhs:
     \_constant: , line:15:23, endln:15:29
+      |vpiParent:
+      \_cont_assign: , line:32:10, endln:32:18
+      |vpiDecompile:-5
+      |vpiSize:32
+      |INT:-5
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_constant: , line:15:23, endln:15:29
+        |vpiFullName:work@top
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:7
     |vpiLhs:
     \_ref_obj: (work@top.o14), line:32:10, endln:32:13
       |vpiParent:
@@ -3764,6 +3803,19 @@ design: (work@top)
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
     |vpiRhs:
     \_constant: , line:16:23, endln:16:43
+      |vpiParent:
+      \_cont_assign: , line:33:10, endln:33:18
+      |vpiDecompile:-5
+      |vpiSize:32
+      |INT:-5
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_constant: , line:16:23, endln:16:43
+        |vpiFullName:work@top
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:7
     |vpiLhs:
     \_ref_obj: (work@top.o15), line:33:10, endln:33:13
       |vpiParent:
@@ -3921,6 +3973,19 @@ design: (work@top)
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
     |vpiRhs:
     \_constant: , line:41:23, endln:41:27
+      |vpiParent:
+      \_cont_assign: , line:41:10, endln:41:28
+      |vpiDecompile:8'd5
+      |vpiSize:8
+      |DEC:5
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_constant: , line:41:23, endln:41:27
+        |vpiFullName:work@top
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:1
     |vpiLhs:
     \_ref_obj: (work@top.u5), line:41:10, endln:41:12
       |vpiParent:
@@ -3976,6 +4041,19 @@ design: (work@top)
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
     |vpiRhs:
     \_constant: , line:12:31, endln:12:37
+      |vpiParent:
+      \_cont_assign: , line:44:10, endln:44:17
+      |vpiDecompile:-5
+      |vpiSize:8
+      |INT:-5
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_constant: , line:12:31, endln:12:37
+        |vpiFullName:work@top
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:7
     |vpiLhs:
     \_ref_obj: (work@top.b1), line:44:10, endln:44:12
       |vpiParent:
@@ -5017,6 +5095,10 @@ design: (work@top)
   |vpiSigned:1
 \_logic_typespec: 
   |vpiSigned:1
+\_logic_typespec: 
+  |vpiParent:
+  \_ref_typespec: (work@top)
+  |vpiSigned:1
 \_cont_assign: , line:30:10, endln:30:18
   |vpiParent:
   \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
@@ -5030,6 +5112,10 @@ design: (work@top)
     |vpiFullName:work@top.o12
     |vpiActual:
     \_logic_net: (work@top.o12), line:5:22, endln:5:25
+\_logic_typespec: 
+  |vpiParent:
+  \_ref_typespec: (work@top)
+  |vpiSigned:1
 \_cont_assign: , line:31:10, endln:31:18
   |vpiParent:
   \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
@@ -5043,6 +5129,10 @@ design: (work@top)
     |vpiFullName:work@top.o13
     |vpiActual:
     \_logic_net: (work@top.o13), line:5:27, endln:5:30
+\_logic_typespec: 
+  |vpiParent:
+  \_ref_typespec: (work@top)
+  |vpiSigned:1
 \_cont_assign: , line:32:10, endln:32:18
   |vpiParent:
   \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
@@ -5056,6 +5146,10 @@ design: (work@top)
     |vpiFullName:work@top.o14
     |vpiActual:
     \_logic_net: (work@top.o14), line:5:32, endln:5:35
+\_logic_typespec: 
+  |vpiParent:
+  \_ref_typespec: (work@top)
+  |vpiSigned:1
 \_cont_assign: , line:33:10, endln:33:18
   |vpiParent:
   \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
@@ -5101,6 +5195,10 @@ design: (work@top)
       |UINT:0
 \_logic_typespec: 
   |vpiSigned:1
+\_logic_typespec: 
+  |vpiParent:
+  \_ref_typespec: (work@top)
+  |vpiSigned:1
 \_cont_assign: , line:41:10, endln:41:28
   |vpiParent:
   \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/SizeCastSigned/dut.sv, line:4:1, endln:45:10
@@ -5137,6 +5235,23 @@ design: (work@top)
       |UINT:7
     |vpiRightRange:
     \_constant: 
+      |UINT:0
+\_logic_typespec: 
+  |vpiParent:
+  \_ref_typespec: (work@top)
+  |vpiRange:
+  \_range: 
+    |vpiParent:
+    \_logic_typespec: 
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: 
+      |UINT:7
+    |vpiRightRange:
+    \_constant: 
+      |vpiParent:
+      \_range: 
       |UINT:0
 \_cont_assign: , line:44:10, endln:44:17
   |vpiParent:

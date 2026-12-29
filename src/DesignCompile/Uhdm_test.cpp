@@ -31,6 +31,7 @@
 #include "Surelog/Utils/StringUtils.h"
 
 // UHDM
+#include <uhdm/ExprEval.h>
 #include <uhdm/design.h>
 #include <uhdm/uhdm.h>
 #include <uhdm/vpi_user.h>
@@ -440,6 +441,55 @@ endmodule
     }
   }
   EXPECT_EQ(instances, 2);
+}
+TEST(Uhdm, OverriddenParameterValueIsNotSharedWithItsUse) {
+  // An overridden parameter's value is the param_assign's own constant, of
+  // the value's width (8 bits here: an untyped parameter takes the type of
+  // its final value).  It was the very object `assign y = P;` used and
+  // sized to y's 4 bits, so `{P, 4'h0}` folded to 8'h20, not 12'h120
+  // (#4967).
+  ElaboratorHarness eharness;
+  Design* design;
+  FileContent* fC;
+  CompileDesign* compileDesign;
+  std::tie(design, fC, compileDesign) = eharness.elaborate(R"(
+module ul #(parameter P = 4'h3) (output logic [3:0] y, output logic [11:0] z);
+  assign y = P;
+  assign z = {P, 4'h0};
+endmodule
+module up(output logic [3:0] y, output logic [11:0] z);
+  ul #(.P(8'h12)) u(.y(y), .z(z));
+endmodule
+)");
+  Compiler* compiler = compileDesign->getCompiler();
+  UHDM::design* udesign = UhdmDesignFromVpiHandle(compiler->getUhdmDesign());
+  ASSERT_NE(udesign->TopModules(), nullptr);
+  const UHDM::module_inst* u = nullptr;
+  for (const UHDM::module_inst* top : *udesign->TopModules())
+    if (top->Modules() != nullptr)
+      for (const UHDM::module_inst* m : *top->Modules()) u = m;
+  ASSERT_NE(u, nullptr);
+  ASSERT_NE(u->Param_assigns(), nullptr);
+  ASSERT_EQ(u->Param_assigns()->size(), 1u);
+  const UHDM::param_assign* pa = u->Param_assigns()->at(0);
+  const UHDM::constant* value = any_cast<const UHDM::constant*>(pa->Rhs());
+  ASSERT_NE(value, nullptr);
+  EXPECT_EQ(value->VpiDecompile(), "8'h12");
+  EXPECT_EQ(value->VpiSize(), 8);
+  EXPECT_EQ(value->VpiParent(), pa);
+  ASSERT_NE(u->Cont_assigns(), nullptr);
+  ASSERT_EQ(u->Cont_assigns()->size(), 2u);
+  for (const UHDM::cont_assign* ca : *u->Cont_assigns()) {
+    EXPECT_NE(ca->Rhs(), value);
+    if (ca->Lhs()->VpiName() != "z") continue;
+    // The concatenation, folded or not, is 12'h120.
+    if (const UHDM::constant* c = any_cast<const UHDM::constant*>(ca->Rhs())) {
+      UHDM::ExprEval eval;
+      bool invalid = false;
+      EXPECT_EQ(eval.get_value(invalid, c), 0x120);
+      EXPECT_FALSE(invalid);
+    }
+  }
 }
 }  // namespace
 }  // namespace SURELOG

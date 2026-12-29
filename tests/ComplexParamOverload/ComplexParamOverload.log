@@ -406,14 +406,14 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                              15
+constant                                              16
 cont_assign                                            2
 design                                                 1
 enum_const                                             9
 enum_typespec                                          9
 hier_path                                              1
 import_typespec                                        3
-int_typespec                                          15
+int_typespec                                          16
 logic_net                                              1
 module_inst                                           10
 package                                                2
@@ -421,20 +421,20 @@ param_assign                                          16
 parameter                                             16
 ref_module                                             4
 ref_obj                                                8
-ref_typespec                                          42
+ref_typespec                                          43
 struct_typespec                                        9
 typespec_member                                        9
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                              15
+constant                                              16
 cont_assign                                            3
 design                                                 1
 enum_const                                             9
 enum_typespec                                          9
 hier_path                                              1
 import_typespec                                        3
-int_typespec                                          15
+int_typespec                                          16
 logic_net                                              1
 module_inst                                           10
 package                                                2
@@ -442,7 +442,7 @@ param_assign                                          16
 parameter                                             16
 ref_module                                             4
 ref_obj                                                9
-ref_typespec                                          42
+ref_typespec                                          43
 struct_typespec                                        9
 typespec_member                                        9
 === UHDM Object Stats End ===
@@ -1475,7 +1475,7 @@ design: (work@top)
             |vpiRhs:
             \_constant: , line:36:26, endln:36:33
               |vpiParent:
-              \_cont_assign: , line:29:11, endln:29:31
+              \_param_assign: , line:28:18, endln:28:38
               |vpiDecompile:32'b00000000000000000000000000010100
               |vpiSize:32
               |BIN:00000000000000000000000000010100
@@ -1500,6 +1500,19 @@ design: (work@top)
             \_module_inst: work@prim_generic (work@top.u_top.u_prim_pad_attr.u_submodule.u_impl_generic), file:${SURELOG_DIR}/tests/ComplexParamOverload/dut.sv, line:35:4, endln:39:6
             |vpiRhs:
             \_constant: , line:36:26, endln:36:33
+              |vpiParent:
+              \_cont_assign: , line:29:11, endln:29:31
+              |vpiDecompile:32'b00000000000000000000000000010100
+              |vpiSize:32
+              |BIN:00000000000000000000000000010100
+              |vpiTypespec:
+              \_ref_typespec: (work@top.u_top.u_prim_pad_attr.u_submodule.u_impl_generic)
+                |vpiParent:
+                \_constant: , line:36:26, endln:36:33
+                |vpiFullName:work@top.u_top.u_prim_pad_attr.u_submodule.u_impl_generic
+                |vpiActual:
+                \_int_typespec: , line:28:14, endln:28:17
+              |vpiConstType:3
             |vpiLhs:
             \_ref_obj: (work@top.u_top.u_prim_pad_attr.u_submodule.u_impl_generic.o), line:29:11, endln:29:12
               |vpiParent:
@@ -1709,6 +1722,10 @@ design: (work@top)
 \_int_typespec: , line:28:14, endln:28:17
   |vpiParent:
   \_ref_typespec: (work@top.u_top.u_prim_pad_attr.u_submodule.u_impl_generic.PadTypeInGeneric)
+  |vpiSigned:1
+\_int_typespec: , line:28:14, endln:28:17
+  |vpiParent:
+  \_ref_typespec: (work@top.u_top.u_prim_pad_attr.u_submodule.u_impl_generic)
   |vpiSigned:1
 \_cont_assign: , line:29:11, endln:29:31
   |vpiParent:

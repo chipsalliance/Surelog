@@ -672,7 +672,7 @@ array_var                                              1
 assignment                                             3
 begin                                                  5
 bit_select                                             2
-constant                                              41
+constant                                              42
 cont_assign                                            4
 delay_control                                          2
 design                                                 1
@@ -707,8 +707,8 @@ array_var                                              1
 assignment                                             6
 begin                                                 10
 bit_select                                             4
-constant                                              41
-cont_assign                                            6
+constant                                              42
+cont_assign                                            7
 delay_control                                          4
 design                                                 1
 event_control                                          4
@@ -728,7 +728,7 @@ range                                                 12
 real_typespec                                         11
 real_var                                               5
 ref_module                                             8
-ref_obj                                               40
+ref_obj                                               41
 ref_typespec                                          39
 return_stmt                                            8
 sys_func_call                                          6
@@ -2433,6 +2433,12 @@ design: (work@top)
         \_module_inst: work@sub (work@top.u5.s), file:${SURELOG_DIR}/tests/LintForkRealEdge/dut.sv, line:61:3, endln:61:17
         |vpiRhs:
         \_constant: , line:11:40, endln:11:44
+          |vpiParent:
+          \_cont_assign: , line:11:36, endln:11:44
+          |vpiDecompile:8'h1
+          |vpiSize:8
+          |HEX:1
+          |vpiConstType:5
         |vpiLhs:
         \_ref_obj: (work@top.u5.s.x), line:11:36, endln:11:37
           |vpiParent:
@@ -2759,6 +2765,19 @@ design: (work@top)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_cont_assign: , line:11:36, endln:11:44
+  |vpiParent:
+  \_module_inst: work@sub (work@top.u4.s), file:${SURELOG_DIR}/tests/LintForkRealEdge/dut.sv, line:43:3, endln:43:20
+  |vpiRhs:
+  \_constant: , line:11:40, endln:11:44
+  |vpiLhs:
+  \_ref_obj: (work@top.u4.s.x), line:11:36, endln:11:37
+    |vpiParent:
+    \_cont_assign: , line:11:36, endln:11:44
+    |vpiName:x
+    |vpiFullName:work@top.u4.s.x
+    |vpiActual:
+    \_logic_net: (work@sub.x), line:11:25, endln:11:26
 \_cont_assign: , line:11:36, endln:11:44
   |vpiParent:
   \_module_inst: work@sub (work@top.u5.s), file:${SURELOG_DIR}/tests/LintForkRealEdge/dut.sv, line:61:3, endln:61:17
