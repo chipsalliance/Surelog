@@ -1087,6 +1087,88 @@ TEST(Translator, ArrayElementMembers) {
       << log;
   EXPECT_FALSE(fs::exists(d / "out" / "ac.vhd"));
 }
+
+// An initial process of constants sets the values of its objects at time
+// 0: their declarations' initial values; others are refused.
+TEST(Translator, InitialProcesses) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "ip.sv");
+    f << "module ip #(parameter bit SKIP = 0) (input logic clk,\n"
+         "    input logic [1:0] ra, output logic [3:0] q, m,\n"
+         "    output logic [7:0] k, output logic fl);\n"
+         "  logic [3:0] r;\n"
+         "  logic [3:0] mem [4];\n"
+         "  logic [7:0] c;\n"
+         "  logic [1:0] w [2];\n"
+         "  initial begin\n"
+         "    w[0] = 2'd1;\n"
+         "    w[1] = 2'd2;\n"
+         "    r = 4'h5;\n"
+         "    c = 8'd200;\n"
+         "    fl = 1'b1;\n"
+         "    if (!SKIP)\n"
+         "      for (int i = 0; i < 3; i++) mem[i] = i + 1;\n"
+         "  end\n"
+         "  always_ff @(posedge clk) begin\n"
+         "    r <= r + 1;\n"
+         "    fl <= ~fl;\n"
+         "  end\n"
+         "  assign q = r;\n"
+         "  assign m = mem[ra];\n"
+         "  assign k = c;\n"
+         "endmodule\n";
+  }
+  const char* bad[][2] = {
+      {"id", "  logic a;\n  initial #1 a = 1;\n  assign o = a;\n"},
+      {"is",
+       "  logic a;\n  initial begin a = 1; $display(a); end\n"
+       "  assign o = a;\n"},
+      {"ir", "  logic a;\n  initial a = i;\n  assign o = a;\n"},
+      {"ic",
+       "  logic a;\n  initial a = 1;\n  always @(i) a = i;\n"
+       "  assign o = a;\n"},
+  };
+  std::string files;
+  for (const auto& b : bad) {
+    std::ofstream f(d / (std::string(b[0]) + ".sv"));
+    f << "module " << b[0] << "(input logic i, output logic o);\n"
+      << b[1] << "endmodule\n";
+    files += std::string(" ") + b[0] + ".sv";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out ip.sv" + files, log);
+  log = generic(log);
+  const std::string vhd = readFile(d / "out" / "ip.vhd");
+  for (const char* x : {
+           "    fl : out std_logic := '1');\n",
+           "  signal r : std_logic_vector(3 downto 0) := \"0101\";\n",
+           "  signal c : std_logic_vector(7 downto 0) := \"11001000\";\n",
+           "  signal w : w_type := (0 => \"01\", 1 => \"10\");\n",
+       })
+    EXPECT_NE(vhd.find(x), std::string::npos) << x << "\n" << vhd << log;
+  // Of some elements, the others X.
+  const std::string mem =
+      "  signal mem : mem_type := (0 => \"0001\", 1 => \"0010\", 2 => "
+      "\"0011\", others => (others => 'X'));\n";
+  EXPECT_NE(vhd.find(mem), std::string::npos) << vhd;
+  EXPECT_EQ(vhd.find("initial"), std::string::npos) << vhd;
+  for (const char* x : {
+           "id.sv:3:11: Cannot translate into the target language: initial "
+           "process with a delay or an event control",
+           "is.sv:3:24: Cannot translate into the target language: initial "
+           "process with a system task: $display",
+           "ir.sv:3:15: Cannot translate into the target language: initial "
+           "value that reads a signal",
+           "Cannot translate into the target language: object that an "
+           "initial process and a process that is not clocked or a "
+           "continuous assignment write: a",
+       })
+    EXPECT_NE(log.find(x), std::string::npos) << x << "\n" << log;
+  for (const auto& b : bad)
+    EXPECT_FALSE(fs::exists(d / "out" / (std::string(b[0]) + ".vhd")));
+}
+
 TEST(Translator, UnitOrderInFile) {
   const fs::path d = scratch();
   {

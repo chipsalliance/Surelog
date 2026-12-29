@@ -55,6 +55,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdint>
+#include <cstdlib>
 #include <exception>
 #include <filesystem>
 #include <functional>
@@ -3296,8 +3297,398 @@ class SvToVhdl::Impl {
 
   // A process, of the signals no other process or continuous assignment
   // writes.
+  // ------------------------------------------------ initial processes
+
+  // The values the initial processes give at time 0, by the name of the
+  // object: of a vector its bits, MSB first ('?' of a bit none sets), of an
+  // array its elements by index.
+  struct Init {
+    const process_stmt* by = nullptr;
+    int64_t n = 0;  // the width of the object, or of an element
+    std::string bits;
+    std::map<int64_t, std::string> elems;
+  };
+
+  // The declaration of the object `name` of the module and its type.
+  const typespec* declTs(const any* at, std::string_view name,
+                         const any** decl) {
+    const any* o = varByName(m_module, nullptr, name);
+    const typespec* ts = nullptr;
+    if (const variables* v = any_cast<const variables*>(o))
+      ts = actualTs(v->Typespec());
+    else if (const nets* n = any_cast<const nets*>(o))
+      ts = actualTs(n->Typespec());
+    // A port's type is the port's.
+    if (m_module->Ports())
+      for (const port* p : *m_module->Ports())
+        if (p->VpiName() == name) {
+          if (o == nullptr) o = p;
+          if (const typespec* pt = actualTs(p->Typespec())) ts = pt;
+        }
+    if (o == nullptr)
+      refuse(at, "initial assignment to an object that is not a signal");
+    *decl = o;
+    return ts;
+  }
+
+  // A condition of constants: a comparison or a logical operation of them.
+  bool condEval(const any* e, int64_t& v) {
+    if (const operation* o = any_cast<const operation*>(e))
+      if (o->Operands()) {
+        const VectorOfany& x = *o->Operands();
+        int64_t a = 0, b = 0;
+        const int t = o->VpiOpType();
+        if (x.size() == 1 && t == vpiNotOp && condEval(x[0], a)) {
+          v = !a;
+          return true;
+        }
+        if (x.size() == 2 && condEval(x[0], a) && condEval(x[1], b)) {
+          switch (t) {
+            case vpiEqOp:
+              v = a == b;
+              return true;
+            case vpiNeqOp:
+              v = a != b;
+              return true;
+            case vpiLtOp:
+              v = a < b;
+              return true;
+            case vpiLeOp:
+              v = a <= b;
+              return true;
+            case vpiGtOp:
+              v = a > b;
+              return true;
+            case vpiGeOp:
+              v = a >= b;
+              return true;
+            case vpiLogAndOp:
+              v = a && b;
+              return true;
+            case vpiLogOrOp:
+              v = a || b;
+              return true;
+            default:
+              break;
+          }
+        }
+      }
+    if (const parameter* q = paramOf(e))
+      if (const auto it = m_paramValues.find(q); it != m_paramValues.end()) {
+        v = it->second;
+        return true;
+      }
+    return intOnly(e) && constEval(e, v);
+  }
+
+  // Whether every elaborated instance of the module has its parameters at
+  // their values here: the values of its initial processes are its
+  // instances' too.
+  bool paramsAtDefaults() {
+    const auto it = m_elabByDef.find(std::string(m_module->VpiDefName()));
+    if (it == m_elabByDef.end()) return false;
+    for (const module_inst* e : it->second)
+      if (e->Param_assigns())
+        for (const param_assign* pa : *e->Param_assigns()) {
+          const auto q = m_paramByName.find(std::string(pa->Lhs()->VpiName()));
+          if (q == m_paramByName.end()) continue;
+          const auto d = m_paramValues.find(q->second);
+          int64_t v = 0;
+          if (d == m_paramValues.end()) return false;
+          std::string b;
+          if (constEval(pa->Rhs(), v)) {
+            if (v != d->second) return false;
+          } else {
+            return false;
+          }
+        }
+    return true;
+  }
+
+  // Interprets a statement of an initial process into m_inits.
+  void initStmt(const process_stmt* p, const any* s, int& budget) {
+    if (s == nullptr) return;
+    if (--budget < 0) refuse(p, "initial process of too many steps");
+    switch (s->UhdmType()) {
+      case uhdmbegin:
+      case uhdmnamed_begin: {
+        const scope* sc = any_cast<const scope*>(s);
+        if (sc && sc->Variables() && !sc->Variables()->empty())
+          refuse(s, "initial process that declares a variable");
+        const VectorOfany* ss = s->UhdmType() == uhdmbegin
+                                    ? any_cast<const UHDM::begin*>(s)->Stmts()
+                                    : any_cast<const named_begin*>(s)->Stmts();
+        if (ss)
+          for (const any* x : *ss) initStmt(p, x, budget);
+        return;
+      }
+      case uhdmassignment: {
+        const assignment* a = any_cast<const assignment*>(s);
+        if (a->VpiOpType() != vpiAssignmentOp && a->VpiOpType() != 0)
+          refuse(s, "initial compound assignment");
+        if (a->Delay_control() || a->Event_control())
+          refuse(s, "initial process with a delay or an event control");
+        initAssign(p, a);
+        return;
+      }
+      case uhdmif_stmt:
+      case uhdmif_else: {
+        const any* cond = s->UhdmType() == uhdmif_stmt
+                              ? any_cast<const if_stmt*>(s)->VpiCondition()
+                              : any_cast<const if_else*>(s)->VpiCondition();
+        int64_t v = 0;
+        if (!condEval(cond, v))
+          refuse(s, "initial condition that is not of constants");
+        if (s->UhdmType() == uhdmif_stmt) {
+          if (v) initStmt(p, any_cast<const if_stmt*>(s)->VpiStmt(), budget);
+        } else {
+          const if_else* ie = any_cast<const if_else*>(s);
+          initStmt(p, v ? ie->VpiStmt() : ie->VpiElseStmt(), budget);
+        }
+        return;
+      }
+      case uhdmfor_stmt: {
+        const for_stmt* f = any_cast<const for_stmt*>(s);
+        const any* var = nullptr;
+        const any* from = nullptr;
+        if (f->VpiForInitStmts() && f->VpiForInitStmts()->size() == 1)
+          if (const assignment* a =
+                  any_cast<const assignment*>(f->VpiForInitStmts()->front())) {
+            var = a->Lhs();
+            from = a->Rhs();
+          }
+        if (var == nullptr || from == nullptr)
+          refuse(f, "loop of no single initialization");
+        if (const any* a = nullptr; isRef(var, &a)) {
+          if (a == nullptr) a = varByName(m_module, nullptr, var->VpiName());
+          if (a == nullptr || !m_loopOnly.count(a))
+            refuse(f, "loop over a variable read or written out of its loops");
+          var = a;
+        }
+        if (intTs(var) == nullptr)
+          refuse(f, "loop over a variable that is not an int or an integer");
+        if (m_loopVars.count(var))
+          refuse(f, "loop over the variable of a loop around it");
+        const any* inc = f->VpiForIncStmts() && f->VpiForIncStmts()->size() == 1
+                             ? f->VpiForIncStmts()->front()
+                             : nullptr;
+        const Head h = loopHead(f, var, from, f->VpiCondition(), inc);
+        int64_t i = 0, b = 0;
+        if (!constEval(from, i) || !constEval(h.bound, b))
+          refuse(f, "initial loop of bounds that are not constant");
+        const std::string k = "sv_init" + std::to_string(++m_loopCount);
+        const std::string raw(var->VpiName());
+        m_loopVars[var] = k;
+        m_loopVarByName[raw] = k;
+        auto more = [&] {
+          switch (h.op) {
+            case vpiLtOp:
+              return i < b;
+            case vpiLeOp:
+              return i <= b;
+            case vpiGtOp:
+              return i > b;
+            default:
+              return i >= b;
+          }
+        };
+        try {
+          for (; more(); i += h.step) {
+            m_loopBind[k] = i;
+            initStmt(p, f->VpiStmt(), budget);
+          }
+        } catch (...) {
+          m_loopVars.erase(var);
+          m_loopVarByName.erase(raw);
+          m_loopBind.erase(k);
+          throw;
+        }
+        m_loopVars.erase(var);
+        m_loopVarByName.erase(raw);
+        m_loopBind.erase(k);
+        return;
+      }
+      case uhdmevent_control:
+      case uhdmdelay_control:
+      case uhdmwait_stmt:
+      case uhdmwait_fork:
+      case uhdmevent_stmt:
+        refuse(s, "initial process with a delay or an event control");
+      case uhdmsys_func_call:
+        refuse(s, "initial process with a system task: " +
+                      std::string(s->VpiName()));
+      default:
+        refuse(s, "initial process statement " + UhdmName(s->UhdmType()));
+    }
+  }
+
+  void initAssign(const process_stmt* p, const assignment* a) {
+    const any* lhs = a->Lhs();
+    const any* rhs = a->Rhs();
+    // A value of constants: none of the module's signals, nor one this
+    // process set.
+    if (readsObject(rhs)) refuse(rhs, "initial value that reads a signal");
+    const any* idx = nullptr;
+    std::string_view name = lhs->VpiName();
+    if (const bit_select* bs = any_cast<const bit_select*>(lhs))
+      idx = bs->VpiIndex();
+    else if (lhs->UhdmType() != uhdmref_obj)
+      refuse(lhs, "initial assignment to a part of a signal");
+    const any* decl = nullptr;
+    const typespec* ts = declTs(lhs, name, &decl);
+    if (m_module->Ports())
+      for (const port* pt : *m_module->Ports())
+        if (pt->VpiName() == name && pt->VpiDirection() != vpiOutput)
+          refuse(lhs, "initial value of a port that is not an output");
+    const array_typespec* at = any_cast<const array_typespec*>(ts);
+    if ((idx != nullptr) != (at != nullptr))
+      refuse(lhs, "initial assignment to a part of a signal");
+    const typespec* ets = at ? actualTs(at->Elem_typespec()) : ts;
+    const int64_t n = ets ? widthOf(ets) : 1;
+    std::string bits;
+    if (!typedBits(rhs, ets, n, bits))
+      refuse(rhs, "initial value that is not a constant of 0 and 1 bits");
+    Init& in = m_inits[std::string(name)];
+    if (in.by && in.by != p)
+      refuse(lhs, "object that two initial processes write");
+    in.by = p;
+    in.n = n;
+    if (idx) {
+      int64_t k = 0;
+      if (!constEval(idx, k))
+        refuse(lhs, "initial element index that is not constant");
+      in.elems[k] = bits;
+    } else {
+      in.bits = bits;
+    }
+  }
+
+  // The initial processes of m: their values in m_inits, the processes in
+  // m_initDone.  An object one sets is written by no other process but a
+  // clocked one (which does not run at time 0) and no continuous
+  // assignment: its value at time 0 is the one of its declaration.
+  void initials(const module_inst* m) {
+    m_inits.clear();
+    m_initDone.clear();
+    if (m->Process() == nullptr) return;
+    bool anyInitial = false;
+    for (const process_stmt* p : *m->Process())
+      anyInitial = anyInitial || any_cast<const initial*>(p) != nullptr;
+    if (!anyInitial) return;
+    if (!m_paramValues.empty() && !paramsAtDefaults())
+      for (const process_stmt* p : *m->Process())
+        if (any_cast<const initial*>(p))
+          refuse(p,
+                 "initial process in a module whose instances override its "
+                 "parameters");
+    for (const process_stmt* p : *m->Process()) {
+      const initial* in = any_cast<const initial*>(p);
+      if (in == nullptr) continue;
+      int budget = 1 << 16;
+      initStmt(p, in->Stmt(), budget);
+      m_initDone.insert(p);
+    }
+    if (m_inits.empty()) return;
+    std::set<std::string> others;
+    for (const process_stmt* p : *m->Process()) {
+      const always* al = any_cast<const always*>(p);
+      if (al == nullptr) continue;
+      const any* b = al->Stmt();
+      bool clocked = al->VpiAlwaysType() == vpiAlwaysFF;
+      if (const event_control* ec = any_cast<const event_control*>(b)) {
+        if (const operation* o = any_cast<const operation*>(ec->VpiCondition()))
+          if (o->VpiOpType() == vpiPosedgeOp ||
+              o->VpiOpType() == vpiNegedgeOp || o->VpiOpType() == vpiListOp ||
+              o->VpiOpType() == vpiEventOrOp)
+            clocked = clocked || edgeOnly(o);
+        b = ec->Stmt();
+      }
+      if (clocked) continue;
+      std::set<const any*> w;
+      written(b, w);
+      for (const any* x : w) others.insert(std::string(x->VpiName()));
+    }
+    if (m->Cont_assigns())
+      for (const cont_assign* ca : *m->Cont_assigns())
+        if (const any* x = writtenObj(ca->Lhs()))
+          others.insert(std::string(x->VpiName()));
+    for (const auto& [n, in] : m_inits)
+      if (others.count(n))
+        refuse(in.by,
+               "object that an initial process and a process that is not "
+               "clocked or a continuous assignment write: " +
+                   n);
+  }
+
+  // Whether an expression reads an object: not only constants,
+  // parameters, enumeration constants and loop variables.
+  bool readsObject(const any* e) const {
+    if (e == nullptr || any_cast<const constant*>(e)) return false;
+    if (paramOf(e) || enumOf(e) || loopVarOf(e)) return false;
+    if (const operation* o = any_cast<const operation*>(e)) {
+      if (o->Operands())
+        for (const any* a : *o->Operands())
+          if (readsObject(a)) return true;
+      return false;
+    }
+    if (const tagged_pattern* t = any_cast<const tagged_pattern*>(e))
+      return readsObject(t->Pattern());
+    if (const sys_func_call* f = any_cast<const sys_func_call*>(e)) {
+      if (f->VpiName() != "$clog2") return true;
+      if (f->Tf_call_args())
+        for (const any* a : *f->Tf_call_args())
+          if (readsObject(a)) return true;
+      return false;
+    }
+    return true;
+  }
+
+  // Whether an event expression is of edges only.
+  static bool edgeOnly(const operation* o) {
+    if (o->VpiOpType() == vpiPosedgeOp || o->VpiOpType() == vpiNegedgeOp)
+      return true;
+    if (o->Operands())
+      for (const any* a : *o->Operands()) {
+        const operation* x = any_cast<const operation*>(a);
+        if (x == nullptr || !edgeOnly(x)) return false;
+      }
+    return o->Operands() && !o->Operands()->empty();
+  }
+
+  // The VHDL initial value of an object an initial process sets, from its
+  // bits ('?': X, or 0 of a two-state type).
+  std::string initValue(const Init& in, const typespec* ets, bool scalar,
+                        const array_typespec* at) {
+    const char unset = twoState(ets) ? '0' : 'X';
+    auto lit = [&](std::string b) {
+      if (b.empty()) b = std::string(in.n, '?');
+      for (char& c : b)
+        if (c == '?') c = unset;
+      return bitsLiteral(b, scalar);
+    };
+    if (at == nullptr) return lit(in.bits);
+    std::string r;
+    for (const auto& [k, b] : in.elems)
+      r += (r.empty() ? "" : ", ") + std::to_string(k) + " => " + lit(b);
+    // Of every element, no `others`.
+    if (at->Ranges() && at->Ranges()->size() == 1) {
+      int64_t l = 0, h = 0;
+      const range* rg = at->Ranges()->front();
+      if (constEval(rg->Left_expr(), l) && constEval(rg->Right_expr(), h) &&
+          static_cast<int64_t>(in.elems.size()) == std::abs(l - h) + 1 &&
+          in.elems.begin()->first == std::min(l, h) &&
+          in.elems.rbegin()->first == std::max(l, h))
+        return "(" + r + ")";
+    }
+    const std::string dflt = scalar
+                                 ? std::string("'") + unset + "'"
+                                 : std::string("(others => '") + unset + "')";
+    return "(" + r + ", others => " + dflt + ")";
+  }
+
   std::string driverProcess(const process_stmt* p,
                             std::map<const any*, int>& drivers) {
+    if (m_initDone.count(p)) return "";  // in the declarations' values
     std::set<const any*> w;
     if (const always* al = any_cast<const always*>(p)) {
       const any* b = al->Stmt();
@@ -4761,6 +5152,8 @@ class SvToVhdl::Impl {
       }
       return tn;
     };
+    // The values the initial processes give.
+    initials(m);
     // Ports.  The types of the array ports are in a package of their own:
     // an entity cannot use the types its architecture declares.
     std::string ports, portTypes;
@@ -4795,13 +5188,21 @@ class SvToVhdl::Impl {
               refuse(p, "port whose range reads a local parameter");
         if (!ports.empty()) ports += ";\n";
         ports.append("    ").append(n).append(" : ").append(mode).append(" ");
+        const auto ini = m_inits.find(std::string(p->VpiName()));
         if (pat) {
           ports +=
               arrayType(p, pat, std::string(p->VpiName()), sh, portTypes, true);
+          if (ini != m_inits.end())
+            ports +=
+                " := " + initValue(ini->second, actualTs(pat->Elem_typespec()),
+                                   sh.k == Shape::Bit, pat);
         } else {
           const std::string t = vhdlType(ts, p, sh, n);
           ports += t;
-          if (mode == "out" && twoState(ts))
+          if (ini != m_inits.end())
+            ports += " := " +
+                     initValue(ini->second, ts, sh.k == Shape::Bit, nullptr);
+          else if (mode == "out" && twoState(ts))
             ports += sh.k == Shape::Bit ? " := '0'" : " := (others => '0')";
           addObj(p, n, sh, t, ts);
         }
@@ -4824,10 +5225,17 @@ class SvToVhdl::Impl {
       declare(o, raw);
       Shape sh;
       const std::string n = vname(raw);
+      const auto ini = m_inits.find(raw);
+      if (ini != m_inits.end() && init)
+        refuse(o, "variable of an initializer that an initial process sets");
       if (at) {
         if (init) refuse(o, "array with an initial value");
         const std::string tn = arrayType(o, at, raw, sh, sigs);
-        sigs += "  signal " + n + " : " + tn + ";\n";
+        std::string iv;
+        if (ini != m_inits.end())
+          iv = " := " + initValue(ini->second, actualTs(at->Elem_typespec()),
+                                  sh.k == Shape::Bit, at);
+        sigs += "  signal " + n + " : " + tn + iv + ";\n";
         return;
       }
       const std::string t = vhdlType(ts, o, sh, n);
@@ -4848,6 +5256,8 @@ class SvToVhdl::Impl {
         if (!rd.empty()) refuse(init, "initializer that reads a signal");
         iv = " := " + value(tg, init);
       }
+      if (ini != m_inits.end())
+        iv = " := " + initValue(ini->second, ts, sh.k == Shape::Bit, nullptr);
       if (iv.empty() && twoState(ts))
         iv = sh.k == Shape::Bit ? " := '0'" : " := (others => '0')";
       sigs += "  signal " + n + " : " + t + iv + ";\n";
@@ -4995,6 +5405,8 @@ class SvToVhdl::Impl {
       m_elabInsts;
   std::map<std::string, std::vector<const module_inst*>> m_elabByDef;
   std::set<std::string> m_elabInits;
+  std::map<std::string, Init> m_inits;
+  std::set<const process_stmt*> m_initDone;
   std::set<std::string> m_elabSigned;
   std::map<const any*, Obj> m_objs;
   std::map<std::string, std::string> m_types;
