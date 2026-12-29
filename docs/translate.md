@@ -262,8 +262,11 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   an enumeration constant is its value at the width of its type. The
   members' bounds are constants that no parameter of the module changes. An
   unpacked structure or union, a tagged union, a union of members of two
-  widths, an enumeration of base `int` (signed), a member of an array
-  element and a member select at a signal index are refused.
+  widths, an enumeration of base `int` (signed) and a member select at a
+  signal index are refused. A member of an element of an unpacked array of
+  them, `q[i].f`, is the slice of the element, `q(i)(3 downto 0)`; the
+  element's index is as for any element (written at a signal index in a
+  process only, guarded by the test that it is known).
 - **Packed arrays.** A packed vector of more than one dimension,
   `logic [3:0][7:0] a` (`byte_t [1:0] c` of a vector type), is the one
   `std_logic_vector` of all its bits, `(31 downto 0)`: the first
