@@ -4690,15 +4690,30 @@ class SvToVhdl::Impl {
           if (x && !selfRead) first.insert(x);
         }
       }
+      // By name, not by address: the output is the same from run to run,
+      // and the net and the variable of a name are one object.
+      std::set<std::string> firstNames;
+      for (const any* x : first)
+        if (const Obj* o = objOf(x)) firstNames.insert(o->name);
+      std::set<std::string> byName;
       for (const any* x : w) {
         const Obj* o = objOf(x);
         if (o == nullptr)
           refuse(p, "assignment to an object that is not a signal");
-        if (!m_procVars.insert(o->name).second) continue;  // net and var
-        const std::string v = varName(o->name);
-        decls += "    variable " + v + " : " + m_types.at(o->name) + ";\n";
-        if (!first.count(x)) init += "    " + v + " := " + o->name + ";\n";
-        fin += "    " + o->name + " <= " + v + ";\n";
+        byName.insert(o->name);
+      }
+      for (const std::string& name : byName) {
+        m_procVars.insert(name);
+        const std::string v = varName(name);
+        decls.append("    variable ")
+            .append(v)
+            .append(" : ")
+            .append(m_types.at(name))
+            .append(";\n");
+        if (!firstNames.count(name))
+          init.append("    ").append(v).append(" := ").append(name).append(
+              ";\n");
+        fin.append("    ").append(name).append(" <= ").append(v).append(";\n");
       }
       // The variables stand for their signals inside the process.
       for (auto& [k, o] : m_objs) o.variable = m_procVars.count(o.name) != 0;
