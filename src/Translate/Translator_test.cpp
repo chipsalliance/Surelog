@@ -924,9 +924,34 @@ TEST(Translator, PackedArrays) {
          "  assign q = d[i +: 2];\n"
          "endmodule\n";
   }
+  {
+    // A typedef of a packed array repeats its element type's range; an
+    // index may be a part select of another signal.
+    std::ofstream f(d / "pt.sv");
+    f << "package pk;\n"
+         "  typedef logic [7:0] e_t;\n"
+         "  typedef e_t [1:0] s_t;\n"
+         "endpackage\n"
+         "module pt(input logic [15:0] r, input logic [3:0] sel,\n"
+         "    output logic [7:0] o, output logic [1:0] p);\n"
+         "  pk::s_t v;\n"
+         "  logic [1:0][3:0][1:0] w;\n"
+         "  assign v = r;\n"
+         "  assign w = {r, r};\n"
+         "  assign o = v[1];\n"
+         "  assign p = w[0][sel[1:0]];\n"
+         "endmodule\n";
+  }
   std::string log;
-  run(d, "-parse -sv2vhd -o out pa.sv pc.sv", log);
+  run(d, "-parse -sv2vhd -o out pa.sv pc.sv pt.sv", log);
   log = generic(log);
+  const std::string pt = readFile(d / "out" / "pt.vhd");
+  for (const char* x : {
+           "  signal v : std_logic_vector(15 downto 0);\n",
+           "sv_u(v(15 downto 8))",
+           "sv_pk0(w, 0, sv_u(sel(1 downto 0)))",
+       })
+    EXPECT_NE(pt.find(x), std::string::npos) << x << "\n" << pt << log;
   const std::string vhd = readFile(d / "out" / "pa.vhd");
   for (const char* x : {
            "    a : in std_logic_vector(31 downto 0);\n",

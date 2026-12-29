@@ -541,6 +541,8 @@ def cosim(case_dir, ref_files, ref_top, ref_types, ctx, sv_filelist, sv_top,
     # ---- VHDL testbench
     atypes = array_types(ref_files)
     decl, drive, show = [], [], []
+    # The line buffer holds the widest input.
+    tcw = max([256] + [w for _, w in inputs if isinstance(w, int)])
     for (n, w) in inputs + [(c, 1) for c in clocks] + outputs:
         ty = ref_types.get(pkey(n))
         if ty is None:
@@ -613,8 +615,8 @@ begin
   process
     file tc_f : text open read_mode is "{vf}";
     variable tc_l, tc_o : line;
-    variable tc_s : string(1 to 256);
-    variable tc_v : std_logic_vector(255 downto 0);
+    variable tc_s : string(1 to {tcw});
+    variable tc_v : std_logic_vector({tcw - 1} downto 0);
     variable tc_n : natural;
   begin
 {clk_lo}    wait for 1 ns;

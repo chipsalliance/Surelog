@@ -297,14 +297,29 @@ class SvToVhdl::Impl {
     }
   };
 
+  // Whether two objects are at the same place of the same file.
+  static bool samePlace(const any* a, const any* b) {
+    return a->VpiFile() == b->VpiFile() && a->VpiLineNo() == b->VpiLineNo() &&
+           a->VpiColumnNo() == b->VpiColumnNo() &&
+           a->VpiEndLineNo() == b->VpiEndLineNo() &&
+           a->VpiEndColumnNo() == b->VpiEndColumnNo();
+  }
+
   // The ranges of a vector of bits, outermost first: a logic type's own,
   // then those of its element type (`byte_t [1:0]`).  False for an element
   // that is not of bits.
   static bool packedRanges(const typespec* ts, std::vector<const range*>& rs) {
     if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts)) {
-      if (lt->Ranges())
-        for (const range* r : *lt->Ranges()) rs.push_back(r);
       const typespec* el = actualTs(lt->Elem_typespec());
+      // A typedef of a packed array (`typedef ele_t [1:0] sh_t`) repeats
+      // the ranges of the type it names, its element: counted once.
+      const logic_typespec* elt = any_cast<const logic_typespec*>(el);
+      const bool copy =
+          lt->Ranges() && !lt->Ranges()->empty() && elt && elt->Ranges() &&
+          !elt->Ranges()->empty() &&
+          samePlace(lt->Ranges()->front(), elt->Ranges()->front());
+      if (lt->Ranges() && !copy)
+        for (const range* r : *lt->Ranges()) rs.push_back(r);
       return el == nullptr || packedRanges(el, rs);
     }
     if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts)) {
@@ -1530,6 +1545,14 @@ class SvToVhdl::Impl {
     }
   };
 
+  // Whether `x`, an expression of the selects of the var_select `v`, is a
+  // slice of v's object, not an index.
+  static bool sliceOf(const any* x, const any* v) {
+    return (x->UhdmType() == uhdmpart_select ||
+            x->UhdmType() == uhdmindexed_part_select) &&
+           x->VpiName() == v->VpiName();
+  }
+
   // Whether `e` selects a packed vector of more than one dimension: its
   // select in `s`.
   bool psel(const any* e, PSel& s) {
@@ -1547,8 +1570,9 @@ class SvToVhdl::Impl {
         if (const VectorOfexpr* xs = any_cast<const var_select*>(e)->Exprs())
           for (const any* x : *xs) {
             if (last) refuse(e, "select after a part select");
-            if (x->UhdmType() == uhdmpart_select ||
-                x->UhdmType() == uhdmindexed_part_select)
+            // A slice of the array names it (`a[1][7:4]`); a part select of
+            // another object is an index (`a[0][sel[1:0]]`).
+            if (sliceOf(x, e))
               last = x;
             else
               idx.push_back(x);
@@ -2493,11 +2517,11 @@ class SvToVhdl::Impl {
         if (const var_select* v = any_cast<const var_select*>(e))
           if (v->Exprs())
             for (const any* x : *v->Exprs()) {
-              if (const indexed_part_select* p =
-                      any_cast<const indexed_part_select*>(x))
-                reads(p->Base_expr(), r);
-              else if (x->UhdmType() != uhdmpart_select)
+              if (!sliceOf(x, e))
                 reads(x, r);
+              else if (const indexed_part_select* p =
+                           any_cast<const indexed_part_select*>(x))
+                reads(p->Base_expr(), r);
             }
         return;
       default:
