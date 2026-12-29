@@ -23,8 +23,8 @@ cont_assign                                            2
 design                                                 1
 event_control                                          6
 gen_if_else                                            3
-gen_scope                                              2
-gen_scope_array                                        2
+gen_scope                                              3
+gen_scope_array                                        3
 if_else                                                6
 logic_net                                             10
 logic_typespec                                        15
@@ -39,28 +39,28 @@ ref_typespec                                          23
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-always                                                 7
-assignment                                            14
+always                                                 8
+assignment                                            16
 begin                                                  6
 bit_select                                             4
 bit_typespec                                           4
-constant                                              28
+constant                                              29
 cont_assign                                            2
 design                                                 1
-event_control                                          7
+event_control                                          8
 gen_if_else                                            3
-gen_scope                                              3
-gen_scope_array                                        3
-if_else                                                7
+gen_scope                                              6
+gen_scope_array                                        6
+if_else                                                8
 logic_net                                             10
 logic_typespec                                        15
 module_inst                                            2
-operation                                             29
+operation                                             33
 param_assign                                           4
 parameter                                              4
 port                                                  10
 range                                                  6
-ref_obj                                               53
+ref_obj                                               59
 ref_typespec                                          23
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/GenBlockSiblingNames/slpp_all/surelog.uhdm ...
@@ -1018,231 +1018,242 @@ design: (work@dut)
     |vpiInstance:
     \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/GenBlockSiblingNames/dut.sv, line:19:1, endln:55:10
   |vpiGenScopeArray:
-  \_gen_scope_array: (work@dut.genblk1), line:36:7, endln:38:43
+  \_gen_scope_array: (work@dut.genblk1), line:31:5, endln:39:8
     |vpiParent:
     \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/GenBlockSiblingNames/dut.sv, line:19:1, endln:55:10
     |vpiName:genblk1
     |vpiFullName:work@dut.genblk1
     |vpiGenScope:
-    \_gen_scope: (work@dut.genblk1), line:36:7, endln:38:43
+    \_gen_scope: (work@dut.genblk1), line:31:5, endln:39:8
       |vpiParent:
-      \_gen_scope_array: (work@dut.genblk1), line:36:7, endln:38:43
+      \_gen_scope_array: (work@dut.genblk1), line:31:5, endln:39:8
       |vpiFullName:work@dut.genblk1
-      |vpiProcess:
-      \_always: , line:36:7, endln:38:43
+      |vpiGenScopeArray:
+      \_gen_scope_array: (work@dut.genblk1.genblk1), line:36:7, endln:38:43
         |vpiParent:
-        \_gen_scope: (work@dut.genblk1), line:36:7, endln:38:43
-        |vpiStmt:
-        \_event_control: , line:36:17, endln:36:51
+        \_gen_scope: (work@dut.genblk1), line:31:5, endln:39:8
+        |vpiName:genblk1
+        |vpiFullName:work@dut.genblk1.genblk1
+        |vpiGenScope:
+        \_gen_scope: (work@dut.genblk1.genblk1), line:36:7, endln:38:43
           |vpiParent:
+          \_gen_scope_array: (work@dut.genblk1.genblk1), line:36:7, endln:38:43
+          |vpiFullName:work@dut.genblk1.genblk1
+          |vpiProcess:
           \_always: , line:36:7, endln:38:43
-          |vpiCondition:
-          \_operation: , line:36:19, endln:36:50
             |vpiParent:
+            \_gen_scope: (work@dut.genblk1.genblk1), line:36:7, endln:38:43
+            |vpiStmt:
             \_event_control: , line:36:17, endln:36:51
-            |vpiOpType:35
-            |vpiOperand:
-            \_operation: , line:36:19, endln:36:32
               |vpiParent:
+              \_always: , line:36:7, endln:38:43
+              |vpiCondition:
               \_operation: , line:36:19, endln:36:50
-              |vpiOpType:39
-              |vpiOperand:
-              \_ref_obj: (work@dut.genblk1.clk_i), line:36:27, endln:36:32
                 |vpiParent:
+                \_event_control: , line:36:17, endln:36:51
+                |vpiOpType:35
+                |vpiOperand:
                 \_operation: , line:36:19, endln:36:32
-                |vpiName:clk_i
-                |vpiFullName:work@dut.genblk1.clk_i
-                |vpiActual:
-                \_logic_net: (work@dut.clk_i), line:20:22, endln:20:27
-            |vpiOperand:
-            \_operation: , line:36:36, endln:36:50
-              |vpiParent:
-              \_operation: , line:36:19, endln:36:50
-              |vpiOpType:40
-              |vpiOperand:
-              \_ref_obj: (work@dut.genblk1.rst_ni), line:36:44, endln:36:50
-                |vpiParent:
-                \_operation: , line:36:36, endln:36:50
-                |vpiName:rst_ni
-                |vpiFullName:work@dut.genblk1.rst_ni
-                |vpiActual:
-                \_logic_net: (work@dut.rst_ni), line:21:22, endln:21:28
-          |vpiStmt:
-          \_if_else: , line:37:9, endln:38:43
-            |vpiParent:
-            \_event_control: , line:36:17, endln:36:51
-            |vpiCondition:
-            \_operation: , line:37:13, endln:37:20
-              |vpiParent:
-              \_if_else: , line:37:9, endln:38:43
-              |vpiOpType:3
-              |vpiOperand:
-              \_ref_obj: (work@dut.genblk1.rst_ni), line:37:14, endln:37:20
-                |vpiParent:
-                \_operation: , line:37:13, endln:37:20
-                |vpiName:rst_ni
-                |vpiFullName:work@dut.genblk1.rst_ni
-                |vpiActual:
-                \_logic_net: (work@dut.rst_ni), line:21:22, endln:21:28
-            |vpiStmt:
-            \_assignment: , line:37:22, endln:37:38
-              |vpiParent:
-              \_if_else: , line:37:9, endln:38:43
-              |vpiOpType:82
-              |vpiRhs:
-              \_constant: , line:37:34, endln:37:38
-                |vpiDecompile:1'b0
-                |vpiSize:1
-                |BIN:0
-                |vpiConstType:3
-              |vpiLhs:
-              \_ref_obj: (work@dut.genblk1.sfence_o), line:37:22, endln:37:30
-                |vpiParent:
-                \_assignment: , line:37:22, endln:37:38
-                |vpiName:sfence_o
-                |vpiFullName:work@dut.genblk1.sfence_o
-                |vpiActual:
-                \_logic_net: (work@dut.sfence_o), line:23:22, endln:23:30
-            |vpiElseStmt:
-            \_assignment: , line:38:22, endln:38:42
-              |vpiParent:
-              \_if_else: , line:37:9, endln:38:43
-              |vpiOpType:82
-              |vpiRhs:
-              \_bit_select: (work@dut.rs1_i), line:38:40, endln:38:41
-                |vpiParent:
-                \_assignment: , line:38:22, endln:38:42
-                |vpiName:rs1_i
-                |vpiFullName:work@dut.rs1_i
-                |vpiActual:
-                \_logic_net: (work@dut.rs1_i), line:22:22, endln:22:27
-                |vpiIndex:
-                \_constant: , line:38:40, endln:38:41
                   |vpiParent:
-                  \_bit_select: (work@dut.genblk1.rs1_i), line:38:40, endln:38:41
-                  |vpiDecompile:0
-                  |vpiSize:64
-                  |UINT:0
-                  |vpiConstType:9
-              |vpiLhs:
-              \_ref_obj: (work@dut.genblk1.sfence_o), line:38:22, endln:38:30
+                  \_operation: , line:36:19, endln:36:50
+                  |vpiOpType:39
+                  |vpiOperand:
+                  \_ref_obj: (work@dut.genblk1.genblk1.clk_i), line:36:27, endln:36:32
+                    |vpiParent:
+                    \_operation: , line:36:19, endln:36:32
+                    |vpiName:clk_i
+                    |vpiFullName:work@dut.genblk1.genblk1.clk_i
+                    |vpiActual:
+                    \_logic_net: (work@dut.clk_i), line:20:22, endln:20:27
+                |vpiOperand:
+                \_operation: , line:36:36, endln:36:50
+                  |vpiParent:
+                  \_operation: , line:36:19, endln:36:50
+                  |vpiOpType:40
+                  |vpiOperand:
+                  \_ref_obj: (work@dut.genblk1.genblk1.rst_ni), line:36:44, endln:36:50
+                    |vpiParent:
+                    \_operation: , line:36:36, endln:36:50
+                    |vpiName:rst_ni
+                    |vpiFullName:work@dut.genblk1.genblk1.rst_ni
+                    |vpiActual:
+                    \_logic_net: (work@dut.rst_ni), line:21:22, endln:21:28
+              |vpiStmt:
+              \_if_else: , line:37:9, endln:38:43
                 |vpiParent:
+                \_event_control: , line:36:17, endln:36:51
+                |vpiCondition:
+                \_operation: , line:37:13, endln:37:20
+                  |vpiParent:
+                  \_if_else: , line:37:9, endln:38:43
+                  |vpiOpType:3
+                  |vpiOperand:
+                  \_ref_obj: (work@dut.genblk1.genblk1.rst_ni), line:37:14, endln:37:20
+                    |vpiParent:
+                    \_operation: , line:37:13, endln:37:20
+                    |vpiName:rst_ni
+                    |vpiFullName:work@dut.genblk1.genblk1.rst_ni
+                    |vpiActual:
+                    \_logic_net: (work@dut.rst_ni), line:21:22, endln:21:28
+                |vpiStmt:
+                \_assignment: , line:37:22, endln:37:38
+                  |vpiParent:
+                  \_if_else: , line:37:9, endln:38:43
+                  |vpiOpType:82
+                  |vpiRhs:
+                  \_constant: , line:37:34, endln:37:38
+                    |vpiDecompile:1'b0
+                    |vpiSize:1
+                    |BIN:0
+                    |vpiConstType:3
+                  |vpiLhs:
+                  \_ref_obj: (work@dut.genblk1.genblk1.sfence_o), line:37:22, endln:37:30
+                    |vpiParent:
+                    \_assignment: , line:37:22, endln:37:38
+                    |vpiName:sfence_o
+                    |vpiFullName:work@dut.genblk1.genblk1.sfence_o
+                    |vpiActual:
+                    \_logic_net: (work@dut.sfence_o), line:23:22, endln:23:30
+                |vpiElseStmt:
                 \_assignment: , line:38:22, endln:38:42
-                |vpiName:sfence_o
-                |vpiFullName:work@dut.genblk1.sfence_o
-                |vpiActual:
-                \_logic_net: (work@dut.sfence_o), line:23:22, endln:23:30
-        |vpiAlwaysType:3
-  |vpiGenScopeArray:
-  \_gen_scope_array: (work@dut.genblk1.genblk2), line:47:7, endln:49:39
-    |vpiParent:
-    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/GenBlockSiblingNames/dut.sv, line:19:1, endln:55:10
-    |vpiName:genblk2
-    |vpiFullName:work@dut.genblk1.genblk2
-    |vpiGenScope:
-    \_gen_scope: (work@dut.genblk2), line:47:7, endln:49:39
-      |vpiParent:
+                  |vpiParent:
+                  \_if_else: , line:37:9, endln:38:43
+                  |vpiOpType:82
+                  |vpiRhs:
+                  \_bit_select: (work@dut.rs1_i), line:38:40, endln:38:41
+                    |vpiParent:
+                    \_assignment: , line:38:22, endln:38:42
+                    |vpiName:rs1_i
+                    |vpiFullName:work@dut.rs1_i
+                    |vpiActual:
+                    \_logic_net: (work@dut.rs1_i), line:22:22, endln:22:27
+                    |vpiIndex:
+                    \_constant: , line:38:40, endln:38:41
+                      |vpiParent:
+                      \_bit_select: (work@dut.genblk1.genblk1.rs1_i), line:38:40, endln:38:41
+                      |vpiDecompile:0
+                      |vpiSize:64
+                      |UINT:0
+                      |vpiConstType:9
+                  |vpiLhs:
+                  \_ref_obj: (work@dut.genblk1.genblk1.sfence_o), line:38:22, endln:38:30
+                    |vpiParent:
+                    \_assignment: , line:38:22, endln:38:42
+                    |vpiName:sfence_o
+                    |vpiFullName:work@dut.genblk1.genblk1.sfence_o
+                    |vpiActual:
+                    \_logic_net: (work@dut.sfence_o), line:23:22, endln:23:30
+            |vpiAlwaysType:3
+      |vpiGenScopeArray:
       \_gen_scope_array: (work@dut.genblk1.genblk2), line:47:7, endln:49:39
-      |vpiFullName:work@dut.genblk2
-      |vpiProcess:
-      \_always: , line:47:7, endln:49:39
         |vpiParent:
-        \_gen_scope: (work@dut.genblk2), line:47:7, endln:49:39
-        |vpiStmt:
-        \_event_control: , line:47:17, endln:47:51
+        \_gen_scope: (work@dut.genblk1), line:31:5, endln:39:8
+        |vpiName:genblk2
+        |vpiFullName:work@dut.genblk1.genblk2
+        |vpiGenScope:
+        \_gen_scope: (work@dut.genblk1.genblk2), line:47:7, endln:49:39
           |vpiParent:
+          \_gen_scope_array: (work@dut.genblk1.genblk2), line:47:7, endln:49:39
+          |vpiFullName:work@dut.genblk1.genblk2
+          |vpiProcess:
           \_always: , line:47:7, endln:49:39
-          |vpiCondition:
-          \_operation: , line:47:19, endln:47:50
             |vpiParent:
-            \_event_control: , line:47:17, endln:47:51
-            |vpiOpType:35
-            |vpiOperand:
-            \_operation: , line:47:19, endln:47:32
-              |vpiParent:
-              \_operation: , line:47:19, endln:47:50
-              |vpiOpType:39
-              |vpiOperand:
-              \_ref_obj: (work@dut.genblk2.clk_i), line:47:27, endln:47:32
-                |vpiParent:
-                \_operation: , line:47:19, endln:47:32
-                |vpiName:clk_i
-                |vpiFullName:work@dut.genblk2.clk_i
-                |vpiActual:
-                \_logic_net: (work@dut.clk_i), line:20:22, endln:20:27
-            |vpiOperand:
-            \_operation: , line:47:36, endln:47:50
-              |vpiParent:
-              \_operation: , line:47:19, endln:47:50
-              |vpiOpType:40
-              |vpiOperand:
-              \_ref_obj: (work@dut.genblk2.rst_ni), line:47:44, endln:47:50
-                |vpiParent:
-                \_operation: , line:47:36, endln:47:50
-                |vpiName:rst_ni
-                |vpiFullName:work@dut.genblk2.rst_ni
-                |vpiActual:
-                \_logic_net: (work@dut.rst_ni), line:21:22, endln:21:28
-          |vpiStmt:
-          \_if_else: , line:48:9, endln:49:39
-            |vpiParent:
-            \_event_control: , line:47:17, endln:47:51
-            |vpiCondition:
-            \_operation: , line:48:13, endln:48:20
-              |vpiParent:
-              \_if_else: , line:48:9, endln:49:39
-              |vpiOpType:3
-              |vpiOperand:
-              \_ref_obj: (work@dut.genblk2.rst_ni), line:48:14, endln:48:20
-                |vpiParent:
-                \_operation: , line:48:13, endln:48:20
-                |vpiName:rst_ni
-                |vpiFullName:work@dut.genblk2.rst_ni
-                |vpiActual:
-                \_logic_net: (work@dut.rst_ni), line:21:22, endln:21:28
+            \_gen_scope: (work@dut.genblk1.genblk2), line:47:7, endln:49:39
             |vpiStmt:
-            \_assignment: , line:48:22, endln:48:35
+            \_event_control: , line:47:17, endln:47:51
               |vpiParent:
+              \_always: , line:47:7, endln:49:39
+              |vpiCondition:
+              \_operation: , line:47:19, endln:47:50
+                |vpiParent:
+                \_event_control: , line:47:17, endln:47:51
+                |vpiOpType:35
+                |vpiOperand:
+                \_operation: , line:47:19, endln:47:32
+                  |vpiParent:
+                  \_operation: , line:47:19, endln:47:50
+                  |vpiOpType:39
+                  |vpiOperand:
+                  \_ref_obj: (work@dut.genblk1.genblk2.clk_i), line:47:27, endln:47:32
+                    |vpiParent:
+                    \_operation: , line:47:19, endln:47:32
+                    |vpiName:clk_i
+                    |vpiFullName:work@dut.genblk1.genblk2.clk_i
+                    |vpiActual:
+                    \_logic_net: (work@dut.clk_i), line:20:22, endln:20:27
+                |vpiOperand:
+                \_operation: , line:47:36, endln:47:50
+                  |vpiParent:
+                  \_operation: , line:47:19, endln:47:50
+                  |vpiOpType:40
+                  |vpiOperand:
+                  \_ref_obj: (work@dut.genblk1.genblk2.rst_ni), line:47:44, endln:47:50
+                    |vpiParent:
+                    \_operation: , line:47:36, endln:47:50
+                    |vpiName:rst_ni
+                    |vpiFullName:work@dut.genblk1.genblk2.rst_ni
+                    |vpiActual:
+                    \_logic_net: (work@dut.rst_ni), line:21:22, endln:21:28
+              |vpiStmt:
               \_if_else: , line:48:9, endln:49:39
-              |vpiOpType:82
-              |vpiRhs:
-              \_constant: , line:48:33, endln:48:35
                 |vpiParent:
+                \_event_control: , line:47:17, endln:47:51
+                |vpiCondition:
+                \_operation: , line:48:13, endln:48:20
+                  |vpiParent:
+                  \_if_else: , line:48:9, endln:49:39
+                  |vpiOpType:3
+                  |vpiOperand:
+                  \_ref_obj: (work@dut.genblk1.genblk2.rst_ni), line:48:14, endln:48:20
+                    |vpiParent:
+                    \_operation: , line:48:13, endln:48:20
+                    |vpiName:rst_ni
+                    |vpiFullName:work@dut.genblk1.genblk2.rst_ni
+                    |vpiActual:
+                    \_logic_net: (work@dut.rst_ni), line:21:22, endln:21:28
+                |vpiStmt:
                 \_assignment: , line:48:22, endln:48:35
-                |vpiDecompile:'0
-                |vpiSize:-1
-                |BIN:0
-                |vpiConstType:3
-              |vpiLhs:
-              \_ref_obj: (work@dut.genblk2.vaddr_o), line:48:22, endln:48:29
-                |vpiParent:
-                \_assignment: , line:48:22, endln:48:35
-                |vpiName:vaddr_o
-                |vpiFullName:work@dut.genblk2.vaddr_o
-                |vpiActual:
-                \_logic_net: (work@dut.vaddr_o), line:24:22, endln:24:29
-            |vpiElseStmt:
-            \_assignment: , line:49:22, endln:49:38
-              |vpiParent:
-              \_if_else: , line:48:9, endln:49:39
-              |vpiOpType:82
-              |vpiRhs:
-              \_ref_obj: (work@dut.genblk2.rs1_i), line:49:33, endln:49:38
-                |vpiParent:
+                  |vpiParent:
+                  \_if_else: , line:48:9, endln:49:39
+                  |vpiOpType:82
+                  |vpiRhs:
+                  \_constant: , line:48:33, endln:48:35
+                    |vpiParent:
+                    \_assignment: , line:48:22, endln:48:35
+                    |vpiDecompile:'0
+                    |vpiSize:-1
+                    |BIN:0
+                    |vpiConstType:3
+                  |vpiLhs:
+                  \_ref_obj: (work@dut.genblk1.genblk2.vaddr_o), line:48:22, endln:48:29
+                    |vpiParent:
+                    \_assignment: , line:48:22, endln:48:35
+                    |vpiName:vaddr_o
+                    |vpiFullName:work@dut.genblk1.genblk2.vaddr_o
+                    |vpiActual:
+                    \_logic_net: (work@dut.vaddr_o), line:24:22, endln:24:29
+                |vpiElseStmt:
                 \_assignment: , line:49:22, endln:49:38
-                |vpiName:rs1_i
-                |vpiFullName:work@dut.genblk2.rs1_i
-                |vpiActual:
-                \_logic_net: (work@dut.rs1_i), line:22:22, endln:22:27
-              |vpiLhs:
-              \_ref_obj: (work@dut.genblk2.vaddr_o), line:49:22, endln:49:29
-                |vpiParent:
-                \_assignment: , line:49:22, endln:49:38
-                |vpiName:vaddr_o
-                |vpiFullName:work@dut.genblk2.vaddr_o
-                |vpiActual:
-                \_logic_net: (work@dut.vaddr_o), line:24:22, endln:24:29
-        |vpiAlwaysType:3
+                  |vpiParent:
+                  \_if_else: , line:48:9, endln:49:39
+                  |vpiOpType:82
+                  |vpiRhs:
+                  \_ref_obj: (work@dut.genblk1.genblk2.rs1_i), line:49:33, endln:49:38
+                    |vpiParent:
+                    \_assignment: , line:49:22, endln:49:38
+                    |vpiName:rs1_i
+                    |vpiFullName:work@dut.genblk1.genblk2.rs1_i
+                    |vpiActual:
+                    \_logic_net: (work@dut.rs1_i), line:22:22, endln:22:27
+                  |vpiLhs:
+                  \_ref_obj: (work@dut.genblk1.genblk2.vaddr_o), line:49:22, endln:49:29
+                    |vpiParent:
+                    \_assignment: , line:49:22, endln:49:38
+                    |vpiName:vaddr_o
+                    |vpiFullName:work@dut.genblk1.genblk2.vaddr_o
+                    |vpiActual:
+                    \_logic_net: (work@dut.vaddr_o), line:24:22, endln:24:29
+            |vpiAlwaysType:3
 \_weaklyReferenced:
 \_bit_typespec: , line:26:13, endln:26:16
   |vpiParent:
@@ -1350,11 +1361,11 @@ design: (work@dut)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
-\_bit_select: (work@dut.genblk1.rs1_i), line:38:40, endln:38:41
+\_bit_select: (work@dut.genblk1.genblk1.rs1_i), line:38:40, endln:38:41
   |vpiParent:
   \_assignment: , line:38:22, endln:38:42
   |vpiName:rs1_i
-  |vpiFullName:work@dut.genblk1.rs1_i
+  |vpiFullName:work@dut.genblk1.genblk1.rs1_i
   |vpiIndex:
   \_constant: , line:38:40, endln:38:41
 \_assignment: , line:38:22, endln:38:42
@@ -1362,13 +1373,13 @@ design: (work@dut)
   \_if_else: , line:37:9, endln:38:43
   |vpiOpType:82
   |vpiRhs:
-  \_bit_select: (work@dut.genblk1.rs1_i), line:38:40, endln:38:41
+  \_bit_select: (work@dut.genblk1.genblk1.rs1_i), line:38:40, endln:38:41
   |vpiLhs:
-  \_ref_obj: (work@dut.genblk1.sfence_o), line:38:22, endln:38:30
+  \_ref_obj: (work@dut.genblk1.genblk1.sfence_o), line:38:22, endln:38:30
     |vpiParent:
     \_assignment: , line:38:22, endln:38:42
     |vpiName:sfence_o
-    |vpiFullName:work@dut.genblk1.sfence_o
+    |vpiFullName:work@dut.genblk1.genblk1.sfence_o
 \_if_else: , line:37:9, endln:38:43
   |vpiParent:
   \_event_control: , line:36:17, endln:36:51
@@ -1378,11 +1389,11 @@ design: (work@dut)
     \_event_control: , line:36:17, endln:36:51
     |vpiOpType:3
     |vpiOperand:
-    \_ref_obj: (work@dut.genblk1.rst_ni), line:37:14, endln:37:20
+    \_ref_obj: (work@dut.genblk1.genblk1.rst_ni), line:37:14, endln:37:20
       |vpiParent:
       \_operation: , line:37:13, endln:37:20
       |vpiName:rst_ni
-      |vpiFullName:work@dut.genblk1.rst_ni
+      |vpiFullName:work@dut.genblk1.genblk1.rst_ni
   |vpiStmt:
   \_assignment: , line:37:22, endln:37:38
     |vpiParent:
@@ -1391,11 +1402,11 @@ design: (work@dut)
     |vpiRhs:
     \_constant: , line:37:34, endln:37:38
     |vpiLhs:
-    \_ref_obj: (work@dut.genblk1.sfence_o), line:37:22, endln:37:30
+    \_ref_obj: (work@dut.genblk1.genblk1.sfence_o), line:37:22, endln:37:30
       |vpiParent:
       \_assignment: , line:37:22, endln:37:38
       |vpiName:sfence_o
-      |vpiFullName:work@dut.genblk1.sfence_o
+      |vpiFullName:work@dut.genblk1.genblk1.sfence_o
   |vpiElseStmt:
   \_assignment: , line:38:22, endln:38:42
 \_event_control: , line:36:17, endln:36:51
@@ -1412,27 +1423,27 @@ design: (work@dut)
       \_operation: , line:36:19, endln:36:50
       |vpiOpType:39
       |vpiOperand:
-      \_ref_obj: (work@dut.genblk1.clk_i), line:36:27, endln:36:32
+      \_ref_obj: (work@dut.genblk1.genblk1.clk_i), line:36:27, endln:36:32
         |vpiParent:
         \_operation: , line:36:19, endln:36:32
         |vpiName:clk_i
-        |vpiFullName:work@dut.genblk1.clk_i
+        |vpiFullName:work@dut.genblk1.genblk1.clk_i
     |vpiOperand:
     \_operation: , line:36:36, endln:36:50
       |vpiParent:
       \_operation: , line:36:19, endln:36:50
       |vpiOpType:40
       |vpiOperand:
-      \_ref_obj: (work@dut.genblk1.rst_ni), line:36:44, endln:36:50
+      \_ref_obj: (work@dut.genblk1.genblk1.rst_ni), line:36:44, endln:36:50
         |vpiParent:
         \_operation: , line:36:36, endln:36:50
         |vpiName:rst_ni
-        |vpiFullName:work@dut.genblk1.rst_ni
+        |vpiFullName:work@dut.genblk1.genblk1.rst_ni
   |vpiStmt:
   \_if_else: , line:37:9, endln:38:43
 \_always: , line:36:7, endln:38:43
   |vpiParent:
-  \_gen_scope: (work@dut.genblk1), line:36:7, endln:38:43
+  \_gen_scope: (work@dut.genblk1.genblk1), line:36:7, endln:38:43
   |vpiStmt:
   \_event_control: , line:36:17, endln:36:51
   |vpiAlwaysType:3
@@ -1487,19 +1498,128 @@ design: (work@dut)
 \_bit_typespec: , line:27:13, endln:27:16
   |vpiParent:
   \_ref_typespec: (work@dut.RVH)
-\_gen_scope: (work@dut.genblk1), line:36:7, endln:38:43
+\_gen_scope: (work@dut.genblk1.genblk1), line:36:7, endln:38:43
   |vpiParent:
-  \_gen_scope_array: (work@dut.genblk1), line:36:7, endln:38:43
-  |vpiFullName:work@dut.genblk1
+  \_gen_scope_array: (work@dut.genblk1.genblk1), line:36:7, endln:38:43
+  |vpiFullName:work@dut.genblk1.genblk1
   |vpiProcess:
   \_always: , line:36:7, endln:38:43
-\_gen_scope_array: (work@dut.genblk1), line:36:7, endln:38:43
+\_gen_scope_array: (work@dut.genblk1.genblk1), line:36:7, endln:38:43
+  |vpiParent:
+  \_gen_scope: (work@dut.genblk1), line:31:5, endln:39:8
+  |vpiName:genblk1
+  |vpiFullName:work@dut.genblk1.genblk1
+  |vpiGenScope:
+  \_gen_scope: (work@dut.genblk1.genblk1), line:36:7, endln:38:43
+\_gen_scope: (work@dut.genblk1), line:31:5, endln:39:8
+  |vpiParent:
+  \_gen_scope_array: (work@dut.genblk1), line:31:5, endln:39:8
+  |vpiFullName:work@dut.genblk1
+  |vpiGenScopeArray:
+  \_gen_scope_array: (work@dut.genblk1.genblk1), line:36:7, endln:38:43
+  |vpiGenScopeArray:
+  \_gen_scope_array: (work@dut.genblk1.genblk2), line:47:7, endln:49:39
+    |vpiParent:
+    \_gen_scope: (work@dut.genblk1), line:31:5, endln:39:8
+    |vpiName:genblk2
+    |vpiFullName:work@dut.genblk1.genblk2
+    |vpiGenScope:
+    \_gen_scope: (work@dut.genblk1.genblk2), line:47:7, endln:49:39
+      |vpiParent:
+      \_gen_scope_array: (work@dut.genblk1.genblk2), line:47:7, endln:49:39
+      |vpiFullName:work@dut.genblk1.genblk2
+      |vpiProcess:
+      \_always: , line:47:7, endln:49:39
+        |vpiParent:
+        \_gen_scope: (work@dut.genblk1.genblk2), line:47:7, endln:49:39
+        |vpiStmt:
+        \_event_control: , line:47:17, endln:47:51
+          |vpiParent:
+          \_always: , line:47:7, endln:49:39
+          |vpiCondition:
+          \_operation: , line:47:19, endln:47:50
+            |vpiParent:
+            \_event_control: , line:47:17, endln:47:51
+            |vpiOpType:35
+            |vpiOperand:
+            \_operation: , line:47:19, endln:47:32
+              |vpiParent:
+              \_operation: , line:47:19, endln:47:50
+              |vpiOpType:39
+              |vpiOperand:
+              \_ref_obj: (work@dut.genblk1.genblk2.clk_i), line:47:27, endln:47:32
+                |vpiParent:
+                \_operation: , line:47:19, endln:47:32
+                |vpiName:clk_i
+                |vpiFullName:work@dut.genblk1.genblk2.clk_i
+            |vpiOperand:
+            \_operation: , line:47:36, endln:47:50
+              |vpiParent:
+              \_operation: , line:47:19, endln:47:50
+              |vpiOpType:40
+              |vpiOperand:
+              \_ref_obj: (work@dut.genblk1.genblk2.rst_ni), line:47:44, endln:47:50
+                |vpiParent:
+                \_operation: , line:47:36, endln:47:50
+                |vpiName:rst_ni
+                |vpiFullName:work@dut.genblk1.genblk2.rst_ni
+          |vpiStmt:
+          \_if_else: , line:48:9, endln:49:39
+            |vpiParent:
+            \_event_control: , line:47:17, endln:47:51
+            |vpiCondition:
+            \_operation: , line:48:13, endln:48:20
+              |vpiParent:
+              \_event_control: , line:47:17, endln:47:51
+              |vpiOpType:3
+              |vpiOperand:
+              \_ref_obj: (work@dut.genblk1.genblk2.rst_ni), line:48:14, endln:48:20
+                |vpiParent:
+                \_operation: , line:48:13, endln:48:20
+                |vpiName:rst_ni
+                |vpiFullName:work@dut.genblk1.genblk2.rst_ni
+            |vpiStmt:
+            \_assignment: , line:48:22, endln:48:35
+              |vpiParent:
+              \_if_else: , line:48:9, endln:49:39
+              |vpiOpType:82
+              |vpiRhs:
+              \_constant: , line:48:33, endln:48:35
+                |vpiDecompile:'0
+                |vpiSize:-1
+                |BIN:0
+                |vpiConstType:3
+              |vpiLhs:
+              \_ref_obj: (work@dut.genblk1.genblk2.vaddr_o), line:48:22, endln:48:29
+                |vpiParent:
+                \_assignment: , line:48:22, endln:48:35
+                |vpiName:vaddr_o
+                |vpiFullName:work@dut.genblk1.genblk2.vaddr_o
+            |vpiElseStmt:
+            \_assignment: , line:49:22, endln:49:38
+              |vpiParent:
+              \_if_else: , line:48:9, endln:49:39
+              |vpiOpType:82
+              |vpiRhs:
+              \_ref_obj: (work@dut.genblk1.genblk2.rs1_i), line:49:33, endln:49:38
+                |vpiParent:
+                \_assignment: , line:49:22, endln:49:38
+                |vpiName:rs1_i
+                |vpiFullName:work@dut.genblk1.genblk2.rs1_i
+              |vpiLhs:
+              \_ref_obj: (work@dut.genblk1.genblk2.vaddr_o), line:49:22, endln:49:29
+                |vpiParent:
+                \_assignment: , line:49:22, endln:49:38
+                |vpiName:vaddr_o
+                |vpiFullName:work@dut.genblk1.genblk2.vaddr_o
+        |vpiAlwaysType:3
+\_gen_scope_array: (work@dut.genblk1), line:31:5, endln:39:8
   |vpiParent:
   \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/GenBlockSiblingNames/dut.sv, line:19:1, endln:55:10
   |vpiName:genblk1
   |vpiFullName:work@dut.genblk1
   |vpiGenScope:
-  \_gen_scope: (work@dut.genblk1), line:36:7, endln:38:43
+  \_gen_scope: (work@dut.genblk1), line:31:5, endln:39:8
 ===================
 [  FATAL] : 0
 [ SYNTAX] : 0

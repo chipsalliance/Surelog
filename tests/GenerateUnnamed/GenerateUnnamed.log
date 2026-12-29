@@ -672,7 +672,7 @@ AST_DEBUG_END
 [INF:CP0303] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:60:1: Compile module "work@test2".
 AST_DEBUG_BEGIN
 LIB:  work
-FILE: ${SURELOG_DIR}/tests/GenerateUnnamed/builtin.sv
+FILE: ${SURELOG_DIR}/build/regression/GenerateUnnamed/slpp_unit/builtin.sv
 n<> u<0> t<_INVALID_> f<0> l<0:0>
 n<> u<1> t<Null_rule> p<251> s<250> f<0> l<1:3> el<1:3>
 n<mailbox> u<2> t<StringConst> p<102> s<16> f<0> l<1:9> el<1:16>
@@ -930,11 +930,10 @@ AST_DEBUG_END
 [INF:CP0302] Compile class "work@process".
 [INF:CP0302] Compile class "work@semaphore".
 [INF:EL0526] Design Elaboration...
-[INF:CP0335] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:29:8: Compile generate block "work@test1.genblk1".
-[INF:CP0335] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:30:5: Compile generate block "work@test1.genblk1.genblk1".
-[INF:CP0335] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:37:9: Compile generate block "work@test1.genblk1.genblk1.u1".
-[INF:CP0335] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:45:9: Compile generate block "work@test1.genblk1.genblk1.genblk2".
-[INF:CP0335] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:50:7: Compile generate block "work@test1.genblk1.genblk1.n5".
+[INF:CP0335] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:30:5: Compile generate block "work@test1.genblk1".
+[INF:CP0335] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:37:9: Compile generate block "work@test1.genblk1.u1".
+[INF:CP0335] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:45:9: Compile generate block "work@test1.genblk1.genblk2".
+[INF:CP0335] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:50:7: Compile generate block "work@test1.genblk1.n5".
 [INF:CP0335] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:89:5: Compile generate block "work@test2.pp2".
 [INF:CP0335] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:96:9: Compile generate block "work@test2.pp2.u1".
 [INF:CP0335] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:104:9: Compile generate block "work@test2.pp2.genblk2".
@@ -943,17 +942,18 @@ Instance tree:
 [TOP] work@test1 work@test1
 [TOP] work@test2 work@test2
 [GAT] work@or work@test1.sg1
-[SCO] work@test1.genblk1.genblk1.u1 work@test1.u1
-[SCO] work@test1.genblk1.genblk1.genblk2 work@test1.genblk1.genblk2
-[SCO] work@test1.genblk1.genblk1.n5 work@test1.n5
+[SCO] work@test1.genblk1 work@test1.genblk1
 [GAT] work@or work@test2.sg1
 [SCO] work@test2.pp2 work@test2.pp2
-[GAT] work@xnor work@test1.u1.g3
-[GAT] work@xnor work@test1.genblk1.genblk2.g4
-[GAT] work@xnor work@test1.n5.g5
+[SCO] work@test1.genblk1.u1 work@test1.genblk1.u1
+[SCO] work@test1.genblk1.genblk2 work@test1.genblk1.genblk2
+[SCO] work@test1.genblk1.n5 work@test1.genblk1.n5
 [SCO] work@test2.pp2.u1 work@test2.pp2.u1
 [SCO] work@test2.pp2.genblk2 work@test2.pp2.genblk2
 [SCO] work@test2.pp2.n5 work@test2.pp2.n5
+[GAT] work@xnor work@test1.genblk1.u1.g3
+[GAT] work@xnor work@test1.genblk1.genblk2.g4
+[GAT] work@xnor work@test1.genblk1.n5.g5
 [GAT] work@xnor work@test2.pp2.u1.g3
 [GAT] work@xnor work@test2.pp2.genblk2.g4
 [GAT] work@xnor work@test2.pp2.n5.g5
@@ -968,17 +968,18 @@ Instance tree:
 [NTE:EL0523] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:1:1: Instance "work@test1".
 [NTE:EL0523] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:60:1: Instance "work@test2".
 [NTE:EL0523] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:11:6: Instance "work@test1.sg1".
-[NTE:EL0522] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:37:9: Scope "work@test1.u1".
-[NTE:EL0522] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:45:9: Scope "work@test1.genblk1.genblk2".
-[NTE:EL0522] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:50:7: Scope "work@test1.n5".
+[NTE:EL0522] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:30:5: Scope "work@test1.genblk1".
 [NTE:EL0523] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:70:6: Instance "work@test2.sg1".
 [NTE:EL0522] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:89:5: Scope "work@test2.pp2".
-[NTE:EL0523] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:39:16: Instance "work@test1.u1.g3".
-[NTE:EL0523] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:45:14: Instance "work@test1.genblk1.genblk2.g4".
-[NTE:EL0523] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:51:14: Instance "work@test1.n5.g5".
+[NTE:EL0522] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:37:9: Scope "work@test1.genblk1.u1".
+[NTE:EL0522] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:45:9: Scope "work@test1.genblk1.genblk2".
+[NTE:EL0522] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:50:7: Scope "work@test1.genblk1.n5".
 [NTE:EL0522] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:96:9: Scope "work@test2.pp2.u1".
 [NTE:EL0522] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:104:9: Scope "work@test2.pp2.genblk2".
 [NTE:EL0522] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:109:7: Scope "work@test2.pp2.n5".
+[NTE:EL0523] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:39:16: Instance "work@test1.genblk1.u1.g3".
+[NTE:EL0523] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:45:14: Instance "work@test1.genblk1.genblk2.g4".
+[NTE:EL0523] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:51:14: Instance "work@test1.genblk1.n5.g5".
 [NTE:EL0523] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:98:16: Instance "work@test2.pp2.u1.g3".
 [NTE:EL0523] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:104:14: Instance "work@test2.pp2.genblk2.g4".
 [NTE:EL0523] ${SURELOG_DIR}/tests/GenerateUnnamed/top.v:110:14: Instance "work@test2.pp2.n5.g5".
@@ -999,8 +1000,8 @@ gate                                                  10
 gen_case                                               2
 gen_if                                                 6
 gen_if_else                                            6
-gen_scope                                              7
-gen_scope_array                                        7
+gen_scope                                              8
+gen_scope_array                                        8
 int_typespec                                          17
 int_var                                                4
 io_decl                                               11
@@ -1071,14 +1072,14 @@ design: (work@test1)
     |vpiName:system
     |vpiFullName:builtin::system
 |uhdmallClasses:
-\_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/GenerateUnnamed/builtin.sv, line:1:3, endln:27:11
+\_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/GenerateUnnamed/slpp_unit/builtin.sv, line:1:3, endln:27:11
   |vpiParent:
   \_design: (work@test1)
   |vpiName:work@mailbox
   |vpiMethod:
   \_function: (work@mailbox::new), line:3:5, endln:4:16
     |vpiParent:
-    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/GenerateUnnamed/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/GenerateUnnamed/slpp_unit/builtin.sv, line:1:3, endln:27:11
     |vpiName:new
     |vpiFullName:work@mailbox::new
     |vpiMethod:1
@@ -1116,7 +1117,7 @@ design: (work@test1)
   |vpiMethod:
   \_function: (work@mailbox::num), line:6:5, endln:7:16
     |vpiParent:
-    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/GenerateUnnamed/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/GenerateUnnamed/slpp_unit/builtin.sv, line:1:3, endln:27:11
     |vpiName:num
     |vpiFullName:work@mailbox::num
     |vpiMethod:1
@@ -1137,7 +1138,7 @@ design: (work@test1)
   |vpiMethod:
   \_task: (work@mailbox::put), line:9:5, endln:10:12
     |vpiParent:
-    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/GenerateUnnamed/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/GenerateUnnamed/slpp_unit/builtin.sv, line:1:3, endln:27:11
     |vpiName:put
     |vpiFullName:work@mailbox::put
     |vpiMethod:1
@@ -1151,7 +1152,7 @@ design: (work@test1)
   |vpiMethod:
   \_function: (work@mailbox::try_put), line:12:5, endln:13:16
     |vpiParent:
-    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/GenerateUnnamed/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/GenerateUnnamed/slpp_unit/builtin.sv, line:1:3, endln:27:11
     |vpiName:try_put
     |vpiFullName:work@mailbox::try_put
     |vpiMethod:1
@@ -1170,7 +1171,7 @@ design: (work@test1)
   |vpiMethod:
   \_task: (work@mailbox::get), line:15:5, endln:16:12
     |vpiParent:
-    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/GenerateUnnamed/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/GenerateUnnamed/slpp_unit/builtin.sv, line:1:3, endln:27:11
     |vpiName:get
     |vpiFullName:work@mailbox::get
     |vpiMethod:1
@@ -1184,7 +1185,7 @@ design: (work@test1)
   |vpiMethod:
   \_function: (work@mailbox::try_get), line:18:5, endln:19:16
     |vpiParent:
-    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/GenerateUnnamed/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/GenerateUnnamed/slpp_unit/builtin.sv, line:1:3, endln:27:11
     |vpiName:try_get
     |vpiFullName:work@mailbox::try_get
     |vpiMethod:1
@@ -1211,7 +1212,7 @@ design: (work@test1)
   |vpiMethod:
   \_task: (work@mailbox::peek), line:21:5, endln:22:12
     |vpiParent:
-    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/GenerateUnnamed/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/GenerateUnnamed/slpp_unit/builtin.sv, line:1:3, endln:27:11
     |vpiName:peek
     |vpiFullName:work@mailbox::peek
     |vpiMethod:1
@@ -1225,7 +1226,7 @@ design: (work@test1)
   |vpiMethod:
   \_function: (work@mailbox::try_peek), line:24:5, endln:25:16
     |vpiParent:
-    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/GenerateUnnamed/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/GenerateUnnamed/slpp_unit/builtin.sv, line:1:3, endln:27:11
     |vpiName:try_peek
     |vpiFullName:work@mailbox::try_peek
     |vpiMethod:1
@@ -1250,14 +1251,14 @@ design: (work@test1)
       |vpiDirection:6
       |vpiName:message
 |uhdmallClasses:
-\_class_defn: (work@process), file:${SURELOG_DIR}/tests/GenerateUnnamed/builtin.sv, line:30:3, endln:52:11
+\_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/GenerateUnnamed/slpp_unit/builtin.sv, line:30:3, endln:52:11
   |vpiParent:
   \_design: (work@test1)
   |vpiName:work@process
   |vpiTypedef:
   \_enum_typespec: (state), line:32:5, endln:32:74
     |vpiParent:
-    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/GenerateUnnamed/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/GenerateUnnamed/slpp_unit/builtin.sv, line:30:3, endln:52:11
     |vpiName:state
     |vpiEnumConst:
     \_enum_const: (FINISHED), line:32:20, endln:32:28
@@ -1302,7 +1303,7 @@ design: (work@test1)
   |vpiMethod:
   \_function: (work@process::self), line:34:5, endln:34:11
     |vpiParent:
-    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/GenerateUnnamed/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/GenerateUnnamed/slpp_unit/builtin.sv, line:30:3, endln:52:11
     |vpiName:self
     |vpiFullName:work@process::self
     |vpiMethod:1
@@ -1322,7 +1323,7 @@ design: (work@test1)
   |vpiMethod:
   \_function: (work@process::status), line:37:5, endln:38:16
     |vpiParent:
-    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/GenerateUnnamed/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/GenerateUnnamed/slpp_unit/builtin.sv, line:30:3, endln:52:11
     |vpiName:status
     |vpiFullName:work@process::status
     |vpiMethod:1
@@ -1342,7 +1343,7 @@ design: (work@test1)
   |vpiMethod:
   \_task: (work@process::kill), line:40:5, endln:41:12
     |vpiParent:
-    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/GenerateUnnamed/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/GenerateUnnamed/slpp_unit/builtin.sv, line:30:3, endln:52:11
     |vpiName:kill
     |vpiFullName:work@process::kill
     |vpiMethod:1
@@ -1350,7 +1351,7 @@ design: (work@test1)
   |vpiMethod:
   \_task: (work@process::await), line:43:5, endln:44:12
     |vpiParent:
-    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/GenerateUnnamed/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/GenerateUnnamed/slpp_unit/builtin.sv, line:30:3, endln:52:11
     |vpiName:await
     |vpiFullName:work@process::await
     |vpiMethod:1
@@ -1358,7 +1359,7 @@ design: (work@test1)
   |vpiMethod:
   \_task: (work@process::suspend), line:46:5, endln:47:12
     |vpiParent:
-    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/GenerateUnnamed/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/GenerateUnnamed/slpp_unit/builtin.sv, line:30:3, endln:52:11
     |vpiName:suspend
     |vpiFullName:work@process::suspend
     |vpiMethod:1
@@ -1366,20 +1367,20 @@ design: (work@test1)
   |vpiMethod:
   \_task: (work@process::resume), line:49:5, endln:50:12
     |vpiParent:
-    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/GenerateUnnamed/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/GenerateUnnamed/slpp_unit/builtin.sv, line:30:3, endln:52:11
     |vpiName:resume
     |vpiFullName:work@process::resume
     |vpiMethod:1
     |vpiVisibility:1
 |uhdmallClasses:
-\_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/GenerateUnnamed/builtin.sv, line:55:3, endln:69:11
+\_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/GenerateUnnamed/slpp_unit/builtin.sv, line:55:3, endln:69:11
   |vpiParent:
   \_design: (work@test1)
   |vpiName:work@semaphore
   |vpiMethod:
   \_function: (work@semaphore::new), line:57:5, endln:58:16
     |vpiParent:
-    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/GenerateUnnamed/builtin.sv, line:55:3, endln:69:11
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/GenerateUnnamed/slpp_unit/builtin.sv, line:55:3, endln:69:11
     |vpiName:new
     |vpiFullName:work@semaphore::new
     |vpiMethod:1
@@ -1417,7 +1418,7 @@ design: (work@test1)
   |vpiMethod:
   \_function: (work@semaphore::put), line:60:5, endln:61:16
     |vpiParent:
-    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/GenerateUnnamed/builtin.sv, line:55:3, endln:69:11
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/GenerateUnnamed/slpp_unit/builtin.sv, line:55:3, endln:69:11
     |vpiName:put
     |vpiFullName:work@semaphore::put
     |vpiMethod:1
@@ -1444,7 +1445,7 @@ design: (work@test1)
   |vpiMethod:
   \_task: (work@semaphore::get), line:63:5, endln:64:12
     |vpiParent:
-    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/GenerateUnnamed/builtin.sv, line:55:3, endln:69:11
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/GenerateUnnamed/slpp_unit/builtin.sv, line:55:3, endln:69:11
     |vpiName:get
     |vpiFullName:work@semaphore::get
     |vpiMethod:1
@@ -1471,7 +1472,7 @@ design: (work@test1)
   |vpiMethod:
   \_function: (work@semaphore::try_get), line:66:5, endln:67:16
     |vpiParent:
-    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/GenerateUnnamed/builtin.sv, line:55:3, endln:69:11
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/GenerateUnnamed/slpp_unit/builtin.sv, line:55:3, endln:69:11
     |vpiName:try_get
     |vpiFullName:work@semaphore::try_get
     |vpiMethod:1
@@ -2358,185 +2359,196 @@ design: (work@test1)
     |vpiNetType:1
   |vpiTopModule:1
   |vpiGenScopeArray:
-  \_gen_scope_array: (work@test1.u1), line:37:9, endln:40:12
+  \_gen_scope_array: (work@test1.genblk1), line:30:5, endln:41:12
     |vpiParent:
     \_module_inst: work@test1 (work@test1), file:${SURELOG_DIR}/tests/GenerateUnnamed/top.v, line:1:1, endln:56:10
-    |vpiName:u1
-    |vpiFullName:work@test1.u1
+    |vpiName:genblk1
+    |vpiFullName:work@test1.genblk1
     |vpiGenScope:
-    \_gen_scope: (work@test1.u1), line:37:9, endln:40:12
+    \_gen_scope: (work@test1.genblk1), line:30:5, endln:41:12
       |vpiParent:
-      \_gen_scope_array: (work@test1.u1), line:37:9, endln:40:12
-      |vpiFullName:work@test1.u1
-      |vpiPrimitive:
-      \_gate: work@xnor (work@test1.u1.g3), line:39:16, endln:39:27
+      \_gen_scope_array: (work@test1.genblk1), line:30:5, endln:41:12
+      |vpiFullName:work@test1.genblk1
+      |vpiGenScopeArray:
+      \_gen_scope_array: (work@test1.genblk1.u1), line:37:9, endln:40:12
         |vpiParent:
-        \_gen_scope: (work@test1.u1), line:37:9, endln:40:12
-        |vpiDefName:work@xnor
-        |vpiName:g3
-        |vpiFullName:work@test1.u1.g3
-        |vpiPrimType:6
-        |vpiPrimTerm:
-        \_prim_term: , line:39:19, endln:39:20
+        \_gen_scope: (work@test1.genblk1), line:30:5, endln:41:12
+        |vpiName:u1
+        |vpiFullName:work@test1.genblk1.u1
+        |vpiGenScope:
+        \_gen_scope: (work@test1.genblk1.u1), line:37:9, endln:40:12
           |vpiParent:
-          \_gate: work@xnor (work@test1.u1.g3), line:39:16, endln:39:27
-          |vpiDirection:2
-          |vpiExpr:
-          \_ref_obj: (work@test1.genblk1.genblk1.u1.a), line:39:19, endln:39:20
+          \_gen_scope_array: (work@test1.genblk1.u1), line:37:9, endln:40:12
+          |vpiFullName:work@test1.genblk1.u1
+          |vpiPrimitive:
+          \_gate: work@xnor (work@test1.genblk1.u1.g3), line:39:16, endln:39:27
             |vpiParent:
-            \_gate: work@xnor (work@test1.u1.g3), line:39:16, endln:39:27
-            |vpiName:a
-            |vpiFullName:work@test1.genblk1.genblk1.u1.a
-            |vpiActual:
-            \_logic_net: (work@test1.a), line:3:8, endln:3:9
-        |vpiPrimTerm:
-        \_prim_term: , line:39:22, endln:39:23
-          |vpiParent:
-          \_gate: work@xnor (work@test1.u1.g3), line:39:16, endln:39:27
-          |vpiDirection:1
-          |vpiTermIndex:1
-          |vpiExpr:
-          \_ref_obj: (work@test1.genblk1.genblk1.u1.b), line:39:22, endln:39:23
-            |vpiParent:
-            \_gate: work@xnor (work@test1.u1.g3), line:39:16, endln:39:27
-            |vpiName:b
-            |vpiFullName:work@test1.genblk1.genblk1.u1.b
-            |vpiActual:
-            \_logic_net: (work@test1.b), line:3:11, endln:3:12
-        |vpiPrimTerm:
-        \_prim_term: , line:39:25, endln:39:26
-          |vpiParent:
-          \_gate: work@xnor (work@test1.u1.g3), line:39:16, endln:39:27
-          |vpiDirection:1
-          |vpiTermIndex:2
-          |vpiExpr:
-          \_ref_obj: (work@test1.genblk1.genblk1.u1.c), line:39:25, endln:39:26
-            |vpiParent:
-            \_gate: work@xnor (work@test1.u1.g3), line:39:16, endln:39:27
-            |vpiName:c
-            |vpiFullName:work@test1.genblk1.genblk1.u1.c
-            |vpiActual:
-            \_logic_net: (work@test1.c), line:3:14, endln:3:15
-  |vpiGenScopeArray:
-  \_gen_scope_array: (work@test1.genblk1.genblk2), line:45:9, endln:45:26
-    |vpiParent:
-    \_module_inst: work@test1 (work@test1), file:${SURELOG_DIR}/tests/GenerateUnnamed/top.v, line:1:1, endln:56:10
-    |vpiName:genblk2
-    |vpiFullName:work@test1.genblk1.genblk2
-    |vpiGenScope:
-    \_gen_scope: (work@test1.genblk2), line:45:9, endln:45:26
-      |vpiParent:
+            \_gen_scope: (work@test1.genblk1.u1), line:37:9, endln:40:12
+            |vpiDefName:work@xnor
+            |vpiName:g3
+            |vpiFullName:work@test1.genblk1.u1.g3
+            |vpiPrimType:6
+            |vpiPrimTerm:
+            \_prim_term: , line:39:19, endln:39:20
+              |vpiParent:
+              \_gate: work@xnor (work@test1.genblk1.u1.g3), line:39:16, endln:39:27
+              |vpiDirection:2
+              |vpiExpr:
+              \_ref_obj: (work@test1.genblk1.u1.a), line:39:19, endln:39:20
+                |vpiParent:
+                \_gate: work@xnor (work@test1.genblk1.u1.g3), line:39:16, endln:39:27
+                |vpiName:a
+                |vpiFullName:work@test1.genblk1.u1.a
+                |vpiActual:
+                \_logic_net: (work@test1.a), line:3:8, endln:3:9
+            |vpiPrimTerm:
+            \_prim_term: , line:39:22, endln:39:23
+              |vpiParent:
+              \_gate: work@xnor (work@test1.genblk1.u1.g3), line:39:16, endln:39:27
+              |vpiDirection:1
+              |vpiTermIndex:1
+              |vpiExpr:
+              \_ref_obj: (work@test1.genblk1.u1.b), line:39:22, endln:39:23
+                |vpiParent:
+                \_gate: work@xnor (work@test1.genblk1.u1.g3), line:39:16, endln:39:27
+                |vpiName:b
+                |vpiFullName:work@test1.genblk1.u1.b
+                |vpiActual:
+                \_logic_net: (work@test1.b), line:3:11, endln:3:12
+            |vpiPrimTerm:
+            \_prim_term: , line:39:25, endln:39:26
+              |vpiParent:
+              \_gate: work@xnor (work@test1.genblk1.u1.g3), line:39:16, endln:39:27
+              |vpiDirection:1
+              |vpiTermIndex:2
+              |vpiExpr:
+              \_ref_obj: (work@test1.genblk1.u1.c), line:39:25, endln:39:26
+                |vpiParent:
+                \_gate: work@xnor (work@test1.genblk1.u1.g3), line:39:16, endln:39:27
+                |vpiName:c
+                |vpiFullName:work@test1.genblk1.u1.c
+                |vpiActual:
+                \_logic_net: (work@test1.c), line:3:14, endln:3:15
+      |vpiGenScopeArray:
       \_gen_scope_array: (work@test1.genblk1.genblk2), line:45:9, endln:45:26
-      |vpiFullName:work@test1.genblk2
-      |vpiPrimitive:
-      \_gate: work@xnor (work@test1.genblk1.genblk2.g4), line:45:14, endln:45:25
         |vpiParent:
-        \_gen_scope: (work@test1.genblk2), line:45:9, endln:45:26
-        |vpiDefName:work@xnor
-        |vpiName:g4
-        |vpiFullName:work@test1.genblk1.genblk2.g4
-        |vpiPrimType:6
-        |vpiPrimTerm:
-        \_prim_term: , line:45:17, endln:45:18
+        \_gen_scope: (work@test1.genblk1), line:30:5, endln:41:12
+        |vpiName:genblk2
+        |vpiFullName:work@test1.genblk1.genblk2
+        |vpiGenScope:
+        \_gen_scope: (work@test1.genblk1.genblk2), line:45:9, endln:45:26
           |vpiParent:
+          \_gen_scope_array: (work@test1.genblk1.genblk2), line:45:9, endln:45:26
+          |vpiFullName:work@test1.genblk1.genblk2
+          |vpiPrimitive:
           \_gate: work@xnor (work@test1.genblk1.genblk2.g4), line:45:14, endln:45:25
-          |vpiDirection:2
-          |vpiExpr:
-          \_ref_obj: (work@test1.genblk1.genblk1.genblk2.a), line:45:17, endln:45:18
             |vpiParent:
-            \_gate: work@xnor (work@test1.genblk1.genblk2.g4), line:45:14, endln:45:25
-            |vpiName:a
-            |vpiFullName:work@test1.genblk1.genblk1.genblk2.a
-            |vpiActual:
-            \_logic_net: (work@test1.a), line:3:8, endln:3:9
-        |vpiPrimTerm:
-        \_prim_term: , line:45:20, endln:45:21
-          |vpiParent:
-          \_gate: work@xnor (work@test1.genblk1.genblk2.g4), line:45:14, endln:45:25
-          |vpiDirection:1
-          |vpiTermIndex:1
-          |vpiExpr:
-          \_ref_obj: (work@test1.genblk1.genblk1.genblk2.b), line:45:20, endln:45:21
-            |vpiParent:
-            \_gate: work@xnor (work@test1.genblk1.genblk2.g4), line:45:14, endln:45:25
-            |vpiName:b
-            |vpiFullName:work@test1.genblk1.genblk1.genblk2.b
-            |vpiActual:
-            \_logic_net: (work@test1.b), line:3:11, endln:3:12
-        |vpiPrimTerm:
-        \_prim_term: , line:45:23, endln:45:24
-          |vpiParent:
-          \_gate: work@xnor (work@test1.genblk1.genblk2.g4), line:45:14, endln:45:25
-          |vpiDirection:1
-          |vpiTermIndex:2
-          |vpiExpr:
-          \_ref_obj: (work@test1.genblk1.genblk1.genblk2.c), line:45:23, endln:45:24
-            |vpiParent:
-            \_gate: work@xnor (work@test1.genblk1.genblk2.g4), line:45:14, endln:45:25
-            |vpiName:c
-            |vpiFullName:work@test1.genblk1.genblk1.genblk2.c
-            |vpiActual:
-            \_logic_net: (work@test1.c), line:3:14, endln:3:15
-  |vpiGenScopeArray:
-  \_gen_scope_array: (work@test1.n5), line:50:7, endln:52:10
-    |vpiParent:
-    \_module_inst: work@test1 (work@test1), file:${SURELOG_DIR}/tests/GenerateUnnamed/top.v, line:1:1, endln:56:10
-    |vpiName:n5
-    |vpiFullName:work@test1.n5
-    |vpiGenScope:
-    \_gen_scope: (work@test1.n5), line:50:7, endln:52:10
-      |vpiParent:
-      \_gen_scope_array: (work@test1.n5), line:50:7, endln:52:10
-      |vpiFullName:work@test1.n5
-      |vpiPrimitive:
-      \_gate: work@xnor (work@test1.n5.g5), line:51:14, endln:51:25
+            \_gen_scope: (work@test1.genblk1.genblk2), line:45:9, endln:45:26
+            |vpiDefName:work@xnor
+            |vpiName:g4
+            |vpiFullName:work@test1.genblk1.genblk2.g4
+            |vpiPrimType:6
+            |vpiPrimTerm:
+            \_prim_term: , line:45:17, endln:45:18
+              |vpiParent:
+              \_gate: work@xnor (work@test1.genblk1.genblk2.g4), line:45:14, endln:45:25
+              |vpiDirection:2
+              |vpiExpr:
+              \_ref_obj: (work@test1.genblk1.genblk2.a), line:45:17, endln:45:18
+                |vpiParent:
+                \_gate: work@xnor (work@test1.genblk1.genblk2.g4), line:45:14, endln:45:25
+                |vpiName:a
+                |vpiFullName:work@test1.genblk1.genblk2.a
+                |vpiActual:
+                \_logic_net: (work@test1.a), line:3:8, endln:3:9
+            |vpiPrimTerm:
+            \_prim_term: , line:45:20, endln:45:21
+              |vpiParent:
+              \_gate: work@xnor (work@test1.genblk1.genblk2.g4), line:45:14, endln:45:25
+              |vpiDirection:1
+              |vpiTermIndex:1
+              |vpiExpr:
+              \_ref_obj: (work@test1.genblk1.genblk2.b), line:45:20, endln:45:21
+                |vpiParent:
+                \_gate: work@xnor (work@test1.genblk1.genblk2.g4), line:45:14, endln:45:25
+                |vpiName:b
+                |vpiFullName:work@test1.genblk1.genblk2.b
+                |vpiActual:
+                \_logic_net: (work@test1.b), line:3:11, endln:3:12
+            |vpiPrimTerm:
+            \_prim_term: , line:45:23, endln:45:24
+              |vpiParent:
+              \_gate: work@xnor (work@test1.genblk1.genblk2.g4), line:45:14, endln:45:25
+              |vpiDirection:1
+              |vpiTermIndex:2
+              |vpiExpr:
+              \_ref_obj: (work@test1.genblk1.genblk2.c), line:45:23, endln:45:24
+                |vpiParent:
+                \_gate: work@xnor (work@test1.genblk1.genblk2.g4), line:45:14, endln:45:25
+                |vpiName:c
+                |vpiFullName:work@test1.genblk1.genblk2.c
+                |vpiActual:
+                \_logic_net: (work@test1.c), line:3:14, endln:3:15
+      |vpiGenScopeArray:
+      \_gen_scope_array: (work@test1.genblk1.n5), line:50:7, endln:52:10
         |vpiParent:
-        \_gen_scope: (work@test1.n5), line:50:7, endln:52:10
-        |vpiDefName:work@xnor
-        |vpiName:g5
-        |vpiFullName:work@test1.n5.g5
-        |vpiPrimType:6
-        |vpiPrimTerm:
-        \_prim_term: , line:51:17, endln:51:18
+        \_gen_scope: (work@test1.genblk1), line:30:5, endln:41:12
+        |vpiName:n5
+        |vpiFullName:work@test1.genblk1.n5
+        |vpiGenScope:
+        \_gen_scope: (work@test1.genblk1.n5), line:50:7, endln:52:10
           |vpiParent:
-          \_gate: work@xnor (work@test1.n5.g5), line:51:14, endln:51:25
-          |vpiDirection:2
-          |vpiExpr:
-          \_ref_obj: (work@test1.genblk1.genblk1.n5.a), line:51:17, endln:51:18
+          \_gen_scope_array: (work@test1.genblk1.n5), line:50:7, endln:52:10
+          |vpiFullName:work@test1.genblk1.n5
+          |vpiPrimitive:
+          \_gate: work@xnor (work@test1.genblk1.n5.g5), line:51:14, endln:51:25
             |vpiParent:
-            \_gate: work@xnor (work@test1.n5.g5), line:51:14, endln:51:25
-            |vpiName:a
-            |vpiFullName:work@test1.genblk1.genblk1.n5.a
-            |vpiActual:
-            \_logic_net: (work@test1.a), line:3:8, endln:3:9
-        |vpiPrimTerm:
-        \_prim_term: , line:51:20, endln:51:21
-          |vpiParent:
-          \_gate: work@xnor (work@test1.n5.g5), line:51:14, endln:51:25
-          |vpiDirection:1
-          |vpiTermIndex:1
-          |vpiExpr:
-          \_ref_obj: (work@test1.genblk1.genblk1.n5.b), line:51:20, endln:51:21
-            |vpiParent:
-            \_gate: work@xnor (work@test1.n5.g5), line:51:14, endln:51:25
-            |vpiName:b
-            |vpiFullName:work@test1.genblk1.genblk1.n5.b
-            |vpiActual:
-            \_logic_net: (work@test1.b), line:3:11, endln:3:12
-        |vpiPrimTerm:
-        \_prim_term: , line:51:23, endln:51:24
-          |vpiParent:
-          \_gate: work@xnor (work@test1.n5.g5), line:51:14, endln:51:25
-          |vpiDirection:1
-          |vpiTermIndex:2
-          |vpiExpr:
-          \_ref_obj: (work@test1.genblk1.genblk1.n5.c), line:51:23, endln:51:24
-            |vpiParent:
-            \_gate: work@xnor (work@test1.n5.g5), line:51:14, endln:51:25
-            |vpiName:c
-            |vpiFullName:work@test1.genblk1.genblk1.n5.c
-            |vpiActual:
-            \_logic_net: (work@test1.c), line:3:14, endln:3:15
+            \_gen_scope: (work@test1.genblk1.n5), line:50:7, endln:52:10
+            |vpiDefName:work@xnor
+            |vpiName:g5
+            |vpiFullName:work@test1.genblk1.n5.g5
+            |vpiPrimType:6
+            |vpiPrimTerm:
+            \_prim_term: , line:51:17, endln:51:18
+              |vpiParent:
+              \_gate: work@xnor (work@test1.genblk1.n5.g5), line:51:14, endln:51:25
+              |vpiDirection:2
+              |vpiExpr:
+              \_ref_obj: (work@test1.genblk1.n5.a), line:51:17, endln:51:18
+                |vpiParent:
+                \_gate: work@xnor (work@test1.genblk1.n5.g5), line:51:14, endln:51:25
+                |vpiName:a
+                |vpiFullName:work@test1.genblk1.n5.a
+                |vpiActual:
+                \_logic_net: (work@test1.a), line:3:8, endln:3:9
+            |vpiPrimTerm:
+            \_prim_term: , line:51:20, endln:51:21
+              |vpiParent:
+              \_gate: work@xnor (work@test1.genblk1.n5.g5), line:51:14, endln:51:25
+              |vpiDirection:1
+              |vpiTermIndex:1
+              |vpiExpr:
+              \_ref_obj: (work@test1.genblk1.n5.b), line:51:20, endln:51:21
+                |vpiParent:
+                \_gate: work@xnor (work@test1.genblk1.n5.g5), line:51:14, endln:51:25
+                |vpiName:b
+                |vpiFullName:work@test1.genblk1.n5.b
+                |vpiActual:
+                \_logic_net: (work@test1.b), line:3:11, endln:3:12
+            |vpiPrimTerm:
+            \_prim_term: , line:51:23, endln:51:24
+              |vpiParent:
+              \_gate: work@xnor (work@test1.genblk1.n5.g5), line:51:14, endln:51:25
+              |vpiDirection:1
+              |vpiTermIndex:2
+              |vpiExpr:
+              \_ref_obj: (work@test1.genblk1.n5.c), line:51:23, endln:51:24
+                |vpiParent:
+                \_gate: work@xnor (work@test1.genblk1.n5.g5), line:51:14, endln:51:25
+                |vpiName:c
+                |vpiFullName:work@test1.genblk1.n5.c
+                |vpiActual:
+                \_logic_net: (work@test1.c), line:3:14, endln:3:15
   |vpiPrimitive:
   \_gate: work@or (work@test1.sg1), line:11:6, endln:11:18
     |vpiParent:
@@ -2953,7 +2965,7 @@ design: (work@test1)
 \_int_typespec: , line:61:3, endln:61:25
 \_class_typespec: 
   |vpiClassDefn:
-  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/GenerateUnnamed/builtin.sv, line:1:3, endln:27:11
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/GenerateUnnamed/slpp_unit/builtin.sv, line:1:3, endln:27:11
 \_int_typespec: , line:3:19, endln:3:22
   |vpiSigned:1
 \_int_typespec: , line:6:14, endln:6:17
@@ -2964,10 +2976,10 @@ design: (work@test1)
   |vpiSigned:1
 \_class_typespec: , line:34:21, endln:34:28
   |vpiClassDefn:
-  \_class_defn: (work@process), file:${SURELOG_DIR}/tests/GenerateUnnamed/builtin.sv, line:30:3, endln:52:11
+  \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/GenerateUnnamed/slpp_unit/builtin.sv, line:30:3, endln:52:11
 \_class_typespec: 
   |vpiClassDefn:
-  \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/GenerateUnnamed/builtin.sv, line:55:3, endln:69:11
+  \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/GenerateUnnamed/slpp_unit/builtin.sv, line:55:3, endln:69:11
 \_int_typespec: , line:57:18, endln:57:21
   |vpiSigned:1
 \_int_typespec: , line:60:23, endln:60:26
@@ -3007,4 +3019,4 @@ design: (work@test1)
 [ SYNTAX] : 0
 [  ERROR] : 0
 [WARNING] : 2
-[   NOTE] : 24
+[   NOTE] : 25

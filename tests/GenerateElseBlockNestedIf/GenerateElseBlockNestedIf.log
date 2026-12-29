@@ -441,8 +441,8 @@ constant                                             156
 cont_assign                                            4
 design                                                 1
 gen_if_else                                            2
-gen_scope                                              1
-gen_scope_array                                        1
+gen_scope                                              2
+gen_scope_array                                        2
 hier_path                                              4
 import_typespec                                        1
 logic_net                                              4
@@ -470,8 +470,8 @@ constant                                             156
 cont_assign                                            5
 design                                                 1
 gen_if_else                                            2
-gen_scope                                              2
-gen_scope_array                                        2
+gen_scope                                              4
+gen_scope_array                                        4
 hier_path                                              4
 import_typespec                                        1
 logic_net                                              4
@@ -1720,116 +1720,127 @@ design: (work@dut)
     |vpiInstance:
     \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/GenerateElseBlockNestedIf/dut.sv, line:5:1, endln:15:10
   |vpiGenScopeArray:
-  \_gen_scope_array: (work@dut.btbfold), line:11:14, endln:13:8
+  \_gen_scope_array: (work@dut.genblk1), line:9:5, endln:13:8
     |vpiParent:
     \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/GenerateElseBlockNestedIf/dut.sv, line:5:1, endln:15:10
-    |vpiName:btbfold
-    |vpiFullName:work@dut.btbfold
+    |vpiName:genblk1
+    |vpiFullName:work@dut.genblk1
     |vpiGenScope:
-    \_gen_scope: (work@dut.btbfold), line:11:14, endln:13:8
+    \_gen_scope: (work@dut.genblk1), line:9:5, endln:13:8
       |vpiParent:
-      \_gen_scope_array: (work@dut.btbfold), line:11:14, endln:13:8
-      |vpiFullName:work@dut.btbfold
-      |vpiContAssign:
-      \_cont_assign: , line:12:14, endln:12:69
+      \_gen_scope_array: (work@dut.genblk1), line:9:5, endln:13:8
+      |vpiFullName:work@dut.genblk1
+      |vpiGenScopeArray:
+      \_gen_scope_array: (work@dut.genblk1.btbfold), line:11:14, endln:13:8
         |vpiParent:
-        \_gen_scope: (work@dut.btbfold), line:11:14, endln:13:8
-        |vpiRhs:
-        \_operation: , line:12:21, endln:12:69
+        \_gen_scope: (work@dut.genblk1), line:9:5, endln:13:8
+        |vpiName:btbfold
+        |vpiFullName:work@dut.genblk1.btbfold
+        |vpiGenScope:
+        \_gen_scope: (work@dut.genblk1.btbfold), line:11:14, endln:13:8
           |vpiParent:
+          \_gen_scope_array: (work@dut.genblk1.btbfold), line:11:14, endln:13:8
+          |vpiFullName:work@dut.genblk1.btbfold
+          |vpiContAssign:
           \_cont_assign: , line:12:14, endln:12:69
-          |vpiOpType:30
-          |vpiOperand:
-          \_operation: , line:12:21, endln:12:52
             |vpiParent:
+            \_gen_scope: (work@dut.genblk1.btbfold), line:11:14, endln:13:8
+            |vpiRhs:
             \_operation: , line:12:21, endln:12:69
-            |vpiOpType:30
-            |vpiOperand:
-            \_part_select: firstpc (work@dut.firstpc), line:12:21, endln:12:35
               |vpiParent:
+              \_cont_assign: , line:12:14, endln:12:69
+              |vpiOpType:30
+              |vpiOperand:
               \_operation: , line:12:21, endln:12:52
-              |vpiName:firstpc
-              |vpiFullName:work@dut.firstpc
-              |vpiDefName:firstpc
+                |vpiParent:
+                \_operation: , line:12:21, endln:12:69
+                |vpiOpType:30
+                |vpiOperand:
+                \_part_select: firstpc (work@dut.firstpc), line:12:21, endln:12:35
+                  |vpiParent:
+                  \_operation: , line:12:21, endln:12:52
+                  |vpiName:firstpc
+                  |vpiFullName:work@dut.firstpc
+                  |vpiDefName:firstpc
+                  |vpiActual:
+                  \_logic_net: (work@dut.firstpc), line:5:73, endln:5:80
+                  |vpiConstantSelect:1
+                  |vpiLeftRange:
+                  \_constant: , line:12:29, endln:12:31
+                    |vpiParent:
+                    \_part_select: firstpc (work@dut.genblk1.btbfold.firstpc), line:12:21, endln:12:35
+                    |vpiDecompile:24
+                    |vpiSize:64
+                    |UINT:24
+                    |vpiConstType:9
+                  |vpiRightRange:
+                  \_constant: , line:12:32, endln:12:34
+                    |vpiParent:
+                    \_part_select: firstpc (work@dut.genblk1.btbfold.firstpc), line:12:21, endln:12:35
+                    |vpiDecompile:20
+                    |vpiSize:64
+                    |UINT:20
+                    |vpiConstType:9
+                |vpiOperand:
+                \_part_select: firstpc (work@dut.firstpc), line:12:38, endln:12:52
+                  |vpiParent:
+                  \_operation: , line:12:21, endln:12:52
+                  |vpiName:firstpc
+                  |vpiFullName:work@dut.firstpc
+                  |vpiDefName:firstpc
+                  |vpiActual:
+                  \_logic_net: (work@dut.firstpc), line:5:73, endln:5:80
+                  |vpiConstantSelect:1
+                  |vpiLeftRange:
+                  \_constant: , line:12:46, endln:12:48
+                    |vpiParent:
+                    \_part_select: firstpc (work@dut.genblk1.btbfold.firstpc), line:12:38, endln:12:52
+                    |vpiDecompile:19
+                    |vpiSize:64
+                    |UINT:19
+                    |vpiConstType:9
+                  |vpiRightRange:
+                  \_constant: , line:12:49, endln:12:51
+                    |vpiParent:
+                    \_part_select: firstpc (work@dut.genblk1.btbfold.firstpc), line:12:38, endln:12:52
+                    |vpiDecompile:15
+                    |vpiSize:64
+                    |UINT:15
+                    |vpiConstType:9
+              |vpiOperand:
+              \_part_select: firstpc (work@dut.firstpc), line:12:55, endln:12:69
+                |vpiParent:
+                \_operation: , line:12:21, endln:12:69
+                |vpiName:firstpc
+                |vpiFullName:work@dut.firstpc
+                |vpiDefName:firstpc
+                |vpiActual:
+                \_logic_net: (work@dut.firstpc), line:5:73, endln:5:80
+                |vpiConstantSelect:1
+                |vpiLeftRange:
+                \_constant: , line:12:63, endln:12:65
+                  |vpiParent:
+                  \_part_select: firstpc (work@dut.genblk1.btbfold.firstpc), line:12:55, endln:12:69
+                  |vpiDecompile:14
+                  |vpiSize:64
+                  |UINT:14
+                  |vpiConstType:9
+                |vpiRightRange:
+                \_constant: , line:12:66, endln:12:68
+                  |vpiParent:
+                  \_part_select: firstpc (work@dut.genblk1.btbfold.firstpc), line:12:55, endln:12:69
+                  |vpiDecompile:10
+                  |vpiSize:64
+                  |UINT:10
+                  |vpiConstType:9
+            |vpiLhs:
+            \_ref_obj: (work@dut.genblk1.btbfold.btag), line:12:14, endln:12:18
+              |vpiParent:
+              \_cont_assign: , line:12:14, endln:12:69
+              |vpiName:btag
+              |vpiFullName:work@dut.genblk1.btbfold.btag
               |vpiActual:
-              \_logic_net: (work@dut.firstpc), line:5:73, endln:5:80
-              |vpiConstantSelect:1
-              |vpiLeftRange:
-              \_constant: , line:12:29, endln:12:31
-                |vpiParent:
-                \_part_select: firstpc (work@dut.btbfold.firstpc), line:12:21, endln:12:35
-                |vpiDecompile:24
-                |vpiSize:64
-                |UINT:24
-                |vpiConstType:9
-              |vpiRightRange:
-              \_constant: , line:12:32, endln:12:34
-                |vpiParent:
-                \_part_select: firstpc (work@dut.btbfold.firstpc), line:12:21, endln:12:35
-                |vpiDecompile:20
-                |vpiSize:64
-                |UINT:20
-                |vpiConstType:9
-            |vpiOperand:
-            \_part_select: firstpc (work@dut.firstpc), line:12:38, endln:12:52
-              |vpiParent:
-              \_operation: , line:12:21, endln:12:52
-              |vpiName:firstpc
-              |vpiFullName:work@dut.firstpc
-              |vpiDefName:firstpc
-              |vpiActual:
-              \_logic_net: (work@dut.firstpc), line:5:73, endln:5:80
-              |vpiConstantSelect:1
-              |vpiLeftRange:
-              \_constant: , line:12:46, endln:12:48
-                |vpiParent:
-                \_part_select: firstpc (work@dut.btbfold.firstpc), line:12:38, endln:12:52
-                |vpiDecompile:19
-                |vpiSize:64
-                |UINT:19
-                |vpiConstType:9
-              |vpiRightRange:
-              \_constant: , line:12:49, endln:12:51
-                |vpiParent:
-                \_part_select: firstpc (work@dut.btbfold.firstpc), line:12:38, endln:12:52
-                |vpiDecompile:15
-                |vpiSize:64
-                |UINT:15
-                |vpiConstType:9
-          |vpiOperand:
-          \_part_select: firstpc (work@dut.firstpc), line:12:55, endln:12:69
-            |vpiParent:
-            \_operation: , line:12:21, endln:12:69
-            |vpiName:firstpc
-            |vpiFullName:work@dut.firstpc
-            |vpiDefName:firstpc
-            |vpiActual:
-            \_logic_net: (work@dut.firstpc), line:5:73, endln:5:80
-            |vpiConstantSelect:1
-            |vpiLeftRange:
-            \_constant: , line:12:63, endln:12:65
-              |vpiParent:
-              \_part_select: firstpc (work@dut.btbfold.firstpc), line:12:55, endln:12:69
-              |vpiDecompile:14
-              |vpiSize:64
-              |UINT:14
-              |vpiConstType:9
-            |vpiRightRange:
-            \_constant: , line:12:66, endln:12:68
-              |vpiParent:
-              \_part_select: firstpc (work@dut.btbfold.firstpc), line:12:55, endln:12:69
-              |vpiDecompile:10
-              |vpiSize:64
-              |UINT:10
-              |vpiConstType:9
-        |vpiLhs:
-        \_ref_obj: (work@dut.btbfold.btag), line:12:14, endln:12:18
-          |vpiParent:
-          \_cont_assign: , line:12:14, endln:12:69
-          |vpiName:btag
-          |vpiFullName:work@dut.btbfold.btag
-          |vpiActual:
-          \_logic_net: (work@dut.btag), line:5:118, endln:5:122
+              \_logic_net: (work@dut.btag), line:5:118, endln:5:122
 \_weaklyReferenced:
 \_logic_typespec: , line:2:27, endln:2:39
   |vpiParent:
@@ -3920,11 +3931,11 @@ design: (work@dut)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
-\_part_select: firstpc (work@dut.btbfold.firstpc), line:12:21, endln:12:35
+\_part_select: firstpc (work@dut.genblk1.btbfold.firstpc), line:12:21, endln:12:35
   |vpiParent:
   \_operation: , line:12:21, endln:12:52
   |vpiName:firstpc
-  |vpiFullName:work@dut.btbfold.firstpc
+  |vpiFullName:work@dut.genblk1.btbfold.firstpc
   |vpiDefName:firstpc
   |vpiConstantSelect:1
   |vpiLeftRange:
@@ -3936,13 +3947,13 @@ design: (work@dut)
   \_operation: , line:12:21, endln:12:69
   |vpiOpType:30
   |vpiOperand:
-  \_part_select: firstpc (work@dut.btbfold.firstpc), line:12:21, endln:12:35
+  \_part_select: firstpc (work@dut.genblk1.btbfold.firstpc), line:12:21, endln:12:35
   |vpiOperand:
-  \_part_select: firstpc (work@dut.btbfold.firstpc), line:12:38, endln:12:52
+  \_part_select: firstpc (work@dut.genblk1.btbfold.firstpc), line:12:38, endln:12:52
     |vpiParent:
     \_operation: , line:12:21, endln:12:52
     |vpiName:firstpc
-    |vpiFullName:work@dut.btbfold.firstpc
+    |vpiFullName:work@dut.genblk1.btbfold.firstpc
     |vpiDefName:firstpc
     |vpiConstantSelect:1
     |vpiLeftRange:
@@ -3956,11 +3967,11 @@ design: (work@dut)
   |vpiOperand:
   \_operation: , line:12:21, endln:12:52
   |vpiOperand:
-  \_part_select: firstpc (work@dut.btbfold.firstpc), line:12:55, endln:12:69
+  \_part_select: firstpc (work@dut.genblk1.btbfold.firstpc), line:12:55, endln:12:69
     |vpiParent:
     \_operation: , line:12:21, endln:12:69
     |vpiName:firstpc
-    |vpiFullName:work@dut.btbfold.firstpc
+    |vpiFullName:work@dut.genblk1.btbfold.firstpc
     |vpiDefName:firstpc
     |vpiConstantSelect:1
     |vpiLeftRange:
@@ -3969,30 +3980,43 @@ design: (work@dut)
     \_constant: , line:12:66, endln:12:68
 \_cont_assign: , line:12:14, endln:12:69
   |vpiParent:
-  \_gen_scope: (work@dut.btbfold), line:11:14, endln:13:8
+  \_gen_scope: (work@dut.genblk1.btbfold), line:11:14, endln:13:8
   |vpiRhs:
   \_operation: , line:12:21, endln:12:69
   |vpiLhs:
-  \_ref_obj: (work@dut.btbfold.btag), line:12:14, endln:12:18
+  \_ref_obj: (work@dut.genblk1.btbfold.btag), line:12:14, endln:12:18
     |vpiParent:
     \_cont_assign: , line:12:14, endln:12:69
     |vpiName:btag
-    |vpiFullName:work@dut.btbfold.btag
+    |vpiFullName:work@dut.genblk1.btbfold.btag
     |vpiActual:
     \_logic_net: (work@dut.btag), line:5:118, endln:5:122
-\_gen_scope: (work@dut.btbfold), line:11:14, endln:13:8
+\_gen_scope: (work@dut.genblk1.btbfold), line:11:14, endln:13:8
   |vpiParent:
-  \_gen_scope_array: (work@dut.btbfold), line:11:14, endln:13:8
-  |vpiFullName:work@dut.btbfold
+  \_gen_scope_array: (work@dut.genblk1.btbfold), line:11:14, endln:13:8
+  |vpiFullName:work@dut.genblk1.btbfold
   |vpiContAssign:
   \_cont_assign: , line:12:14, endln:12:69
-\_gen_scope_array: (work@dut.btbfold), line:11:14, endln:13:8
+\_gen_scope_array: (work@dut.genblk1.btbfold), line:11:14, endln:13:8
+  |vpiParent:
+  \_gen_scope: (work@dut.genblk1), line:9:5, endln:13:8
+  |vpiName:btbfold
+  |vpiFullName:work@dut.genblk1.btbfold
+  |vpiGenScope:
+  \_gen_scope: (work@dut.genblk1.btbfold), line:11:14, endln:13:8
+\_gen_scope: (work@dut.genblk1), line:9:5, endln:13:8
+  |vpiParent:
+  \_gen_scope_array: (work@dut.genblk1), line:9:5, endln:13:8
+  |vpiFullName:work@dut.genblk1
+  |vpiGenScopeArray:
+  \_gen_scope_array: (work@dut.genblk1.btbfold), line:11:14, endln:13:8
+\_gen_scope_array: (work@dut.genblk1), line:9:5, endln:13:8
   |vpiParent:
   \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/GenerateElseBlockNestedIf/dut.sv, line:5:1, endln:15:10
-  |vpiName:btbfold
-  |vpiFullName:work@dut.btbfold
+  |vpiName:genblk1
+  |vpiFullName:work@dut.genblk1
   |vpiGenScope:
-  \_gen_scope: (work@dut.btbfold), line:11:14, endln:13:8
+  \_gen_scope: (work@dut.genblk1), line:9:5, endln:13:8
 ===================
 [  FATAL] : 0
 [ SYNTAX] : 0

@@ -214,8 +214,8 @@ design                                                 1
 gen_for                                                1
 gen_if                                                 1
 gen_if_else                                            1
-gen_scope                                             17
-gen_scope_array                                       17
+gen_scope                                             18
+gen_scope_array                                       18
 int_typespec                                          26
 int_var                                                1
 module_inst                                            2
@@ -236,8 +236,8 @@ design                                                 1
 gen_for                                                1
 gen_if                                                 1
 gen_if_else                                            1
-gen_scope                                             34
-gen_scope_array                                       34
+gen_scope                                             36
+gen_scope_array                                       36
 int_typespec                                          26
 int_var                                                1
 module_inst                                            2
@@ -666,469 +666,480 @@ design: (work@lzc)
   |vpiTop:1
   |vpiTopModule:1
   |vpiGenScopeArray:
-  \_gen_scope_array: (work@lzc.all_true), line:14:12, endln:18:8
+  \_gen_scope_array: (work@lzc.genblk1), line:14:5, endln:18:8
     |vpiParent:
     \_module_inst: work@lzc (work@lzc), file:${SURELOG_DIR}/tests/IfGenenerate/test3/dut3.sv, line:3:1, endln:21:16
-    |vpiName:all_true
-    |vpiFullName:work@lzc.all_true
+    |vpiName:genblk1
+    |vpiFullName:work@lzc.genblk1
     |vpiGenScope:
-    \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
+    \_gen_scope: (work@lzc.genblk1), line:14:5, endln:18:8
       |vpiParent:
-      \_gen_scope_array: (work@lzc.all_true), line:14:12, endln:18:8
-      |vpiFullName:work@lzc.all_true
-      |vpiParameter:
-      \_parameter: (work@lzc.all_true.POWER), line:15:22, endln:15:27
+      \_gen_scope_array: (work@lzc.genblk1), line:14:5, endln:18:8
+      |vpiFullName:work@lzc.genblk1
+      |vpiGenScopeArray:
+      \_gen_scope_array: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
         |vpiParent:
-        \_param_assign: , line:15:22, endln:15:39
-        |INT:16
-        |vpiTypespec:
-        \_ref_typespec: (work@lzc.all_true.POWER)
+        \_gen_scope: (work@lzc.genblk1), line:14:5, endln:18:8
+        |vpiName:all_true
+        |vpiFullName:work@lzc.genblk1.all_true
+        |vpiGenScope:
+        \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
           |vpiParent:
-          \_parameter: (work@lzc.all_true.POWER), line:15:22, endln:15:27
-          |vpiFullName:work@lzc.all_true.POWER
-          |vpiActual:
-          \_int_typespec: , line:15:18, endln:15:21
-        |vpiSigned:1
-        |vpiLocalParam:1
-        |vpiName:POWER
-        |vpiFullName:work@lzc.all_true.POWER
-      |vpiParamAssign:
-      \_param_assign: , line:15:22, endln:15:39
-        |vpiParent:
-        \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
-        |vpiRhs:
-        \_constant: , line:15:31, endln:15:39
-          |vpiParent:
+          \_gen_scope_array: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
+          |vpiFullName:work@lzc.genblk1.all_true
+          |vpiParameter:
+          \_parameter: (work@lzc.genblk1.all_true.POWER), line:15:22, endln:15:27
+            |vpiParent:
+            \_param_assign: , line:15:22, endln:15:39
+            |INT:16
+            |vpiTypespec:
+            \_ref_typespec: (work@lzc.genblk1.all_true.POWER)
+              |vpiParent:
+              \_parameter: (work@lzc.genblk1.all_true.POWER), line:15:22, endln:15:27
+              |vpiFullName:work@lzc.genblk1.all_true.POWER
+              |vpiActual:
+              \_int_typespec: , line:15:18, endln:15:21
+            |vpiSigned:1
+            |vpiLocalParam:1
+            |vpiName:POWER
+            |vpiFullName:work@lzc.genblk1.all_true.POWER
+          |vpiParamAssign:
           \_param_assign: , line:15:22, endln:15:39
-          |vpiDecompile:16
-          |vpiSize:32
-          |INT:16
-          |vpiTypespec:
-          \_ref_typespec: (work@lzc.all_true)
             |vpiParent:
+            \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
+            |vpiRhs:
             \_constant: , line:15:31, endln:15:39
-            |vpiFullName:work@lzc.all_true
-            |vpiActual:
-            \_int_typespec: , line:15:18, endln:15:21
-          |vpiConstType:7
-        |vpiLhs:
-        \_parameter: (work@lzc.all_true.POWER), line:15:22, endln:15:27
-      |vpiGenScopeArray:
-      \_gen_scope_array: (work@lzc.all_true.g_level[0]), line:16:45, endln:17:10
-        |vpiParent:
-        \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
-        |vpiName:g_level[0]
-        |vpiFullName:work@lzc.all_true.g_level[0]
-        |vpiGenScope:
-        \_gen_scope: (work@lzc.all_true.g_level[0]), line:16:45, endln:17:10
-          |vpiParent:
-          \_gen_scope_array: (work@lzc.all_true.g_level[0]), line:16:45, endln:17:10
-          |vpiFullName:work@lzc.all_true.g_level[0]
-          |vpiParameter:
-          \_parameter: (work@lzc.all_true.g_level[0].l), line:16:0
-            |vpiParent:
-            \_gen_scope: (work@lzc.all_true.g_level[0]), line:16:45, endln:17:10
-            |UINT:0
-            |vpiTypespec:
-            \_ref_typespec: (work@lzc.all_true.g_level[0].l)
               |vpiParent:
-              \_parameter: (work@lzc.all_true.g_level[0].l), line:16:0
-              |vpiFullName:work@lzc.all_true.g_level[0].l
-              |vpiActual:
-              \_int_typespec: 
-            |vpiLocalParam:1
-            |vpiName:l
-            |vpiFullName:work@lzc.all_true.g_level[0].l
-      |vpiGenScopeArray:
-      \_gen_scope_array: (work@lzc.all_true.g_level[1]), line:16:45, endln:17:10
-        |vpiParent:
-        \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
-        |vpiName:g_level[1]
-        |vpiFullName:work@lzc.all_true.g_level[1]
-        |vpiGenScope:
-        \_gen_scope: (work@lzc.all_true.g_level[1]), line:16:45, endln:17:10
-          |vpiParent:
-          \_gen_scope_array: (work@lzc.all_true.g_level[1]), line:16:45, endln:17:10
-          |vpiFullName:work@lzc.all_true.g_level[1]
-          |vpiParameter:
-          \_parameter: (work@lzc.all_true.g_level[1].l), line:16:0
+              \_param_assign: , line:15:22, endln:15:39
+              |vpiDecompile:16
+              |vpiSize:32
+              |INT:16
+              |vpiTypespec:
+              \_ref_typespec: (work@lzc.genblk1.all_true)
+                |vpiParent:
+                \_constant: , line:15:31, endln:15:39
+                |vpiFullName:work@lzc.genblk1.all_true
+                |vpiActual:
+                \_int_typespec: , line:15:18, endln:15:21
+              |vpiConstType:7
+            |vpiLhs:
+            \_parameter: (work@lzc.genblk1.all_true.POWER), line:15:22, endln:15:27
+          |vpiGenScopeArray:
+          \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[0]), line:16:45, endln:17:10
             |vpiParent:
-            \_gen_scope: (work@lzc.all_true.g_level[1]), line:16:45, endln:17:10
-            |UINT:1
-            |vpiTypespec:
-            \_ref_typespec: (work@lzc.all_true.g_level[1].l)
+            \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
+            |vpiName:g_level[0]
+            |vpiFullName:work@lzc.genblk1.all_true.g_level[0]
+            |vpiGenScope:
+            \_gen_scope: (work@lzc.genblk1.all_true.g_level[0]), line:16:45, endln:17:10
               |vpiParent:
-              \_parameter: (work@lzc.all_true.g_level[1].l), line:16:0
-              |vpiFullName:work@lzc.all_true.g_level[1].l
-              |vpiActual:
-              \_int_typespec: 
-            |vpiLocalParam:1
-            |vpiName:l
-            |vpiFullName:work@lzc.all_true.g_level[1].l
-      |vpiGenScopeArray:
-      \_gen_scope_array: (work@lzc.all_true.g_level[2]), line:16:45, endln:17:10
-        |vpiParent:
-        \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
-        |vpiName:g_level[2]
-        |vpiFullName:work@lzc.all_true.g_level[2]
-        |vpiGenScope:
-        \_gen_scope: (work@lzc.all_true.g_level[2]), line:16:45, endln:17:10
-          |vpiParent:
-          \_gen_scope_array: (work@lzc.all_true.g_level[2]), line:16:45, endln:17:10
-          |vpiFullName:work@lzc.all_true.g_level[2]
-          |vpiParameter:
-          \_parameter: (work@lzc.all_true.g_level[2].l), line:16:0
+              \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[0]), line:16:45, endln:17:10
+              |vpiFullName:work@lzc.genblk1.all_true.g_level[0]
+              |vpiParameter:
+              \_parameter: (work@lzc.genblk1.all_true.g_level[0].l), line:16:0
+                |vpiParent:
+                \_gen_scope: (work@lzc.genblk1.all_true.g_level[0]), line:16:45, endln:17:10
+                |UINT:0
+                |vpiTypespec:
+                \_ref_typespec: (work@lzc.genblk1.all_true.g_level[0].l)
+                  |vpiParent:
+                  \_parameter: (work@lzc.genblk1.all_true.g_level[0].l), line:16:0
+                  |vpiFullName:work@lzc.genblk1.all_true.g_level[0].l
+                  |vpiActual:
+                  \_int_typespec: 
+                |vpiLocalParam:1
+                |vpiName:l
+                |vpiFullName:work@lzc.genblk1.all_true.g_level[0].l
+          |vpiGenScopeArray:
+          \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[1]), line:16:45, endln:17:10
             |vpiParent:
-            \_gen_scope: (work@lzc.all_true.g_level[2]), line:16:45, endln:17:10
-            |UINT:2
-            |vpiTypespec:
-            \_ref_typespec: (work@lzc.all_true.g_level[2].l)
+            \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
+            |vpiName:g_level[1]
+            |vpiFullName:work@lzc.genblk1.all_true.g_level[1]
+            |vpiGenScope:
+            \_gen_scope: (work@lzc.genblk1.all_true.g_level[1]), line:16:45, endln:17:10
               |vpiParent:
-              \_parameter: (work@lzc.all_true.g_level[2].l), line:16:0
-              |vpiFullName:work@lzc.all_true.g_level[2].l
-              |vpiActual:
-              \_int_typespec: 
-            |vpiLocalParam:1
-            |vpiName:l
-            |vpiFullName:work@lzc.all_true.g_level[2].l
-      |vpiGenScopeArray:
-      \_gen_scope_array: (work@lzc.all_true.g_level[3]), line:16:45, endln:17:10
-        |vpiParent:
-        \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
-        |vpiName:g_level[3]
-        |vpiFullName:work@lzc.all_true.g_level[3]
-        |vpiGenScope:
-        \_gen_scope: (work@lzc.all_true.g_level[3]), line:16:45, endln:17:10
-          |vpiParent:
-          \_gen_scope_array: (work@lzc.all_true.g_level[3]), line:16:45, endln:17:10
-          |vpiFullName:work@lzc.all_true.g_level[3]
-          |vpiParameter:
-          \_parameter: (work@lzc.all_true.g_level[3].l), line:16:0
+              \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[1]), line:16:45, endln:17:10
+              |vpiFullName:work@lzc.genblk1.all_true.g_level[1]
+              |vpiParameter:
+              \_parameter: (work@lzc.genblk1.all_true.g_level[1].l), line:16:0
+                |vpiParent:
+                \_gen_scope: (work@lzc.genblk1.all_true.g_level[1]), line:16:45, endln:17:10
+                |UINT:1
+                |vpiTypespec:
+                \_ref_typespec: (work@lzc.genblk1.all_true.g_level[1].l)
+                  |vpiParent:
+                  \_parameter: (work@lzc.genblk1.all_true.g_level[1].l), line:16:0
+                  |vpiFullName:work@lzc.genblk1.all_true.g_level[1].l
+                  |vpiActual:
+                  \_int_typespec: 
+                |vpiLocalParam:1
+                |vpiName:l
+                |vpiFullName:work@lzc.genblk1.all_true.g_level[1].l
+          |vpiGenScopeArray:
+          \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[2]), line:16:45, endln:17:10
             |vpiParent:
-            \_gen_scope: (work@lzc.all_true.g_level[3]), line:16:45, endln:17:10
-            |UINT:3
-            |vpiTypespec:
-            \_ref_typespec: (work@lzc.all_true.g_level[3].l)
+            \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
+            |vpiName:g_level[2]
+            |vpiFullName:work@lzc.genblk1.all_true.g_level[2]
+            |vpiGenScope:
+            \_gen_scope: (work@lzc.genblk1.all_true.g_level[2]), line:16:45, endln:17:10
               |vpiParent:
-              \_parameter: (work@lzc.all_true.g_level[3].l), line:16:0
-              |vpiFullName:work@lzc.all_true.g_level[3].l
-              |vpiActual:
-              \_int_typespec: 
-            |vpiLocalParam:1
-            |vpiName:l
-            |vpiFullName:work@lzc.all_true.g_level[3].l
-      |vpiGenScopeArray:
-      \_gen_scope_array: (work@lzc.all_true.g_level[4]), line:16:45, endln:17:10
-        |vpiParent:
-        \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
-        |vpiName:g_level[4]
-        |vpiFullName:work@lzc.all_true.g_level[4]
-        |vpiGenScope:
-        \_gen_scope: (work@lzc.all_true.g_level[4]), line:16:45, endln:17:10
-          |vpiParent:
-          \_gen_scope_array: (work@lzc.all_true.g_level[4]), line:16:45, endln:17:10
-          |vpiFullName:work@lzc.all_true.g_level[4]
-          |vpiParameter:
-          \_parameter: (work@lzc.all_true.g_level[4].l), line:16:0
+              \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[2]), line:16:45, endln:17:10
+              |vpiFullName:work@lzc.genblk1.all_true.g_level[2]
+              |vpiParameter:
+              \_parameter: (work@lzc.genblk1.all_true.g_level[2].l), line:16:0
+                |vpiParent:
+                \_gen_scope: (work@lzc.genblk1.all_true.g_level[2]), line:16:45, endln:17:10
+                |UINT:2
+                |vpiTypespec:
+                \_ref_typespec: (work@lzc.genblk1.all_true.g_level[2].l)
+                  |vpiParent:
+                  \_parameter: (work@lzc.genblk1.all_true.g_level[2].l), line:16:0
+                  |vpiFullName:work@lzc.genblk1.all_true.g_level[2].l
+                  |vpiActual:
+                  \_int_typespec: 
+                |vpiLocalParam:1
+                |vpiName:l
+                |vpiFullName:work@lzc.genblk1.all_true.g_level[2].l
+          |vpiGenScopeArray:
+          \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[3]), line:16:45, endln:17:10
             |vpiParent:
-            \_gen_scope: (work@lzc.all_true.g_level[4]), line:16:45, endln:17:10
-            |UINT:4
-            |vpiTypespec:
-            \_ref_typespec: (work@lzc.all_true.g_level[4].l)
+            \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
+            |vpiName:g_level[3]
+            |vpiFullName:work@lzc.genblk1.all_true.g_level[3]
+            |vpiGenScope:
+            \_gen_scope: (work@lzc.genblk1.all_true.g_level[3]), line:16:45, endln:17:10
               |vpiParent:
-              \_parameter: (work@lzc.all_true.g_level[4].l), line:16:0
-              |vpiFullName:work@lzc.all_true.g_level[4].l
-              |vpiActual:
-              \_int_typespec: 
-            |vpiLocalParam:1
-            |vpiName:l
-            |vpiFullName:work@lzc.all_true.g_level[4].l
-      |vpiGenScopeArray:
-      \_gen_scope_array: (work@lzc.all_true.g_level[5]), line:16:45, endln:17:10
-        |vpiParent:
-        \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
-        |vpiName:g_level[5]
-        |vpiFullName:work@lzc.all_true.g_level[5]
-        |vpiGenScope:
-        \_gen_scope: (work@lzc.all_true.g_level[5]), line:16:45, endln:17:10
-          |vpiParent:
-          \_gen_scope_array: (work@lzc.all_true.g_level[5]), line:16:45, endln:17:10
-          |vpiFullName:work@lzc.all_true.g_level[5]
-          |vpiParameter:
-          \_parameter: (work@lzc.all_true.g_level[5].l), line:16:0
+              \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[3]), line:16:45, endln:17:10
+              |vpiFullName:work@lzc.genblk1.all_true.g_level[3]
+              |vpiParameter:
+              \_parameter: (work@lzc.genblk1.all_true.g_level[3].l), line:16:0
+                |vpiParent:
+                \_gen_scope: (work@lzc.genblk1.all_true.g_level[3]), line:16:45, endln:17:10
+                |UINT:3
+                |vpiTypespec:
+                \_ref_typespec: (work@lzc.genblk1.all_true.g_level[3].l)
+                  |vpiParent:
+                  \_parameter: (work@lzc.genblk1.all_true.g_level[3].l), line:16:0
+                  |vpiFullName:work@lzc.genblk1.all_true.g_level[3].l
+                  |vpiActual:
+                  \_int_typespec: 
+                |vpiLocalParam:1
+                |vpiName:l
+                |vpiFullName:work@lzc.genblk1.all_true.g_level[3].l
+          |vpiGenScopeArray:
+          \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[4]), line:16:45, endln:17:10
             |vpiParent:
-            \_gen_scope: (work@lzc.all_true.g_level[5]), line:16:45, endln:17:10
-            |UINT:5
-            |vpiTypespec:
-            \_ref_typespec: (work@lzc.all_true.g_level[5].l)
+            \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
+            |vpiName:g_level[4]
+            |vpiFullName:work@lzc.genblk1.all_true.g_level[4]
+            |vpiGenScope:
+            \_gen_scope: (work@lzc.genblk1.all_true.g_level[4]), line:16:45, endln:17:10
               |vpiParent:
-              \_parameter: (work@lzc.all_true.g_level[5].l), line:16:0
-              |vpiFullName:work@lzc.all_true.g_level[5].l
-              |vpiActual:
-              \_int_typespec: 
-            |vpiLocalParam:1
-            |vpiName:l
-            |vpiFullName:work@lzc.all_true.g_level[5].l
-      |vpiGenScopeArray:
-      \_gen_scope_array: (work@lzc.all_true.g_level[6]), line:16:45, endln:17:10
-        |vpiParent:
-        \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
-        |vpiName:g_level[6]
-        |vpiFullName:work@lzc.all_true.g_level[6]
-        |vpiGenScope:
-        \_gen_scope: (work@lzc.all_true.g_level[6]), line:16:45, endln:17:10
-          |vpiParent:
-          \_gen_scope_array: (work@lzc.all_true.g_level[6]), line:16:45, endln:17:10
-          |vpiFullName:work@lzc.all_true.g_level[6]
-          |vpiParameter:
-          \_parameter: (work@lzc.all_true.g_level[6].l), line:16:0
+              \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[4]), line:16:45, endln:17:10
+              |vpiFullName:work@lzc.genblk1.all_true.g_level[4]
+              |vpiParameter:
+              \_parameter: (work@lzc.genblk1.all_true.g_level[4].l), line:16:0
+                |vpiParent:
+                \_gen_scope: (work@lzc.genblk1.all_true.g_level[4]), line:16:45, endln:17:10
+                |UINT:4
+                |vpiTypespec:
+                \_ref_typespec: (work@lzc.genblk1.all_true.g_level[4].l)
+                  |vpiParent:
+                  \_parameter: (work@lzc.genblk1.all_true.g_level[4].l), line:16:0
+                  |vpiFullName:work@lzc.genblk1.all_true.g_level[4].l
+                  |vpiActual:
+                  \_int_typespec: 
+                |vpiLocalParam:1
+                |vpiName:l
+                |vpiFullName:work@lzc.genblk1.all_true.g_level[4].l
+          |vpiGenScopeArray:
+          \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[5]), line:16:45, endln:17:10
             |vpiParent:
-            \_gen_scope: (work@lzc.all_true.g_level[6]), line:16:45, endln:17:10
-            |UINT:6
-            |vpiTypespec:
-            \_ref_typespec: (work@lzc.all_true.g_level[6].l)
+            \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
+            |vpiName:g_level[5]
+            |vpiFullName:work@lzc.genblk1.all_true.g_level[5]
+            |vpiGenScope:
+            \_gen_scope: (work@lzc.genblk1.all_true.g_level[5]), line:16:45, endln:17:10
               |vpiParent:
-              \_parameter: (work@lzc.all_true.g_level[6].l), line:16:0
-              |vpiFullName:work@lzc.all_true.g_level[6].l
-              |vpiActual:
-              \_int_typespec: 
-            |vpiLocalParam:1
-            |vpiName:l
-            |vpiFullName:work@lzc.all_true.g_level[6].l
-      |vpiGenScopeArray:
-      \_gen_scope_array: (work@lzc.all_true.g_level[7]), line:16:45, endln:17:10
-        |vpiParent:
-        \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
-        |vpiName:g_level[7]
-        |vpiFullName:work@lzc.all_true.g_level[7]
-        |vpiGenScope:
-        \_gen_scope: (work@lzc.all_true.g_level[7]), line:16:45, endln:17:10
-          |vpiParent:
-          \_gen_scope_array: (work@lzc.all_true.g_level[7]), line:16:45, endln:17:10
-          |vpiFullName:work@lzc.all_true.g_level[7]
-          |vpiParameter:
-          \_parameter: (work@lzc.all_true.g_level[7].l), line:16:0
+              \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[5]), line:16:45, endln:17:10
+              |vpiFullName:work@lzc.genblk1.all_true.g_level[5]
+              |vpiParameter:
+              \_parameter: (work@lzc.genblk1.all_true.g_level[5].l), line:16:0
+                |vpiParent:
+                \_gen_scope: (work@lzc.genblk1.all_true.g_level[5]), line:16:45, endln:17:10
+                |UINT:5
+                |vpiTypespec:
+                \_ref_typespec: (work@lzc.genblk1.all_true.g_level[5].l)
+                  |vpiParent:
+                  \_parameter: (work@lzc.genblk1.all_true.g_level[5].l), line:16:0
+                  |vpiFullName:work@lzc.genblk1.all_true.g_level[5].l
+                  |vpiActual:
+                  \_int_typespec: 
+                |vpiLocalParam:1
+                |vpiName:l
+                |vpiFullName:work@lzc.genblk1.all_true.g_level[5].l
+          |vpiGenScopeArray:
+          \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[6]), line:16:45, endln:17:10
             |vpiParent:
-            \_gen_scope: (work@lzc.all_true.g_level[7]), line:16:45, endln:17:10
-            |UINT:7
-            |vpiTypespec:
-            \_ref_typespec: (work@lzc.all_true.g_level[7].l)
+            \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
+            |vpiName:g_level[6]
+            |vpiFullName:work@lzc.genblk1.all_true.g_level[6]
+            |vpiGenScope:
+            \_gen_scope: (work@lzc.genblk1.all_true.g_level[6]), line:16:45, endln:17:10
               |vpiParent:
-              \_parameter: (work@lzc.all_true.g_level[7].l), line:16:0
-              |vpiFullName:work@lzc.all_true.g_level[7].l
-              |vpiActual:
-              \_int_typespec: 
-            |vpiLocalParam:1
-            |vpiName:l
-            |vpiFullName:work@lzc.all_true.g_level[7].l
-      |vpiGenScopeArray:
-      \_gen_scope_array: (work@lzc.all_true.g_level[8]), line:16:45, endln:17:10
-        |vpiParent:
-        \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
-        |vpiName:g_level[8]
-        |vpiFullName:work@lzc.all_true.g_level[8]
-        |vpiGenScope:
-        \_gen_scope: (work@lzc.all_true.g_level[8]), line:16:45, endln:17:10
-          |vpiParent:
-          \_gen_scope_array: (work@lzc.all_true.g_level[8]), line:16:45, endln:17:10
-          |vpiFullName:work@lzc.all_true.g_level[8]
-          |vpiParameter:
-          \_parameter: (work@lzc.all_true.g_level[8].l), line:16:0
+              \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[6]), line:16:45, endln:17:10
+              |vpiFullName:work@lzc.genblk1.all_true.g_level[6]
+              |vpiParameter:
+              \_parameter: (work@lzc.genblk1.all_true.g_level[6].l), line:16:0
+                |vpiParent:
+                \_gen_scope: (work@lzc.genblk1.all_true.g_level[6]), line:16:45, endln:17:10
+                |UINT:6
+                |vpiTypespec:
+                \_ref_typespec: (work@lzc.genblk1.all_true.g_level[6].l)
+                  |vpiParent:
+                  \_parameter: (work@lzc.genblk1.all_true.g_level[6].l), line:16:0
+                  |vpiFullName:work@lzc.genblk1.all_true.g_level[6].l
+                  |vpiActual:
+                  \_int_typespec: 
+                |vpiLocalParam:1
+                |vpiName:l
+                |vpiFullName:work@lzc.genblk1.all_true.g_level[6].l
+          |vpiGenScopeArray:
+          \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[7]), line:16:45, endln:17:10
             |vpiParent:
-            \_gen_scope: (work@lzc.all_true.g_level[8]), line:16:45, endln:17:10
-            |UINT:8
-            |vpiTypespec:
-            \_ref_typespec: (work@lzc.all_true.g_level[8].l)
+            \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
+            |vpiName:g_level[7]
+            |vpiFullName:work@lzc.genblk1.all_true.g_level[7]
+            |vpiGenScope:
+            \_gen_scope: (work@lzc.genblk1.all_true.g_level[7]), line:16:45, endln:17:10
               |vpiParent:
-              \_parameter: (work@lzc.all_true.g_level[8].l), line:16:0
-              |vpiFullName:work@lzc.all_true.g_level[8].l
-              |vpiActual:
-              \_int_typespec: 
-            |vpiLocalParam:1
-            |vpiName:l
-            |vpiFullName:work@lzc.all_true.g_level[8].l
-      |vpiGenScopeArray:
-      \_gen_scope_array: (work@lzc.all_true.g_level[9]), line:16:45, endln:17:10
-        |vpiParent:
-        \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
-        |vpiName:g_level[9]
-        |vpiFullName:work@lzc.all_true.g_level[9]
-        |vpiGenScope:
-        \_gen_scope: (work@lzc.all_true.g_level[9]), line:16:45, endln:17:10
-          |vpiParent:
-          \_gen_scope_array: (work@lzc.all_true.g_level[9]), line:16:45, endln:17:10
-          |vpiFullName:work@lzc.all_true.g_level[9]
-          |vpiParameter:
-          \_parameter: (work@lzc.all_true.g_level[9].l), line:16:0
+              \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[7]), line:16:45, endln:17:10
+              |vpiFullName:work@lzc.genblk1.all_true.g_level[7]
+              |vpiParameter:
+              \_parameter: (work@lzc.genblk1.all_true.g_level[7].l), line:16:0
+                |vpiParent:
+                \_gen_scope: (work@lzc.genblk1.all_true.g_level[7]), line:16:45, endln:17:10
+                |UINT:7
+                |vpiTypespec:
+                \_ref_typespec: (work@lzc.genblk1.all_true.g_level[7].l)
+                  |vpiParent:
+                  \_parameter: (work@lzc.genblk1.all_true.g_level[7].l), line:16:0
+                  |vpiFullName:work@lzc.genblk1.all_true.g_level[7].l
+                  |vpiActual:
+                  \_int_typespec: 
+                |vpiLocalParam:1
+                |vpiName:l
+                |vpiFullName:work@lzc.genblk1.all_true.g_level[7].l
+          |vpiGenScopeArray:
+          \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[8]), line:16:45, endln:17:10
             |vpiParent:
-            \_gen_scope: (work@lzc.all_true.g_level[9]), line:16:45, endln:17:10
-            |UINT:9
-            |vpiTypespec:
-            \_ref_typespec: (work@lzc.all_true.g_level[9].l)
+            \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
+            |vpiName:g_level[8]
+            |vpiFullName:work@lzc.genblk1.all_true.g_level[8]
+            |vpiGenScope:
+            \_gen_scope: (work@lzc.genblk1.all_true.g_level[8]), line:16:45, endln:17:10
               |vpiParent:
-              \_parameter: (work@lzc.all_true.g_level[9].l), line:16:0
-              |vpiFullName:work@lzc.all_true.g_level[9].l
-              |vpiActual:
-              \_int_typespec: 
-            |vpiLocalParam:1
-            |vpiName:l
-            |vpiFullName:work@lzc.all_true.g_level[9].l
-      |vpiGenScopeArray:
-      \_gen_scope_array: (work@lzc.all_true.g_level[10]), line:16:45, endln:17:10
-        |vpiParent:
-        \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
-        |vpiName:g_level[10]
-        |vpiFullName:work@lzc.all_true.g_level[10]
-        |vpiGenScope:
-        \_gen_scope: (work@lzc.all_true.g_level[10]), line:16:45, endln:17:10
-          |vpiParent:
-          \_gen_scope_array: (work@lzc.all_true.g_level[10]), line:16:45, endln:17:10
-          |vpiFullName:work@lzc.all_true.g_level[10]
-          |vpiParameter:
-          \_parameter: (work@lzc.all_true.g_level[10].l), line:16:0
+              \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[8]), line:16:45, endln:17:10
+              |vpiFullName:work@lzc.genblk1.all_true.g_level[8]
+              |vpiParameter:
+              \_parameter: (work@lzc.genblk1.all_true.g_level[8].l), line:16:0
+                |vpiParent:
+                \_gen_scope: (work@lzc.genblk1.all_true.g_level[8]), line:16:45, endln:17:10
+                |UINT:8
+                |vpiTypespec:
+                \_ref_typespec: (work@lzc.genblk1.all_true.g_level[8].l)
+                  |vpiParent:
+                  \_parameter: (work@lzc.genblk1.all_true.g_level[8].l), line:16:0
+                  |vpiFullName:work@lzc.genblk1.all_true.g_level[8].l
+                  |vpiActual:
+                  \_int_typespec: 
+                |vpiLocalParam:1
+                |vpiName:l
+                |vpiFullName:work@lzc.genblk1.all_true.g_level[8].l
+          |vpiGenScopeArray:
+          \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[9]), line:16:45, endln:17:10
             |vpiParent:
-            \_gen_scope: (work@lzc.all_true.g_level[10]), line:16:45, endln:17:10
-            |UINT:10
-            |vpiTypespec:
-            \_ref_typespec: (work@lzc.all_true.g_level[10].l)
+            \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
+            |vpiName:g_level[9]
+            |vpiFullName:work@lzc.genblk1.all_true.g_level[9]
+            |vpiGenScope:
+            \_gen_scope: (work@lzc.genblk1.all_true.g_level[9]), line:16:45, endln:17:10
               |vpiParent:
-              \_parameter: (work@lzc.all_true.g_level[10].l), line:16:0
-              |vpiFullName:work@lzc.all_true.g_level[10].l
-              |vpiActual:
-              \_int_typespec: 
-            |vpiLocalParam:1
-            |vpiName:l
-            |vpiFullName:work@lzc.all_true.g_level[10].l
-      |vpiGenScopeArray:
-      \_gen_scope_array: (work@lzc.all_true.g_level[11]), line:16:45, endln:17:10
-        |vpiParent:
-        \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
-        |vpiName:g_level[11]
-        |vpiFullName:work@lzc.all_true.g_level[11]
-        |vpiGenScope:
-        \_gen_scope: (work@lzc.all_true.g_level[11]), line:16:45, endln:17:10
-          |vpiParent:
-          \_gen_scope_array: (work@lzc.all_true.g_level[11]), line:16:45, endln:17:10
-          |vpiFullName:work@lzc.all_true.g_level[11]
-          |vpiParameter:
-          \_parameter: (work@lzc.all_true.g_level[11].l), line:16:0
+              \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[9]), line:16:45, endln:17:10
+              |vpiFullName:work@lzc.genblk1.all_true.g_level[9]
+              |vpiParameter:
+              \_parameter: (work@lzc.genblk1.all_true.g_level[9].l), line:16:0
+                |vpiParent:
+                \_gen_scope: (work@lzc.genblk1.all_true.g_level[9]), line:16:45, endln:17:10
+                |UINT:9
+                |vpiTypespec:
+                \_ref_typespec: (work@lzc.genblk1.all_true.g_level[9].l)
+                  |vpiParent:
+                  \_parameter: (work@lzc.genblk1.all_true.g_level[9].l), line:16:0
+                  |vpiFullName:work@lzc.genblk1.all_true.g_level[9].l
+                  |vpiActual:
+                  \_int_typespec: 
+                |vpiLocalParam:1
+                |vpiName:l
+                |vpiFullName:work@lzc.genblk1.all_true.g_level[9].l
+          |vpiGenScopeArray:
+          \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[10]), line:16:45, endln:17:10
             |vpiParent:
-            \_gen_scope: (work@lzc.all_true.g_level[11]), line:16:45, endln:17:10
-            |UINT:11
-            |vpiTypespec:
-            \_ref_typespec: (work@lzc.all_true.g_level[11].l)
+            \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
+            |vpiName:g_level[10]
+            |vpiFullName:work@lzc.genblk1.all_true.g_level[10]
+            |vpiGenScope:
+            \_gen_scope: (work@lzc.genblk1.all_true.g_level[10]), line:16:45, endln:17:10
               |vpiParent:
-              \_parameter: (work@lzc.all_true.g_level[11].l), line:16:0
-              |vpiFullName:work@lzc.all_true.g_level[11].l
-              |vpiActual:
-              \_int_typespec: 
-            |vpiLocalParam:1
-            |vpiName:l
-            |vpiFullName:work@lzc.all_true.g_level[11].l
-      |vpiGenScopeArray:
-      \_gen_scope_array: (work@lzc.all_true.g_level[12]), line:16:45, endln:17:10
-        |vpiParent:
-        \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
-        |vpiName:g_level[12]
-        |vpiFullName:work@lzc.all_true.g_level[12]
-        |vpiGenScope:
-        \_gen_scope: (work@lzc.all_true.g_level[12]), line:16:45, endln:17:10
-          |vpiParent:
-          \_gen_scope_array: (work@lzc.all_true.g_level[12]), line:16:45, endln:17:10
-          |vpiFullName:work@lzc.all_true.g_level[12]
-          |vpiParameter:
-          \_parameter: (work@lzc.all_true.g_level[12].l), line:16:0
+              \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[10]), line:16:45, endln:17:10
+              |vpiFullName:work@lzc.genblk1.all_true.g_level[10]
+              |vpiParameter:
+              \_parameter: (work@lzc.genblk1.all_true.g_level[10].l), line:16:0
+                |vpiParent:
+                \_gen_scope: (work@lzc.genblk1.all_true.g_level[10]), line:16:45, endln:17:10
+                |UINT:10
+                |vpiTypespec:
+                \_ref_typespec: (work@lzc.genblk1.all_true.g_level[10].l)
+                  |vpiParent:
+                  \_parameter: (work@lzc.genblk1.all_true.g_level[10].l), line:16:0
+                  |vpiFullName:work@lzc.genblk1.all_true.g_level[10].l
+                  |vpiActual:
+                  \_int_typespec: 
+                |vpiLocalParam:1
+                |vpiName:l
+                |vpiFullName:work@lzc.genblk1.all_true.g_level[10].l
+          |vpiGenScopeArray:
+          \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[11]), line:16:45, endln:17:10
             |vpiParent:
-            \_gen_scope: (work@lzc.all_true.g_level[12]), line:16:45, endln:17:10
-            |UINT:12
-            |vpiTypespec:
-            \_ref_typespec: (work@lzc.all_true.g_level[12].l)
+            \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
+            |vpiName:g_level[11]
+            |vpiFullName:work@lzc.genblk1.all_true.g_level[11]
+            |vpiGenScope:
+            \_gen_scope: (work@lzc.genblk1.all_true.g_level[11]), line:16:45, endln:17:10
               |vpiParent:
-              \_parameter: (work@lzc.all_true.g_level[12].l), line:16:0
-              |vpiFullName:work@lzc.all_true.g_level[12].l
-              |vpiActual:
-              \_int_typespec: 
-            |vpiLocalParam:1
-            |vpiName:l
-            |vpiFullName:work@lzc.all_true.g_level[12].l
-      |vpiGenScopeArray:
-      \_gen_scope_array: (work@lzc.all_true.g_level[13]), line:16:45, endln:17:10
-        |vpiParent:
-        \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
-        |vpiName:g_level[13]
-        |vpiFullName:work@lzc.all_true.g_level[13]
-        |vpiGenScope:
-        \_gen_scope: (work@lzc.all_true.g_level[13]), line:16:45, endln:17:10
-          |vpiParent:
-          \_gen_scope_array: (work@lzc.all_true.g_level[13]), line:16:45, endln:17:10
-          |vpiFullName:work@lzc.all_true.g_level[13]
-          |vpiParameter:
-          \_parameter: (work@lzc.all_true.g_level[13].l), line:16:0
+              \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[11]), line:16:45, endln:17:10
+              |vpiFullName:work@lzc.genblk1.all_true.g_level[11]
+              |vpiParameter:
+              \_parameter: (work@lzc.genblk1.all_true.g_level[11].l), line:16:0
+                |vpiParent:
+                \_gen_scope: (work@lzc.genblk1.all_true.g_level[11]), line:16:45, endln:17:10
+                |UINT:11
+                |vpiTypespec:
+                \_ref_typespec: (work@lzc.genblk1.all_true.g_level[11].l)
+                  |vpiParent:
+                  \_parameter: (work@lzc.genblk1.all_true.g_level[11].l), line:16:0
+                  |vpiFullName:work@lzc.genblk1.all_true.g_level[11].l
+                  |vpiActual:
+                  \_int_typespec: 
+                |vpiLocalParam:1
+                |vpiName:l
+                |vpiFullName:work@lzc.genblk1.all_true.g_level[11].l
+          |vpiGenScopeArray:
+          \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[12]), line:16:45, endln:17:10
             |vpiParent:
-            \_gen_scope: (work@lzc.all_true.g_level[13]), line:16:45, endln:17:10
-            |UINT:13
-            |vpiTypespec:
-            \_ref_typespec: (work@lzc.all_true.g_level[13].l)
+            \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
+            |vpiName:g_level[12]
+            |vpiFullName:work@lzc.genblk1.all_true.g_level[12]
+            |vpiGenScope:
+            \_gen_scope: (work@lzc.genblk1.all_true.g_level[12]), line:16:45, endln:17:10
               |vpiParent:
-              \_parameter: (work@lzc.all_true.g_level[13].l), line:16:0
-              |vpiFullName:work@lzc.all_true.g_level[13].l
-              |vpiActual:
-              \_int_typespec: 
-            |vpiLocalParam:1
-            |vpiName:l
-            |vpiFullName:work@lzc.all_true.g_level[13].l
-      |vpiGenScopeArray:
-      \_gen_scope_array: (work@lzc.all_true.g_level[14]), line:16:45, endln:17:10
-        |vpiParent:
-        \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
-        |vpiName:g_level[14]
-        |vpiFullName:work@lzc.all_true.g_level[14]
-        |vpiGenScope:
-        \_gen_scope: (work@lzc.all_true.g_level[14]), line:16:45, endln:17:10
-          |vpiParent:
-          \_gen_scope_array: (work@lzc.all_true.g_level[14]), line:16:45, endln:17:10
-          |vpiFullName:work@lzc.all_true.g_level[14]
-          |vpiParameter:
-          \_parameter: (work@lzc.all_true.g_level[14].l), line:16:0
+              \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[12]), line:16:45, endln:17:10
+              |vpiFullName:work@lzc.genblk1.all_true.g_level[12]
+              |vpiParameter:
+              \_parameter: (work@lzc.genblk1.all_true.g_level[12].l), line:16:0
+                |vpiParent:
+                \_gen_scope: (work@lzc.genblk1.all_true.g_level[12]), line:16:45, endln:17:10
+                |UINT:12
+                |vpiTypespec:
+                \_ref_typespec: (work@lzc.genblk1.all_true.g_level[12].l)
+                  |vpiParent:
+                  \_parameter: (work@lzc.genblk1.all_true.g_level[12].l), line:16:0
+                  |vpiFullName:work@lzc.genblk1.all_true.g_level[12].l
+                  |vpiActual:
+                  \_int_typespec: 
+                |vpiLocalParam:1
+                |vpiName:l
+                |vpiFullName:work@lzc.genblk1.all_true.g_level[12].l
+          |vpiGenScopeArray:
+          \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[13]), line:16:45, endln:17:10
             |vpiParent:
-            \_gen_scope: (work@lzc.all_true.g_level[14]), line:16:45, endln:17:10
-            |UINT:14
-            |vpiTypespec:
-            \_ref_typespec: (work@lzc.all_true.g_level[14].l)
+            \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
+            |vpiName:g_level[13]
+            |vpiFullName:work@lzc.genblk1.all_true.g_level[13]
+            |vpiGenScope:
+            \_gen_scope: (work@lzc.genblk1.all_true.g_level[13]), line:16:45, endln:17:10
               |vpiParent:
-              \_parameter: (work@lzc.all_true.g_level[14].l), line:16:0
-              |vpiFullName:work@lzc.all_true.g_level[14].l
-              |vpiActual:
-              \_int_typespec: 
-            |vpiLocalParam:1
-            |vpiName:l
-            |vpiFullName:work@lzc.all_true.g_level[14].l
-      |vpiGenScopeArray:
-      \_gen_scope_array: (work@lzc.all_true.g_level[15]), line:16:45, endln:17:10
-        |vpiParent:
-        \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
-        |vpiName:g_level[15]
-        |vpiFullName:work@lzc.all_true.g_level[15]
-        |vpiGenScope:
-        \_gen_scope: (work@lzc.all_true.g_level[15]), line:16:45, endln:17:10
-          |vpiParent:
-          \_gen_scope_array: (work@lzc.all_true.g_level[15]), line:16:45, endln:17:10
-          |vpiFullName:work@lzc.all_true.g_level[15]
-          |vpiParameter:
-          \_parameter: (work@lzc.all_true.g_level[15].l), line:16:0
+              \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[13]), line:16:45, endln:17:10
+              |vpiFullName:work@lzc.genblk1.all_true.g_level[13]
+              |vpiParameter:
+              \_parameter: (work@lzc.genblk1.all_true.g_level[13].l), line:16:0
+                |vpiParent:
+                \_gen_scope: (work@lzc.genblk1.all_true.g_level[13]), line:16:45, endln:17:10
+                |UINT:13
+                |vpiTypespec:
+                \_ref_typespec: (work@lzc.genblk1.all_true.g_level[13].l)
+                  |vpiParent:
+                  \_parameter: (work@lzc.genblk1.all_true.g_level[13].l), line:16:0
+                  |vpiFullName:work@lzc.genblk1.all_true.g_level[13].l
+                  |vpiActual:
+                  \_int_typespec: 
+                |vpiLocalParam:1
+                |vpiName:l
+                |vpiFullName:work@lzc.genblk1.all_true.g_level[13].l
+          |vpiGenScopeArray:
+          \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[14]), line:16:45, endln:17:10
             |vpiParent:
-            \_gen_scope: (work@lzc.all_true.g_level[15]), line:16:45, endln:17:10
-            |UINT:15
-            |vpiTypespec:
-            \_ref_typespec: (work@lzc.all_true.g_level[15].l)
+            \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
+            |vpiName:g_level[14]
+            |vpiFullName:work@lzc.genblk1.all_true.g_level[14]
+            |vpiGenScope:
+            \_gen_scope: (work@lzc.genblk1.all_true.g_level[14]), line:16:45, endln:17:10
               |vpiParent:
-              \_parameter: (work@lzc.all_true.g_level[15].l), line:16:0
-              |vpiFullName:work@lzc.all_true.g_level[15].l
-              |vpiActual:
-              \_int_typespec: 
-            |vpiLocalParam:1
-            |vpiName:l
-            |vpiFullName:work@lzc.all_true.g_level[15].l
+              \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[14]), line:16:45, endln:17:10
+              |vpiFullName:work@lzc.genblk1.all_true.g_level[14]
+              |vpiParameter:
+              \_parameter: (work@lzc.genblk1.all_true.g_level[14].l), line:16:0
+                |vpiParent:
+                \_gen_scope: (work@lzc.genblk1.all_true.g_level[14]), line:16:45, endln:17:10
+                |UINT:14
+                |vpiTypespec:
+                \_ref_typespec: (work@lzc.genblk1.all_true.g_level[14].l)
+                  |vpiParent:
+                  \_parameter: (work@lzc.genblk1.all_true.g_level[14].l), line:16:0
+                  |vpiFullName:work@lzc.genblk1.all_true.g_level[14].l
+                  |vpiActual:
+                  \_int_typespec: 
+                |vpiLocalParam:1
+                |vpiName:l
+                |vpiFullName:work@lzc.genblk1.all_true.g_level[14].l
+          |vpiGenScopeArray:
+          \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[15]), line:16:45, endln:17:10
+            |vpiParent:
+            \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
+            |vpiName:g_level[15]
+            |vpiFullName:work@lzc.genblk1.all_true.g_level[15]
+            |vpiGenScope:
+            \_gen_scope: (work@lzc.genblk1.all_true.g_level[15]), line:16:45, endln:17:10
+              |vpiParent:
+              \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[15]), line:16:45, endln:17:10
+              |vpiFullName:work@lzc.genblk1.all_true.g_level[15]
+              |vpiParameter:
+              \_parameter: (work@lzc.genblk1.all_true.g_level[15].l), line:16:0
+                |vpiParent:
+                \_gen_scope: (work@lzc.genblk1.all_true.g_level[15]), line:16:45, endln:17:10
+                |UINT:15
+                |vpiTypespec:
+                \_ref_typespec: (work@lzc.genblk1.all_true.g_level[15].l)
+                  |vpiParent:
+                  \_parameter: (work@lzc.genblk1.all_true.g_level[15].l), line:16:0
+                  |vpiFullName:work@lzc.genblk1.all_true.g_level[15].l
+                  |vpiActual:
+                  \_int_typespec: 
+                |vpiLocalParam:1
+                |vpiName:l
+                |vpiFullName:work@lzc.genblk1.all_true.g_level[15].l
 \_weaklyReferenced:
 \_int_typespec: , line:4:13, endln:4:25
   |vpiParent:
@@ -1181,11 +1192,11 @@ design: (work@lzc)
   \_parameter: (POWER), line:15:22, endln:15:27
 \_param_assign: , line:15:22, endln:15:39
   |vpiParent:
-  \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
+  \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
   |vpiRhs:
   \_constant: , line:15:31, endln:15:39
   |vpiLhs:
-  \_parameter: (work@lzc.all_true.POWER), line:15:22, endln:15:27
+  \_parameter: (work@lzc.genblk1.all_true.POWER), line:15:22, endln:15:27
 \_int_typespec: , line:4:13, endln:4:25
   |vpiParent:
   \_ref_typespec: (work@lzc.WIDTH)
@@ -1197,237 +1208,250 @@ design: (work@lzc)
   |vpiParent:
   \_ref_typespec: (work@lzc.level)
   |vpiSigned:1
-\_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
+\_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
   |vpiParent:
-  \_gen_scope_array: (work@lzc.all_true), line:14:12, endln:18:8
-  |vpiFullName:work@lzc.all_true
+  \_gen_scope_array: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
+  |vpiFullName:work@lzc.genblk1.all_true
   |vpiParameter:
-  \_parameter: (work@lzc.all_true.POWER), line:15:22, endln:15:27
+  \_parameter: (work@lzc.genblk1.all_true.POWER), line:15:22, endln:15:27
   |vpiParamAssign:
   \_param_assign: , line:15:22, endln:15:39
   |vpiGenScopeArray:
-  \_gen_scope_array: (work@lzc.all_true.g_level[0]), line:16:45, endln:17:10
+  \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[0]), line:16:45, endln:17:10
     |vpiParent:
-    \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
+    \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
     |vpiName:g_level[0]
-    |vpiFullName:work@lzc.all_true.g_level[0]
+    |vpiFullName:work@lzc.genblk1.all_true.g_level[0]
     |vpiGenScope:
-    \_gen_scope: (work@lzc.all_true.g_level[0]), line:16:45, endln:17:10
+    \_gen_scope: (work@lzc.genblk1.all_true.g_level[0]), line:16:45, endln:17:10
       |vpiParent:
-      \_gen_scope_array: (work@lzc.all_true.g_level[0]), line:16:45, endln:17:10
-      |vpiFullName:work@lzc.all_true.g_level[0]
+      \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[0]), line:16:45, endln:17:10
+      |vpiFullName:work@lzc.genblk1.all_true.g_level[0]
       |vpiParameter:
-      \_parameter: (work@lzc.all_true.g_level[0].l), line:16:0
+      \_parameter: (work@lzc.genblk1.all_true.g_level[0].l), line:16:0
   |vpiGenScopeArray:
-  \_gen_scope_array: (work@lzc.all_true.g_level[1]), line:16:45, endln:17:10
+  \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[1]), line:16:45, endln:17:10
     |vpiParent:
-    \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
+    \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
     |vpiName:g_level[1]
-    |vpiFullName:work@lzc.all_true.g_level[1]
+    |vpiFullName:work@lzc.genblk1.all_true.g_level[1]
     |vpiGenScope:
-    \_gen_scope: (work@lzc.all_true.g_level[1]), line:16:45, endln:17:10
+    \_gen_scope: (work@lzc.genblk1.all_true.g_level[1]), line:16:45, endln:17:10
       |vpiParent:
-      \_gen_scope_array: (work@lzc.all_true.g_level[1]), line:16:45, endln:17:10
-      |vpiFullName:work@lzc.all_true.g_level[1]
+      \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[1]), line:16:45, endln:17:10
+      |vpiFullName:work@lzc.genblk1.all_true.g_level[1]
       |vpiParameter:
-      \_parameter: (work@lzc.all_true.g_level[1].l), line:16:0
+      \_parameter: (work@lzc.genblk1.all_true.g_level[1].l), line:16:0
   |vpiGenScopeArray:
-  \_gen_scope_array: (work@lzc.all_true.g_level[2]), line:16:45, endln:17:10
+  \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[2]), line:16:45, endln:17:10
     |vpiParent:
-    \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
+    \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
     |vpiName:g_level[2]
-    |vpiFullName:work@lzc.all_true.g_level[2]
+    |vpiFullName:work@lzc.genblk1.all_true.g_level[2]
     |vpiGenScope:
-    \_gen_scope: (work@lzc.all_true.g_level[2]), line:16:45, endln:17:10
+    \_gen_scope: (work@lzc.genblk1.all_true.g_level[2]), line:16:45, endln:17:10
       |vpiParent:
-      \_gen_scope_array: (work@lzc.all_true.g_level[2]), line:16:45, endln:17:10
-      |vpiFullName:work@lzc.all_true.g_level[2]
+      \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[2]), line:16:45, endln:17:10
+      |vpiFullName:work@lzc.genblk1.all_true.g_level[2]
       |vpiParameter:
-      \_parameter: (work@lzc.all_true.g_level[2].l), line:16:0
+      \_parameter: (work@lzc.genblk1.all_true.g_level[2].l), line:16:0
   |vpiGenScopeArray:
-  \_gen_scope_array: (work@lzc.all_true.g_level[3]), line:16:45, endln:17:10
+  \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[3]), line:16:45, endln:17:10
     |vpiParent:
-    \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
+    \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
     |vpiName:g_level[3]
-    |vpiFullName:work@lzc.all_true.g_level[3]
+    |vpiFullName:work@lzc.genblk1.all_true.g_level[3]
     |vpiGenScope:
-    \_gen_scope: (work@lzc.all_true.g_level[3]), line:16:45, endln:17:10
+    \_gen_scope: (work@lzc.genblk1.all_true.g_level[3]), line:16:45, endln:17:10
       |vpiParent:
-      \_gen_scope_array: (work@lzc.all_true.g_level[3]), line:16:45, endln:17:10
-      |vpiFullName:work@lzc.all_true.g_level[3]
+      \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[3]), line:16:45, endln:17:10
+      |vpiFullName:work@lzc.genblk1.all_true.g_level[3]
       |vpiParameter:
-      \_parameter: (work@lzc.all_true.g_level[3].l), line:16:0
+      \_parameter: (work@lzc.genblk1.all_true.g_level[3].l), line:16:0
   |vpiGenScopeArray:
-  \_gen_scope_array: (work@lzc.all_true.g_level[4]), line:16:45, endln:17:10
+  \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[4]), line:16:45, endln:17:10
     |vpiParent:
-    \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
+    \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
     |vpiName:g_level[4]
-    |vpiFullName:work@lzc.all_true.g_level[4]
+    |vpiFullName:work@lzc.genblk1.all_true.g_level[4]
     |vpiGenScope:
-    \_gen_scope: (work@lzc.all_true.g_level[4]), line:16:45, endln:17:10
+    \_gen_scope: (work@lzc.genblk1.all_true.g_level[4]), line:16:45, endln:17:10
       |vpiParent:
-      \_gen_scope_array: (work@lzc.all_true.g_level[4]), line:16:45, endln:17:10
-      |vpiFullName:work@lzc.all_true.g_level[4]
+      \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[4]), line:16:45, endln:17:10
+      |vpiFullName:work@lzc.genblk1.all_true.g_level[4]
       |vpiParameter:
-      \_parameter: (work@lzc.all_true.g_level[4].l), line:16:0
+      \_parameter: (work@lzc.genblk1.all_true.g_level[4].l), line:16:0
   |vpiGenScopeArray:
-  \_gen_scope_array: (work@lzc.all_true.g_level[5]), line:16:45, endln:17:10
+  \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[5]), line:16:45, endln:17:10
     |vpiParent:
-    \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
+    \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
     |vpiName:g_level[5]
-    |vpiFullName:work@lzc.all_true.g_level[5]
+    |vpiFullName:work@lzc.genblk1.all_true.g_level[5]
     |vpiGenScope:
-    \_gen_scope: (work@lzc.all_true.g_level[5]), line:16:45, endln:17:10
+    \_gen_scope: (work@lzc.genblk1.all_true.g_level[5]), line:16:45, endln:17:10
       |vpiParent:
-      \_gen_scope_array: (work@lzc.all_true.g_level[5]), line:16:45, endln:17:10
-      |vpiFullName:work@lzc.all_true.g_level[5]
+      \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[5]), line:16:45, endln:17:10
+      |vpiFullName:work@lzc.genblk1.all_true.g_level[5]
       |vpiParameter:
-      \_parameter: (work@lzc.all_true.g_level[5].l), line:16:0
+      \_parameter: (work@lzc.genblk1.all_true.g_level[5].l), line:16:0
   |vpiGenScopeArray:
-  \_gen_scope_array: (work@lzc.all_true.g_level[6]), line:16:45, endln:17:10
+  \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[6]), line:16:45, endln:17:10
     |vpiParent:
-    \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
+    \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
     |vpiName:g_level[6]
-    |vpiFullName:work@lzc.all_true.g_level[6]
+    |vpiFullName:work@lzc.genblk1.all_true.g_level[6]
     |vpiGenScope:
-    \_gen_scope: (work@lzc.all_true.g_level[6]), line:16:45, endln:17:10
+    \_gen_scope: (work@lzc.genblk1.all_true.g_level[6]), line:16:45, endln:17:10
       |vpiParent:
-      \_gen_scope_array: (work@lzc.all_true.g_level[6]), line:16:45, endln:17:10
-      |vpiFullName:work@lzc.all_true.g_level[6]
+      \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[6]), line:16:45, endln:17:10
+      |vpiFullName:work@lzc.genblk1.all_true.g_level[6]
       |vpiParameter:
-      \_parameter: (work@lzc.all_true.g_level[6].l), line:16:0
+      \_parameter: (work@lzc.genblk1.all_true.g_level[6].l), line:16:0
   |vpiGenScopeArray:
-  \_gen_scope_array: (work@lzc.all_true.g_level[7]), line:16:45, endln:17:10
+  \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[7]), line:16:45, endln:17:10
     |vpiParent:
-    \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
+    \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
     |vpiName:g_level[7]
-    |vpiFullName:work@lzc.all_true.g_level[7]
+    |vpiFullName:work@lzc.genblk1.all_true.g_level[7]
     |vpiGenScope:
-    \_gen_scope: (work@lzc.all_true.g_level[7]), line:16:45, endln:17:10
+    \_gen_scope: (work@lzc.genblk1.all_true.g_level[7]), line:16:45, endln:17:10
       |vpiParent:
-      \_gen_scope_array: (work@lzc.all_true.g_level[7]), line:16:45, endln:17:10
-      |vpiFullName:work@lzc.all_true.g_level[7]
+      \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[7]), line:16:45, endln:17:10
+      |vpiFullName:work@lzc.genblk1.all_true.g_level[7]
       |vpiParameter:
-      \_parameter: (work@lzc.all_true.g_level[7].l), line:16:0
+      \_parameter: (work@lzc.genblk1.all_true.g_level[7].l), line:16:0
   |vpiGenScopeArray:
-  \_gen_scope_array: (work@lzc.all_true.g_level[8]), line:16:45, endln:17:10
+  \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[8]), line:16:45, endln:17:10
     |vpiParent:
-    \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
+    \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
     |vpiName:g_level[8]
-    |vpiFullName:work@lzc.all_true.g_level[8]
+    |vpiFullName:work@lzc.genblk1.all_true.g_level[8]
     |vpiGenScope:
-    \_gen_scope: (work@lzc.all_true.g_level[8]), line:16:45, endln:17:10
+    \_gen_scope: (work@lzc.genblk1.all_true.g_level[8]), line:16:45, endln:17:10
       |vpiParent:
-      \_gen_scope_array: (work@lzc.all_true.g_level[8]), line:16:45, endln:17:10
-      |vpiFullName:work@lzc.all_true.g_level[8]
+      \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[8]), line:16:45, endln:17:10
+      |vpiFullName:work@lzc.genblk1.all_true.g_level[8]
       |vpiParameter:
-      \_parameter: (work@lzc.all_true.g_level[8].l), line:16:0
+      \_parameter: (work@lzc.genblk1.all_true.g_level[8].l), line:16:0
   |vpiGenScopeArray:
-  \_gen_scope_array: (work@lzc.all_true.g_level[9]), line:16:45, endln:17:10
+  \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[9]), line:16:45, endln:17:10
     |vpiParent:
-    \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
+    \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
     |vpiName:g_level[9]
-    |vpiFullName:work@lzc.all_true.g_level[9]
+    |vpiFullName:work@lzc.genblk1.all_true.g_level[9]
     |vpiGenScope:
-    \_gen_scope: (work@lzc.all_true.g_level[9]), line:16:45, endln:17:10
+    \_gen_scope: (work@lzc.genblk1.all_true.g_level[9]), line:16:45, endln:17:10
       |vpiParent:
-      \_gen_scope_array: (work@lzc.all_true.g_level[9]), line:16:45, endln:17:10
-      |vpiFullName:work@lzc.all_true.g_level[9]
+      \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[9]), line:16:45, endln:17:10
+      |vpiFullName:work@lzc.genblk1.all_true.g_level[9]
       |vpiParameter:
-      \_parameter: (work@lzc.all_true.g_level[9].l), line:16:0
+      \_parameter: (work@lzc.genblk1.all_true.g_level[9].l), line:16:0
   |vpiGenScopeArray:
-  \_gen_scope_array: (work@lzc.all_true.g_level[10]), line:16:45, endln:17:10
+  \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[10]), line:16:45, endln:17:10
     |vpiParent:
-    \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
+    \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
     |vpiName:g_level[10]
-    |vpiFullName:work@lzc.all_true.g_level[10]
+    |vpiFullName:work@lzc.genblk1.all_true.g_level[10]
     |vpiGenScope:
-    \_gen_scope: (work@lzc.all_true.g_level[10]), line:16:45, endln:17:10
+    \_gen_scope: (work@lzc.genblk1.all_true.g_level[10]), line:16:45, endln:17:10
       |vpiParent:
-      \_gen_scope_array: (work@lzc.all_true.g_level[10]), line:16:45, endln:17:10
-      |vpiFullName:work@lzc.all_true.g_level[10]
+      \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[10]), line:16:45, endln:17:10
+      |vpiFullName:work@lzc.genblk1.all_true.g_level[10]
       |vpiParameter:
-      \_parameter: (work@lzc.all_true.g_level[10].l), line:16:0
+      \_parameter: (work@lzc.genblk1.all_true.g_level[10].l), line:16:0
   |vpiGenScopeArray:
-  \_gen_scope_array: (work@lzc.all_true.g_level[11]), line:16:45, endln:17:10
+  \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[11]), line:16:45, endln:17:10
     |vpiParent:
-    \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
+    \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
     |vpiName:g_level[11]
-    |vpiFullName:work@lzc.all_true.g_level[11]
+    |vpiFullName:work@lzc.genblk1.all_true.g_level[11]
     |vpiGenScope:
-    \_gen_scope: (work@lzc.all_true.g_level[11]), line:16:45, endln:17:10
+    \_gen_scope: (work@lzc.genblk1.all_true.g_level[11]), line:16:45, endln:17:10
       |vpiParent:
-      \_gen_scope_array: (work@lzc.all_true.g_level[11]), line:16:45, endln:17:10
-      |vpiFullName:work@lzc.all_true.g_level[11]
+      \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[11]), line:16:45, endln:17:10
+      |vpiFullName:work@lzc.genblk1.all_true.g_level[11]
       |vpiParameter:
-      \_parameter: (work@lzc.all_true.g_level[11].l), line:16:0
+      \_parameter: (work@lzc.genblk1.all_true.g_level[11].l), line:16:0
   |vpiGenScopeArray:
-  \_gen_scope_array: (work@lzc.all_true.g_level[12]), line:16:45, endln:17:10
+  \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[12]), line:16:45, endln:17:10
     |vpiParent:
-    \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
+    \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
     |vpiName:g_level[12]
-    |vpiFullName:work@lzc.all_true.g_level[12]
+    |vpiFullName:work@lzc.genblk1.all_true.g_level[12]
     |vpiGenScope:
-    \_gen_scope: (work@lzc.all_true.g_level[12]), line:16:45, endln:17:10
+    \_gen_scope: (work@lzc.genblk1.all_true.g_level[12]), line:16:45, endln:17:10
       |vpiParent:
-      \_gen_scope_array: (work@lzc.all_true.g_level[12]), line:16:45, endln:17:10
-      |vpiFullName:work@lzc.all_true.g_level[12]
+      \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[12]), line:16:45, endln:17:10
+      |vpiFullName:work@lzc.genblk1.all_true.g_level[12]
       |vpiParameter:
-      \_parameter: (work@lzc.all_true.g_level[12].l), line:16:0
+      \_parameter: (work@lzc.genblk1.all_true.g_level[12].l), line:16:0
   |vpiGenScopeArray:
-  \_gen_scope_array: (work@lzc.all_true.g_level[13]), line:16:45, endln:17:10
+  \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[13]), line:16:45, endln:17:10
     |vpiParent:
-    \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
+    \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
     |vpiName:g_level[13]
-    |vpiFullName:work@lzc.all_true.g_level[13]
+    |vpiFullName:work@lzc.genblk1.all_true.g_level[13]
     |vpiGenScope:
-    \_gen_scope: (work@lzc.all_true.g_level[13]), line:16:45, endln:17:10
+    \_gen_scope: (work@lzc.genblk1.all_true.g_level[13]), line:16:45, endln:17:10
       |vpiParent:
-      \_gen_scope_array: (work@lzc.all_true.g_level[13]), line:16:45, endln:17:10
-      |vpiFullName:work@lzc.all_true.g_level[13]
+      \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[13]), line:16:45, endln:17:10
+      |vpiFullName:work@lzc.genblk1.all_true.g_level[13]
       |vpiParameter:
-      \_parameter: (work@lzc.all_true.g_level[13].l), line:16:0
+      \_parameter: (work@lzc.genblk1.all_true.g_level[13].l), line:16:0
   |vpiGenScopeArray:
-  \_gen_scope_array: (work@lzc.all_true.g_level[14]), line:16:45, endln:17:10
+  \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[14]), line:16:45, endln:17:10
     |vpiParent:
-    \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
+    \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
     |vpiName:g_level[14]
-    |vpiFullName:work@lzc.all_true.g_level[14]
+    |vpiFullName:work@lzc.genblk1.all_true.g_level[14]
     |vpiGenScope:
-    \_gen_scope: (work@lzc.all_true.g_level[14]), line:16:45, endln:17:10
+    \_gen_scope: (work@lzc.genblk1.all_true.g_level[14]), line:16:45, endln:17:10
       |vpiParent:
-      \_gen_scope_array: (work@lzc.all_true.g_level[14]), line:16:45, endln:17:10
-      |vpiFullName:work@lzc.all_true.g_level[14]
+      \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[14]), line:16:45, endln:17:10
+      |vpiFullName:work@lzc.genblk1.all_true.g_level[14]
       |vpiParameter:
-      \_parameter: (work@lzc.all_true.g_level[14].l), line:16:0
+      \_parameter: (work@lzc.genblk1.all_true.g_level[14].l), line:16:0
   |vpiGenScopeArray:
-  \_gen_scope_array: (work@lzc.all_true.g_level[15]), line:16:45, endln:17:10
+  \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[15]), line:16:45, endln:17:10
     |vpiParent:
-    \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
+    \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
     |vpiName:g_level[15]
-    |vpiFullName:work@lzc.all_true.g_level[15]
+    |vpiFullName:work@lzc.genblk1.all_true.g_level[15]
     |vpiGenScope:
-    \_gen_scope: (work@lzc.all_true.g_level[15]), line:16:45, endln:17:10
+    \_gen_scope: (work@lzc.genblk1.all_true.g_level[15]), line:16:45, endln:17:10
       |vpiParent:
-      \_gen_scope_array: (work@lzc.all_true.g_level[15]), line:16:45, endln:17:10
-      |vpiFullName:work@lzc.all_true.g_level[15]
+      \_gen_scope_array: (work@lzc.genblk1.all_true.g_level[15]), line:16:45, endln:17:10
+      |vpiFullName:work@lzc.genblk1.all_true.g_level[15]
       |vpiParameter:
-      \_parameter: (work@lzc.all_true.g_level[15].l), line:16:0
-\_gen_scope_array: (work@lzc.all_true), line:14:12, endln:18:8
+      \_parameter: (work@lzc.genblk1.all_true.g_level[15].l), line:16:0
+\_gen_scope_array: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
+  |vpiParent:
+  \_gen_scope: (work@lzc.genblk1), line:14:5, endln:18:8
+  |vpiName:all_true
+  |vpiFullName:work@lzc.genblk1.all_true
+  |vpiGenScope:
+  \_gen_scope: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
+\_gen_scope: (work@lzc.genblk1), line:14:5, endln:18:8
+  |vpiParent:
+  \_gen_scope_array: (work@lzc.genblk1), line:14:5, endln:18:8
+  |vpiFullName:work@lzc.genblk1
+  |vpiGenScopeArray:
+  \_gen_scope_array: (work@lzc.genblk1.all_true), line:14:12, endln:18:8
+\_gen_scope_array: (work@lzc.genblk1), line:14:5, endln:18:8
   |vpiParent:
   \_module_inst: work@lzc (work@lzc), file:${SURELOG_DIR}/tests/IfGenenerate/test3/dut3.sv, line:3:1, endln:21:16
-  |vpiName:all_true
-  |vpiFullName:work@lzc.all_true
+  |vpiName:genblk1
+  |vpiFullName:work@lzc.genblk1
   |vpiGenScope:
-  \_gen_scope: (work@lzc.all_true), line:14:12, endln:18:8
+  \_gen_scope: (work@lzc.genblk1), line:14:5, endln:18:8
 \_int_typespec: , line:15:18, endln:15:21
   |vpiParent:
-  \_ref_typespec: (work@lzc.all_true.POWER)
+  \_ref_typespec: (work@lzc.genblk1.all_true.POWER)
   |vpiSigned:1
-\_ref_typespec: (work@lzc.all_true.POWER)
+\_ref_typespec: (work@lzc.genblk1.all_true.POWER)
   |vpiParent:
-  \_parameter: (work@lzc.all_true.POWER), line:15:22, endln:15:27
-  |vpiFullName:work@lzc.all_true.POWER
+  \_parameter: (work@lzc.genblk1.all_true.POWER), line:15:22, endln:15:27
+  |vpiFullName:work@lzc.genblk1.all_true.POWER
   |vpiActual:
   \_int_typespec: , line:15:18, endln:15:21
 \_int_typespec: 
