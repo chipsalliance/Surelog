@@ -236,6 +236,16 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
 - **Inout ports.** An `inout` port of a net is a VHDL `inout` of
   `std_logic` (resolved, as the SystemVerilog wire is), and an instance's
   `inout` port is connected to a net or to an `inout` port of its parent.
+- **Concurrent assertions.** `assert property`, `assume property`,
+  `cover property`, `restrict property` and checker instances are no
+  logic of the design and
+  VHDL has no form of them here: each, of the module or of one of its
+  generate blocks, is left out with a warning (UH0776, `Left out of the
+  translation: concurrent assertion dropped (assert property)`, at its
+  place in the source) and a comment at the top of the architecture's
+  statements, `-- sv2vhd: dropped concurrent assertion (assert property)
+  at dut.sv:17`. An immediate assertion in a process (`assert (...)`)
+  is refused.
 - **Functions and tasks.** A function of the module is a pure VHDL
   function of its architecture, and a task (or a `void` function) is a
   procedure. Their arguments, variables and result are named

@@ -46,6 +46,12 @@ class SvToVhdl final {
     std::string what;
   };
 
+  // What a translation leaves out, where it was (a concurrent assertion).
+  struct Note {
+    const UHDM::BaseClass* at = nullptr;
+    std::string what;
+  };
+
   explicit SvToVhdl(const UHDM::design* d);
   ~SvToVhdl();
   SvToVhdl(const SvToVhdl&) = delete;
@@ -59,6 +65,9 @@ class SvToVhdl final {
   // The VHDL text of one module: an entity and its architecture.  Throws a
   // Refusal.
   std::string translate(const UHDM::BaseClass* unit);
+
+  // The notes of the last translate().
+  const std::vector<Note>& notes() const;
 
   // The package of the functions the translations call (sv2vhd_pkg.vhd).
   static std::string supportPackage();
