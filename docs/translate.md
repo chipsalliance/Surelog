@@ -178,6 +178,17 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   one dimension, a width that is a parameter, a value of X or Z bits, and
   of no type an override of another width or sign (it would change the
   generic's type).
+- **Structure and enumeration parameters.** A parameter of a packed
+  structure or union, `parameter s_t P = '{a: 4'h3, b: 8'h21}`, is a vector
+  parameter of its bits, the first member in the highest ones; a member
+  select of it is a slice (`P.a` is `P(11 downto 8)`). Its value is an
+  assignment pattern of the members in order, or by name with a `default:`
+  (a structure member takes a fill, `'0` or `'1`, of its default), a cast
+  `s_t'(12'h5A5)`, a literal, or else the one value of the elaborated
+  instances (a parameter of a package, `pk::DEF`). A parameter of an
+  enumeration of a vector base, `parameter pad_e T = A`, is a vector of its
+  base, its value the constant's bits. Refused: an unpacked structure, a
+  pattern keyed by a type, and an enumeration of no base type (`int`).
 - **Signed values.** A signed vector and an object of an integer type
   (`int`, `integer`, `shortint`, `longint`, `byte`) are `std_logic_vector`s
   of their bits (`31 downto 0` for an `int`). An expression is signed when

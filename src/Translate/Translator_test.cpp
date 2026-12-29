@@ -824,6 +824,60 @@ TEST(Translator, VectorParameters) {
   EXPECT_FALSE(fs::exists(d / "out" / "wp.vhd"));
   EXPECT_FALSE(fs::exists(d / "out" / "up.vhd"));
 }
+// A parameter of a packed structure, union or enumeration is a vector:
+// its value the bits of a pattern (in order, or by name and a default),
+// a cast, a constant of the enumeration.
+TEST(Translator, StructAndEnumParameters) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "sp.sv");
+    f << "package spk;\n"
+         "  typedef struct packed { logic [3:0] a; logic [7:0] b; } s_t;\n"
+         "  typedef struct packed { s_t s; logic [1:0] c; } n_t;\n"
+         "  typedef enum logic [1:0] {A, B, C = 2'd3} e_t;\n"
+         "  localparam s_t DEF = '{a: 4'h3, b: 8'h21};\n"
+         "endpackage\n"
+         "module sleaf #(parameter spk::s_t P = spk::DEF,\n"
+         "    parameter spk::e_t E = spk::A)\n"
+         "    (input logic [7:0] i, output logic [3:0] y,\n"
+         "     output logic [7:0] z, output logic [11:0] w,\n"
+         "     output logic [13:0] v, output logic [1:0] k);\n"
+         "  localparam spk::s_t L = '{b: 8'hA5, default: '0};\n"
+         "  localparam spk::s_t CS = spk::s_t'(12'h5A5);\n"
+         "  localparam spk::n_t N = '{s: '{4'h1, 8'h80}, c: 2'b10};\n"
+         "  assign y = P.a;\n"
+         "  assign z = L.b ^ i ^ P.b;\n"
+         "  assign w = CS;\n"
+         "  assign v = N;\n"
+         "  assign k = E;\n"
+         "endmodule\n"
+         "module sp(input logic [7:0] i, output logic [3:0] y0, y1,\n"
+         "    output logic [7:0] z0, z1, output logic [11:0] w0, w1,\n"
+         "    output logic [13:0] v0, v1, output logic [1:0] k0, k1);\n"
+         "  sleaf u0(.i(i), .y(y0), .z(z0), .w(w0), .v(v0), .k(k0));\n"
+         "  sleaf #(.P('{a: 4'h9, b: 8'h7}), .E(spk::C)) u1(.i(i), .y(y1),\n"
+         "      .z(z1), .w(w1), .v(v1), .k(k1));\n"
+         "endmodule\n";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out sp.sv", log);
+  log = generic(log);
+  const std::string vhd = readFile(d / "out" / "sp.vhd");
+  for (const char* x : {
+           "    P : std_logic_vector(11 downto 0) := \"001100100001\";\n",
+           "    E : std_logic_vector(1 downto 0) := \"00\");\n",
+           "  constant L : std_logic_vector(11 downto 0) := "
+           "\"000010100101\";\n",
+           "  constant CS : std_logic_vector(11 downto 0) := "
+           "\"010110100101\";\n",
+           "  constant N : std_logic_vector(13 downto 0) := "
+           "\"00011000000010\";\n",
+           "sv_u(P(11 downto 8))",
+           "      E => \"11\",\n",
+           "      P => \"100100000111\")\n",
+       })
+    EXPECT_NE(vhd.find(x), std::string::npos) << x << "\n" << vhd << log;
+}
 // The definition's connections are checked against the elaborated
 // instances' (an empty positional one, a `.name` one are held since
 // #4971); an instance output on an input port of the module is refused

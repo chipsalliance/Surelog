@@ -711,11 +711,104 @@ class SvToVhdl::Impl {
   }
 
   // A parameter of a declared bit or logic type (`parameter logic [7:0]
-  // P`), not an integer.
+  // P`), or of a packed structure or union, not an integer.
   static bool vecParamType(const parameter* p, const typespec* ts) {
     return ts != nullptr && !untypedParam(p) &&
            (any_cast<const logic_typespec*>(ts) ||
-            any_cast<const bit_typespec*>(ts));
+            any_cast<const bit_typespec*>(ts) || packedAggregate(ts) ||
+            vecEnum(ts));
+  }
+
+  // An enumeration of a base vector type (`enum logic [1:0]`).
+  static bool vecEnum(const typespec* ts) {
+    const enum_typespec* et = any_cast<const enum_typespec*>(ts);
+    if (et == nullptr) return false;
+    const typespec* b = actualTs(et->Base_typespec());
+    return any_cast<const logic_typespec*>(b) ||
+           any_cast<const bit_typespec*>(b);
+  }
+
+  static bool packedAggregate(const typespec* ts) {
+    if (const struct_typespec* st = any_cast<const struct_typespec*>(ts))
+      return st->VpiPacked();
+    if (const union_typespec* ut = any_cast<const union_typespec*>(ts))
+      return ut->VpiPacked();
+    return false;
+  }
+
+  // The name a tagged pattern gives its member (`b` of `'{b: 1}`), or
+  // `default`; empty of one keyed by a type.
+  static std::string_view patternKey(const tagged_pattern* t) {
+    const ref_typespec* r = t->Typespec();
+    const typespec* k = r ? r->Actual_typespec() : nullptr;
+    if (any_cast<const string_typespec*>(k) == nullptr) return {};
+    return k->VpiName();
+  }
+
+  // The bits of a value of the packed type `ts`, `n` of them, MSB first:
+  // a value paramBits takes, a cast to the type, or an assignment pattern
+  // of a packed structure, its members in order or by name and a
+  // default.  False of another value.
+  bool typedBits(const any* v, const typespec* ts, int64_t n,
+                 std::string& bits) {
+    if (const ref_obj* r = any_cast<const ref_obj*>(v))
+      if (const enum_const* ec = any_cast<const enum_const*>(r->Actual_group()))
+        return valueBits(ec->VpiValue(), n, bits);
+    const operation* o = any_cast<const operation*>(v);
+    if (o == nullptr || o->Operands() == nullptr) return paramBits(v, n, bits);
+    const VectorOfany& ops = *o->Operands();
+    if (o->VpiOpType() == vpiCastOp && ops.size() == 1)
+      return typedBits(ops[0], ts, n, bits);
+    if (o->VpiOpType() != vpiAssignmentPatternOp) return paramBits(v, n, bits);
+    const struct_typespec* st = any_cast<const struct_typespec*>(ts);
+    if (st == nullptr || !st->VpiPacked() || st->Members() == nullptr)
+      return false;
+    const VectorOftypespec_member& ms = *st->Members();
+    std::map<std::string, const any*, std::less<>> byName;
+    const any* dflt = nullptr;
+    bool tagged = false;
+    for (const any* x : ops)
+      if (const tagged_pattern* t = any_cast<const tagged_pattern*>(x)) {
+        tagged = true;
+        const std::string_view k = patternKey(t);
+        if (k.empty()) return false;
+        if (k == "default")
+          dflt = t->Pattern();
+        else if (!byName.emplace(std::string(k), t->Pattern()).second)
+          return false;
+      } else if (tagged) {
+        return false;
+      }
+    if (!tagged && ops.size() != ms.size()) return false;
+    std::string out;
+    for (size_t i = 0; i < ms.size(); i++) {
+      const typespec* mt = actualTs(ms[i]->Typespec());
+      const any* mv = tagged ? nullptr : ops[i];
+      bool fromDefault = false;
+      if (tagged) {
+        if (const auto it = byName.find(ms[i]->VpiName()); it != byName.end())
+          mv = it->second;
+        else
+          mv = dflt, fromDefault = true;
+      }
+      if (mv == nullptr) return false;
+      const int64_t mw = packedWidth(mt, v);
+      std::string b;
+      // A default of a structure member applies to its own members: of
+      // a fill, the same bits.
+      char c;
+      if (fromDefault && packedAggregate(mt)) {
+        const constant* k = any_cast<const constant*>(mv);
+        if (k == nullptr || !fill(k, c) || (c != '0' && c != '1')) return false;
+        b = std::string(mw, c);
+      } else if (!typedBits(mv, mt, mw, b)) {
+        return false;
+      }
+      out += b;
+    }
+    if (static_cast<int64_t>(out.size()) != n) return false;
+    bits = out;
+    return true;
   }
 
   // `parameter P = 8'hA5`, of no type: the type of its value (IEEE
@@ -771,7 +864,8 @@ class SvToVhdl::Impl {
   // A parameter's value where the definition keeps an expression of no
   // literal value (a replication, a pattern, a cast): the one value of
   // the elaborated instances, reduced.
-  bool elabParamBits(const std::string& raw, int64_t n, std::string& bits) {
+  bool elabParamBits(const std::string& raw, const typespec* ts, int64_t n,
+                     std::string& bits) {
     const auto it = m_elabByDef.find(std::string(m_module->VpiDefName()));
     if (it == m_elabByDef.end() || it->second.empty()) return false;
     std::set<std::string> vs;
@@ -781,8 +875,9 @@ class SvToVhdl::Impl {
       if (m->Param_assigns())
         for (const param_assign* pa : *m->Param_assigns())
           if (pa->Lhs() && pa->Lhs()->VpiName() == raw) {
-            if (any_cast<const constant*>(pa->Rhs()) == nullptr ||
-                !paramBits(pa->Rhs(), n, b))
+            if ((any_cast<const constant*>(pa->Rhs()) == nullptr &&
+                 !packedAggregate(ts)) ||
+                !typedBits(pa->Rhs(), ts, n, b))
               return false;
             found = true;
           }
@@ -841,7 +936,9 @@ class SvToVhdl::Impl {
     if (rs && rs->size() > 1) refuse(p, "parameter of more than one dimension");
     if (tsSigned(ts)) refuse(p, "signed parameter of a vector type");
     int64_t n = 1;
-    if (rs && !rs->empty()) {
+    if (packedAggregate(ts) || vecEnum(ts)) {
+      n = packedWidth(ts, p);
+    } else if (rs && !rs->empty()) {
       const range* rg = rs->front();
       if (readsModuleParam(rg->Left_expr()) ||
           readsModuleParam(rg->Right_expr()))
@@ -853,7 +950,7 @@ class SvToVhdl::Impl {
     }
     std::string bits;
     const std::string raw(p->VpiName());
-    if (!paramBits(pa->Rhs(), n, bits) && !elabParamBits(raw, n, bits))
+    if (!typedBits(pa->Rhs(), ts, n, bits) && !elabParamBits(raw, ts, n, bits))
       refuse(p, "parameter whose value is not a constant of 0 and 1 bits");
     declare(p, raw);
     const std::string vn = vname(raw);
@@ -3850,6 +3947,7 @@ class SvToVhdl::Impl {
     // The child's vector parameters: their widths, and their default
     // bits.
     std::map<std::string, std::pair<int64_t, bool>> vecW;
+    std::map<std::string, const typespec*> vecTs;
     std::map<std::string, std::string> vecDefault;
     std::map<std::string, int64_t> untypedW;  // of no type: its width
     std::set<std::string> localNames;
@@ -3878,8 +3976,9 @@ class SvToVhdl::Impl {
             if (!scalar) n = (l > r ? l - r : r - l) + 1;
             const std::string raw(p->VpiName());
             vecW[raw] = {n, scalar};
+            vecTs[raw] = ts;
             std::string bits;
-            if (paramBits(pa->Rhs(), n, bits)) vecDefault[raw] = bits;
+            if (typedBits(pa->Rhs(), ts, n, bits)) vecDefault[raw] = bits;
             continue;
           }
         }
@@ -3913,7 +4012,7 @@ class SvToVhdl::Impl {
                          "type");
               }
               std::string bits;
-              if (!paramBits(pa->Rhs(), w->second.first, bits))
+              if (!typedBits(pa->Rhs(), vecTs[raw], w->second.first, bits))
                 refuse(rm,
                        "parameter value that is not a constant of 0 and 1 "
                        "bits");
