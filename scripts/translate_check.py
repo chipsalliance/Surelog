@@ -283,10 +283,13 @@ def gold_wrapper(ports, sv_ports, rtypes, path):
 
 
 def formal(orig_uhdm, trans_uhdm, top, clocked, log_path, wrapper=None,
-           gate_wrapper=None):
+           gate_wrapper=None, noinit=False):
     """The miter of orig (gold) and trans (gate).  With gate_wrapper (a
     control: orig against a second read of orig), the gate is wrapped as
-    the gold is."""
+    the gold is.  With noinit, both start from zero, their initial values
+    dropped: read_uhdm keeps a VHDL signal's initial value but not an SV
+    initial process, so the values at time 0 are cosim's to check."""
+    drop = ["setattr -unset init w:*"] if noinit else []
     seq = f"-seq {SEQ} -set-init-zero" if clocked else ""
     wrap = [f"read_rtlil {wrapper}", "hierarchy -top gold_w", "flatten",
             "delete gold", "rename gold_w gold"] if wrapper else []
@@ -303,12 +306,12 @@ def formal(orig_uhdm, trans_uhdm, top, clocked, log_path, wrapper=None,
     script = "\n".join([
         f"read_uhdm {orig_uhdm}",
         f"hierarchy -top {top}",
-        "proc; flatten; memory; async2sync; opt_clean",
+        "proc; flatten; memory; async2sync; opt_clean"] + drop + [
         "rename -top gold"] + wrap + [
         "design -stash gold",
         read_gate,
         f"hierarchy -top {top}",
-        "proc; flatten; memory; async2sync; opt_clean",
+        "proc; flatten; memory; async2sync; opt_clean"] + drop + [
         "rename -top gate"] + gwrap + [
         "design -stash gate",
         "design -copy-from gold -as gold gold",
@@ -1007,6 +1010,13 @@ def check_sv(case, surelog, work):
                         .replace("cell \\gold \\u", "cell \\gate \\u"))
         res["control"] = formal(orig_uhdm, orig_uhdm, case.top, clocked,
                                 os.path.join(cd, "control.log"), wrapper, gw)
+        # Of initial values (`signal x : t := ...`), the logic from zero.
+        if clocked and res["formal"] == "FAIL" and any(
+                re.search(r"^\s*signal\s.*:=", open(f).read(), re.M)
+                for f in files if f.endswith(".vhd")):
+            res["formal_noinit"] = formal(
+                orig_uhdm, trans_uhdm, case.top, clocked,
+                os.path.join(cd, "formal_noinit.log"), wrapper, noinit=True)
     # cosim: the translation under nvc, the original under Verilator.
     rtypes, rfile, prefix = vhdl_port_types(files, case.top)
     if rtypes is None:
@@ -1095,6 +1105,8 @@ def main():
               f"formal={r.get('formal', '-')} "
               + (f"control={r['control']} " if "control" in r else "")
               + (f"formal_rv={r['formal_rv']} " if "formal_rv" in r else "")
+              + (f"formal_noinit={r['formal_noinit']} "
+                 if "formal_noinit" in r else "")
               + f"cosim={r.get('cosim', '-')} "
               f"{r.get('detail', '')}", flush=True)
     n = len(results)

@@ -203,6 +203,25 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   `byte`) and a 2-state output port start at 0 (6.8), a `std_logic` at
   `'U'`. A declaration's initializer that reads a signal (`logic v = a;`, a
   value at time 0 only) is refused.
+- **Initial processes.** An `initial` process of constants sets values at
+  time 0: the translation runs it and gives each object it sets that
+  value in its declaration, `signal r : std_logic_vector(3 downto 0) :=
+  "0101"`, an array an aggregate `(0 => "0001", ..., others => (others =>
+  'X'))`, an output port a default (`fl : out std_logic := '1'`). It is a
+  sequence of assignments (blocking or not) of constants, parameters and
+  loop variables to signals and elements of arrays, `if` of constant
+  conditions and `for` loops of constant bounds. A parameter is read at
+  its value here only when no instance overrides it. Refused, each by its
+  name: a delay or an event control, a system task (`$display`,
+  `$readmemh`), a value that reads a signal, a part of a vector, a
+  variable of the process, a statement it does not run (`case`, `repeat`,
+  a call), an object two initial processes set, an input port, and an
+  object that a process that is not clocked or a continuous assignment
+  also writes (an `always @(...)` does not run at time 0, a VHDL process
+  does). `read_uhdm` keeps such a value in the VHDL but not of every SV
+  initial process (uhdm2rtlil #2520), so `translate_check.py`'s formal
+  check can fail where the values at time 0 differ only on the SV side;
+  cosim checks them.
 - **Functions and tasks.** A function of the module is a pure VHDL
   function of its architecture, and a task (or a `void` function) is a
   procedure. Their arguments, variables and result are named
@@ -338,7 +357,8 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   (a signed one among them), a signed cast `signed'(x)`, the functions and
   tasks the above does not cover, a `highz0` / `highz1` drive strength,
   the generate constructs the above does not cover, the loops the above does not cover (`while`, `repeat`,
-  `forever`, `foreach`, `break`), `initial`, `casez` / `casex`, `unique` / `priority`,
+  `forever`, `foreach`, `break`), the `initial` processes the above does
+  not cover, `final`, `casez` / `casex`, `unique` / `priority`,
   interfaces, packages, primitives, arrays of instances, supply nets, vector
   ranges with a negative bound, `inout` ports, delays.
 
