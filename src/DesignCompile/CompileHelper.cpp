@@ -3438,21 +3438,29 @@ void CompileHelper::compileHighConn(ModuleDefinition* component,
   NodeId list_of_ports = fC->Sibling(instId);
   UHDM::Serializer& s = compileDesign->getSerializer();
   NodeId Port_connection = fC->Child(list_of_ports);
+  // `mod inst ();` is one empty ordered connection and no port; of more,
+  // an empty one keeps its place (`dff u0 (q, , clk)`: q_bar unconnected),
+  // as the elaborated instance has it.
+  int ordered = 0;
+  for (NodeId c = Port_connection; c; c = fC->Sibling(c))
+    if (fC->Type(c) == VObjectType::paOrdered_port_connection) ordered++;
 
   while (Port_connection) {
     if (fC->Type(Port_connection) == VObjectType::paOrdered_port_connection) {
       NodeId child = fC->Child(Port_connection);
-      if (child) {
+      if (child || ordered > 1) {
         port* p = s.MakePort();
         ports->push_back(p);
         fC->populateCoreMembers(Port_connection, Port_connection, p);
-        checkForLoops(true);
-        if (any* exp = compileExpression(component, fC, child, compileDesign,
-                                         Reduce::No, p, nullptr)) {
-          p->High_conn(exp);
+        if (child) {
+          checkForLoops(true);
+          if (any* exp = compileExpression(component, fC, child, compileDesign,
+                                           Reduce::No, p, nullptr)) {
+            p->High_conn(exp);
+          }
+          checkForLoops(false);
         }
-        checkForLoops(false);
-      }  // else:  mod inst ();
+      }
     } else if (fC->Type(Port_connection) ==
                VObjectType::paNamed_port_connection) {
       NodeId formalName = fC->Child(Port_connection);
@@ -3477,7 +3485,17 @@ void CompileHelper::compileHighConn(ModuleDefinition* component,
         fC->populateCoreMembers(Port_connection, Port_connection, p);
         // An open connection (.p()) still names its formal.
         p->VpiName(fC->SymName(formalName));
-        if (fC->Type(expId) != VObjectType::paCLOSE_PARENS) {
+        if (!openParens) {
+          // `.p`: connected to the object of its name (IEEE 1800-2017
+          // 23.3.2.3), as the elaborated instance has it.
+          checkForLoops(true);
+          if (any* exp =
+                  compileExpression(component, fC, formalName, compileDesign,
+                                    Reduce::No, p, nullptr)) {
+            p->High_conn(exp);
+          }
+          checkForLoops(false);
+        } else if (fC->Type(expId) != VObjectType::paCLOSE_PARENS) {
           if (expId) {  // (.p, ...)
             checkForLoops(true);
             if (any* exp =
