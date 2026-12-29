@@ -742,5 +742,76 @@ endmodule
   EXPECT_EQ(bits["u4.sum"] & 0xFFFFFFFF, 0xFFFu);
   EXPECT_EQ(bits["u7.sum"] & 0xFFFFFFFF, 6u);
 }
+
+TEST(Uhdm, InterfacePortViewTakesTheConnectedParameters) {
+  // An interface port is the interface instance connected to it (LRM 25.3):
+  // the view under the child instance has that instance's parameter values,
+  // not the interface's defaults (#4988).
+  ElaboratorHarness eharness;
+  Design* design;
+  FileContent* fC;
+  CompileDesign* compileDesign;
+  std::tie(design, fC, compileDesign) = eharness.elaborate(R"(
+interface my_iface #(parameter W = 3);
+  logic [W-1:0] data;
+endinterface
+module sub (my_iface bus);
+  always_comb bus.data = '0;
+endmodule
+module top (output logic [21:0] o22, output logic [2:0] o3);
+  my_iface #(.W(22)) b22();
+  my_iface b3();
+  sub u22(.bus(b22));
+  sub u3(.bus(b3));
+  assign o22 = b22.data;
+  assign o3 = b3.data;
+endmodule
+)");
+  Compiler* compiler = compileDesign->getCompiler();
+  UHDM::design* udesign = UhdmDesignFromVpiHandle(compiler->getUhdmDesign());
+  ASSERT_NE(udesign->TopModules(), nullptr);
+  std::map<std::string, int64_t> w, left;
+  for (const UHDM::module_inst* top : *udesign->TopModules()) {
+    if (top->Modules() == nullptr) continue;
+    for (const UHDM::module_inst* m : *top->Modules()) {
+      if (m->Interfaces() == nullptr) continue;
+      for (const UHDM::interface_inst* i : *m->Interfaces()) {
+        const std::string name(m->VpiName());
+        if (i->Param_assigns()) {
+          for (const UHDM::param_assign* pa : *i->Param_assigns()) {
+            const UHDM::constant* c =
+                any_cast<const UHDM::constant*>(pa->Rhs());
+            if (c == nullptr) continue;
+            UHDM::ExprEval eval;
+            bool invalid = false;
+            int64_t v = eval.get_value(invalid, c);
+            if (!invalid) w[name] = v;
+          }
+        }
+        if (i->Variables()) {
+          for (const UHDM::variables* v : *i->Variables()) {
+            const UHDM::ref_typespec* rt = v->Typespec();
+            const UHDM::logic_typespec* lt =
+                rt ? any_cast<const UHDM::logic_typespec*>(
+                         rt->Actual_typespec())
+                   : nullptr;
+            if (lt == nullptr || lt->Ranges() == nullptr) continue;
+            const UHDM::constant* c = any_cast<const UHDM::constant*>(
+                lt->Ranges()->at(0)->Left_expr());
+            if (c == nullptr) continue;
+            UHDM::ExprEval eval;
+            bool invalid = false;
+            int64_t l = eval.get_value(invalid, c);
+            if (!invalid) left[name] = l;
+          }
+        }
+      }
+    }
+  }
+  EXPECT_EQ(w["u22"], 22);
+  EXPECT_EQ(left["u22"], 21);
+  EXPECT_EQ(w["u3"], 3);
+  EXPECT_EQ(left["u3"], 2);
+}
 }  // namespace
 }  // namespace SURELOG

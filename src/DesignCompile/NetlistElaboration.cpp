@@ -3495,6 +3495,21 @@ bool NetlistElaboration::elab_ports_nets_(
                 signame, orig_interf->getName());
             Netlist* netlistInterf = new Netlist(interfaceInstance);
             interfaceInstance->setNetlist(netlistInterf);
+            // An interface port IS the connected interface instance (LRM
+            // 25.3): its view takes that instance's parameter values, as the
+            // modport-port view above does.  Without them the view kept the
+            // interface's defaults (`my_iface #(.W(22)) bus` read W=3, and
+            // `data` was [2:0], under the child instance; #4988).
+            if (ModuleInstance* interfaceRefInstance = getInterfaceInstance_(
+                    instance, signame, genInterf != nullptr)) {
+              for (auto& itr : interfaceRefInstance->getMappedValues()) {
+                interfaceInstance->setValue(itr.first, itr.second.first,
+                                            m_exprBuilder, itr.second.second);
+              }
+              propagateIfaceParams_(m_compileDesign->getSerializer(),
+                                    interfaceRefInstance, interfaceInstance,
+                                    netlistInterf);
+            }
 
             interface_array* array_int = nullptr;
             if (unpackedDimensions) {
