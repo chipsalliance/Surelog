@@ -1294,6 +1294,8 @@ class SvToVhdl::Impl {
     bool sgn = false;
     // A packed vector of more than one dimension: its dimensions (pdims).
     std::vector<PDim> dims;
+    // Of an array: the type of its elements.
+    const typespec* elemTs = nullptr;
   };
 
   // The functions of the module: the VHDL name, the result and the
@@ -1435,11 +1437,14 @@ class SvToVhdl::Impl {
   }
 
   // A member of a packed structure or union, `s.f` or `s.f[i]`, `s.f[l:r]`:
-  // the bits [hi:lo] of the vector that stands for `s`.
+  // the bits [hi:lo] of the vector that stands for `s`.  Of an element of
+  // an array of them, `a[i].f`: the bits of the element at `idx`.
   struct Member {
     const Obj* base = nullptr;
     int64_t hi = 0, lo = 0;
     bool bit = false;  // a member of one bit that is not a vector: std_logic
+    const any* idx = nullptr;  // the index of the element
+    const any* at = nullptr;   // its select
   };
 
   Member member(const any* e) {
@@ -1448,7 +1453,8 @@ class SvToVhdl::Impl {
         hp->Path_elems()->size() < 2)
       refuse(e, "hierarchical reference");
     const VectorOfany& el = *hp->Path_elems();
-    if (el.front()->UhdmType() != uhdmref_obj)
+    const bit_select* elem = any_cast<const bit_select*>(el.front());
+    if (el.front()->UhdmType() != uhdmref_obj && elem == nullptr)
       refuse(e, "hierarchical reference");
     Member m;
     // A path from an interface, an instance or a scope stays a refusal.
@@ -1457,8 +1463,15 @@ class SvToVhdl::Impl {
     } catch (const Refusal&) {
       refuse(e, "hierarchical reference");
     }
-    if (m.base->isArray) refuse(e, "member of an element of an array");
-    const typespec* ts = m.base->ts;
+    if (m.base->isArray != (elem != nullptr)) {
+      if (elem) refuse(e, "member of a select of a vector");
+      refuse(e, "member of an element of an array");
+    }
+    const typespec* ts = elem ? m.base->elemTs : m.base->ts;
+    if (elem) {
+      m.idx = elem->VpiIndex();
+      m.at = elem;
+    }
     if (any_cast<const struct_typespec*>(ts) == nullptr &&
         any_cast<const union_typespec*>(ts) == nullptr)
       refuse(e, "hierarchical reference");
@@ -1541,9 +1554,12 @@ class SvToVhdl::Impl {
     return m;
   }
 
-  std::string memberText(const Member& m, const std::string& n) {
-    if (m.bit) return n + "(" + std::to_string(m.lo) + ")";
-    return n + "(" + std::to_string(m.hi) + " downto " + std::to_string(m.lo) +
+  // `guard`, of a write: the test that the element's index is known.
+  std::string memberText(const Member& m, const std::string& n,
+                         std::string* guard = nullptr) {
+    const std::string b = m.idx ? element(*m.base, n, m.idx, m.at, guard) : n;
+    if (m.bit) return b + "(" + std::to_string(m.lo) + ")";
+    return b + "(" + std::to_string(m.hi) + " downto " + std::to_string(m.lo) +
            ")";
   }
 
@@ -2423,7 +2439,10 @@ class SvToVhdl::Impl {
     switch (lhs ? lhs->UhdmType() : 0) {
       case uhdmhier_path: {
         const Member m = member(lhs);
-        t.text = memberText(m, inProcess ? nameOf(*m.base) : m.base->name);
+        if (m.idx && !inProcess && !intOnly(m.idx))
+          refuse(lhs, "continuous assignment to an element of a signal index");
+        t.text =
+            memberText(m, inProcess ? nameOf(*m.base) : m.base->name, &t.guard);
         t.width = memberWidth(m);
         t.bit = m.bit;
         return t;
@@ -4738,6 +4757,7 @@ class SvToVhdl::Impl {
         ob->isArray = true;
         ob->lo = std::min(l, r);
         ob->hi = std::max(l, r);
+        ob->elemTs = et;
       }
       return tn;
     };

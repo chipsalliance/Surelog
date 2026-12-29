@@ -1033,6 +1033,60 @@ TEST(Translator, PackedArrays) {
 // VHDL analyses an entity before the architecture that instantiates it:
 // of a file's modules, each comes after the ones it instantiates, in the
 // source order otherwise.
+// A member of an element of an array of packed structures, `q[i].f`: a
+// slice of the element, `q(i)(3 downto 0)`; a write at a signal index in a
+// process is guarded by the test that the index is known.
+TEST(Translator, ArrayElementMembers) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "am.sv");
+    f << "typedef struct packed { logic v; logic [3:0] d; } am_t;\n"
+         "module am(input logic clk, input logic [1:0] wi, ri,\n"
+         "    input logic [3:0] din, output logic [3:0] q,\n"
+         "    output logic qv, output logic [3:0] c);\n"
+         "  am_t tbl [4];\n"
+         "  am_t w [2];\n"
+         "  always_ff @(posedge clk) begin\n"
+         "    tbl[wi].v <= 1'b1;\n"
+         "    tbl[wi].d <= din;\n"
+         "  end\n"
+         "  assign q = tbl[ri].d;\n"
+         "  assign qv = tbl[ri].v;\n"
+         "  assign w[0].d = din;\n"
+         "  assign w[0].v = 1'b1;\n"
+         "  assign w[1] = '0;\n"
+         "  assign c = w[0].d[3:0] ^ w[1].d;\n"
+         "endmodule\n";
+  }
+  {
+    std::ofstream f(d / "ac.sv");
+    f << "typedef struct packed { logic v; logic [3:0] d; } ac_t;\n"
+         "module ac(input logic [1:0] i, input logic [3:0] din,\n"
+         "    output logic [3:0] q);\n"
+         "  ac_t t [4];\n"
+         "  assign t[i].d = din;\n"
+         "  assign q = t[0].d;\n"
+         "endmodule\n";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out am.sv ac.sv", log);
+  log = generic(log);
+  const std::string vhd = readFile(d / "out" / "am.vhd");
+  for (const char* x : {
+           "sv_u(tbl(to_integer(resize(sv_u(ri), 2)))(3 downto 0))",
+           "sv_u(tbl(to_integer(resize(sv_u(ri), 2)))(4))",
+           "if sv_known(resize(sv_u(wi), 2)) then\n",
+           "tbl(to_integer(resize(sv_u(wi), 2)))(3 downto 0) <=",
+           "  w(0)(3 downto 0) <=",
+           "  w(0)(4) <=",
+       })
+    EXPECT_NE(vhd.find(x), std::string::npos) << x << "\n" << vhd << log;
+  EXPECT_NE(log.find("ac.sv:5:10: Cannot translate into the target language: "
+                     "continuous assignment to an element of a signal index"),
+            std::string::npos)
+      << log;
+  EXPECT_FALSE(fs::exists(d / "out" / "ac.vhd"));
+}
 TEST(Translator, UnitOrderInFile) {
   const fs::path d = scratch();
   {
