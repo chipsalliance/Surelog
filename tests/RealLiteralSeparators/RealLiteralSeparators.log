@@ -10,7 +10,7 @@
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                              32
+constant                                              34
 cont_assign                                            8
 design                                                 1
 logic_net                                              8
@@ -20,13 +20,13 @@ param_assign                                           6
 parameter                                              6
 port                                                   8
 range                                                 12
-real_typespec                                          7
+real_typespec                                          9
 ref_obj                                               19
-ref_typespec                                          25
+ref_typespec                                          27
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                              32
+constant                                              34
 cont_assign                                           12
 design                                                 1
 logic_net                                              8
@@ -36,9 +36,9 @@ param_assign                                           6
 parameter                                              6
 port                                                   8
 range                                                 12
-real_typespec                                          7
+real_typespec                                          9
 ref_obj                                               23
-ref_typespec                                          25
+ref_typespec                                          27
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/RealLiteralSeparators/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/RealLiteralSeparators/slpp_all/checker/surelog.chk.html ...
@@ -411,7 +411,7 @@ design: (work@top)
     |vpiRhs:
     \_constant: , line:7:24, endln:7:40
       |vpiParent:
-      \_cont_assign: , line:11:10, endln:11:17
+      \_param_assign: , line:7:19, endln:7:40
       |vpiDecompile:0.000000
       |vpiSize:64
       |REAL:0.000000
@@ -432,7 +432,7 @@ design: (work@top)
     |vpiRhs:
     \_constant: , line:8:24, endln:8:32
       |vpiParent:
-      \_cont_assign: , line:12:10, endln:12:17
+      \_param_assign: , line:8:19, endln:8:32
       |vpiDecompile:1.050000
       |vpiSize:64
       |REAL:1.050000
@@ -638,6 +638,19 @@ design: (work@top)
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/RealLiteralSeparators/dut.sv, line:5:1, endln:14:10
     |vpiRhs:
     \_constant: , line:7:24, endln:7:40
+      |vpiParent:
+      \_cont_assign: , line:11:10, endln:11:17
+      |vpiDecompile:0.000000
+      |vpiSize:64
+      |REAL:0.000000
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_constant: , line:7:24, endln:7:40
+        |vpiFullName:work@top
+        |vpiActual:
+        \_real_typespec: , line:7:14, endln:7:18
+      |vpiConstType:2
     |vpiLhs:
     \_ref_obj: (work@top.a2), line:11:10, endln:11:12
       |vpiParent:
@@ -652,6 +665,19 @@ design: (work@top)
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/RealLiteralSeparators/dut.sv, line:5:1, endln:14:10
     |vpiRhs:
     \_constant: , line:8:24, endln:8:32
+      |vpiParent:
+      \_cont_assign: , line:12:10, endln:12:17
+      |vpiDecompile:1.050000
+      |vpiSize:64
+      |REAL:1.050000
+      |vpiTypespec:
+      \_ref_typespec: (work@top)
+        |vpiParent:
+        \_constant: , line:8:24, endln:8:32
+        |vpiFullName:work@top
+        |vpiActual:
+        \_real_typespec: , line:8:14, endln:8:18
+      |vpiConstType:2
     |vpiLhs:
     \_ref_obj: (work@top.a3), line:12:10, endln:12:12
       |vpiParent:
@@ -971,6 +997,9 @@ design: (work@top)
     |vpiFullName:work@top.a1
     |vpiActual:
     \_logic_net: (work@top.a1), line:5:32, endln:5:34
+\_real_typespec: , line:7:14, endln:7:18
+  |vpiParent:
+  \_ref_typespec: (work@top)
 \_cont_assign: , line:11:10, endln:11:17
   |vpiParent:
   \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/RealLiteralSeparators/dut.sv, line:5:1, endln:14:10
@@ -984,6 +1013,9 @@ design: (work@top)
     |vpiFullName:work@top.a2
     |vpiActual:
     \_logic_net: (work@top.a2), line:5:56, endln:5:58
+\_real_typespec: , line:8:14, endln:8:18
+  |vpiParent:
+  \_ref_typespec: (work@top)
 \_cont_assign: , line:12:10, endln:12:17
   |vpiParent:
   \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/RealLiteralSeparators/dut.sv, line:5:1, endln:14:10
@@ -1027,6 +1059,8 @@ design: (work@top)
 [LINT]: ${SURELOG_DIR}/tests/RealLiteralSeparators/dut.sv:7:14: Non synthesizable construct, real_typespec
 [LINT]: ${SURELOG_DIR}/tests/RealLiteralSeparators/dut.sv:8:14: Non synthesizable construct, real_typespec
 [LINT]: ${SURELOG_DIR}/tests/RealLiteralSeparators/dut.sv:9:14: Non synthesizable construct, real_typespec
+[LINT]: ${SURELOG_DIR}/tests/RealLiteralSeparators/dut.sv:7:14: Non synthesizable construct, real_typespec
+[LINT]: ${SURELOG_DIR}/tests/RealLiteralSeparators/dut.sv:8:14: Non synthesizable construct, real_typespec
 [LINT]: ${SURELOG_DIR}/tests/RealLiteralSeparators/dut.sv:9:14: Non synthesizable construct, real_typespec
 ============================== End Linting Results ==============================
 

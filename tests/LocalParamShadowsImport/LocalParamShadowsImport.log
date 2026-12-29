@@ -822,59 +822,59 @@ there are 2 more instances of this message.
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-array_typespec                                        16
+array_typespec                                        15
 bit_select                                            10
-constant                                             300
+constant                                             288
 cont_assign                                            6
 design                                                 1
 hier_path                                             10
 import_typespec                                        1
 int_typespec                                          24
 logic_net                                             16
-logic_typespec                                        80
+logic_typespec                                        78
 module_inst                                            4
-operation                                             86
+operation                                             80
 package                                                2
 param_assign                                          26
 parameter                                             26
 port                                                  20
-range                                                 87
+range                                                 85
 ref_module                                             1
-ref_obj                                               60
-ref_typespec                                         269
-string_typespec                                      108
-struct_typespec                                       26
-tagged_pattern                                       108
+ref_obj                                               59
+ref_typespec                                         252
+string_typespec                                       98
+struct_typespec                                       24
+tagged_pattern                                        98
 type_parameter                                         3
-typespec_member                                       66
+typespec_member                                       61
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-array_typespec                                        16
+array_typespec                                        15
 bit_select                                            14
-constant                                             300
+constant                                             288
 cont_assign                                            9
 design                                                 1
 hier_path                                             14
 import_typespec                                        1
 int_typespec                                          24
 logic_net                                             16
-logic_typespec                                        80
+logic_typespec                                        78
 module_inst                                            4
-operation                                             91
+operation                                             85
 package                                                2
 param_assign                                          26
 parameter                                             26
 port                                                  20
-range                                                 87
+range                                                 85
 ref_module                                             1
-ref_obj                                               69
-ref_typespec                                         269
-string_typespec                                      108
-struct_typespec                                       26
-tagged_pattern                                       108
+ref_obj                                               68
+ref_typespec                                         252
+string_typespec                                       98
+struct_typespec                                       24
+tagged_pattern                                        98
 type_parameter                                         3
-typespec_member                                       66
+typespec_member                                       61
 === UHDM Object Stats End ===
 [ERR:UH0725] ${SURELOG_DIR}/tests/LocalParamShadowsImport/dut.sv:22:19: Unresolved hierarchical reference "CoproInstr[1].mask".
 [ERR:UH0725] ${SURELOG_DIR}/tests/LocalParamShadowsImport/dut.sv:22:46: Unresolved hierarchical reference "CoproInstr[1].instr".
@@ -7508,475 +7508,6 @@ design: (work@dut)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
-\_logic_typespec: , line:10:27, endln:10:39
-  |vpiParent:
-  \_ref_typespec: (work@dut.p::copro_t.instr)
-  |vpiInstance:
-  \_package: p (p::), file:${SURELOG_DIR}/tests/LocalParamShadowsImport/dut.sv, line:8:1, endln:19:11
-  |vpiRange:
-  \_range: , line:10:33, endln:10:39
-    |vpiParent:
-    \_logic_typespec: , line:10:27, endln:10:39
-    |vpiLeftRange:
-    \_constant: , line:10:34, endln:10:36
-      |vpiParent:
-      \_range: , line:10:33, endln:10:39
-      |vpiDecompile:15
-      |vpiSize:64
-      |UINT:15
-      |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:10:37, endln:10:38
-      |vpiParent:
-      \_range: , line:10:33, endln:10:39
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-\_ref_typespec: (work@dut.p::copro_t.instr)
-  |vpiParent:
-  \_typespec_member: (instr), line:10:40, endln:10:45
-  |vpiFullName:work@dut.p::copro_t.instr
-  |vpiActual:
-  \_logic_typespec: , line:10:27, endln:10:39
-\_typespec_member: (instr), line:10:40, endln:10:45
-  |vpiParent:
-  \_struct_typespec: (p::copro_t), line:10:11, endln:10:80
-  |vpiName:instr
-  |vpiTypespec:
-  \_ref_typespec: (work@dut.p::copro_t.instr)
-  |vpiRefFile:${SURELOG_DIR}/tests/LocalParamShadowsImport/dut.sv
-  |vpiRefLineNo:10
-  |vpiRefColumnNo:27
-  |vpiRefEndLineNo:10
-  |vpiRefEndColumnNo:39
-\_struct_typespec: (p::copro_t), line:10:11, endln:10:80
-  |vpiParent:
-  \_ref_typespec: (work@dut)
-  |vpiName:p::copro_t
-  |vpiInstance:
-  \_package: p (p::), file:${SURELOG_DIR}/tests/LocalParamShadowsImport/dut.sv, line:8:1, endln:19:11
-  |vpiPacked:1
-  |vpiTypespecMember:
-  \_typespec_member: (instr), line:10:40, endln:10:45
-  |vpiTypespecMember:
-  \_typespec_member: (mask), line:10:60, endln:10:64
-    |vpiParent:
-    \_struct_typespec: (p::copro_t), line:10:11, endln:10:80
-    |vpiName:mask
-    |vpiTypespec:
-    \_ref_typespec: (work@dut.p::copro_t.mask)
-      |vpiParent:
-      \_typespec_member: (mask), line:10:60, endln:10:64
-      |vpiFullName:work@dut.p::copro_t.mask
-      |vpiActual:
-      \_logic_typespec: , line:10:47, endln:10:59
-    |vpiRefFile:${SURELOG_DIR}/tests/LocalParamShadowsImport/dut.sv
-    |vpiRefLineNo:10
-    |vpiRefColumnNo:47
-    |vpiRefEndLineNo:10
-    |vpiRefEndColumnNo:59
-  |vpiTypespecMember:
-  \_typespec_member: (resp), line:10:73, endln:10:77
-    |vpiParent:
-    \_struct_typespec: (p::copro_t), line:10:11, endln:10:80
-    |vpiName:resp
-    |vpiTypespec:
-    \_ref_typespec: (work@dut.p::copro_t.resp)
-      |vpiParent:
-      \_typespec_member: (resp), line:10:73, endln:10:77
-      |vpiFullName:work@dut.p::copro_t.resp
-      |vpiActual:
-      \_struct_typespec: (p::resp_t), line:9:11, endln:9:62
-    |vpiRefFile:${SURELOG_DIR}/tests/LocalParamShadowsImport/dut.sv
-    |vpiRefLineNo:10
-    |vpiRefColumnNo:66
-    |vpiRefEndLineNo:10
-    |vpiRefEndColumnNo:72
-\_ref_typespec: (work@dut)
-  |vpiParent:
-  \_array_typespec: , line:30:13, endln:30:41
-  |vpiFullName:work@dut
-  |vpiActual:
-  \_struct_typespec: (p::copro_t), line:10:11, endln:10:80
-\_array_typespec: , line:30:13, endln:30:41
-  |vpiParent:
-  \_ref_typespec: (work@dut)
-  |vpiRange:
-  \_range: , line:30:33, endln:30:40
-    |vpiParent:
-    \_array_typespec: , line:30:13, endln:30:41
-    |vpiLeftRange:
-    \_constant: 
-      |vpiParent:
-      \_range: , line:30:33, endln:30:40
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-    |vpiRightRange:
-    \_operation: , line:30:33, endln:30:40
-      |vpiParent:
-      \_range: , line:30:33, endln:30:40
-      |vpiOpType:11
-      |vpiOperand:
-      \_ref_obj: (work@dut.NbInstr), line:30:33, endln:30:40
-        |vpiParent:
-        \_operation: , line:30:33, endln:30:40
-        |vpiName:NbInstr
-        |vpiFullName:work@dut.NbInstr
-      |vpiOperand:
-      \_constant: 
-        |vpiParent:
-        \_operation: , line:30:33, endln:30:40
-        |vpiSize:64
-        |INT:1
-        |vpiConstType:7
-  |vpiElemTypespec:
-  \_ref_typespec: (work@dut)
-\_ref_typespec: (work@dut)
-  |vpiParent:
-  \_operation: , line:32:59, endln:32:69
-  |vpiFullName:work@dut
-  |vpiActual:
-  \_array_typespec: , line:30:13, endln:30:41
-\_operation: , line:32:59, endln:32:69
-  |vpiParent:
-  \_param_assign: , line:30:21, endln:30:61
-  |vpiTypespec:
-  \_ref_typespec: (work@dut)
-  |vpiOpType:75
-  |vpiOperand:
-  \_operation: , line:16:5, endln:16:82
-    |vpiParent:
-    \_operation: , line:32:59, endln:32:69
-    |vpiSize:65
-    |vpiOpType:75
-    |vpiOperand:
-    \_tagged_pattern: , line:16:15, endln:16:23
-      |vpiParent:
-      \_operation: , line:16:5, endln:16:82
-      |vpiPattern:
-      \_constant: , line:16:15, endln:16:23
-        |vpiParent:
-        \_tagged_pattern: , line:16:15, endln:16:23
-        |vpiDecompile:16'hE000
-        |vpiSize:16
-        |HEX:E000
-        |vpiConstType:5
-      |vpiTypespec:
-      \_ref_typespec: (work@dut)
-        |vpiParent:
-        \_tagged_pattern: , line:16:15, endln:16:23
-        |vpiFullName:work@dut
-        |vpiActual:
-        \_string_typespec: (instr), line:16:7, endln:16:12
-    |vpiOperand:
-    \_tagged_pattern: , line:16:32, endln:16:40
-      |vpiParent:
-      \_operation: , line:16:5, endln:16:82
-      |vpiPattern:
-      \_constant: , line:16:32, endln:16:40
-        |vpiParent:
-        \_tagged_pattern: , line:16:32, endln:16:40
-        |vpiDecompile:16'hF003
-        |vpiSize:16
-        |HEX:F003
-        |vpiConstType:5
-      |vpiTypespec:
-      \_ref_typespec: (work@dut)
-        |vpiParent:
-        \_tagged_pattern: , line:16:32, endln:16:40
-        |vpiFullName:work@dut
-        |vpiActual:
-        \_string_typespec: (mask), line:16:25, endln:16:29
-    |vpiOperand:
-    \_tagged_pattern: , line:16:49, endln:16:81
-      |vpiParent:
-      \_operation: , line:16:5, endln:16:82
-      |vpiPattern:
-      \_operation: , line:16:49, endln:16:81
-        |vpiParent:
-        \_tagged_pattern: , line:16:49, endln:16:81
-        |vpiOpType:75
-        |vpiOperand:
-        \_tagged_pattern: , line:16:60, endln:16:64
-          |vpiParent:
-          \_operation: , line:16:49, endln:16:81
-          |vpiPattern:
-          \_constant: , line:16:60, endln:16:64
-            |vpiParent:
-            \_tagged_pattern: , line:16:60, endln:16:64
-            |vpiDecompile:1'b1
-            |vpiSize:1
-            |BIN:1
-            |vpiConstType:3
-          |vpiTypespec:
-          \_ref_typespec: (work@dut)
-            |vpiParent:
-            \_tagged_pattern: , line:16:60, endln:16:64
-            |vpiFullName:work@dut
-            |vpiActual:
-            \_string_typespec: (accept), line:16:51, endln:16:57
-        |vpiOperand:
-        \_tagged_pattern: , line:16:74, endln:16:80
-          |vpiParent:
-          \_operation: , line:16:49, endln:16:81
-          |vpiPattern:
-          \_constant: , line:16:74, endln:16:80
-            |vpiParent:
-            \_tagged_pattern: , line:16:74, endln:16:80
-            |vpiDecompile:32'h7B
-            |vpiSize:32
-            |HEX:7B
-            |vpiConstType:5
-          |vpiTypespec:
-          \_ref_typespec: (work@dut)
-            |vpiParent:
-            \_tagged_pattern: , line:16:74, endln:16:80
-            |vpiFullName:work@dut
-            |vpiActual:
-            \_string_typespec: (instr), line:16:66, endln:16:71
-      |vpiTypespec:
-      \_ref_typespec: (work@dut)
-        |vpiParent:
-        \_tagged_pattern: , line:16:49, endln:16:81
-        |vpiFullName:work@dut
-        |vpiActual:
-        \_string_typespec: (resp), line:16:42, endln:16:46
-  |vpiOperand:
-  \_operation: , line:17:5, endln:17:84
-    |vpiParent:
-    \_operation: , line:32:59, endln:32:69
-    |vpiOpType:75
-    |vpiOperand:
-    \_tagged_pattern: , line:17:15, endln:17:23
-      |vpiParent:
-      \_operation: , line:17:5, endln:17:84
-      |vpiPattern:
-      \_constant: , line:17:15, endln:17:23
-        |vpiParent:
-        \_tagged_pattern: , line:17:15, endln:17:23
-        |vpiDecompile:16'hF000
-        |vpiSize:16
-        |HEX:F000
-        |vpiConstType:5
-      |vpiTypespec:
-      \_ref_typespec: (work@dut)
-        |vpiParent:
-        \_tagged_pattern: , line:17:15, endln:17:23
-        |vpiFullName:work@dut
-        |vpiActual:
-        \_string_typespec: (instr), line:17:7, endln:17:12
-    |vpiOperand:
-    \_tagged_pattern: , line:17:32, endln:17:40
-      |vpiParent:
-      \_operation: , line:17:5, endln:17:84
-      |vpiPattern:
-      \_constant: , line:17:32, endln:17:40
-        |vpiParent:
-        \_tagged_pattern: , line:17:32, endln:17:40
-        |vpiDecompile:16'hF003
-        |vpiSize:16
-        |HEX:F003
-        |vpiConstType:5
-      |vpiTypespec:
-      \_ref_typespec: (work@dut)
-        |vpiParent:
-        \_tagged_pattern: , line:17:32, endln:17:40
-        |vpiFullName:work@dut
-        |vpiActual:
-        \_string_typespec: (mask), line:17:25, endln:17:29
-    |vpiOperand:
-    \_tagged_pattern: , line:17:49, endln:17:83
-      |vpiParent:
-      \_operation: , line:17:5, endln:17:84
-      |vpiPattern:
-      \_operation: , line:17:49, endln:17:83
-        |vpiParent:
-        \_tagged_pattern: , line:17:49, endln:17:83
-        |vpiOpType:75
-        |vpiOperand:
-        \_tagged_pattern: , line:17:60, endln:17:64
-          |vpiParent:
-          \_operation: , line:17:49, endln:17:83
-          |vpiPattern:
-          \_constant: , line:17:60, endln:17:64
-            |vpiParent:
-            \_tagged_pattern: , line:17:60, endln:17:64
-            |vpiDecompile:1'b1
-            |vpiSize:1
-            |BIN:1
-            |vpiConstType:3
-          |vpiTypespec:
-          \_ref_typespec: (work@dut)
-            |vpiParent:
-            \_tagged_pattern: , line:17:60, endln:17:64
-            |vpiFullName:work@dut
-            |vpiActual:
-            \_string_typespec: (accept), line:17:51, endln:17:57
-        |vpiOperand:
-        \_tagged_pattern: , line:17:74, endln:17:82
-          |vpiParent:
-          \_operation: , line:17:49, endln:17:83
-          |vpiPattern:
-          \_constant: , line:17:74, endln:17:82
-            |vpiParent:
-            \_tagged_pattern: , line:17:74, endln:17:82
-            |vpiDecompile:32'h157B
-            |vpiSize:32
-            |HEX:157B
-            |vpiConstType:5
-          |vpiTypespec:
-          \_ref_typespec: (work@dut)
-            |vpiParent:
-            \_tagged_pattern: , line:17:74, endln:17:82
-            |vpiFullName:work@dut
-            |vpiActual:
-            \_string_typespec: (instr), line:17:66, endln:17:71
-      |vpiTypespec:
-      \_ref_typespec: (work@dut)
-        |vpiParent:
-        \_tagged_pattern: , line:17:49, endln:17:83
-        |vpiFullName:work@dut
-        |vpiActual:
-        \_string_typespec: (resp), line:17:42, endln:17:46
-\_logic_typespec: , line:10:47, endln:10:59
-  |vpiParent:
-  \_ref_typespec: (work@dut.p::copro_t.mask)
-  |vpiInstance:
-  \_package: p (p::), file:${SURELOG_DIR}/tests/LocalParamShadowsImport/dut.sv, line:8:1, endln:19:11
-  |vpiRange:
-  \_range: , line:10:53, endln:10:59
-    |vpiParent:
-    \_logic_typespec: , line:10:47, endln:10:59
-    |vpiLeftRange:
-    \_constant: , line:10:54, endln:10:56
-      |vpiParent:
-      \_range: , line:10:53, endln:10:59
-      |vpiDecompile:15
-      |vpiSize:64
-      |UINT:15
-      |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:10:57, endln:10:58
-      |vpiParent:
-      \_range: , line:10:53, endln:10:59
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-\_struct_typespec: (p::resp_t), line:9:11, endln:9:62
-  |vpiParent:
-  \_ref_typespec: (work@dut.p::copro_t.resp)
-  |vpiName:p::resp_t
-  |vpiInstance:
-  \_package: p (p::), file:${SURELOG_DIR}/tests/LocalParamShadowsImport/dut.sv, line:8:1, endln:19:11
-  |vpiPacked:1
-  |vpiTypespecMember:
-  \_typespec_member: (accept), line:9:33, endln:9:39
-    |vpiParent:
-    \_struct_typespec: (p::resp_t), line:9:11, endln:9:62
-    |vpiName:accept
-    |vpiTypespec:
-    \_ref_typespec: (work@dut.p::copro_t.resp.p::resp_t.accept)
-      |vpiParent:
-      \_typespec_member: (accept), line:9:33, endln:9:39
-      |vpiFullName:work@dut.p::copro_t.resp.p::resp_t.accept
-      |vpiActual:
-      \_logic_typespec: , line:9:27, endln:9:32
-    |vpiRefFile:${SURELOG_DIR}/tests/LocalParamShadowsImport/dut.sv
-    |vpiRefLineNo:9
-    |vpiRefColumnNo:27
-    |vpiRefEndLineNo:9
-    |vpiRefEndColumnNo:32
-  |vpiTypespecMember:
-  \_typespec_member: (instr), line:9:54, endln:9:59
-    |vpiParent:
-    \_struct_typespec: (p::resp_t), line:9:11, endln:9:62
-    |vpiName:instr
-    |vpiTypespec:
-    \_ref_typespec: (work@dut.p::copro_t.resp.p::resp_t.instr)
-      |vpiParent:
-      \_typespec_member: (instr), line:9:54, endln:9:59
-      |vpiFullName:work@dut.p::copro_t.resp.p::resp_t.instr
-      |vpiActual:
-      \_logic_typespec: , line:9:41, endln:9:53
-    |vpiRefFile:${SURELOG_DIR}/tests/LocalParamShadowsImport/dut.sv
-    |vpiRefLineNo:9
-    |vpiRefColumnNo:41
-    |vpiRefEndLineNo:9
-    |vpiRefEndColumnNo:53
-\_logic_typespec: , line:9:27, endln:9:32
-  |vpiParent:
-  \_ref_typespec: (work@dut.p::copro_t.resp.p::resp_t.accept)
-  |vpiInstance:
-  \_package: p (p::), file:${SURELOG_DIR}/tests/LocalParamShadowsImport/dut.sv, line:8:1, endln:19:11
-\_logic_typespec: , line:9:41, endln:9:53
-  |vpiParent:
-  \_ref_typespec: (work@dut.p::copro_t.resp.p::resp_t.instr)
-  |vpiInstance:
-  \_package: p (p::), file:${SURELOG_DIR}/tests/LocalParamShadowsImport/dut.sv, line:8:1, endln:19:11
-  |vpiRange:
-  \_range: , line:9:47, endln:9:53
-    |vpiParent:
-    \_logic_typespec: , line:9:41, endln:9:53
-    |vpiLeftRange:
-    \_constant: , line:9:48, endln:9:50
-      |vpiParent:
-      \_range: , line:9:47, endln:9:53
-      |vpiDecompile:31
-      |vpiSize:64
-      |UINT:31
-      |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:9:51, endln:9:52
-      |vpiParent:
-      \_range: , line:9:47, endln:9:53
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-\_string_typespec: (instr), line:16:7, endln:16:12
-  |vpiParent:
-  \_ref_typespec: (work@dut)
-  |vpiName:instr
-\_string_typespec: (mask), line:16:25, endln:16:29
-  |vpiParent:
-  \_ref_typespec: (work@dut)
-  |vpiName:mask
-\_string_typespec: (resp), line:16:42, endln:16:46
-  |vpiParent:
-  \_ref_typespec: (work@dut)
-  |vpiName:resp
-\_string_typespec: (accept), line:16:51, endln:16:57
-  |vpiParent:
-  \_ref_typespec: (work@dut)
-  |vpiName:accept
-\_string_typespec: (instr), line:16:66, endln:16:71
-  |vpiParent:
-  \_ref_typespec: (work@dut)
-  |vpiName:instr
-\_string_typespec: (instr), line:17:7, endln:17:12
-  |vpiParent:
-  \_ref_typespec: (work@dut)
-  |vpiName:instr
-\_string_typespec: (mask), line:17:25, endln:17:29
-  |vpiParent:
-  \_ref_typespec: (work@dut)
-  |vpiName:mask
-\_string_typespec: (resp), line:17:42, endln:17:46
-  |vpiParent:
-  \_ref_typespec: (work@dut)
-  |vpiName:resp
-\_string_typespec: (accept), line:17:51, endln:17:57
-  |vpiParent:
-  \_ref_typespec: (work@dut)
-  |vpiName:accept
-\_string_typespec: (instr), line:17:66, endln:17:71
-  |vpiParent:
-  \_ref_typespec: (work@dut)
-  |vpiName:instr
 \_struct_typespec: (p::copro_t), line:10:11, endln:10:80
   |vpiParent:
   \_type_parameter: (work@dut.u.copro_t)
@@ -9417,6 +8948,31 @@ design: (work@dut)
     |vpiFullName:work@dut.u.sel
     |vpiActual:
     \_logic_net: (work@dut.u.sel), line:21:33, endln:21:36
+\_logic_typespec: , line:10:47, endln:10:59
+  |vpiParent:
+  \_ref_typespec: (work@dut.u)
+  |vpiInstance:
+  \_package: p (p::), file:${SURELOG_DIR}/tests/LocalParamShadowsImport/dut.sv, line:8:1, endln:19:11
+  |vpiRange:
+  \_range: , line:10:53, endln:10:59
+    |vpiParent:
+    \_logic_typespec: , line:10:47, endln:10:59
+    |vpiLeftRange:
+    \_constant: , line:10:54, endln:10:56
+      |vpiParent:
+      \_range: , line:10:53, endln:10:59
+      |vpiDecompile:15
+      |vpiSize:64
+      |UINT:15
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:10:57, endln:10:58
+      |vpiParent:
+      \_range: , line:10:53, endln:10:59
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
 \_cont_assign: , line:24:10, endln:24:33
   |vpiParent:
   \_module_inst: work@dec (work@dut.u), file:${SURELOG_DIR}/tests/LocalParamShadowsImport/dut.sv, line:32:3, endln:32:111
@@ -9430,6 +8986,31 @@ design: (work@dut)
     |vpiFullName:work@dut.u.m0
     |vpiActual:
     \_logic_net: (work@dec.m0), line:21:52, endln:21:54
+\_logic_typespec: , line:10:27, endln:10:39
+  |vpiParent:
+  \_ref_typespec: (work@dut.u)
+  |vpiInstance:
+  \_package: p (p::), file:${SURELOG_DIR}/tests/LocalParamShadowsImport/dut.sv, line:8:1, endln:19:11
+  |vpiRange:
+  \_range: , line:10:33, endln:10:39
+    |vpiParent:
+    \_logic_typespec: , line:10:27, endln:10:39
+    |vpiLeftRange:
+    \_constant: , line:10:34, endln:10:36
+      |vpiParent:
+      \_range: , line:10:33, endln:10:39
+      |vpiDecompile:15
+      |vpiSize:64
+      |UINT:15
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:10:37, endln:10:38
+      |vpiParent:
+      \_range: , line:10:33, endln:10:39
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
 \_cont_assign: , line:25:10, endln:25:34
   |vpiParent:
   \_module_inst: work@dec (work@dut.u), file:${SURELOG_DIR}/tests/LocalParamShadowsImport/dut.sv, line:32:3, endln:32:111

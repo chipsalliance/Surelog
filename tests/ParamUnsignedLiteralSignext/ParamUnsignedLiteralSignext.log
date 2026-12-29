@@ -10,43 +10,43 @@
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-byte_typespec                                          5
+byte_typespec                                          6
 byte_var                                               1
-constant                                              38
+constant                                              49
 cont_assign                                           20
 design                                                 1
-int_typespec                                          29
+int_typespec                                          36
 int_var                                                8
 logic_net                                             11
-logic_typespec                                         6
+logic_typespec                                         7
 module_inst                                            2
 operation                                              1
 param_assign                                          21
 parameter                                             21
 port                                                  20
-range                                                  8
+range                                                  9
 ref_obj                                               51
-ref_typespec                                          72
+ref_typespec                                          81
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-byte_typespec                                          5
+byte_typespec                                          6
 byte_var                                               1
-constant                                              38
+constant                                              49
 cont_assign                                           29
 design                                                 1
-int_typespec                                          29
+int_typespec                                          36
 int_var                                                8
 logic_net                                             11
-logic_typespec                                         6
+logic_typespec                                         7
 module_inst                                            2
 operation                                              1
 param_assign                                          21
 parameter                                             21
 port                                                  20
-range                                                  8
+range                                                  9
 ref_obj                                               60
-ref_typespec                                          72
+ref_typespec                                          81
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/ParamUnsignedLiteralSignext/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/ParamUnsignedLiteralSignext/slpp_all/checker/surelog.chk.html ...
@@ -1242,7 +1242,7 @@ design: (work@test)
     |vpiRhs:
     \_constant: , line:9:30, endln:9:34
       |vpiParent:
-      \_cont_assign: , line:19:10, endln:19:20
+      \_param_assign: , line:9:20, endln:9:34
       |vpiDecompile:1'b1
       |vpiSize:1
       |BIN:1
@@ -1263,7 +1263,7 @@ design: (work@test)
     |vpiRhs:
     \_constant: , line:10:30, endln:10:35
       |vpiParent:
-      \_cont_assign: , line:20:10, endln:20:21
+      \_param_assign: , line:10:20, endln:10:35
       |vpiDecompile:2'b11
       |vpiSize:2
       |BIN:11
@@ -1284,7 +1284,7 @@ design: (work@test)
     |vpiRhs:
     \_constant: , line:11:31, endln:11:38
       |vpiParent:
-      \_cont_assign: , line:21:10, endln:21:23
+      \_param_assign: , line:11:20, endln:11:38
       |vpiDecompile:4'b1111
       |vpiSize:4
       |BIN:1111
@@ -1305,7 +1305,7 @@ design: (work@test)
     |vpiRhs:
     \_constant: , line:12:30, endln:12:35
       |vpiParent:
-      \_cont_assign: , line:22:10, endln:22:21
+      \_param_assign: , line:12:20, endln:12:35
       |vpiDecompile:2'b01
       |vpiSize:2
       |BIN:01
@@ -1326,7 +1326,7 @@ design: (work@test)
     |vpiRhs:
     \_constant: , line:13:30, endln:13:35
       |vpiParent:
-      \_cont_assign: , line:23:10, endln:23:20
+      \_param_assign: , line:13:20, endln:13:35
       |vpiDecompile:-1
       |vpiSize:32
       |INT:-1
@@ -1347,7 +1347,7 @@ design: (work@test)
     |vpiRhs:
     \_constant: , line:14:32, endln:14:40
       |vpiParent:
-      \_cont_assign: , line:24:10, endln:24:24
+      \_param_assign: , line:14:20, endln:14:40
       |vpiDecompile:-1
       |vpiSize:32
       |INT:-1
@@ -1368,7 +1368,7 @@ design: (work@test)
     |vpiRhs:
     \_constant: , line:15:30, endln:15:35
       |vpiParent:
-      \_cont_assign: , line:25:10, endln:25:21
+      \_param_assign: , line:15:20, endln:15:35
       |vpiDecompile:32'h88
       |vpiSize:32
       |HEX:88
@@ -1410,7 +1410,7 @@ design: (work@test)
     |vpiRhs:
     \_constant: , line:17:36, endln:17:40
       |vpiParent:
-      \_cont_assign: , line:27:10, endln:27:22
+      \_param_assign: , line:17:26, endln:17:40
       |vpiDecompile:1'b1
       |vpiSize:1
       |BIN:1
@@ -1431,7 +1431,7 @@ design: (work@test)
     |vpiRhs:
     \_constant: , line:18:30, endln:18:35
       |vpiParent:
-      \_cont_assign: , line:28:10, endln:28:22
+      \_param_assign: , line:18:20, endln:18:35
       |vpiDecompile:2'b11
       |vpiSize:2
       |BIN:11
@@ -1698,6 +1698,19 @@ design: (work@test)
     \_module_inst: work@test (work@test), file:${SURELOG_DIR}/tests/ParamUnsignedLiteralSignext/dut.sv, line:7:1, endln:29:10
     |vpiRhs:
     \_constant: , line:9:30, endln:9:34
+      |vpiParent:
+      \_cont_assign: , line:19:10, endln:19:20
+      |vpiDecompile:1'b1
+      |vpiSize:1
+      |BIN:1
+      |vpiTypespec:
+      \_ref_typespec: (work@test)
+        |vpiParent:
+        \_constant: , line:9:30, endln:9:34
+        |vpiFullName:work@test
+        |vpiActual:
+        \_int_typespec: , line:9:13, endln:9:16
+      |vpiConstType:3
     |vpiLhs:
     \_ref_obj: (work@test.o1), line:19:10, endln:19:12
       |vpiParent:
@@ -1712,6 +1725,19 @@ design: (work@test)
     \_module_inst: work@test (work@test), file:${SURELOG_DIR}/tests/ParamUnsignedLiteralSignext/dut.sv, line:7:1, endln:29:10
     |vpiRhs:
     \_constant: , line:10:30, endln:10:35
+      |vpiParent:
+      \_cont_assign: , line:20:10, endln:20:21
+      |vpiDecompile:2'b11
+      |vpiSize:2
+      |BIN:11
+      |vpiTypespec:
+      \_ref_typespec: (work@test)
+        |vpiParent:
+        \_constant: , line:10:30, endln:10:35
+        |vpiFullName:work@test
+        |vpiActual:
+        \_int_typespec: , line:10:13, endln:10:16
+      |vpiConstType:3
     |vpiLhs:
     \_ref_obj: (work@test.o2), line:20:10, endln:20:12
       |vpiParent:
@@ -1726,6 +1752,19 @@ design: (work@test)
     \_module_inst: work@test (work@test), file:${SURELOG_DIR}/tests/ParamUnsignedLiteralSignext/dut.sv, line:7:1, endln:29:10
     |vpiRhs:
     \_constant: , line:11:31, endln:11:38
+      |vpiParent:
+      \_cont_assign: , line:21:10, endln:21:23
+      |vpiDecompile:4'b1111
+      |vpiSize:4
+      |BIN:1111
+      |vpiTypespec:
+      \_ref_typespec: (work@test)
+        |vpiParent:
+        \_constant: , line:11:31, endln:11:38
+        |vpiFullName:work@test
+        |vpiActual:
+        \_int_typespec: , line:11:13, endln:11:16
+      |vpiConstType:3
     |vpiLhs:
     \_ref_obj: (work@test.o3), line:21:10, endln:21:12
       |vpiParent:
@@ -1740,6 +1779,19 @@ design: (work@test)
     \_module_inst: work@test (work@test), file:${SURELOG_DIR}/tests/ParamUnsignedLiteralSignext/dut.sv, line:7:1, endln:29:10
     |vpiRhs:
     \_constant: , line:12:30, endln:12:35
+      |vpiParent:
+      \_cont_assign: , line:22:10, endln:22:21
+      |vpiDecompile:2'b01
+      |vpiSize:2
+      |BIN:01
+      |vpiTypespec:
+      \_ref_typespec: (work@test)
+        |vpiParent:
+        \_constant: , line:12:30, endln:12:35
+        |vpiFullName:work@test
+        |vpiActual:
+        \_int_typespec: , line:12:13, endln:12:16
+      |vpiConstType:3
     |vpiLhs:
     \_ref_obj: (work@test.o4), line:22:10, endln:22:12
       |vpiParent:
@@ -1754,6 +1806,19 @@ design: (work@test)
     \_module_inst: work@test (work@test), file:${SURELOG_DIR}/tests/ParamUnsignedLiteralSignext/dut.sv, line:7:1, endln:29:10
     |vpiRhs:
     \_constant: , line:13:30, endln:13:35
+      |vpiParent:
+      \_cont_assign: , line:23:10, endln:23:20
+      |vpiDecompile:-1
+      |vpiSize:32
+      |INT:-1
+      |vpiTypespec:
+      \_ref_typespec: (work@test)
+        |vpiParent:
+        \_constant: , line:13:30, endln:13:35
+        |vpiFullName:work@test
+        |vpiActual:
+        \_int_typespec: 
+      |vpiConstType:7
     |vpiLhs:
     \_ref_obj: (work@test.o5), line:23:10, endln:23:12
       |vpiParent:
@@ -1768,6 +1833,19 @@ design: (work@test)
     \_module_inst: work@test (work@test), file:${SURELOG_DIR}/tests/ParamUnsignedLiteralSignext/dut.sv, line:7:1, endln:29:10
     |vpiRhs:
     \_constant: , line:14:32, endln:14:40
+      |vpiParent:
+      \_cont_assign: , line:24:10, endln:24:24
+      |vpiDecompile:-1
+      |vpiSize:32
+      |INT:-1
+      |vpiTypespec:
+      \_ref_typespec: (work@test)
+        |vpiParent:
+        \_constant: , line:14:32, endln:14:40
+        |vpiFullName:work@test
+        |vpiActual:
+        \_int_typespec: 
+      |vpiConstType:7
     |vpiLhs:
     \_ref_obj: (work@test.o6), line:24:10, endln:24:12
       |vpiParent:
@@ -1782,6 +1860,19 @@ design: (work@test)
     \_module_inst: work@test (work@test), file:${SURELOG_DIR}/tests/ParamUnsignedLiteralSignext/dut.sv, line:7:1, endln:29:10
     |vpiRhs:
     \_constant: , line:15:30, endln:15:35
+      |vpiParent:
+      \_cont_assign: , line:25:10, endln:25:21
+      |vpiDecompile:32'h88
+      |vpiSize:32
+      |HEX:88
+      |vpiTypespec:
+      \_ref_typespec: (work@test)
+        |vpiParent:
+        \_constant: , line:15:30, endln:15:35
+        |vpiFullName:work@test
+        |vpiActual:
+        \_int_typespec: , line:15:13, endln:15:16
+      |vpiConstType:5
     |vpiLhs:
     \_ref_obj: (work@test.o7), line:25:10, endln:25:12
       |vpiParent:
@@ -1814,6 +1905,19 @@ design: (work@test)
     \_module_inst: work@test (work@test), file:${SURELOG_DIR}/tests/ParamUnsignedLiteralSignext/dut.sv, line:7:1, endln:29:10
     |vpiRhs:
     \_constant: , line:17:36, endln:17:40
+      |vpiParent:
+      \_cont_assign: , line:27:10, endln:27:22
+      |vpiDecompile:1'b1
+      |vpiSize:1
+      |BIN:1
+      |vpiTypespec:
+      \_ref_typespec: (work@test)
+        |vpiParent:
+        \_constant: , line:17:36, endln:17:40
+        |vpiFullName:work@test
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:3
     |vpiLhs:
     \_ref_obj: (work@test.o9), line:27:10, endln:27:12
       |vpiParent:
@@ -1828,6 +1932,19 @@ design: (work@test)
     \_module_inst: work@test (work@test), file:${SURELOG_DIR}/tests/ParamUnsignedLiteralSignext/dut.sv, line:7:1, endln:29:10
     |vpiRhs:
     \_constant: , line:18:30, endln:18:35
+      |vpiParent:
+      \_cont_assign: , line:28:10, endln:28:22
+      |vpiDecompile:2'b11
+      |vpiSize:2
+      |BIN:11
+      |vpiTypespec:
+      \_ref_typespec: (work@test)
+        |vpiParent:
+        \_constant: , line:18:30, endln:18:35
+        |vpiFullName:work@test
+        |vpiActual:
+        \_byte_typespec: , line:18:13, endln:18:17
+      |vpiConstType:3
     |vpiLhs:
     \_ref_obj: (work@test.o10), line:28:10, endln:28:13
       |vpiParent:
@@ -2072,6 +2189,10 @@ design: (work@test)
   |vpiParent:
   \_ref_typespec: (work@test.p_byte)
   |vpiSigned:1
+\_int_typespec: , line:9:13, endln:9:16
+  |vpiParent:
+  \_ref_typespec: (work@test)
+  |vpiSigned:1
 \_cont_assign: , line:19:10, endln:19:20
   |vpiParent:
   \_module_inst: work@test (work@test), file:${SURELOG_DIR}/tests/ParamUnsignedLiteralSignext/dut.sv, line:7:1, endln:29:10
@@ -2085,6 +2206,10 @@ design: (work@test)
     |vpiFullName:work@test.o1
     |vpiActual:
     \_logic_net: (work@test.o1), line:7:24, endln:7:26
+\_int_typespec: , line:10:13, endln:10:16
+  |vpiParent:
+  \_ref_typespec: (work@test)
+  |vpiSigned:1
 \_cont_assign: , line:20:10, endln:20:21
   |vpiParent:
   \_module_inst: work@test (work@test), file:${SURELOG_DIR}/tests/ParamUnsignedLiteralSignext/dut.sv, line:7:1, endln:29:10
@@ -2098,6 +2223,10 @@ design: (work@test)
     |vpiFullName:work@test.o2
     |vpiActual:
     \_logic_net: (work@test.o2), line:7:28, endln:7:30
+\_int_typespec: , line:11:13, endln:11:16
+  |vpiParent:
+  \_ref_typespec: (work@test)
+  |vpiSigned:1
 \_cont_assign: , line:21:10, endln:21:23
   |vpiParent:
   \_module_inst: work@test (work@test), file:${SURELOG_DIR}/tests/ParamUnsignedLiteralSignext/dut.sv, line:7:1, endln:29:10
@@ -2111,6 +2240,10 @@ design: (work@test)
     |vpiFullName:work@test.o3
     |vpiActual:
     \_logic_net: (work@test.o3), line:7:32, endln:7:34
+\_int_typespec: , line:12:13, endln:12:16
+  |vpiParent:
+  \_ref_typespec: (work@test)
+  |vpiSigned:1
 \_cont_assign: , line:22:10, endln:22:21
   |vpiParent:
   \_module_inst: work@test (work@test), file:${SURELOG_DIR}/tests/ParamUnsignedLiteralSignext/dut.sv, line:7:1, endln:29:10
@@ -2124,6 +2257,10 @@ design: (work@test)
     |vpiFullName:work@test.o4
     |vpiActual:
     \_logic_net: (work@test.o4), line:7:36, endln:7:38
+\_int_typespec: 
+  |vpiParent:
+  \_ref_typespec: (work@test)
+  |vpiSigned:1
 \_cont_assign: , line:23:10, endln:23:20
   |vpiParent:
   \_module_inst: work@test (work@test), file:${SURELOG_DIR}/tests/ParamUnsignedLiteralSignext/dut.sv, line:7:1, endln:29:10
@@ -2137,6 +2274,10 @@ design: (work@test)
     |vpiFullName:work@test.o5
     |vpiActual:
     \_logic_net: (work@test.o5), line:7:40, endln:7:42
+\_int_typespec: 
+  |vpiParent:
+  \_ref_typespec: (work@test)
+  |vpiSigned:1
 \_cont_assign: , line:24:10, endln:24:24
   |vpiParent:
   \_module_inst: work@test (work@test), file:${SURELOG_DIR}/tests/ParamUnsignedLiteralSignext/dut.sv, line:7:1, endln:29:10
@@ -2150,6 +2291,10 @@ design: (work@test)
     |vpiFullName:work@test.o6
     |vpiActual:
     \_logic_net: (work@test.o6), line:7:44, endln:7:46
+\_int_typespec: , line:15:13, endln:15:16
+  |vpiParent:
+  \_ref_typespec: (work@test)
+  |vpiSigned:1
 \_cont_assign: , line:25:10, endln:25:21
   |vpiParent:
   \_module_inst: work@test (work@test), file:${SURELOG_DIR}/tests/ParamUnsignedLiteralSignext/dut.sv, line:7:1, endln:29:10
@@ -2174,6 +2319,23 @@ design: (work@test)
     |vpiRightRange:
     \_constant: 
       |UINT:0
+\_logic_typespec: 
+  |vpiParent:
+  \_ref_typespec: (work@test)
+  |vpiRange:
+  \_range: 
+    |vpiParent:
+    \_logic_typespec: 
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: 
+      |UINT:31
+    |vpiRightRange:
+    \_constant: 
+      |vpiParent:
+      \_range: 
+      |UINT:0
 \_cont_assign: , line:27:10, endln:27:22
   |vpiParent:
   \_module_inst: work@test (work@test), file:${SURELOG_DIR}/tests/ParamUnsignedLiteralSignext/dut.sv, line:7:1, endln:29:10
@@ -2187,6 +2349,10 @@ design: (work@test)
     |vpiFullName:work@test.o9
     |vpiActual:
     \_logic_net: (work@test.o9), line:8:33, endln:8:35
+\_byte_typespec: , line:18:13, endln:18:17
+  |vpiParent:
+  \_ref_typespec: (work@test)
+  |vpiSigned:1
 \_cont_assign: , line:28:10, endln:28:22
   |vpiParent:
   \_module_inst: work@test (work@test), file:${SURELOG_DIR}/tests/ParamUnsignedLiteralSignext/dut.sv, line:7:1, endln:29:10

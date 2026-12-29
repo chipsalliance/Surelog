@@ -152,47 +152,47 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-constant                                              10
+constant                                               6
 cont_assign                                            4
 design                                                 1
 hier_path                                              2
 logic_net                                              2
-logic_typespec                                         8
+logic_typespec                                         6
 module_inst                                            2
-operation                                              4
+operation                                              2
 package                                                2
 param_assign                                           2
 parameter                                              2
 port                                                   4
 ref_obj                                               12
-ref_typespec                                          23
+ref_typespec                                          17
 string_typespec                                        2
 struct_net                                             2
-struct_typespec                                        4
+struct_typespec                                        2
 tagged_pattern                                         2
-typespec_member                                        8
+typespec_member                                        4
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-constant                                              10
+constant                                               6
 cont_assign                                            6
 design                                                 1
 hier_path                                              2
 logic_net                                              2
-logic_typespec                                         8
+logic_typespec                                         6
 module_inst                                            2
-operation                                              4
+operation                                              2
 package                                                2
 param_assign                                           2
 parameter                                              2
 port                                                   4
 ref_obj                                               14
-ref_typespec                                          23
+ref_typespec                                          17
 string_typespec                                        2
 struct_net                                             2
-struct_typespec                                        4
+struct_typespec                                        2
 tagged_pattern                                         2
-typespec_member                                        8
+typespec_member                                        4
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/PackStructField/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/PackStructField/slpp_all/checker/surelog.chk.html ...
@@ -693,83 +693,7 @@ design: (work@my_module)
   |vpiName:b
 \_logic_typespec: , line:5:5, endln:5:10
   |vpiParent:
-  \_ref_typespec: (my_package::my_package::my_struct::a)
-  |vpiInstance:
-  \_package: my_package (my_package::), file:${SURELOG_DIR}/tests/PackStructField/dut.sv, line:2:1, endln:14:24
-\_ref_typespec: (my_package::my_package::my_struct::a)
-  |vpiParent:
-  \_typespec_member: (a), line:5:11, endln:5:12
-  |vpiFullName:my_package::my_package::my_struct::a
-  |vpiActual:
-  \_logic_typespec: , line:5:5, endln:5:10
-\_typespec_member: (a), line:5:11, endln:5:12
-  |vpiParent:
-  \_struct_typespec: (my_package::my_struct), line:4:11, endln:7:4
-  |vpiName:a
-  |vpiTypespec:
-  \_ref_typespec: (my_package::my_package::my_struct::a)
-  |vpiRefFile:${SURELOG_DIR}/tests/PackStructField/dut.sv
-  |vpiRefLineNo:5
-  |vpiRefColumnNo:5
-  |vpiRefEndLineNo:5
-  |vpiRefEndColumnNo:10
-\_struct_typespec: (my_package::my_struct), line:4:11, endln:7:4
-  |vpiParent:
-  \_ref_typespec: (my_package)
-  |vpiName:my_package::my_struct
-  |vpiInstance:
-  \_package: my_package (my_package::), file:${SURELOG_DIR}/tests/PackStructField/dut.sv, line:2:1, endln:14:24
-  |vpiPacked:1
-  |vpiTypespecMember:
-  \_typespec_member: (a), line:5:11, endln:5:12
-  |vpiTypespecMember:
-  \_typespec_member: (b), line:6:11, endln:6:12
-    |vpiParent:
-    \_struct_typespec: (my_package::my_struct), line:4:11, endln:7:4
-    |vpiName:b
-    |vpiTypespec:
-    \_ref_typespec: (my_package::my_package::my_struct::b)
-      |vpiParent:
-      \_typespec_member: (b), line:6:11, endln:6:12
-      |vpiFullName:my_package::my_package::my_struct::b
-      |vpiActual:
-      \_logic_typespec: , line:6:5, endln:6:10
-    |vpiRefFile:${SURELOG_DIR}/tests/PackStructField/dut.sv
-    |vpiRefLineNo:6
-    |vpiRefColumnNo:5
-    |vpiRefEndLineNo:6
-    |vpiRefEndColumnNo:10
-\_ref_typespec: (my_package)
-  |vpiParent:
-  \_operation: , line:9:50, endln:12:4
-  |vpiFullName:my_package
-  |vpiActual:
-  \_struct_typespec: (my_package::my_struct), line:4:11, endln:7:4
-\_operation: , line:9:50, endln:12:4
-  |vpiParent:
-  \_param_assign: , line:9:35, endln:12:4
-  |vpiTypespec:
-  \_ref_typespec: (my_package)
-  |vpiOpType:75
-  |vpiOperand:
-  \_constant: , line:10:8, endln:10:12
-    |vpiParent:
-    \_operation: , line:9:50, endln:12:4
-    |vpiDecompile:1'b1
-    |vpiSize:1
-    |BIN:1
-    |vpiConstType:3
-  |vpiOperand:
-  \_constant: , line:11:8, endln:11:12
-    |vpiParent:
-    \_operation: , line:9:50, endln:12:4
-    |vpiDecompile:1'b0
-    |vpiSize:1
-    |BIN:0
-    |vpiConstType:3
-\_logic_typespec: , line:6:5, endln:6:10
-  |vpiParent:
-  \_ref_typespec: (my_package::my_package::my_struct::b)
+  \_ref_typespec: (work@my_module)
   |vpiInstance:
   \_package: my_package (my_package::), file:${SURELOG_DIR}/tests/PackStructField/dut.sv, line:2:1, endln:14:24
 \_cont_assign: , line:21:8, endln:21:38
@@ -787,83 +711,7 @@ design: (work@my_module)
     \_logic_net: (work@my_module.x), line:17:34, endln:17:35
 \_logic_typespec: , line:6:5, endln:6:10
   |vpiParent:
-  \_ref_typespec: (my_package::my_package::my_struct::b)
-  |vpiInstance:
-  \_package: my_package (my_package::), file:${SURELOG_DIR}/tests/PackStructField/dut.sv, line:2:1, endln:14:24
-\_ref_typespec: (my_package::my_package::my_struct::b)
-  |vpiParent:
-  \_typespec_member: (b), line:6:11, endln:6:12
-  |vpiFullName:my_package::my_package::my_struct::b
-  |vpiActual:
-  \_logic_typespec: , line:6:5, endln:6:10
-\_typespec_member: (b), line:6:11, endln:6:12
-  |vpiParent:
-  \_struct_typespec: (my_package::my_struct), line:4:11, endln:7:4
-  |vpiName:b
-  |vpiTypespec:
-  \_ref_typespec: (my_package::my_package::my_struct::b)
-  |vpiRefFile:${SURELOG_DIR}/tests/PackStructField/dut.sv
-  |vpiRefLineNo:6
-  |vpiRefColumnNo:5
-  |vpiRefEndLineNo:6
-  |vpiRefEndColumnNo:10
-\_struct_typespec: (my_package::my_struct), line:4:11, endln:7:4
-  |vpiParent:
-  \_ref_typespec: (my_package)
-  |vpiName:my_package::my_struct
-  |vpiInstance:
-  \_package: my_package (my_package::), file:${SURELOG_DIR}/tests/PackStructField/dut.sv, line:2:1, endln:14:24
-  |vpiPacked:1
-  |vpiTypespecMember:
-  \_typespec_member: (a), line:5:11, endln:5:12
-    |vpiParent:
-    \_struct_typespec: (my_package::my_struct), line:4:11, endln:7:4
-    |vpiName:a
-    |vpiTypespec:
-    \_ref_typespec: (my_package::my_package::my_struct::a)
-      |vpiParent:
-      \_typespec_member: (a), line:5:11, endln:5:12
-      |vpiFullName:my_package::my_package::my_struct::a
-      |vpiActual:
-      \_logic_typespec: , line:5:5, endln:5:10
-    |vpiRefFile:${SURELOG_DIR}/tests/PackStructField/dut.sv
-    |vpiRefLineNo:5
-    |vpiRefColumnNo:5
-    |vpiRefEndLineNo:5
-    |vpiRefEndColumnNo:10
-  |vpiTypespecMember:
-  \_typespec_member: (b), line:6:11, endln:6:12
-\_ref_typespec: (my_package)
-  |vpiParent:
-  \_operation: , line:9:50, endln:12:4
-  |vpiFullName:my_package
-  |vpiActual:
-  \_struct_typespec: (my_package::my_struct), line:4:11, endln:7:4
-\_operation: , line:9:50, endln:12:4
-  |vpiParent:
-  \_param_assign: , line:9:35, endln:12:4
-  |vpiTypespec:
-  \_ref_typespec: (my_package)
-  |vpiOpType:75
-  |vpiOperand:
-  \_constant: , line:10:8, endln:10:12
-    |vpiParent:
-    \_operation: , line:9:50, endln:12:4
-    |vpiDecompile:1'b1
-    |vpiSize:1
-    |BIN:1
-    |vpiConstType:3
-  |vpiOperand:
-  \_constant: , line:11:8, endln:11:12
-    |vpiParent:
-    \_operation: , line:9:50, endln:12:4
-    |vpiDecompile:1'b0
-    |vpiSize:1
-    |BIN:0
-    |vpiConstType:3
-\_logic_typespec: , line:5:5, endln:5:10
-  |vpiParent:
-  \_ref_typespec: (my_package::my_package::my_struct::a)
+  \_ref_typespec: (work@my_module)
   |vpiInstance:
   \_package: my_package (my_package::), file:${SURELOG_DIR}/tests/PackStructField/dut.sv, line:2:1, endln:14:24
 \_cont_assign: , line:22:8, endln:22:38
