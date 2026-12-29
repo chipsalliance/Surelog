@@ -778,11 +778,11 @@ logic_net                                             36
 logic_typespec                                        15
 logic_var                                              1
 module_inst                                            2
-operation                                             15
+operation                                             16
 package                                                2
 port                                                  24
 prim_term                                             80
-ref_obj                                              105
+ref_obj                                              106
 ref_typespec                                          46
 switch_tran                                            2
 task                                                   8
@@ -806,11 +806,11 @@ logic_net                                             36
 logic_typespec                                        15
 logic_var                                              1
 module_inst                                            2
-operation                                             15
+operation                                             16
 package                                                2
 port                                                  24
 prim_term                                             80
-ref_obj                                              105
+ref_obj                                              106
 ref_typespec                                          49
 switch_tran                                            2
 task                                                   8
@@ -2098,13 +2098,26 @@ design: (work@LogicGates)
       |vpiDirection:1
       |vpiTermIndex:3
       |vpiExpr:
-      \_ref_obj: (work@LogicGates.a2.a), line:14:25, endln:14:26
+      \_operation: , line:14:25, endln:14:30
         |vpiParent:
         \_gate: work@or (work@LogicGates.a2), line:14:13, endln:14:31
-        |vpiName:a
-        |vpiFullName:work@LogicGates.a2.a
-        |vpiActual:
-        \_logic_net: (work@LogicGates.a), line:1:19, endln:1:20
+        |vpiOpType:29
+        |vpiOperand:
+        \_ref_obj: (work@LogicGates.a2.a), line:14:25, endln:14:26
+          |vpiParent:
+          \_operation: , line:14:25, endln:14:30
+          |vpiName:a
+          |vpiFullName:work@LogicGates.a2.a
+          |vpiActual:
+          \_logic_net: (work@LogicGates.a), line:1:19, endln:1:20
+        |vpiOperand:
+        \_ref_obj: (work@LogicGates.a2.b), line:14:29, endln:14:30
+          |vpiParent:
+          \_operation: , line:14:25, endln:14:30
+          |vpiName:b
+          |vpiFullName:work@LogicGates.a2.b
+          |vpiActual:
+          \_logic_net: (work@LogicGates.b), line:1:21, endln:1:22
   |vpiPrimitive:
   \_gate: work@nand (work@LogicGates.a3), line:15:25, endln:15:38
     |vpiParent:
