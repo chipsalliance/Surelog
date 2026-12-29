@@ -262,7 +262,10 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   target and the expression; the widest operand of a relation), as a
   numeric_std `unsigned`, before the operation; the result is cut to the
   target. A relation, a reduction and a logical operator are one bit. An
-  expression of unsized literals and parameters only is a VHDL integer.
+  expression of unsized literals and parameters only is a VHDL integer,
+  its 32 bits extended to the context; in an unsigned context an
+  operation of them is of the context's width, of its operands first
+  extended (`wide == -1` holds for a 64-bit `wide` of all ones).
 - **X.** A relation with an X or Z operand is X, a condition that is X takes
   the else branch, `?:` with an X condition merges its operands bit by bit,
   a division by zero is X, a read beyond a vector is X and a write beyond
