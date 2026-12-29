@@ -253,6 +253,24 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   unpacked structure or union, a tagged union, a union of members of two
   widths, an enumeration of base `int` (signed), a member of an array
   element and a member select at a signal index are refused.
+- **Packed arrays.** A packed vector of more than one dimension,
+  `logic [3:0][7:0] a` (`byte_t [1:0] c` of a vector type), is the one
+  `std_logic_vector` of all its bits, `(31 downto 0)`: the first
+  dimension's highest element in the highest bits, as SystemVerilog lays
+  it out. A select `a[i]`, `a[i][j]`, `a[i][7:4]`, `a[2:1]`, `a[1 +: 2]` is
+  the slice of its bits; at an index of constants, parameters and loop
+  parameters, a slice of that vector (`a(15 downto 8)`). Its bounds may be
+  parameters (`[N-1:0][W-1:0]` is `(N * W - 1 downto 0)`). A read at a
+  signal index is a function of the architecture (`sv_pkN`), X at an
+  unknown index or one beyond its dimension. A write at a signal index, in
+  a process, is a loop over the indices of its dimension that writes the
+  one the index is, so none at an unknown index or one beyond its
+  dimension. Refused: a continuous assignment at a signal index, an
+  indexed part select of a signal base, a select of a member of more than
+  one dimension, of an element of an unpacked array, and a constant index
+  beyond its dimension. An index beyond an inner dimension reads X, where
+  `read_uhdm` reads the next element (uhdm2rtlil #2512) and Verilator writes
+  it, so `translate_check.py` can report such a case as different.
 - **Arrays.** An unpacked array of one dimension of bits or vectors, of
   constant bounds, `logic [3:0] mem [4]`, is a signal of its own array
   type, `type mem_type is array (0 to 3) of mem_elem`. An element is read

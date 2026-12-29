@@ -891,6 +891,91 @@ TEST(Translator, InstanceConnections) {
   EXPECT_FALSE(fs::exists(d / "out" / "drv.vhd"));
   EXPECT_TRUE(fs::exists(d / "out" / "kc.vhd")) << log;
 }
+TEST(Translator, PackedArrays) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "pa.sv");
+    f << "module pleaf #(parameter N = 2, parameter W = 4)\n"
+         "    (input logic [N-1:0][W-1:0] a, input logic i,\n"
+         "     output logic [W-1:0] o);\n"
+         "  assign o = a[i];\n"
+         "endmodule\n"
+         "module pa(input logic clk, input logic [3:0][7:0] a,\n"
+         "    input logic [0:1][3:0] u, input logic [1:0] i,\n"
+         "    output logic [7:0] e, output logic b, output logic [3:0] n,\n"
+         "    output logic [15:0] s, output logic [3:0] f,\n"
+         "    output logic [3:0] o, output logic [3:0][7:0] q);\n"
+         "  assign e = a[i];\n"
+         "  assign b = a[2][5];\n"
+         "  assign n = a[1][7:4];\n"
+         "  assign s = a[2:1];\n"
+         "  assign f = u[0];\n"
+         "  pleaf #(.N(2), .W(4)) l(.a(u), .i(i[0]), .o(o));\n"
+         "  always_ff @(posedge clk) begin\n"
+         "    q[0] <= a[3];\n"
+         "    q[i] <= a[0];\n"
+         "  end\n"
+         "endmodule\n";
+  }
+  {
+    std::ofstream f(d / "pc.sv");
+    f << "module pc(input logic [1:0] i, input logic [3:0][7:0] d,\n"
+         "    output logic [15:0] q);\n"
+         "  assign q = d[i +: 2];\n"
+         "endmodule\n";
+  }
+  {
+    // A typedef of a packed array repeats its element type's range; an
+    // index may be a part select of another signal.
+    std::ofstream f(d / "pt.sv");
+    f << "package pk;\n"
+         "  typedef logic [7:0] e_t;\n"
+         "  typedef e_t [1:0] s_t;\n"
+         "endpackage\n"
+         "module pt(input logic [15:0] r, input logic [3:0] sel,\n"
+         "    output logic [7:0] o, output logic [1:0] p);\n"
+         "  pk::s_t v;\n"
+         "  logic [1:0][3:0][1:0] w;\n"
+         "  assign v = r;\n"
+         "  assign w = {r, r};\n"
+         "  assign o = v[1];\n"
+         "  assign p = w[0][sel[1:0]];\n"
+         "endmodule\n";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out pa.sv pc.sv pt.sv", log);
+  log = generic(log);
+  const std::string pt = readFile(d / "out" / "pt.vhd");
+  for (const char* x : {
+           "  signal v : std_logic_vector(15 downto 0);\n",
+           "sv_u(v(15 downto 8))",
+           "sv_pk0(w, 0, sv_u(sel(1 downto 0)))",
+       })
+    EXPECT_NE(pt.find(x), std::string::npos) << x << "\n" << pt << log;
+  const std::string vhd = readFile(d / "out" / "pa.vhd");
+  for (const char* x : {
+           "    a : in std_logic_vector(31 downto 0);\n",
+           "    u : in std_logic_vector(7 downto 0);\n",
+           "(((N - 1) + 1) * ((W - 1) + 1)) - 1 downto 0);\n",
+           "sv_pk0(a, 0, sv_u(i))",
+           "  b <= sv_bit(sv_u(a(21)));\n",
+           "sv_u(a(15 downto 12))",
+           "sv_u(a(23 downto 8))",
+           "sv_u(u(7 downto 4))",
+           "    if not sv_known(i0) or i0 > 3 then\n",
+           "    lo := lo + to_integer(i0) * 8;\n",
+           "      q(7 downto 0) <= ",
+           "      for sv_loop1 in 0 to 3 loop\n",
+           "        if sv_known(sv_u(i)) and sv_u(i) = sv_loop1 then\n",
+           "          q(sv_loop1 * 8 + 8 - 1 downto sv_loop1 * 8) <= ",
+       })
+    EXPECT_NE(vhd.find(x), std::string::npos) << x << "\n" << vhd << log;
+  EXPECT_NE(log.find("pc.sv:3:16: Cannot translate into the target language: "
+                     "indexed part select of a packed array at a signal base"),
+            std::string::npos)
+      << log;
+  EXPECT_FALSE(fs::exists(d / "out" / "pc.vhd"));
+}
 // VHDL analyses an entity before the architecture that instantiates it:
 // of a file's modules, each comes after the ones it instantiates, in the
 // source order otherwise.
