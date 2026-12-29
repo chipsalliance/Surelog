@@ -857,8 +857,20 @@ TEST(Translator, InstanceConnections) {
          "  assign y = 1'b1;\n"
          "endmodule\n";
   }
+  {
+    // A parameter is its value in the elaborated instance: the same
+    // connection.
+    std::ofstream f(d / "kc.sv");
+    f << "module kc #(parameter logic [1:0] P = 2'd1)\n"
+         "    (output logic [1:0] y);\n"
+         "  buf2 u0(.a(P), .y(y));\n"
+         "endmodule\n"
+         "module buf2(input logic [1:0] a, output logic [1:0] y);\n"
+         "  assign y = a;\n"
+         "endmodule\n";
+  }
   std::string log;
-  run(d, "-parse -sv2vhd -o out pos.sv dot.sv drv.sv", log);
+  run(d, "-parse -sv2vhd -o out pos.sv dot.sv drv.sv kc.sv", log);
   log = generic(log);
   for (const char* x : {
            ("pos.sv:2:7: Cannot translate into the target language: "
@@ -872,6 +884,7 @@ TEST(Translator, InstanceConnections) {
   EXPECT_FALSE(fs::exists(d / "out" / "pos.vhd"));
   EXPECT_FALSE(fs::exists(d / "out" / "dot.vhd"));
   EXPECT_FALSE(fs::exists(d / "out" / "drv.vhd"));
+  EXPECT_TRUE(fs::exists(d / "out" / "kc.vhd")) << log;
 }
 // VHDL analyses an entity before the architecture that instantiates it:
 // of a file's modules, each comes after the ones it instantiates, in the

@@ -296,7 +296,10 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   checked against the elaborated instances': one it does not hold (it
   drops an empty positional connection, `(q, , clk)`, and the actual of a
   `.name` one) is refused, as an instance output on an input port of the
-  module, which VHDL does not let it drive.
+  module, which VHDL does not let it drive. A reference is compared by
+  name (one to a parameter as a value); an operation by its operators and
+  the objects it reads, since the definition cuts one in some positional
+  connections (Surelog #4972: `sub u (c, a & b, b, y)` holds `a`).
 - **Refused for now:** 4-state literals, the arrays the above does not
   cover, the structures, unions and enumerations the above does not cover
   (a signed one among them), a signed cast `signed'(x)`, the functions and
