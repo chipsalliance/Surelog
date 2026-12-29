@@ -572,7 +572,7 @@ gen_if_else                                            1
 gen_scope                                              2
 gen_scope_array                                        2
 hier_path                                              2
-int_typespec                                           6
+int_typespec                                          10
 interface_inst                                         9
 interface_typespec                                     6
 logic_net                                             20
@@ -582,12 +582,12 @@ module_inst                                            8
 named_begin                                            2
 operation                                              7
 param_assign                                          13
-parameter                                              9
+parameter                                             11
 port                                                  31
 range                                                 20
 ref_module                                             5
 ref_obj                                               54
-ref_typespec                                          61
+ref_typespec                                          63
 return_stmt                                            2
 struct_typespec                                        2
 struct_var                                             2
@@ -610,7 +610,7 @@ gen_if_else                                            1
 gen_scope                                              4
 gen_scope_array                                        4
 hier_path                                              4
-int_typespec                                           6
+int_typespec                                          10
 interface_inst                                         7
 interface_typespec                                     6
 logic_net                                             20
@@ -620,12 +620,12 @@ module_inst                                            8
 named_begin                                            2
 operation                                             11
 param_assign                                          13
-parameter                                              9
+parameter                                             11
 port                                                  33
 range                                                 20
 ref_module                                             5
 ref_obj                                               66
-ref_typespec                                          69
+ref_typespec                                          71
 return_stmt                                            4
 struct_typespec                                        2
 struct_var                                             6
@@ -1744,8 +1744,9 @@ design: (work@top)
       \_param_assign: , line:4:31, endln:4:36
         |vpiParent:
         \_interface_inst: work@typ (work@top.m0.types), file:${SURELOG_DIR}/tests/InterfaceTypedefAlias/dut.sv, line:28:0
+        |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:4:35, endln:4:36
+        \_constant: , line:26:9, endln:26:10
           |vpiParent:
           \_param_assign: , line:4:31, endln:4:36
           |vpiDecompile:4
@@ -1754,13 +1755,26 @@ design: (work@top)
           |vpiTypespec:
           \_ref_typespec: (work@top.m0.types)
             |vpiParent:
-            \_constant: , line:4:35, endln:4:36
+            \_constant: , line:26:9, endln:26:10
             |vpiFullName:work@top.m0.types
             |vpiActual:
             \_int_typespec: , line:4:27, endln:4:30
           |vpiConstType:9
         |vpiLhs:
-        \_parameter: (work@typ.W), line:4:31, endln:4:32
+        \_parameter: (work@top.m0.types.W), line:4:31, endln:4:32
+          |vpiParent:
+          \_param_assign: , line:4:31, endln:4:36
+          |UINT:4
+          |vpiTypespec:
+          \_ref_typespec: (work@top.m0.types.W)
+            |vpiParent:
+            \_parameter: (work@top.m0.types.W), line:4:31, endln:4:32
+            |vpiFullName:work@top.m0.types.W
+            |vpiActual:
+            \_int_typespec: , line:4:27, endln:4:30
+          |vpiSigned:1
+          |vpiName:W
+          |vpiFullName:work@top.m0.types.W
       |vpiDefName:work@typ
     |vpiInterface:
     \_interface_inst: work@typ (work@top.m0.types), file:${SURELOG_DIR}/tests/InterfaceTypedefAlias/dut.sv, line:28:0
@@ -2274,23 +2288,37 @@ design: (work@top)
       \_param_assign: , line:4:31, endln:4:36
         |vpiParent:
         \_interface_inst: work@typ (work@top.m1.types), file:${SURELOG_DIR}/tests/InterfaceTypedefAlias/dut.sv, line:29:0
+        |vpiOverriden:1
         |vpiRhs:
-        \_constant: , line:4:35, endln:4:36
+        \_constant: , line:27:9, endln:27:10
           |vpiParent:
           \_param_assign: , line:4:31, endln:4:36
-          |vpiDecompile:4
+          |vpiDecompile:6
           |vpiSize:32
-          |UINT:4
+          |UINT:6
           |vpiTypespec:
           \_ref_typespec: (work@top.m1.types)
             |vpiParent:
-            \_constant: , line:4:35, endln:4:36
+            \_constant: , line:27:9, endln:27:10
             |vpiFullName:work@top.m1.types
             |vpiActual:
             \_int_typespec: , line:4:27, endln:4:30
           |vpiConstType:9
         |vpiLhs:
-        \_parameter: (work@typ.W), line:4:31, endln:4:32
+        \_parameter: (work@top.m1.types.W), line:4:31, endln:4:32
+          |vpiParent:
+          \_param_assign: , line:4:31, endln:4:36
+          |UINT:4
+          |vpiTypespec:
+          \_ref_typespec: (work@top.m1.types.W)
+            |vpiParent:
+            \_parameter: (work@top.m1.types.W), line:4:31, endln:4:32
+            |vpiFullName:work@top.m1.types.W
+            |vpiActual:
+            \_int_typespec: , line:4:27, endln:4:30
+          |vpiSigned:1
+          |vpiName:W
+          |vpiFullName:work@top.m1.types.W
       |vpiDefName:work@typ
     |vpiInterface:
     \_interface_inst: work@typ (work@top.m1.types), file:${SURELOG_DIR}/tests/InterfaceTypedefAlias/dut.sv, line:29:0
@@ -2905,6 +2933,14 @@ design: (work@top)
       |vpiConstType:9
 \_interface_typespec: (typ), line:22:13, endln:22:16
   |vpiName:typ
+\_int_typespec: , line:4:27, endln:4:30
+  |vpiParent:
+  \_ref_typespec: (work@top.m0.types)
+  |vpiSigned:1
+\_int_typespec: , line:4:27, endln:4:30
+  |vpiParent:
+  \_ref_typespec: (work@top.m0.types.W)
+  |vpiSigned:1
 \_logic_typespec: , line:22:30, endln:22:41
   |vpiRange:
   \_range: , line:22:36, endln:22:41
@@ -3126,6 +3162,14 @@ design: (work@top)
 \_logic_typespec: , line:12:24, endln:12:29
 \_interface_typespec: (typ), line:22:13, endln:22:16
   |vpiName:typ
+\_int_typespec: , line:4:27, endln:4:30
+  |vpiParent:
+  \_ref_typespec: (work@top.m1.types)
+  |vpiSigned:1
+\_int_typespec: , line:4:27, endln:4:30
+  |vpiParent:
+  \_ref_typespec: (work@top.m1.types.W)
+  |vpiSigned:1
 \_logic_typespec: , line:22:30, endln:22:41
   |vpiRange:
   \_range: , line:22:36, endln:22:41
