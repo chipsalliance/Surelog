@@ -5167,6 +5167,18 @@ class SvToVhdl::Impl {
         if (m_elabInits.count(std::string(p->VpiName())) ||
             p->High_conn() != nullptr)
           refuse(p, "port with a default or an initial value");
+        // `.a(x)`, `.a({x, y})`: a port of another name than its net's (or
+        // of no net); VHDL ports are their objects.
+        if (const any* lc = p->Low_conn()) {
+          std::string_view ln = lc->VpiName();
+          if (const ref_obj* r = any_cast<const ref_obj*>(lc))
+            if (ln.empty() && r->Actual_group())
+              ln = r->Actual_group()->VpiName();
+          if ((lc->UhdmType() != uhdmref_obj && !any_cast<const nets*>(lc) &&
+               !any_cast<const variables*>(lc)) ||
+              (!ln.empty() && ln != p->VpiName()))
+            refuse(p, "port whose expression is not its own name");
+        }
         declare(p, std::string(p->VpiName()));
         std::string mode;
         switch (p->VpiDirection()) {
