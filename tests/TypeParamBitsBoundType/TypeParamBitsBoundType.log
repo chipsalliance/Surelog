@@ -50,7 +50,7 @@ parameter                                             24
 port                                                  67
 range                                                 84
 ref_module                                             3
-ref_obj                                              134
+ref_obj                                              140
 ref_typespec                                         169
 string_typespec                                       15
 struct_typespec                                        2
@@ -92,7 +92,7 @@ parameter                                             24
 port                                                  77
 range                                                 86
 ref_module                                             3
-ref_obj                                              174
+ref_obj                                              180
 ref_typespec                                         191
 string_typespec                                       15
 struct_typespec                                        2
@@ -490,31 +490,79 @@ design: (work@top)
       |vpiParent:
       \_ref_module: work@memctrl (u_mem), line:36:53, endln:36:58
       |vpiName:clk
+      |vpiHighConn:
+      \_ref_obj: (work@cache.u_mem.clk.clk), line:36:61, endln:36:64
+        |vpiParent:
+        \_port: (clk), line:36:60, endln:36:64
+        |vpiName:clk
+        |vpiFullName:work@cache.u_mem.clk.clk
+        |vpiActual:
+        \_logic_net: (work@cache.clk), line:27:17, endln:27:20
     |vpiPort:
     \_port: (we), line:36:66, endln:36:69
       |vpiParent:
       \_ref_module: work@memctrl (u_mem), line:36:53, endln:36:58
       |vpiName:we
+      |vpiHighConn:
+      \_ref_obj: (work@cache.u_mem.we.we), line:36:67, endln:36:69
+        |vpiParent:
+        \_port: (we), line:36:66, endln:36:69
+        |vpiName:we
+        |vpiFullName:work@cache.u_mem.we.we
+        |vpiActual:
+        \_logic_net: (work@cache.we), line:27:45, endln:27:47
     |vpiPort:
     \_port: (addr), line:36:71, endln:36:76
       |vpiParent:
       \_ref_module: work@memctrl (u_mem), line:36:53, endln:36:58
       |vpiName:addr
+      |vpiHighConn:
+      \_ref_obj: (work@cache.u_mem.addr.addr), line:36:72, endln:36:76
+        |vpiParent:
+        \_port: (addr), line:36:71, endln:36:76
+        |vpiName:addr
+        |vpiFullName:work@cache.u_mem.addr.addr
+        |vpiActual:
+        \_logic_net: (work@cache.addr), line:27:67, endln:27:71
     |vpiPort:
     \_port: (wentry), line:36:78, endln:36:85
       |vpiParent:
       \_ref_module: work@memctrl (u_mem), line:36:53, endln:36:58
       |vpiName:wentry
+      |vpiHighConn:
+      \_ref_obj: (work@cache.u_mem.wentry.wentry), line:36:79, endln:36:85
+        |vpiParent:
+        \_port: (wentry), line:36:78, endln:36:85
+        |vpiName:wentry
+        |vpiFullName:work@cache.u_mem.wentry.wentry
+        |vpiActual:
+        \_logic_net: (work@cache.wentry), line:31:26, endln:31:32
     |vpiPort:
     \_port: (rentry), line:36:87, endln:36:94
       |vpiParent:
       \_ref_module: work@memctrl (u_mem), line:36:53, endln:36:58
       |vpiName:rentry
+      |vpiHighConn:
+      \_ref_obj: (work@cache.u_mem.rentry.rentry), line:36:88, endln:36:94
+        |vpiParent:
+        \_port: (rentry), line:36:87, endln:36:94
+        |vpiName:rentry
+        |vpiFullName:work@cache.u_mem.rentry.rentry
+        |vpiActual:
+        \_logic_net: (work@cache.rentry), line:31:34, endln:31:40
     |vpiPort:
     \_port: (valid_o), line:36:96, endln:36:104
       |vpiParent:
       \_ref_module: work@memctrl (u_mem), line:36:53, endln:36:58
       |vpiName:valid_o
+      |vpiHighConn:
+      \_ref_obj: (work@cache.u_mem.valid_o.valid_o), line:36:97, endln:36:104
+        |vpiParent:
+        \_port: (valid_o), line:36:96, endln:36:104
+        |vpiName:valid_o
+        |vpiFullName:work@cache.u_mem.valid_o.valid_o
+        |vpiActual:
+        \_logic_net: (work@cache.valid_o), line:29:59, endln:29:66
     |vpiParamAssign:
     \_param_assign: , line:36:13, endln:36:24
       |vpiParent:
