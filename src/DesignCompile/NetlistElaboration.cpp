@@ -670,6 +670,48 @@ bool NetlistElaboration::elab_parameters_(ModuleInstance* instance,
         c->VpiDecompile(value->decompiledValue());
         c->VpiSize(value->getSize());
         c->VpiConstType(value->vpiValType());
+        // The Value drops a literal's `s` marker: `localparam P = 12'shFFE`
+        // and `.P(12'shFFE)` read back as 12'hFFE, unsigned, so `P < 0`
+        // folded to 0 (#4977).  The literal that gave the value keeps it:
+        // the override when it is a single literal, else the default when it
+        // is still the value.
+        auto signedLiteral = [](std::string_view text) {
+          const size_t q = text.find('\'');
+          return q != std::string_view::npos && q > 0 && q + 1 < text.size() &&
+                 (text[q + 1] == 's' || text[q + 1] == 'S');
+        };
+        auto literalSize = [](std::string_view text) {
+          int32_t n = 0;
+          for (char ch : text.substr(0, text.find('\''))) {
+            if (ch == '_') continue;
+            if (ch < '0' || ch > '9') return -1;
+            n = n * 10 + (ch - '0');
+          }
+          return n;
+        };
+        const FileContent* oFC = nullptr;
+        NodeId oNode;
+        if (instance->isOverridenParam(paramName) &&
+            instance->getOverride(paramName, oFC, oNode)) {
+          NodeId leaf = oNode;
+          while (NodeId child = oFC->Child(leaf)) {
+            if (oFC->Sibling(child)) {
+              leaf = InvalidNodeId;
+              break;
+            }
+            leaf = child;
+          }
+          if (leaf) {
+            const std::string_view text = oFC->SymName(leaf);
+            if (signedLiteral(text) && literalSize(text) == c->VpiSize())
+              c->VpiDecompile(text);
+          }
+        } else if (const constant* lit = any_cast<const constant*>(defRhs)) {
+          const std::string_view deco = lit->VpiDecompile();
+          if (signedLiteral(deco) && lit->VpiValue() == c->VpiValue() &&
+              lit->VpiSize() == c->VpiSize())
+            c->VpiDecompile(deco);
+        }
         c->VpiParent(inst_assign);
         if (const typespec* ts =
                 untypedOverride ? nullptr : value->getTypespec()) {

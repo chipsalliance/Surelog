@@ -642,5 +642,105 @@ endmodule
   EXPECT_EQ(bits["u3"], 12);
   EXPECT_EQ(bits["u4"], 24);
 }
+
+TEST(Uhdm, SignedLiteralsFoldAsTwosComplement) {
+  // A sized literal with the `s` marker is the two's complement of its
+  // bits (IEEE 1800-2017 5.7.1), sign-extended in a signed context
+  // (11.8.1-11.8.2).  These folded to 16'h0FFE, 0, 8 and -2 (#4977).
+  ElaboratorHarness eharness;
+  Design* design;
+  FileContent* fC;
+  CompileDesign* compileDesign;
+  std::tie(design, fC, compileDesign) = eharness.elaborate(R"(
+module up(output logic [15:0] e, output logic n, output logic [31:0] s, t,
+          output logic [15:0] f, output logic m);
+  localparam P = 12'shFFE;
+  assign e = 12'shFFE;
+  assign n = 12'shFFE < 0;
+  assign s = 12'sd7 + 1'sb1;
+  assign t = -3 + 1'sb1;
+  assign f = P;
+  assign m = P < 0;
+endmodule
+)");
+  Compiler* compiler = compileDesign->getCompiler();
+  UHDM::design* udesign = UhdmDesignFromVpiHandle(compiler->getUhdmDesign());
+  ASSERT_NE(udesign->TopModules(), nullptr);
+  std::map<std::string, uint64_t> bits;
+  for (const UHDM::module_inst* top : *udesign->TopModules()) {
+    if (top->Cont_assigns() == nullptr) continue;
+    for (const UHDM::cont_assign* ca : *top->Cont_assigns()) {
+      const UHDM::constant* c = any_cast<const UHDM::constant*>(ca->Rhs());
+      if (c == nullptr) continue;
+      UHDM::ExprEval eval;
+      bool invalid = false;
+      const int64_t v = eval.get_value(invalid, c);
+      if (!invalid) bits[std::string(ca->Lhs()->VpiName())] = (uint64_t)v;
+    }
+  }
+  auto low = [&](const char* name, int width) {
+    return bits[name] & ((width == 64) ? ~0ULL : ((1ULL << width) - 1));
+  };
+  EXPECT_EQ(low("e", 16), 0xFFFEu);
+  EXPECT_EQ(low("n", 1), 1u);
+  EXPECT_EQ(low("s", 32), 6u);
+  EXPECT_EQ(low("t", 32), 0xFFFFFFFCu);
+  EXPECT_EQ(low("f", 16), 0xFFFEu);
+  EXPECT_EQ(low("m", 1), 1u);
+}
+
+TEST(Uhdm, SignedOverrideKeepsItsSign) {
+  // An override by a signed literal is signed: `ext = P` sign-extends,
+  // `P < 0` holds and `P + 1'sb1` is signed for `.P(12'shFFE)`, not for
+  // `.P(12'hFFE)`.  The Value
+  // store dropped the `s` marker, and both read as 12'hFFE (#4977).
+  ElaboratorHarness eharness;
+  Design* design;
+  FileContent* fC;
+  CompileDesign* compileDesign;
+  std::tie(design, fC, compileDesign) = eharness.elaborate(R"(
+module ul #(parameter P = 4'h3) (output logic [15:0] ext, output logic neg,
+                                 output logic [31:0] sum);
+  assign ext = P;
+  assign neg = P < 0;
+  assign sum = P + 1'sb1;
+endmodule
+module up(output logic [15:0] e1, e4, e7, output logic n1, n4, n7,
+          output logic [31:0] s1, s4, s7);
+  ul #(.P(12'shFFE)) u1(.ext(e1), .neg(n1), .sum(s1));
+  ul #(.P(12'hFFE)) u4(.ext(e4), .neg(n4), .sum(s4));
+  ul #(.P(12'sd7)) u7(.ext(e7), .neg(n7), .sum(s7));
+endmodule
+)");
+  Compiler* compiler = compileDesign->getCompiler();
+  UHDM::design* udesign = UhdmDesignFromVpiHandle(compiler->getUhdmDesign());
+  ASSERT_NE(udesign->TopModules(), nullptr);
+  std::map<std::string, uint64_t> bits;
+  for (const UHDM::module_inst* top : *udesign->TopModules()) {
+    if (top->Modules() == nullptr) continue;
+    for (const UHDM::module_inst* m : *top->Modules()) {
+      if (m->Cont_assigns() == nullptr) continue;
+      for (const UHDM::cont_assign* ca : *m->Cont_assigns()) {
+        const UHDM::constant* c = any_cast<const UHDM::constant*>(ca->Rhs());
+        if (c == nullptr) continue;
+        UHDM::ExprEval eval;
+        bool invalid = false;
+        const int64_t v = eval.get_value(invalid, c);
+        if (!invalid)
+          bits[std::string(m->VpiName()) + "." +
+               std::string(ca->Lhs()->VpiName())] = (uint64_t)v;
+      }
+    }
+  }
+  EXPECT_EQ(bits["u1.ext"] & 0xFFFF, 0xFFFEu);
+  EXPECT_EQ(bits["u1.neg"] & 1, 1u);
+  EXPECT_EQ(bits["u4.ext"] & 0xFFFF, 0x0FFEu);
+  EXPECT_EQ(bits["u4.neg"] & 1, 0u);
+  // 12'shFFE + 1'sb1 is -3; 12'hFFE + 1'sb1 is unsigned, 4095; 12'sd7 +
+  // 1'sb1 is 6.
+  EXPECT_EQ(bits["u1.sum"] & 0xFFFFFFFF, 0xFFFFFFFDu);
+  EXPECT_EQ(bits["u4.sum"] & 0xFFFFFFFF, 0xFFFu);
+  EXPECT_EQ(bits["u7.sum"] & 0xFFFFFFFF, 6u);
+}
 }  // namespace
 }  // namespace SURELOG
