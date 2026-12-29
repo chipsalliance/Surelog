@@ -283,12 +283,16 @@ def gold_wrapper(ports, sv_ports, rtypes, path):
 
 
 def formal(orig_uhdm, trans_uhdm, top, clocked, log_path, wrapper=None,
-           gate_wrapper=None, noinit=False):
+           gate_wrapper=None, noinit=False, xz=False):
     """The miter of orig (gold) and trans (gate).  With gate_wrapper (a
     control: orig against a second read of orig), the gate is wrapped as
     the gold is.  With noinit, both start from zero, their initial values
     dropped: read_uhdm keeps a VHDL signal's initial value but not an SV
-    initial process, so the values at time 0 are cosim's to check."""
+    initial process, so the values at time 0 are cosim's to check.  With xz,
+    the X and Z bits are compared too: sat reads a z constant as 0, so the
+    z bits of both designs are made x, and a gold x is no longer ignored.
+    It checks where the metavalues are, which neither the default miter
+    (-ignore_gold_x) nor cosim (two-state Verilator) sees."""
     drop = ["setattr -unset init w:*"] if noinit else []
     seq = f"-seq {SEQ} -set-init-zero" if clocked else ""
     wrap = [f"read_rtlil {wrapper}", "hierarchy -top gold_w", "flatten",
@@ -303,6 +307,9 @@ def formal(orig_uhdm, trans_uhdm, top, clocked, log_path, wrapper=None,
         read_gate = "read_verilog -sv -defer " + " ".join(files)
     else:
         read_gate = f"read_uhdm {trans_uhdm}"
+    if xz:
+        return formal_xz(orig_uhdm, read_gate, top, seq, drop, wrap, gwrap,
+                         log_path)
     script = "\n".join([
         f"read_uhdm {orig_uhdm}",
         f"hierarchy -top {top}",
@@ -333,6 +340,66 @@ def formal(orig_uhdm, trans_uhdm, top, clocked, log_path, wrapper=None,
     if rc == 0 and "SUCCESS!" in out:
         return "proven"
     if "FAIL!" in out or "failed" in out.lower():
+        return "FAIL"
+    return "error"
+
+
+def z_to_x(path):
+    """The RTLIL at path with each z bit of its constants made x."""
+    with open(path) as f:
+        text = f.read()
+    text = re.sub(r"(\b\d+')([01xzm-]+)\b",
+                  lambda m: m.group(1) + m.group(2).replace("z", "x"), text)
+    with open(path, "w") as f:
+        f.write(text)
+
+
+def formal_xz(orig_uhdm, read_gate, top, seq, drop, wrap, gwrap, log_path):
+    """formal(..., xz=True): both designs written as RTLIL, their z bits
+    made x, then a miter that compares x bits."""
+    gil, til = log_path + ".gold.il", log_path + ".gate.il"
+    script = "\n".join([
+        f"read_uhdm {orig_uhdm}",
+        f"hierarchy -top {top}",
+        "proc; flatten; memory; async2sync; opt_clean"] + drop + [
+        "rename -top gold"] + wrap + [
+        f"write_rtlil {gil}",
+        "design -reset",
+        read_gate,
+        f"hierarchy -top {top}",
+        "proc; flatten; memory; async2sync; opt_clean"] + drop + [
+        "rename -top gate"] + gwrap + [
+        f"write_rtlil {til}",
+    ])
+    sp = log_path + ".ys"
+    with open(sp, "w") as f:
+        f.write(script + "\n")
+    rc, out = run([YOSYS, "-m", PLUGIN, "-s", sp], timeout=900)
+    if rc != 0 or not (os.path.isfile(gil) and os.path.isfile(til)):
+        with open(log_path, "w") as f:
+            f.write(out)
+        return "timeout" if rc == 124 and out == "timeout" else "error"
+    z_to_x(gil)
+    z_to_x(til)
+    script2 = "\n".join([
+        f"read_rtlil {gil}",
+        f"read_rtlil {til}",
+        "miter -equiv -flatten -make_assert gold gate miter",
+        "hierarchy -top miter",
+        f"sat -verify -prove-asserts -set-assumes -set-def-inputs {seq} "
+        "-enable_undef -show-ports miter",
+    ])
+    sp2 = log_path + ".2.ys"
+    with open(sp2, "w") as f:
+        f.write(script2 + "\n")
+    rc, out2 = run([YOSYS, "-s", sp2], timeout=900)
+    with open(log_path, "w") as f:
+        f.write(out + "\n" + out2)
+    if rc == 124 and out2 == "timeout":
+        return "timeout"
+    if rc == 0 and "SUCCESS!" in out2:
+        return "proven"
+    if "FAIL!" in out2 or "failed" in out2.lower():
         return "FAIL"
     return "error"
 
@@ -1017,6 +1084,14 @@ def check_sv(case, surelog, work):
             res["formal_noinit"] = formal(
                 orig_uhdm, trans_uhdm, case.top, clocked,
                 os.path.join(cd, "formal_noinit.log"), wrapper, noinit=True)
+    # Of X or Z literals in the translation: their bits compared too.
+    if res["formal"] == "proven" and any(
+            re.search(r"'[XZ]'|\"[01XZ]*[XZ][01XZ]*\"", open(f).read())
+            for f in files if f.endswith(".vhd")
+            and not f.endswith("sv2vhd_pkg.vhd")):
+        res["formal_xz"] = formal(orig_uhdm, trans_uhdm, case.top, clocked,
+                                  os.path.join(cd, "formal_xz.log"), wrapper,
+                                  xz=True)
     # cosim: the translation under nvc, the original under Verilator.
     rtypes, rfile, prefix = vhdl_port_types(files, case.top)
     if rtypes is None:
@@ -1107,6 +1182,7 @@ def main():
               + (f"formal_rv={r['formal_rv']} " if "formal_rv" in r else "")
               + (f"formal_noinit={r['formal_noinit']} "
                  if "formal_noinit" in r else "")
+              + (f"formal_xz={r['formal_xz']} " if "formal_xz" in r else "")
               + f"cosim={r.get('cosim', '-')} "
               f"{r.get('detail', '')}", flush=True)
     n = len(results)

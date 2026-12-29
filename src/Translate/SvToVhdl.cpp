@@ -639,6 +639,45 @@ class SvToVhdl::Impl {
     return true;
   }
 
+  // The bits of a based literal of X or Z digits, MSB first ('X', 'Z'):
+  // a leftmost X or Z extends it to its width (IEEE 1800-2017 5.7.1).
+  static bool xzBits(const constant* k, int64_t n, std::string& bits) {
+    std::string_view v = k->VpiValue();
+    const size_t colon = v.find(':');
+    if (colon == std::string_view::npos) return false;
+    const std::string_view kind = v.substr(0, colon);
+    const int per = kind == "BIN"   ? 1
+                    : kind == "OCT" ? 3
+                    : kind == "HEX" ? 4
+                                    : 0;
+    if (per == 0) return false;
+    std::string b;
+    for (char c : v.substr(colon + 1)) {
+      const char l = static_cast<char>(std::tolower((unsigned char)c));
+      if (l == 'x' || l == 'z' || l == '?') {
+        b += std::string(per, l == 'x' ? 'X' : 'Z');
+        continue;
+      }
+      int d = 0;
+      if (l >= '0' && l <= '9')
+        d = l - '0';
+      else if (l >= 'a' && l <= 'f')
+        d = l - 'a' + 10;
+      else
+        return false;
+      if (d >= (1 << per)) return false;
+      for (int i = per - 1; i >= 0; i--) b += ((d >> i) & 1) ? '1' : '0';
+    }
+    if (b.empty() || b.find_first_of("XZ") == std::string::npos) return false;
+    if (static_cast<int64_t>(b.size()) > n)
+      b = b.substr(b.size() - n);
+    else
+      b = std::string(n - b.size(), b[0] == 'X' || b[0] == 'Z' ? b[0] : '0') +
+          b;
+    bits = b;
+    return true;
+  }
+
   // The width of a sized constant; an unsized based literal ('h1) has 32.
   static int64_t constSize(const constant* k) {
     std::string_view d = k->VpiDecompile();
@@ -2127,10 +2166,14 @@ class SvToVhdl::Impl {
       if (fill(k, c)) {
         if (c == '0') return "to_unsigned(0, " + w + ")";
         if (c == '1') return "(not to_unsigned(0, " + w + "))";
+        // 'x, 'z: every bit.
+        if (c == 'x' || c == 'z')
+          return std::string("unsigned'((") + w + ") - 1 downto 0 => '" +
+                 static_cast<char>(std::toupper((unsigned char)c)) + "')";
         refuse(e, "literal of X or Z bits");
       }
       std::string bits;
-      if (!constBits(k, constSize(k), bits))
+      if (!constBits(k, constSize(k), bits) && !xzBits(k, constSize(k), bits))
         refuse(e, "literal of X or Z bits");
       return ext("unsigned'(\"" + bits + "\")", std::to_string(constSize(k)), w,
                  s);
@@ -4569,8 +4612,9 @@ class SvToVhdl::Impl {
         if (f == nullptr) refuse(p, "connection to a port that is not known");
         const any* hc = p->High_conn();
         std::string actual;
-        const bool isOut = f->VpiDirection() == vpiOutput;
-        if (f->VpiDirection() == vpiInout) refuse(p, "inout port");
+        // An inout is connected as an output is: to a net or a part of one.
+        const bool isInout = f->VpiDirection() == vpiInout;
+        const bool isOut = f->VpiDirection() == vpiOutput || isInout;
         // The formal's width, with the defaults of the child.
         const typespec* fts = actualTs(f->Typespec());
         const logic_typespec* flt = any_cast<const logic_typespec*>(fts);
@@ -4589,6 +4633,14 @@ class SvToVhdl::Impl {
                    hc->UhdmType() == uhdmvar_select) {
           if (isOut && parentIns.count(lower(hc->VpiName())))
             refuse(p, "output of an instance connected to an input port");
+          if (isInout && !any_cast<const nets*>(varByName(
+                             parent, nullptr, std::string(hc->VpiName()))))
+            refuse(p, "inout port connected to an object that is not a net");
+          if (isInout && parent->Ports())
+            for (const port* pp : *parent->Ports())
+              if (lower(pp->VpiName()) == lower(hc->VpiName()) &&
+                  pp->VpiDirection() != vpiInout)
+                refuse(p, "inout port connected to a port that is not inout");
           const Target t = target(hc, false);
           if (t.bit != scalar)
             refuse(p,
@@ -5187,6 +5239,14 @@ class SvToVhdl::Impl {
             break;
           case vpiOutput:
             mode = "out";
+            break;
+          case vpiInout:
+            // Of a net: a resolved std_logic, read and driven as the
+            // SystemVerilog wire is.
+            if (!any_cast<const nets*>(
+                    varByName(m, nullptr, std::string(p->VpiName()))))
+              refuse(p, "inout port that is not a net");
+            mode = "inout";
             break;
           default:
             refuse(p, "inout port");

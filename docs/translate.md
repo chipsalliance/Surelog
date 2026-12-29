@@ -129,6 +129,11 @@ translated approximately.
    copied original is reported apart.
 3. A yosys + uhdm2rtlil miter of the original and the translation is
    proven (`sat -prove-asserts`, 12 cycles from zero for a clocked design).
+   The miter ignores an X of the original (`-ignore_gold_x`), and the
+   cosimulation skips metavalues. So for a translation with X or Z
+   literals, a second miter (`formal_xz`) compares those bits too: both
+   designs are written as RTLIL, their z constants made x (`sat` reads a
+   z as 0), and the miter no longer ignores X.
 4. A cosimulation of random vectors: nvc runs the original VHDL and
    Verilator the translation, cycle by cycle. The outputs are compared, and
    the toggle coverage of the inputs is recorded.
@@ -222,6 +227,15 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   initial process (uhdm2rtlil #2520), so `translate_check.py`'s formal
   check can fail where the values at time 0 differ only on the SV side;
   cosim checks them.
+- **X and Z.** A literal of X or Z bits (`1'bz`, `4'b1x0z`, `'z`) is an
+  `unsigned` of `'X'` and `'Z'` bits (`unsigned'("1X0Z")`, of an unsized
+  fill `unsigned'((w) - 1 downto 0 => 'Z')`); a leftmost X or Z extends a
+  sized literal (5.7.1). `sv_sel` merges the two values of an unknown
+  condition bit by bit, as `?:` does (11.4.11), so `oe ? d : 'z` is a
+  tri-state drive.
+- **Inout ports.** An `inout` port of a net is a VHDL `inout` of
+  `std_logic` (resolved, as the SystemVerilog wire is), and an instance's
+  `inout` port is connected to a net or to an `inout` port of its parent.
 - **Functions and tasks.** A function of the module is a pure VHDL
   function of its architecture, and a task (or a `void` function) is a
   procedure. Their arguments, variables and result are named
@@ -360,7 +374,9 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   `forever`, `foreach`, `break`), the `initial` processes the above does
   not cover, `final`, `casez` / `casex`, `unique` / `priority`,
   interfaces, packages, primitives, arrays of instances, supply nets, vector
-  ranges with a negative bound, `inout` ports, delays, a port expression
+  ranges with a negative bound, an `inout` port that is not a net or that
+  is connected to anything but a net or an `inout` port, delays, a port
+  expression
   (`.a(n)`, `.a({x, y})`: a VHDL port is its object).
 
 The folded model of a definition loses some declarations (the signedness

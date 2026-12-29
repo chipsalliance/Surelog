@@ -1210,6 +1210,40 @@ TEST(Translator, PortExpressions) {
       << vhd << log;
 }
 
+// X and Z literals are unsigned of 'X' and 'Z' bits, and an inout port of
+// a net is a VHDL inout, connected to a net or an inout port.
+TEST(Translator, XzLiteralsAndInouts) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "xz.sv");
+    f << "module drv(input logic oe, input logic [3:0] d,\n"
+         "    inout wire [3:0] bus, output logic [3:0] seen);\n"
+         "  assign bus = oe ? d : 'z;\n"
+         "  assign seen = bus;\n"
+         "endmodule\n"
+         "module xz(input logic oe, input logic a, input logic [3:0] d,\n"
+         "    inout wire [3:0] pad, output logic [3:0] seen,\n"
+         "    output wire y, output logic [3:0] k);\n"
+         "  drv u(.oe(oe), .d(d), .bus(pad), .seen(seen));\n"
+         "  assign y = oe ? a : 1'bz;\n"
+         "  assign k = 4'b1x0z;\n"
+         "endmodule\n";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out xz.sv", log);
+  log = generic(log);
+  const std::string vhd = readFile(d / "out" / "xz.vhd");
+  for (const char* x : {
+           "    \\bus\\ : inout std_logic_vector(3 downto 0);\n",
+           "    pad : inout std_logic_vector(3 downto 0);\n",
+           "      \\bus\\ => pad,\n",
+           " - 1 downto 0 => 'Z')",
+           "unsigned'(\"Z\")",
+           "unsigned'(\"1X0Z\")",
+       })
+    EXPECT_NE(vhd.find(x), std::string::npos) << x << "\n" << vhd << log;
+}
+
 TEST(Translator, UnitOrderInFile) {
   const fs::path d = scratch();
   {
