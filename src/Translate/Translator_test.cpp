@@ -824,9 +824,10 @@ TEST(Translator, VectorParameters) {
   EXPECT_FALSE(fs::exists(d / "out" / "wp.vhd"));
   EXPECT_FALSE(fs::exists(d / "out" / "up.vhd"));
 }
-// A connection the definition loses (an empty positional one, a `.name`
-// one) would move or drop a connection: refused, as an instance output
-// on an input port of the module (VHDL does not let it drive one).
+// The definition's connections are checked against the elaborated
+// instances' (an empty positional one, a `.name` one are held since
+// #4971); an instance output on an input port of the module is refused
+// (VHDL does not let it drive one).
 TEST(Translator, InstanceConnections) {
   const fs::path d = scratch();
   {
@@ -872,17 +873,21 @@ TEST(Translator, InstanceConnections) {
   std::string log;
   run(d, "-parse -sv2vhd -o out pos.sv dot.sv drv.sv kc.sv", log);
   log = generic(log);
-  for (const char* x : {
-           ("pos.sv:2:7: Cannot translate into the target language: "
-            "connection that the definition does not hold: qb"),
-           ("dot.sv:2:7: Cannot translate into the target language: "
-            "connection that the definition does not hold: a"),
-           ("drv.sv:2:9: Cannot translate into the target language: "
-            "output of an instance connected to an input port"),
-       })
-    EXPECT_NE(log.find(x), std::string::npos) << x << "\n" << log;
-  EXPECT_FALSE(fs::exists(d / "out" / "pos.vhd"));
-  EXPECT_FALSE(fs::exists(d / "out" / "dot.vhd"));
+  // The definition holds an empty positional connection and a `.name`
+  // one: the guard lets them through, at their places.
+  EXPECT_EQ(log.find("connection that the definition does not hold"),
+            std::string::npos)
+      << log;
+  EXPECT_NE(readFile(d / "out" / "pos.vhd").find("      qb => open,\n"),
+            std::string::npos)
+      << log;
+  EXPECT_NE(readFile(d / "out" / "dot.vhd").find("      a => a,\n"),
+            std::string::npos)
+      << log;
+  EXPECT_NE(log.find("drv.sv:2:9: Cannot translate into the target language: "
+                     "output of an instance connected to an input port"),
+            std::string::npos)
+      << log;
   EXPECT_FALSE(fs::exists(d / "out" / "drv.vhd"));
   EXPECT_TRUE(fs::exists(d / "out" / "kc.vhd")) << log;
 }

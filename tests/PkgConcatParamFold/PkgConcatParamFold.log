@@ -655,7 +655,7 @@ part_select                                            1
 port                                                  44
 range                                                 29
 ref_module                                             3
-ref_obj                                               59
+ref_obj                                               71
 ref_typespec                                          79
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
@@ -677,7 +677,7 @@ part_select                                            2
 port                                                  44
 range                                                 29
 ref_module                                             3
-ref_obj                                               68
+ref_obj                                               80
 ref_typespec                                          79
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/PkgConcatParamFold/slpp_all/surelog.uhdm ...
@@ -1182,21 +1182,53 @@ design: (work@dut)
       |vpiParent:
       \_ref_module: work@tap (i_tap), line:12:36, endln:12:41
       |vpiName:tck
+      |vpiHighConn:
+      \_ref_obj: (work@dmi.i_tap.tck.tck), line:12:44, endln:12:47
+        |vpiParent:
+        \_port: (tck), line:12:43, endln:12:47
+        |vpiName:tck
+        |vpiFullName:work@dmi.i_tap.tck.tck
+        |vpiActual:
+        \_logic_net: (work@dmi.tck), line:11:78, endln:11:81
     |vpiPort:
     \_port: (trst_n), line:12:49, endln:12:56
       |vpiParent:
       \_ref_module: work@tap (i_tap), line:12:36, endln:12:41
       |vpiName:trst_n
+      |vpiHighConn:
+      \_ref_obj: (work@dmi.i_tap.trst_n.trst_n), line:12:50, endln:12:56
+        |vpiParent:
+        \_port: (trst_n), line:12:49, endln:12:56
+        |vpiName:trst_n
+        |vpiFullName:work@dmi.i_tap.trst_n.trst_n
+        |vpiActual:
+        \_logic_net: (work@dmi.trst_n), line:11:95, endln:11:101
     |vpiPort:
     \_port: (sel), line:12:58, endln:12:62
       |vpiParent:
       \_ref_module: work@tap (i_tap), line:12:36, endln:12:41
       |vpiName:sel
+      |vpiHighConn:
+      \_ref_obj: (work@dmi.i_tap.sel.sel), line:12:59, endln:12:62
+        |vpiParent:
+        \_port: (sel), line:12:58, endln:12:62
+        |vpiName:sel
+        |vpiFullName:work@dmi.i_tap.sel.sel
+        |vpiActual:
+        \_logic_net: (work@dmi.sel), line:11:115, endln:11:118
     |vpiPort:
     \_port: (q), line:12:64, endln:12:66
       |vpiParent:
       \_ref_module: work@tap (i_tap), line:12:36, endln:12:41
       |vpiName:q
+      |vpiHighConn:
+      \_ref_obj: (work@dmi.i_tap.q.q), line:12:65, endln:12:66
+        |vpiParent:
+        \_port: (q), line:12:64, endln:12:66
+        |vpiName:q
+        |vpiFullName:work@dmi.i_tap.q.q
+        |vpiActual:
+        \_logic_net: (work@dmi.q), line:11:140, endln:11:141
     |vpiParamAssign:
     \_param_assign: , line:12:9, endln:12:34
       |vpiParent:
@@ -1382,21 +1414,53 @@ design: (work@dut)
       |vpiParent:
       \_ref_module: work@rvdm (u_rv_dm), line:18:41, endln:18:48
       |vpiName:tck
+      |vpiHighConn:
+      \_ref_obj: (work@dut.u_rv_dm.tck.tck), line:18:51, endln:18:54
+        |vpiParent:
+        \_port: (tck), line:18:50, endln:18:54
+        |vpiName:tck
+        |vpiFullName:work@dut.u_rv_dm.tck.tck
+        |vpiActual:
+        \_logic_net: (work@dut.tck), line:17:84, endln:17:87
     |vpiPort:
     \_port: (trst_n), line:18:56, endln:18:63
       |vpiParent:
       \_ref_module: work@rvdm (u_rv_dm), line:18:41, endln:18:48
       |vpiName:trst_n
+      |vpiHighConn:
+      \_ref_obj: (work@dut.u_rv_dm.trst_n.trst_n), line:18:57, endln:18:63
+        |vpiParent:
+        \_port: (trst_n), line:18:56, endln:18:63
+        |vpiName:trst_n
+        |vpiFullName:work@dut.u_rv_dm.trst_n.trst_n
+        |vpiActual:
+        \_logic_net: (work@dut.trst_n), line:17:101, endln:17:107
     |vpiPort:
     \_port: (sel), line:18:65, endln:18:69
       |vpiParent:
       \_ref_module: work@rvdm (u_rv_dm), line:18:41, endln:18:48
       |vpiName:sel
+      |vpiHighConn:
+      \_ref_obj: (work@dut.u_rv_dm.sel.sel), line:18:66, endln:18:69
+        |vpiParent:
+        \_port: (sel), line:18:65, endln:18:69
+        |vpiName:sel
+        |vpiFullName:work@dut.u_rv_dm.sel.sel
+        |vpiActual:
+        \_logic_net: (work@dut.sel), line:17:121, endln:17:124
     |vpiPort:
     \_port: (q), line:18:71, endln:18:73
       |vpiParent:
       \_ref_module: work@rvdm (u_rv_dm), line:18:41, endln:18:48
       |vpiName:q
+      |vpiHighConn:
+      \_ref_obj: (work@dut.u_rv_dm.q.q), line:18:72, endln:18:73
+        |vpiParent:
+        \_port: (q), line:18:71, endln:18:73
+        |vpiName:q
+        |vpiFullName:work@dut.u_rv_dm.q.q
+        |vpiActual:
+        \_logic_net: (work@dut.q), line:17:146, endln:17:147
     |vpiParamAssign:
     \_param_assign: , line:18:10, endln:18:39
       |vpiParent:
@@ -1583,21 +1647,53 @@ design: (work@dut)
       |vpiParent:
       \_ref_module: work@dmi (dap), line:15:36, endln:15:39
       |vpiName:tck
+      |vpiHighConn:
+      \_ref_obj: (work@rvdm.dap.tck.tck), line:15:42, endln:15:45
+        |vpiParent:
+        \_port: (tck), line:15:41, endln:15:45
+        |vpiName:tck
+        |vpiFullName:work@rvdm.dap.tck.tck
+        |vpiActual:
+        \_logic_net: (work@rvdm.tck), line:14:80, endln:14:83
     |vpiPort:
     \_port: (trst_n), line:15:47, endln:15:54
       |vpiParent:
       \_ref_module: work@dmi (dap), line:15:36, endln:15:39
       |vpiName:trst_n
+      |vpiHighConn:
+      \_ref_obj: (work@rvdm.dap.trst_n.trst_n), line:15:48, endln:15:54
+        |vpiParent:
+        \_port: (trst_n), line:15:47, endln:15:54
+        |vpiName:trst_n
+        |vpiFullName:work@rvdm.dap.trst_n.trst_n
+        |vpiActual:
+        \_logic_net: (work@rvdm.trst_n), line:14:97, endln:14:103
     |vpiPort:
     \_port: (sel), line:15:56, endln:15:60
       |vpiParent:
       \_ref_module: work@dmi (dap), line:15:36, endln:15:39
       |vpiName:sel
+      |vpiHighConn:
+      \_ref_obj: (work@rvdm.dap.sel.sel), line:15:57, endln:15:60
+        |vpiParent:
+        \_port: (sel), line:15:56, endln:15:60
+        |vpiName:sel
+        |vpiFullName:work@rvdm.dap.sel.sel
+        |vpiActual:
+        \_logic_net: (work@rvdm.sel), line:14:117, endln:14:120
     |vpiPort:
     \_port: (q), line:15:62, endln:15:64
       |vpiParent:
       \_ref_module: work@dmi (dap), line:15:36, endln:15:39
       |vpiName:q
+      |vpiHighConn:
+      \_ref_obj: (work@rvdm.dap.q.q), line:15:63, endln:15:64
+        |vpiParent:
+        \_port: (q), line:15:62, endln:15:64
+        |vpiName:q
+        |vpiFullName:work@rvdm.dap.q.q
+        |vpiActual:
+        \_logic_net: (work@rvdm.q), line:14:142, endln:14:143
     |vpiParamAssign:
     \_param_assign: , line:15:9, endln:15:34
       |vpiParent:

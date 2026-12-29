@@ -293,13 +293,14 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   parameter override of an instance: its values are read from the
   elaborated instances, and an override inside a module that has
   parameters itself is refused. The connections are the definition's,
-  checked against the elaborated instances': one it does not hold (it
-  drops an empty positional connection, `(q, , clk)`, and the actual of a
-  `.name` one) is refused, as an instance output on an input port of the
-  module, which VHDL does not let it drive. A reference is compared by
-  name (one to a parameter as a value); an operation by its operators and
-  the objects it reads, since the definition cuts one in some positional
-  connections (Surelog #4972: `sub u (c, a & b, b, y)` holds `a`).
+  checked against the elaborated instances': one it does not hold is
+  refused, as an instance output on an input port of the module, which
+  VHDL does not let it drive. An empty positional connection, `(q, ,
+  clk)`, is `open` at its place, and `.name` the object of its name. A
+  reference is compared by name (one to a parameter as a value); an
+  operation by its operators and the objects it reads, since the
+  definition cuts one in some positional connections (Surelog #4972:
+  `sub u (c, a & b, b, y)` holds `a`).
 - **Refused for now:** 4-state literals, the arrays the above does not
   cover, the structures, unions and enumerations the above does not cover
   (a signed one among them), a signed cast `signed'(x)`, the functions and

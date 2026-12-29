@@ -311,6 +311,48 @@ endmodule
   }
 }
 
+// An instance's connections in the definition: an empty positional one
+// keeps its place, and `.a` is connected to `a`, as the elaborated model
+// has them; `m u ();` has no connection.
+TEST(Uhdm, DefinitionInstanceConnections) {
+  ElaboratorHarness eharness;
+  Design* design;
+  FileContent* fC;
+  CompileDesign* compileDesign;
+  std::tie(design, fC, compileDesign) = eharness.elaborate(R"(
+module top(input logic clk, input logic a, output logic q, output logic y);
+  dff u0 (q, , clk);
+  inv u1 (.a, .y(y));
+  none u2 ();
+endmodule
+module dff(output logic q, output logic qb, input logic clk);
+endmodule
+module inv(input logic a, output logic y);
+endmodule
+module none;
+endmodule
+)");
+  Compiler* compiler = compileDesign->getCompiler();
+  UHDM::design* udesign = UhdmDesignFromVpiHandle(compiler->getUhdmDesign());
+  ASSERT_NE(udesign->AllModules(), nullptr);
+  const UHDM::module_inst* top = nullptr;
+  for (const UHDM::module_inst* m : *udesign->AllModules())
+    if (m->VpiDefName() == "UnitTest@top") top = m;
+  ASSERT_NE(top, nullptr);
+  ASSERT_NE(top->Ref_modules(), nullptr);
+  // Each instance's connections: the name of a reference, "" for none.
+  std::map<std::string, std::vector<std::string>> conns;
+  for (const UHDM::ref_module* rm : *top->Ref_modules()) {
+    std::vector<std::string>& v = conns[std::string(rm->VpiName())];
+    if (rm->Ports())
+      for (const UHDM::port* p : *rm->Ports())
+        v.emplace_back(p->High_conn() ? p->High_conn()->VpiName() : "");
+  }
+  EXPECT_EQ(conns["u0"], (std::vector<std::string>{"q", "", "clk"}));
+  EXPECT_EQ(conns["u1"], (std::vector<std::string>{"a", "y"}));
+  EXPECT_TRUE(conns["u2"].empty());
+}
+
 // A generate loop inside a `generate ... endgenerate` region, and one
 // inside another loop's block, is a gen_for of the definition (#4956): the
 // definition dropped both, the elaborated model kept them.

@@ -620,7 +620,7 @@ parameter                                             52
 port                                                  15
 range                                                 31
 ref_module                                             3
-ref_obj                                               65
+ref_obj                                               67
 ref_typespec                                          87
 string_typespec                                        2
 struct_typespec                                        3
@@ -651,7 +651,7 @@ parameter                                             52
 port                                                  15
 range                                                 31
 ref_module                                             3
-ref_obj                                               97
+ref_obj                                               99
 ref_typespec                                          87
 string_typespec                                        2
 struct_typespec                                        3
@@ -1410,11 +1410,27 @@ design: (work@top)
       |vpiParent:
       \_ref_module: work@ip (u_ip), line:31:30, endln:31:34
       |vpiName:o_lit
+      |vpiHighConn:
+      \_ref_obj: (work@top.u_ip.o_lit.o_lit), line:31:37, endln:31:42
+        |vpiParent:
+        \_port: (o_lit), line:31:36, endln:31:42
+        |vpiName:o_lit
+        |vpiFullName:work@top.u_ip.o_lit.o_lit
+        |vpiActual:
+        \_logic_net: (work@top.o_lit), line:30:33, endln:30:38
     |vpiPort:
     \_port: (o_par), line:31:44, endln:31:50
       |vpiParent:
       \_ref_module: work@ip (u_ip), line:31:30, endln:31:34
       |vpiName:o_par
+      |vpiHighConn:
+      \_ref_obj: (work@top.u_ip.o_par.o_par), line:31:45, endln:31:50
+        |vpiParent:
+        \_port: (o_par), line:31:44, endln:31:50
+        |vpiName:o_par
+        |vpiFullName:work@top.u_ip.o_par.o_par
+        |vpiActual:
+        \_logic_net: (work@top.o_par), line:30:60, endln:30:65
     |vpiParamAssign:
     \_param_assign: , line:31:8, endln:31:17
       |vpiParent:

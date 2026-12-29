@@ -45,7 +45,7 @@ operation                                              1
 package                                                2
 port                                                  52
 ref_module                                             9
-ref_obj                                               56
+ref_obj                                               63
 ref_typespec                                          65
 task                                                   8
 === UHDM Object Stats End ===
@@ -71,7 +71,7 @@ operation                                              1
 package                                                2
 port                                                  52
 ref_module                                             9
-ref_obj                                               56
+ref_obj                                               63
 ref_typespec                                          68
 task                                                   8
 === UHDM Object Stats End ===
@@ -920,6 +920,14 @@ design: (work@top)
       |vpiParent:
       \_ref_module: work@a (d1), line:16:5, endln:16:7
       |vpiName:q
+      |vpiHighConn:
+      \_ref_obj: (work@top.d1.q.q), line:16:22, endln:16:23
+        |vpiParent:
+        \_port: (q), line:16:21, endln:16:23
+        |vpiName:q
+        |vpiFullName:work@top.d1.q.q
+        |vpiActual:
+        \_logic_net: (work@top.q), line:11:32, endln:11:33
   |vpiRefModule:
   \_ref_module: work@a (d2), line:17:5, endln:17:7
     |vpiParent:
@@ -933,6 +941,14 @@ design: (work@top)
       |vpiParent:
       \_ref_module: work@a (d2), line:17:5, endln:17:7
       |vpiName:p
+      |vpiHighConn:
+      \_ref_obj: (work@top.d2.p.p), line:17:9, endln:17:10
+        |vpiParent:
+        \_port: (p), line:17:8, endln:17:10
+        |vpiName:p
+        |vpiFullName:work@top.d2.p.p
+        |vpiActual:
+        \_logic_net: (work@top.p), line:11:29, endln:11:30
     |vpiPort:
     \_port: (p), line:17:12, endln:17:17
       |vpiParent:
@@ -951,6 +967,14 @@ design: (work@top)
       |vpiParent:
       \_ref_module: work@a (d2), line:17:5, endln:17:7
       |vpiName:q
+      |vpiHighConn:
+      \_ref_obj: (work@top.d2.q.q), line:17:20, endln:17:21
+        |vpiParent:
+        \_port: (q), line:17:19, endln:17:21
+        |vpiName:q
+        |vpiFullName:work@top.d2.q.q
+        |vpiActual:
+        \_logic_net: (work@top.q), line:11:32, endln:11:33
   |vpiRefModule:
   \_ref_module: work@sink (c1), line:20:8, endln:20:10
     |vpiParent:
@@ -1048,11 +1072,27 @@ design: (work@top)
       |vpiParent:
       \_ref_module: work@a (c4), line:23:5, endln:23:7
       |vpiName:p
+      |vpiHighConn:
+      \_ref_obj: (work@top.c4.p.p), line:23:9, endln:23:10
+        |vpiParent:
+        \_port: (p), line:23:8, endln:23:10
+        |vpiName:p
+        |vpiFullName:work@top.c4.p.p
+        |vpiActual:
+        \_logic_net: (work@top.p), line:11:29, endln:11:30
     |vpiPort:
     \_port: (q), line:23:12, endln:23:14
       |vpiParent:
       \_ref_module: work@a (c4), line:23:5, endln:23:7
       |vpiName:q
+      |vpiHighConn:
+      \_ref_obj: (work@top.c4.q.q), line:23:13, endln:23:14
+        |vpiParent:
+        \_port: (q), line:23:12, endln:23:14
+        |vpiName:q
+        |vpiFullName:work@top.c4.q.q
+        |vpiActual:
+        \_logic_net: (work@top.q), line:11:32, endln:11:33
   |vpiRefModule:
   \_ref_module: work@a (c5), line:23:17, endln:23:19
     |vpiParent:
@@ -1066,11 +1106,27 @@ design: (work@top)
       |vpiParent:
       \_ref_module: work@a (c5), line:23:17, endln:23:19
       |vpiName:p
+      |vpiHighConn:
+      \_ref_obj: (work@top.c5.p.p), line:23:21, endln:23:22
+        |vpiParent:
+        \_port: (p), line:23:20, endln:23:22
+        |vpiName:p
+        |vpiFullName:work@top.c5.p.p
+        |vpiActual:
+        \_logic_net: (work@top.p), line:11:29, endln:11:30
     |vpiPort:
     \_port: (q), line:23:24, endln:23:26
       |vpiParent:
       \_ref_module: work@a (c5), line:23:17, endln:23:19
       |vpiName:q
+      |vpiHighConn:
+      \_ref_obj: (work@top.c5.q.q), line:23:25, endln:23:26
+        |vpiParent:
+        \_port: (q), line:23:24, endln:23:26
+        |vpiName:q
+        |vpiFullName:work@top.c5.q.q
+        |vpiActual:
+        \_logic_net: (work@top.q), line:11:32, endln:11:33
 |uhdmtopModules:
 \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DuplicatePortConnection/dut.sv, line:11:1, endln:24:10
   |vpiParent:
