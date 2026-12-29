@@ -53,6 +53,7 @@ package sv2vhd_pkg is
   function sv_in(x : std_logic_vector; i : unsigned) return boolean;
   function sv_known(a : unsigned) return boolean;
   function sv_clog2(v : integer) return integer;
+  function sv_2s(x : unsigned) return unsigned;
 end package sv2vhd_pkg;
 
 package body sv2vhd_pkg is
@@ -130,6 +131,21 @@ package body sv2vhd_pkg is
   function sv_bit(x : unsigned) return std_logic is
   begin
     return x(x'right);
+  end function;
+
+  -- The value of a 2-state type: an X or Z bit is 0 (6.24.1).
+  function sv_2s(x : unsigned) return unsigned is
+    variable r : unsigned(x'length - 1 downto 0);
+    alias v : unsigned(x'length - 1 downto 0) is x;
+  begin
+    for i in r'range loop
+      if v(i) = '1' then
+        r(i) := '1';
+      else
+        r(i) := '0';
+      end if;
+    end loop;
+    return r;
   end function;
 
   -- c ? a : b; an X condition merges a and b, bit by bit.
