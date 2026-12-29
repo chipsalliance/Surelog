@@ -3541,10 +3541,41 @@ class SvToVhdl::Impl {
     // the definition's.  A reference is compared by name.
     auto connName = [](const any* hc) -> std::string {
       if (hc == nullptr) return "";
-      if (hc->UhdmType() == uhdmref_obj) return std::string(hc->VpiName());
+      // A reference to a constant (a parameter, an enumeration constant)
+      // is an expression: the elaborated one is its value.
+      if (const ref_obj* r = any_cast<const ref_obj*>(hc);
+          r && hc->UhdmType() == uhdmref_obj &&
+          any_cast<const parameter*>(r->Actual_group()) == nullptr &&
+          any_cast<const enum_const*>(r->Actual_group()) == nullptr)
+        return std::string(hc->VpiName());
       return "<expression>";  // the elaborated one may be reduced
     };
+    // The shape of an operation: its operators and the names of the
+    // objects it reads, a constant (or a part of only constants) as "k",
+    // since the elaborated one may be reduced.  An operation of the
+    // definition of another shape than the elaborated one's was cut
+    // (#4972: `!a && b` kept as `!a`).
+    std::function<std::string(const any*)> shape =
+        [&](const any* x) -> std::string {
+      if (const operation* o = any_cast<const operation*>(x)) {
+        std::string r = "op" + std::to_string(o->VpiOpType()) + "(";
+        bool allK = true;
+        if (o->Operands())
+          for (const any* a : *o->Operands()) {
+            const std::string t = shape(a);
+            allK = allK && t == "k";
+            r += t + ",";
+          }
+        return allK ? "k" : r + ")";
+      }
+      const std::string n = connName(x);
+      return n == "<expression>" ? "k" : n;
+    };
+    auto opOf = [&](const any* hc) {
+      return any_cast<const operation*>(hc) ? shape(hc) : std::string();
+    };
     std::map<std::string, std::string> folded;
+    std::map<std::string, std::string> foldedOp;
     {
       size_t at = 0;
       if (rm->Ports())
@@ -3555,7 +3586,10 @@ class SvToVhdl::Impl {
           else if (at < order.size())
             fn = lower(order[at]->VpiName());
           at++;
-          if (!fn.empty()) folded[fn] = connName(p->High_conn());
+          if (!fn.empty()) {
+            folded[fn] = connName(p->High_conn());
+            foldedOp[fn] = opOf(p->High_conn());
+          }
         }
     }
     if (it != m_elabInsts.end())
@@ -3566,7 +3600,9 @@ class SvToVhdl::Impl {
             const std::string en = connName(ep->High_conn());
             const auto fo = folded.find(fn);
             const std::string fv = fo == folded.end() ? "" : fo->second;
-            if (en != fv)
+            const std::string eo = opOf(ep->High_conn());
+            const std::string fop = fo == folded.end() ? "" : foldedOp[fn];
+            if (en != fv || (!eo.empty() && !fop.empty() && eo != fop))
               refuse(rm, "connection that the definition does not hold: " +
                              std::string(ep->VpiName()));
           }
