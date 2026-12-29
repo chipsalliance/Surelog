@@ -246,6 +246,23 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   statements, `-- sv2vhd: dropped concurrent assertion (assert property)
   at dut.sv:17`. An immediate assertion in a process (`assert (...)`)
   is refused.
+- **Interfaces.** An interface is flattened into the modules that use
+  it, and its file is written with only a comment saying so. A member of
+  an interface instance `u` is a signal `u_<member>`. A member of an
+  interface port `b` is a port `b_<member>`, with the direction its modport
+  gives the member. A modport `output` that the module leaves alone is no
+  port, since another module drives it. Without a modport, the direction
+  comes from the module's use of the member, and of the instances it
+  connects the port to: `out` if written, `in` if only read, no port if
+  unused. A connection `.b(u)` maps each member port to the parent's
+  member. These are refused by name: a flattened name that is another
+  declared name (VHDL does not tell case); a member that its modport
+  declares an `input` and the module writes, or an `output` that it reads
+  without writing; a member with two writers; an interface with
+  parameters, ports, logic (continuous assignments, processes, functions,
+  tasks, clocking blocks, assertions), arrays, or members with an initial
+  value or that are not vectors of bits; and arrays of interfaces,
+  generic `interface` ports and modport expressions.
 - **Functions and tasks.** A function of the module is a pure VHDL
   function of its architecture, and a task (or a `void` function) is a
   procedure. Their arguments, variables and result are named
@@ -383,7 +400,7 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   the generate constructs the above does not cover, the loops the above does not cover (`while`, `repeat`,
   `forever`, `foreach`, `break`), the `initial` processes the above does
   not cover, `final`, `casez` / `casex`, `unique` / `priority`,
-  interfaces, packages, primitives, arrays of instances, supply nets, vector
+  the interfaces the above does not cover, packages, primitives, arrays of instances, supply nets, vector
   ranges with a negative bound, an `inout` port that is not a net or that
   is connected to anything but a net or an `inout` port, delays, a port
   expression
