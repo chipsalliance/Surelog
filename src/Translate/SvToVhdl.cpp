@@ -3535,6 +3535,48 @@ class SvToVhdl::Impl {
         formals[lower(p->VpiName())] = p;
         order.push_back(p);
       }
+    // A connection the definition lost (an empty positional one dropped,
+    // a `.name` of no actual) would be lost or moved by the translation:
+    // the elaborated instances' connections, formal by formal, against
+    // the definition's.  A reference is compared by name.
+    auto connName = [](const any* hc) -> std::string {
+      if (hc == nullptr) return "";
+      if (hc->UhdmType() == uhdmref_obj) return std::string(hc->VpiName());
+      return "<expression>";  // the elaborated one may be reduced
+    };
+    std::map<std::string, std::string> folded;
+    {
+      size_t at = 0;
+      if (rm->Ports())
+        for (const port* p : *rm->Ports()) {
+          std::string fn;
+          if (!p->VpiName().empty())
+            fn = lower(p->VpiName());
+          else if (at < order.size())
+            fn = lower(order[at]->VpiName());
+          at++;
+          if (!fn.empty()) folded[fn] = connName(p->High_conn());
+        }
+    }
+    if (it != m_elabInsts.end())
+      for (const module_inst* ei : it->second)
+        if (ei->Ports())
+          for (const port* ep : *ei->Ports()) {
+            const std::string fn = lower(ep->VpiName());
+            const std::string en = connName(ep->High_conn());
+            const auto fo = folded.find(fn);
+            const std::string fv = fo == folded.end() ? "" : fo->second;
+            if (en != fv)
+              refuse(rm, "connection that the definition does not hold: " +
+                             std::string(ep->VpiName()));
+          }
+    // The module's own input ports: an instance's output may not drive one
+    // in VHDL.
+    std::set<std::string> parentIns;
+    if (parent->Ports())
+      for (const port* pp : *parent->Ports())
+        if (pp->VpiDirection() == vpiInput)
+          parentIns.insert(lower(pp->VpiName()));
     std::string pm;
     size_t pos = 0;
     if (rm->Ports())
@@ -3567,6 +3609,8 @@ class SvToVhdl::Impl {
         } else if (hc->UhdmType() == uhdmref_obj ||
                    hc->UhdmType() == uhdmbit_select ||
                    hc->UhdmType() == uhdmpart_select) {
+          if (isOut && parentIns.count(lower(hc->VpiName())))
+            refuse(p, "output of an instance connected to an input port");
           const Target t = target(hc, false);
           if (t.bit != scalar)
             refuse(p,
