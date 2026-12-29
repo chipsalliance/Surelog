@@ -49,7 +49,6 @@
 
 #include "Surelog/Translate/SvToVhdl.h"
 
-#include <uhdm/Serializer.h>
 #include <uhdm/UhdmListener.h>
 #include <uhdm/uhdm.h>
 #include <uhdm/uhdm_vpi_user.h>
