@@ -236,8 +236,9 @@ TEST(Translator, Sv2VhdProject) {
 }
 
 // A parameter with no type has the type of its value: `1'b0` is one bit,
-// not a 32-bit integer, so `{4{BAD}}` is 4 bits.  A named refusal, not a
-// generic of the wrong width; and the same for an override `.P(1'b1)`.
+// not a 32-bit integer, so `{4{BAD}}` is 4 bits, a generic of that width.
+// An override `.P(1'b1)` of an integer default would change the generic's
+// type: a named refusal.
 TEST(Translator, UntypedSizedParameter) {
   const fs::path d = scratch();
   {
@@ -258,10 +259,9 @@ TEST(Translator, UntypedSizedParameter) {
   std::string log;
   run(d, "-parse -sv2vhd -o out p.sv", log);
   log = generic(log);
-  EXPECT_NE(log.find("p.sv:1:25: Cannot translate into the target language: "
-                     "parameter with no type and a sized value"),
-            std::string::npos)
-      << log;
+  // Of a sized default, the parameter is a vector of its width
+  // (Translator.VectorParameters).
+  EXPECT_EQ(log.find("p.sv:1:25: Cannot translate"), std::string::npos) << log;
   EXPECT_NE(log.find("p.sv:11:17: Cannot translate into the target "
                      "language: parameter with no type and a sized value"),
             std::string::npos)
@@ -761,6 +761,68 @@ TEST(Translator, IntegerOperationInWideContext) {
        })
     EXPECT_NE(vhd.find(x), std::string::npos) << x << "\n" << vhd << log;
   EXPECT_EQ(vhd.find("sv_intu((-1)"), std::string::npos) << vhd;
+}
+// A parameter of a bit or vector type, or of no type and a sized value,
+// is a std_logic / std_logic_vector generic (a constant for a local
+// parameter) of its bits; an override is a literal of the generic map.
+TEST(Translator, VectorParameters) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "vp.sv");
+    f << "module leaf #(parameter logic [7:0] K = 8'hA5,\n"
+         "    parameter bit INV = 1'b0, parameter P = 4'h3)\n"
+         "    (input logic [7:0] a, output logic [7:0] y,\n"
+         "     output logic z);\n"
+         "  localparam logic [3:0] M = {2{2'b10}};\n"
+         "  assign y = INV ? ~(a ^ K) : (a ^ K);\n"
+         "  assign z = (a[3:0] == M) | K[0] | (a[3:0] == P);\n"
+         "endmodule\n"
+         "module top(input logic [7:0] a, output logic [7:0] y0, y1,\n"
+         "    output logic z0, z1);\n"
+         "  leaf u0(.a(a), .y(y0), .z(z0));\n"
+         "  leaf #(.K(8'h3C), .INV(1'b1)) u1(.a(a), .y(y1), .z(z1));\n"
+         "endmodule\n";
+  }
+  {
+    std::ofstream f(d / "wp.sv");
+    f << "module wp #(parameter int W = 4, parameter logic [W-1:0] Q = '0)\n"
+         "    (output logic [W-1:0] y);\n"
+         "  assign y = Q;\n"
+         "endmodule\n";
+  }
+  {
+    std::ofstream f(d / "up.sv");
+    f << "module ul #(parameter P = 4'h3) (output logic [3:0] y);\n"
+         "  assign y = P;\n"
+         "endmodule\n"
+         "module up(output logic [7:0] y);\n"
+         "  ul #(.P(8'h12)) u(.y(y[3:0]));\n"
+         "  assign y[7:4] = 0;\n"
+         "endmodule\n";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out vp.sv wp.sv up.sv", log);
+  log = generic(log);
+  const std::string vhd = readFile(d / "out" / "vp.vhd");
+  for (const char* x : {
+           "    K : std_logic_vector(7 downto 0) := \"10100101\";\n",
+           "    INV : std_logic := '0';\n",
+           "    P : std_logic_vector(3 downto 0) := \"0011\");\n",
+           "  constant M : std_logic_vector(3 downto 0) := \"1010\";\n",
+           "      INV => '1',\n",
+           "      K => \"00111100\")\n",
+       })
+    EXPECT_NE(vhd.find(x), std::string::npos) << x << "\n" << vhd << log;
+  EXPECT_NE(log.find("Cannot translate into the target language: parameter "
+                     "whose width is a parameter"),
+            std::string::npos)
+      << log;
+  EXPECT_NE(log.find("Cannot translate into the target language: parameter "
+                     "of no type whose value changes its type"),
+            std::string::npos)
+      << log;
+  EXPECT_FALSE(fs::exists(d / "out" / "wp.vhd"));
+  EXPECT_FALSE(fs::exists(d / "out" / "up.vhd"));
 }
 // VHDL analyses an entity before the architecture that instantiates it:
 // of a file's modules, each comes after the ones it instantiates, in the
