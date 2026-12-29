@@ -243,6 +243,7 @@ bool translateDesign(CommandLineParser* clp, ErrorContainer* errors,
           line++;
         }
       }
+      std::vector<SvToVhdl::Note> notes;
       auto refusal = [&](const UHDM::BaseClass* at, const std::string& what) {
         PathId f = fileSystem->toPathId(at->VpiFile(), symbols);
         report(ErrorDefinition::UHDM_TRANSLATE_UNSUPPORTED, f, at->VpiLineNo(),
@@ -261,6 +262,7 @@ bool translateDesign(CommandLineParser* clp, ErrorContainer* errors,
         for (const UHDM::BaseClass* u : sv.unitsOf(src)) {
           try {
             text += "\n" + sv.translate(u);
+            for (const SvToVhdl::Note& n : sv.notes()) notes.push_back(n);
           } catch (const SvToVhdl::Refusal& r) {
             refusal(r.at ? r.at : u, r.what);
           }
@@ -272,6 +274,10 @@ bool translateDesign(CommandLineParser* clp, ErrorContainer* errors,
         ok = false;
         continue;
       }
+      for (const SvToVhdl::Note& n : notes)
+        report(ErrorDefinition::UHDM_TRANSLATE_DROPPED,
+               fileSystem->toPathId(n.at->VpiFile(), symbols),
+               n.at->VpiLineNo(), n.at->VpiColumnNo(), n.what);
     }
     if (!writeFile(dst, text)) {
       report(ErrorDefinition::UHDM_TRANSLATE_NOT_WRITTEN, ids[k], 0, 0,

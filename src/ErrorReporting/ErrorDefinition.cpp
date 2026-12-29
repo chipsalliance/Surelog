@@ -752,6 +752,7 @@ bool ErrorDefinition::init() {
   rec(UHDM_FOLDED_MISMATCH, NOTE, UHDM,
       "The module definition does not hold what its instances hold: %s");
   rec(UHDM_FOLDED_SUMMARY, NOTE, UHDM, "Folded model check, %s");
+  rec(UHDM_TRANSLATE_DROPPED, WARNING, UHDM, "Left out of the translation: %s");
   return true;
 }
 

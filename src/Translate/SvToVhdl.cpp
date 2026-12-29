@@ -67,6 +67,7 @@
 #include <string>
 #include <string_view>
 #include <system_error>
+#include <tuple>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -198,9 +199,15 @@ class SvToVhdl::Impl {
     return std::string(at == std::string_view::npos ? n : n.substr(at + 1));
   }
 
+  // What a translation leaves out, each where it was: its object and a
+  // description (a concurrent assertion, of no logic).
+  using Note = SvToVhdl::Note;
+  const std::vector<Note>& notes() const { return m_notes; }
+
   std::string translate(const any* unit) {
     const module_inst* m = any_cast<const module_inst*>(unit);
     if (m == nullptr) refuse(unit, "design unit that is not a module");
+    m_notes.clear();
     try {
       return module_(m);
     } catch (const std::exception& e) {
@@ -211,6 +218,41 @@ class SvToVhdl::Impl {
   }
 
  private:
+  std::vector<Note> m_notes;
+
+  // A concurrent assertion (`assert property`, `assume property`, `cover
+  // property`, `restrict property`, a checker instance): no logic of the
+  // design, left out with a note and a comment in its place.
+  static const char* assertionKind(const any* a) {
+    switch (a->UhdmType()) {
+      case uhdmassert_stmt:
+        return "assert property";
+      case uhdmassume:
+        return "assume property";
+      case uhdmcover:
+        return "cover property";
+      case uhdmrestrict:
+        return "restrict property";
+      case uhdmchecker_inst:
+        return "checker instance";
+      default:
+        return nullptr;
+    }
+  }
+
+  std::string dropAssertion(const any* a, int d) {
+    const char* k = assertionKind(a);
+    if (k == nullptr)
+      refuse(a, "assertion " + std::string(UhdmName(a->UhdmType())));
+    m_notes.push_back(
+        {a, std::string("concurrent assertion dropped (") + k + ")"});
+    const std::string f =
+        std::filesystem::path(std::string(a->VpiFile())).filename().string();
+    return std::string(2 * d, ' ') +
+           "-- sv2vhd: dropped concurrent assertion (" + k + ") at " + f + ":" +
+           std::to_string(a->VpiLineNo()) + "\n";
+  }
+
   // ---------------------------------------------------------------- types
 
   // A value's shape: a scalar bit, a vector, or a 32-bit integer
@@ -4119,6 +4161,12 @@ class SvToVhdl::Impl {
           case uhdmgen_if_else:
             items += genStmt(x, d, drivers, inFor, names);
             break;
+          case uhdmassert_stmt:
+          case uhdmassume:
+          case uhdmcover:
+          case uhdmrestrict:
+            items += dropAssertion(x, d);
+            break;
           default:
             refuse(x, "generate item " + std::string(UhdmName(x->UhdmType())));
         }
@@ -5408,8 +5456,34 @@ class SvToVhdl::Impl {
     out += "end entity " + ent + ";\n\n";
     std::string helpers;
     for (const auto& [n, text] : m_helpers) helpers += text;
+    // The module's, and its generate blocks' of its elaborated instances
+    // (the definition's generate statements do not hold them), once each.
+    std::map<std::tuple<std::string, int, int>, const any*> found;
+    auto drop = [&](const VectorOfany* as) {
+      if (as)
+        for (const any* a : *as)
+          found.emplace(std::make_tuple(std::string(a->VpiFile()),
+                                        a->VpiLineNo(), a->VpiColumnNo()),
+                        a);
+    };
+    drop(m->Assertions());
+    std::function<void(const VectorOfgen_scope_array*)> scopes =
+        [&](const VectorOfgen_scope_array* v) {
+          if (v)
+            for (const gen_scope_array* ga : *v)
+              if (ga->Gen_scopes())
+                for (const gen_scope* sc : *ga->Gen_scopes()) {
+                  drop(sc->Assertions());
+                  scopes(sc->Gen_scope_arrays());
+                }
+        };
+    if (const auto it = m_elabByDef.find(std::string(m->VpiDefName()));
+        it != m_elabByDef.end())
+      for (const module_inst* e : it->second) scopes(e->Gen_scope_arrays());
+    std::string dropped;
+    for (const auto& [k, a] : found) dropped += dropAssertion(a, 1);
     out += "architecture sv of " + ent + " is\n" + consts + sigs + helpers +
-           fns + "begin\n" + body + "end architecture sv;\n";
+           fns + "begin\n" + dropped + body + "end architecture sv;\n";
     return out;
   }
 
@@ -5538,6 +5612,10 @@ std::vector<const BaseClass*> SvToVhdl::unitsOf(
 
 std::string SvToVhdl::translate(const BaseClass* unit) {
   return m_impl->translate(unit);
+}
+
+const std::vector<SvToVhdl::Note>& SvToVhdl::notes() const {
+  return m_impl->notes();
 }
 
 std::string SvToVhdl::supportPackage() {

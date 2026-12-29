@@ -1244,6 +1244,40 @@ TEST(Translator, XzLiteralsAndInouts) {
     EXPECT_NE(vhd.find(x), std::string::npos) << x << "\n" << vhd << log;
 }
 
+// A concurrent assertion is no logic of the design: it is left out, with a
+// warning and a comment in the VHDL, its generate blocks' too.
+TEST(Translator, DroppedConcurrentAssertions) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "ca.sv");
+    f << "module ca(input logic clk, input logic a, output logic q);\n"
+         "  always_ff @(posedge clk) q <= a;\n"
+         "  for (genvar i = 0; i < 1; i++) begin : g\n"
+         "    assert property (@(posedge clk) a |-> ##1 q);\n"
+         "  end\n"
+         "  cover property (@(posedge clk) q);\n"
+         "endmodule\n";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out ca.sv", log);
+  log = generic(log);
+  for (const char* x : {
+           "ca.sv:4:5: Left out of the translation: "
+           "concurrent assertion dropped (assert property)",
+           "ca.sv:6:3: Left out of the translation: "
+           "concurrent assertion dropped (cover property)",
+       })
+    EXPECT_NE(log.find(x), std::string::npos) << x << "\n" << log;
+  const std::string vhd = readFile(d / "out" / "ca.vhd");
+  EXPECT_NE(vhd.find("begin\n"
+                     "  -- sv2vhd: dropped concurrent assertion (assert "
+                     "property) at ca.sv:4\n"
+                     "  -- sv2vhd: dropped concurrent assertion (cover "
+                     "property) at ca.sv:6\n"),
+            std::string::npos)
+      << vhd;
+}
+
 TEST(Translator, UnitOrderInFile) {
   const fs::path d = scratch();
   {
