@@ -3126,9 +3126,11 @@ CompileHelper::compileInstantiation(ModuleDefinition* mod,
       fC->populateCoreMembers(conn, conn, p);
       ports->push_back(p);
       checkForLoops(true);
-      // As writePrimTerms: the expression under the Net_lvalue /
-      // Expression node.
-      if (any* exp = compileExpression(mod, fC, fC->Child(conn), compileDesign,
+      // The first connection is a Net_lvalue, its expression under it; the
+      // others are Expression nodes, compiled whole (`a & b`, not `a`).
+      const NodeId expId =
+          fC->Type(conn) == VObjectType::paExpression ? conn : fC->Child(conn);
+      if (any* exp = compileExpression(mod, fC, expId, compileDesign,
                                        Reduce::No, p, nullptr)) {
         p->High_conn(exp);
       }
@@ -3314,7 +3316,10 @@ void CompileHelper::writePrimTerms(ModuleDefinition* mod, const FileContent* fC,
   while (id) {
     prim_term* term = s.MakePrim_term();
     terms->push_back(term);
-    NodeId expId = fC->Child(id);
+    // The first terminal is a Net_lvalue, its expression under it; the
+    // others are Expression nodes, compiled whole (`a & b`, not `a`).
+    NodeId expId =
+        fC->Type(id) == VObjectType::paExpression ? id : fC->Child(id);
     expr* hconn = (expr*)compileExpression(mod, fC, expId, compileDesign,
                                            Reduce::No, nullptr);
     hconn->VpiParent(prim);

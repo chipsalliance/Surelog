@@ -491,5 +491,69 @@ endmodule
     }
   }
 }
+
+// A positional connection of a module the file defines later, and a
+// terminal of a primitive or a gate, is an Expression node after the
+// first: the definition compiles it whole, not its first operand (#4972).
+TEST(Uhdm, DefinitionPositionalExpressionConnections) {
+  ElaboratorHarness eharness;
+  Design* design;
+  FileContent* fC;
+  CompileDesign* compileDesign;
+  std::tie(design, fC, compileDesign) = eharness.elaborate(R"(
+primitive myand(o, a, b);
+  output o; input a, b;
+  table
+    1 1 : 1;
+    0 ? : 0;
+    ? 0 : 0;
+  endtable
+endprimitive
+module top(c, a, b, y, y2, z);
+input c, a, b;
+output y, y2, z;
+sub u (c, a & b, !a && b, y);
+myand u1 (y2, a & b, c);
+and g0 (z, a | b, c);
+endmodule
+module sub(c, x, w, y);
+input c, x, w; output y;
+assign y = x ^ c ^ w;
+endmodule
+)");
+  Compiler* compiler = compileDesign->getCompiler();
+  UHDM::design* udesign = UhdmDesignFromVpiHandle(compiler->getUhdmDesign());
+  ASSERT_NE(udesign->AllModules(), nullptr);
+  const UHDM::module_inst* top = nullptr;
+  for (const UHDM::module_inst* m : *udesign->AllModules())
+    if (m->VpiDefName() == "UnitTest@top") top = m;
+  ASSERT_NE(top, nullptr);
+  // An actual: the name of a reference, the operator of an operation.
+  auto kind = [](const UHDM::any* x) -> std::string {
+    if (x == nullptr) return "";
+    if (const auto* o = any_cast<const UHDM::operation*>(x))
+      return "op" + std::to_string(o->VpiOpType());
+    return std::string(x->VpiName());
+  };
+  ASSERT_NE(top->Ref_modules(), nullptr);
+  std::vector<std::string> u;
+  for (const UHDM::ref_module* rm : *top->Ref_modules())
+    if (rm->VpiName() == "u" && rm->Ports())
+      for (const UHDM::port* p : *rm->Ports())
+        u.push_back(kind(p->High_conn()));
+  EXPECT_EQ(
+      u, (std::vector<std::string>{"c", "op" + std::to_string(vpiBitAndOp),
+                                   "op" + std::to_string(vpiLogAndOp), "y"}));
+  ASSERT_NE(top->Primitives(), nullptr);
+  std::map<std::string, std::vector<std::string>> terms;
+  for (const UHDM::primitive* g : *top->Primitives())
+    if (g->Prim_terms())
+      for (const UHDM::prim_term* t : *g->Prim_terms())
+        terms[std::string(g->VpiName())].push_back(kind(t->Expr()));
+  EXPECT_EQ(terms["u1"], (std::vector<std::string>{
+                             "y2", "op" + std::to_string(vpiBitAndOp), "c"}));
+  EXPECT_EQ(terms["g0"], (std::vector<std::string>{
+                             "z", "op" + std::to_string(vpiBitOrOp), "c"}));
+}
 }  // namespace
 }  // namespace SURELOG
