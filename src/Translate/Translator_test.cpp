@@ -1169,6 +1169,47 @@ TEST(Translator, InitialProcesses) {
     EXPECT_FALSE(fs::exists(d / "out" / (std::string(b[0]) + ".vhd")));
 }
 
+// A port of another name than its net (`.a(n)`), two of one net, or of an
+// expression (`.a({x, y})`) are refused: a VHDL port is its object.
+TEST(Translator, PortExpressions) {
+  const fs::path d = scratch();
+  const char* src[][2] = {
+      {"pa",
+       "module pa(.A(n), i);\n  output n;\n  input i;\n  wire n;\n"
+       "  assign n = i;\nendmodule\n"},
+      {"pb",
+       "module pb(.A(n), .B(n), i);\n  output n;\n  input i;\n"
+       "  wire n;\n  assign n = i;\nendmodule\n"},
+      {"pc",
+       "module pc(.op({x, y}));\n  output x;\n  output y;\n"
+       "endmodule\n"},
+      {"pd",
+       "module pd(n, i);\n  output n;\n  input i;\n"
+       "  assign n = i;\nendmodule\n"},
+  };
+  std::string files;
+  for (const auto& x : src) {
+    std::ofstream f(d / (std::string(x[0]) + ".sv"));
+    f << x[1];
+    files += std::string(" ") + x[0] + ".sv";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out" + files, log);
+  log = generic(log);
+  for (const char* x : {"pa.sv:1:12:", "pb.sv:1:12:", "pc.sv:1:12:"})
+    EXPECT_NE(log.find(std::string(x) +
+                       " Cannot translate into the target language: port "
+                       "whose expression is not its own name"),
+              std::string::npos)
+        << x << "\n"
+        << log;
+  for (const char* x : {"pa", "pb", "pc"})
+    EXPECT_FALSE(fs::exists(d / "out" / (std::string(x) + ".vhd")));
+  const std::string vhd = readFile(d / "out" / "pd.vhd");
+  EXPECT_NE(vhd.find("  n <= sv_bit(sv_u(i));\n"), std::string::npos)
+      << vhd << log;
+}
+
 TEST(Translator, UnitOrderInFile) {
   const fs::path d = scratch();
   {

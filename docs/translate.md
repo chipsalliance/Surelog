@@ -360,7 +360,8 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   `forever`, `foreach`, `break`), the `initial` processes the above does
   not cover, `final`, `casez` / `casex`, `unique` / `priority`,
   interfaces, packages, primitives, arrays of instances, supply nets, vector
-  ranges with a negative bound, `inout` ports, delays.
+  ranges with a negative bound, `inout` ports, delays, a port expression
+  (`.a(n)`, `.a({x, y})`: a VHDL port is its object).
 
 The folded model of a definition loses some declarations (the signedness
 of some objects, a port's initial value; `-checkfolded` counts them): the
