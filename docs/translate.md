@@ -292,7 +292,11 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
 - **Instances** are entity instantiations. The folded model keeps no
   parameter override of an instance: its values are read from the
   elaborated instances, and an override inside a module that has
-  parameters itself is refused.
+  parameters itself is refused. The connections are the definition's,
+  checked against the elaborated instances': one it does not hold (it
+  drops an empty positional connection, `(q, , clk)`, and the actual of a
+  `.name` one) is refused, as an instance output on an input port of the
+  module, which VHDL does not let it drive.
 - **Refused for now:** 4-state literals, the arrays the above does not
   cover, the structures, unions and enumerations the above does not cover
   (a signed one among them), a signed cast `signed'(x)`, the functions and

@@ -824,6 +824,55 @@ TEST(Translator, VectorParameters) {
   EXPECT_FALSE(fs::exists(d / "out" / "wp.vhd"));
   EXPECT_FALSE(fs::exists(d / "out" / "up.vhd"));
 }
+// A connection the definition loses (an empty positional one, a `.name`
+// one) would move or drop a connection: refused, as an instance output
+// on an input port of the module (VHDL does not let it drive one).
+TEST(Translator, InstanceConnections) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "pos.sv");
+    f << "module pos(input logic clk, output logic q);\n"
+         "  dff u0 (q, , clk);\n"
+         "endmodule\n"
+         "module dff(output logic q, output logic qb, input logic clk);\n"
+         "  assign q = clk;\n"
+         "  assign qb = ~clk;\n"
+         "endmodule\n";
+  }
+  {
+    std::ofstream f(d / "dot.sv");
+    f << "module dot(input logic a, output logic y);\n"
+         "  inv u(.a, .y(y));\n"
+         "endmodule\n"
+         "module inv(input logic a, output logic y);\n"
+         "  assign y = ~a;\n"
+         "endmodule\n";
+  }
+  {
+    std::ofstream f(d / "drv.sv");
+    f << "module drv(input logic a);\n"
+         "  src u(.y(a));\n"
+         "endmodule\n"
+         "module src(output logic y);\n"
+         "  assign y = 1'b1;\n"
+         "endmodule\n";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out pos.sv dot.sv drv.sv", log);
+  log = generic(log);
+  for (const char* x : {
+           ("pos.sv:2:7: Cannot translate into the target language: "
+            "connection that the definition does not hold: qb"),
+           ("dot.sv:2:7: Cannot translate into the target language: "
+            "connection that the definition does not hold: a"),
+           ("drv.sv:2:9: Cannot translate into the target language: "
+            "output of an instance connected to an input port"),
+       })
+    EXPECT_NE(log.find(x), std::string::npos) << x << "\n" << log;
+  EXPECT_FALSE(fs::exists(d / "out" / "pos.vhd"));
+  EXPECT_FALSE(fs::exists(d / "out" / "dot.vhd"));
+  EXPECT_FALSE(fs::exists(d / "out" / "drv.vhd"));
+}
 // VHDL analyses an entity before the architecture that instantiates it:
 // of a file's modules, each comes after the ones it instantiates, in the
 // source order otherwise.
