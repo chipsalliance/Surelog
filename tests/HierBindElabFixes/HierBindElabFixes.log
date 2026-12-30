@@ -507,7 +507,7 @@ initial                                                1
 int_typespec                                           7
 int_var                                                3
 io_decl                                                2
-logic_net                                             14
+logic_net                                             13
 logic_typespec                                         7
 logic_var                                              2
 method_func_call                                       3
@@ -518,8 +518,7 @@ param_assign                                           1
 parameter                                              1
 range                                                 14
 ref_obj                                               29
-ref_typespec                                          38
-struct_net                                             1
+ref_typespec                                          36
 struct_typespec                                        2
 task                                                   2
 task_call                                              1
@@ -547,7 +546,7 @@ initial                                                2
 int_typespec                                           7
 int_var                                                3
 io_decl                                                4
-logic_net                                             14
+logic_net                                             13
 logic_typespec                                         7
 logic_var                                              2
 method_func_call                                       7
@@ -558,8 +557,7 @@ param_assign                                           2
 parameter                                              1
 range                                                 14
 ref_obj                                               57
-ref_typespec                                          40
-struct_net                                             1
+ref_typespec                                          38
 struct_typespec                                        2
 task                                                   4
 task_call                                              2
@@ -1050,19 +1048,6 @@ design: (work@top)
         |vpiName:s.v
     |vpiInstance:
     \_package: P (P::), file:${SURELOG_DIR}/tests/HierBindElabFixes/dut.sv, line:14:1, endln:20:11
-  |vpiNet:
-  \_logic_net: (work@top.s), line:16:6, endln:16:7
-    |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/HierBindElabFixes/dut.sv, line:28:1, endln:49:10
-    |vpiTypespec:
-    \_ref_typespec: (work@top.s)
-      |vpiParent:
-      \_logic_net: (work@top.s), line:16:6, endln:16:7
-      |vpiFullName:work@top.s
-      |vpiActual:
-      \_struct_typespec: (P::st), line:15:11, endln:15:44
-    |vpiName:s
-    |vpiFullName:work@top.s
   |vpiNet:
   \_logic_net: (work@top.q_tst), line:32:6, endln:32:11
     |vpiParent:
@@ -1746,19 +1731,6 @@ design: (work@top)
         |vpiName:s.v
     |vpiInstance:
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/HierBindElabFixes/dut.sv, line:28:1, endln:49:10
-  |vpiNet:
-  \_struct_net: (work@top.s), line:16:6, endln:16:7
-    |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/HierBindElabFixes/dut.sv, line:28:1, endln:49:10
-    |vpiTypespec:
-    \_ref_typespec: (work@top.s)
-      |vpiParent:
-      \_struct_net: (work@top.s), line:16:6, endln:16:7
-      |vpiFullName:work@top.s
-      |vpiActual:
-      \_struct_typespec: (P::st), line:15:11, endln:15:44
-    |vpiName:s
-    |vpiFullName:work@top.s
   |vpiNet:
   \_logic_net: (work@top.elem), line:34:6, endln:34:10
     |vpiParent:

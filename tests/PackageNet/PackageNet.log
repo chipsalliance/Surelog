@@ -126,43 +126,41 @@ AST_DEBUG_END
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 assignment                                             1
 begin                                                  1
-constant                                              23
+constant                                              19
 design                                                 1
 import_typespec                                        1
 initial                                                1
 int_typespec                                          14
-logic_net                                              3
-logic_typespec                                         6
-logic_var                                              1
+logic_net                                              2
+logic_typespec                                         4
 module_inst                                            2
 operation                                              1
 package                                                2
 param_assign                                           8
 parameter                                             10
-range                                                  6
+range                                                  4
 ref_obj                                                1
-ref_typespec                                          27
+ref_typespec                                          24
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 assignment                                             2
 begin                                                  2
-constant                                              23
+constant                                              19
 design                                                 1
 import_typespec                                        1
 initial                                                2
 int_typespec                                          14
-logic_net                                              3
-logic_typespec                                         6
-logic_var                                              1
+logic_net                                              2
+logic_typespec                                         4
 module_inst                                            2
 operation                                              2
 package                                                2
 param_assign                                           8
 parameter                                             10
-range                                                  6
+range                                                  4
 ref_obj                                                2
-ref_typespec                                          27
+ref_typespec                                          24
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/PackageNet/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/PackageNet/slpp_all/checker/surelog.chk.html ...
@@ -520,20 +518,6 @@ design: (work@test)
   |vpiTypedef:
   \_import_typespec: (my_package1), line:15:8, endln:15:22
   |vpiDefName:work@test
-  |vpiNet:
-  \_logic_net: (work@test.v), line:8:6, endln:8:7
-    |vpiParent:
-    \_module_inst: work@test (work@test), file:${SURELOG_DIR}/tests/PackageNet/dut.sv, line:13:1, endln:21:10
-    |vpiTypespec:
-    \_ref_typespec: (work@test.v)
-      |vpiParent:
-      \_logic_net: (work@test.v), line:8:6, endln:8:7
-      |vpiFullName:work@test.v
-      |vpiActual:
-      \_logic_typespec: (my_package1::word), line:6:9, endln:6:20
-    |vpiName:v
-    |vpiFullName:work@test.v
-    |vpiNetType:36
   |vpiProcess:
   \_initial: , line:17:1, endln:19:4
     |vpiParent:
@@ -591,26 +575,12 @@ design: (work@test)
           |vpiName:v
           |vpiFullName:work@test.v
           |vpiActual:
-          \_logic_net: (work@test.v), line:8:6, endln:8:7
+          \_logic_net: (my_package1::v), line:8:6, endln:8:7
 |uhdmtopModules:
 \_module_inst: work@test (work@test), file:${SURELOG_DIR}/tests/PackageNet/dut.sv, line:13:1, endln:21:10
   |vpiParent:
   \_design: (work@test)
   |vpiName:work@test
-  |vpiVariables:
-  \_logic_var: (work@test.v), line:8:6, endln:8:7
-    |vpiParent:
-    \_module_inst: work@test (work@test), file:${SURELOG_DIR}/tests/PackageNet/dut.sv, line:13:1, endln:21:10
-    |vpiTypespec:
-    \_ref_typespec: (work@test.v)
-      |vpiParent:
-      \_logic_var: (work@test.v), line:8:6, endln:8:7
-      |vpiFullName:work@test.v
-      |vpiActual:
-      \_logic_typespec: (word), line:6:9, endln:6:20
-    |vpiName:v
-    |vpiFullName:work@test.v
-    |vpiVisibility:1
   |vpiParameter:
   \_parameter: (work@test.p1), line:3:12, endln:3:14
     |vpiParent:
@@ -722,7 +692,7 @@ design: (work@test)
           |vpiName:v
           |vpiFullName:work@test.v
           |vpiActual:
-          \_logic_var: (work@test.v), line:8:6, endln:8:7
+          \_logic_net: (my_package1::v), line:8:6, endln:8:7
 \_weaklyReferenced:
 \_int_typespec: , line:3:1, endln:3:18
 \_int_typespec: , line:4:1, endln:4:18
@@ -752,61 +722,6 @@ design: (work@test)
 \_int_typespec: , line:4:1, endln:4:18
   |vpiParent:
   \_ref_typespec: (work@test)
-\_logic_typespec: (word), line:6:9, endln:6:20
-  |vpiName:word
-  |vpiInstance:
-  \_package: my_package1 (my_package1::), file:${SURELOG_DIR}/tests/PackageNet/dut.sv, line:1:1, endln:10:11
-  |vpiRange:
-  \_range: , line:6:15, endln:6:20
-    |vpiParent:
-    \_logic_typespec: (word), line:6:9, endln:6:20
-    |vpiLeftRange:
-    \_constant: , line:6:16, endln:6:17
-      |vpiParent:
-      \_range: , line:6:15, endln:6:20
-      |vpiDecompile:1
-      |vpiSize:64
-      |UINT:1
-      |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:6:18, endln:6:19
-      |vpiParent:
-      \_range: , line:6:15, endln:6:20
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-\_logic_typespec: (my_package1::word), line:6:9, endln:6:20
-  |vpiName:my_package1::word
-  |vpiTypedefAlias:
-  \_ref_typespec: (my_package1::word)
-    |vpiParent:
-    \_logic_typespec: (my_package1::word), line:6:9, endln:6:20
-    |vpiFullName:my_package1::word
-    |vpiActual:
-    \_logic_typespec: (my_package1::word), line:6:9, endln:6:20
-  |vpiInstance:
-  \_package: my_package1 (my_package1::), file:${SURELOG_DIR}/tests/PackageNet/dut.sv, line:1:1, endln:10:11
-  |vpiRange:
-  \_range: , line:6:15, endln:6:20
-    |vpiParent:
-    \_logic_typespec: (my_package1::word), line:6:9, endln:6:20
-    |vpiLeftRange:
-    \_constant: , line:6:16, endln:6:17
-      |vpiParent:
-      \_range: , line:6:15, endln:6:20
-      |vpiDecompile:1
-      |vpiSize:64
-      |UINT:1
-      |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:6:18, endln:6:19
-      |vpiParent:
-      \_range: , line:6:15, endln:6:20
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
 \_logic_typespec: (my_package1::word), line:6:9, endln:6:20
   |vpiName:my_package1::word
   |vpiTypedefAlias:

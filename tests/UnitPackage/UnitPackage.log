@@ -993,12 +993,12 @@ Instance tree:
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 assignment                                             8
 begin                                                  9
-bit_typespec                                          13
-bit_var                                                4
+bit_typespec                                          10
+bit_var                                                2
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              54
+constant                                              42
 delay_control                                          3
 design                                                 1
 enum_const                                             9
@@ -1011,10 +1011,10 @@ if_stmt                                                3
 initial                                                1
 int_typespec                                          11
 int_var                                                4
-integer_typespec                                      18
-integer_var                                           16
+integer_typespec                                      12
+integer_var                                           12
 io_decl                                               23
-logic_net                                             10
+logic_net                                              2
 logic_var                                              1
 module_inst                                            2
 named_begin                                            1
@@ -1025,9 +1025,9 @@ parameter                                              2
 range                                                  4
 ref_module                                             1
 ref_obj                                               40
-ref_typespec                                          69
-string_typespec                                       15
-string_var                                             4
+ref_typespec                                          53
+string_typespec                                       12
+string_var                                             2
 struct_typespec                                        2
 sys_func_call                                         21
 task                                                  18
@@ -1038,12 +1038,12 @@ typespec_member                                        6
 === UHDM Object Stats Begin (Elaborated Model) ===
 assignment                                            18
 begin                                                 21
-bit_typespec                                          13
-bit_var                                                4
+bit_typespec                                          10
+bit_var                                                2
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              54
+constant                                              42
 delay_control                                          6
 design                                                 1
 enum_const                                            14
@@ -1056,10 +1056,10 @@ if_stmt                                                7
 initial                                                2
 int_typespec                                          11
 int_var                                                4
-integer_typespec                                      14
-integer_var                                           12
+integer_typespec                                       8
+integer_var                                            8
 io_decl                                               45
-logic_net                                             10
+logic_net                                              2
 logic_var                                              1
 module_inst                                            2
 named_begin                                            1
@@ -1070,9 +1070,9 @@ parameter                                              2
 range                                                  4
 ref_module                                             1
 ref_obj                                               94
-ref_typespec                                          84
-string_typespec                                       15
-string_var                                             4
+ref_typespec                                          68
+string_typespec                                       12
+string_var                                             2
 struct_typespec                                        2
 sys_func_call                                         52
 task                                                  32
@@ -3358,146 +3358,6 @@ design: (work@simple_package)
     |vpiInstance:
     \_package: msgPkg (msgPkg::), file:${SURELOG_DIR}/tests/UnitPackage/msgPkg.pkg, line:4:1, endln:57:11
   |vpiNet:
-  \_logic_net: (work@simple_package.errCnt), line:5:12, endln:5:18
-    |vpiParent:
-    \_module_inst: work@simple_package (work@simple_package), file:${SURELOG_DIR}/tests/UnitPackage/simple_pkg.sv, line:11:1, endln:30:10
-    |vpiTypespec:
-    \_ref_typespec: (work@simple_package.errCnt)
-      |vpiParent:
-      \_logic_net: (work@simple_package.errCnt), line:5:12, endln:5:18
-      |vpiFullName:work@simple_package.errCnt
-      |vpiActual:
-      \_integer_typespec: , line:5:3, endln:5:23
-    |vpiName:errCnt
-    |vpiFullName:work@simple_package.errCnt
-    |vpiSigned:1
-    |vpiExpr:
-    \_constant: , line:5:22, endln:5:23
-      |vpiParent:
-      \_logic_net: (work@simple_package.errCnt), line:5:12, endln:5:18
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-  |vpiNet:
-  \_logic_net: (work@simple_package.warnCnt), line:6:12, endln:6:19
-    |vpiParent:
-    \_module_inst: work@simple_package (work@simple_package), file:${SURELOG_DIR}/tests/UnitPackage/simple_pkg.sv, line:11:1, endln:30:10
-    |vpiTypespec:
-    \_ref_typespec: (work@simple_package.warnCnt)
-      |vpiParent:
-      \_logic_net: (work@simple_package.warnCnt), line:6:12, endln:6:19
-      |vpiFullName:work@simple_package.warnCnt
-      |vpiActual:
-      \_integer_typespec: , line:6:3, endln:6:23
-    |vpiName:warnCnt
-    |vpiFullName:work@simple_package.warnCnt
-    |vpiSigned:1
-    |vpiExpr:
-    \_constant: , line:6:22, endln:6:23
-      |vpiParent:
-      \_logic_net: (work@simple_package.warnCnt), line:6:12, endln:6:19
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-  |vpiNet:
-  \_logic_net: (work@simple_package.terminate_on_error), line:7:12, endln:7:30
-    |vpiParent:
-    \_module_inst: work@simple_package (work@simple_package), file:${SURELOG_DIR}/tests/UnitPackage/simple_pkg.sv, line:11:1, endln:30:10
-    |vpiTypespec:
-    \_ref_typespec: (work@simple_package.terminate_on_error)
-      |vpiParent:
-      \_logic_net: (work@simple_package.terminate_on_error), line:7:12, endln:7:30
-      |vpiFullName:work@simple_package.terminate_on_error
-      |vpiActual:
-      \_bit_typespec: , line:7:3, endln:7:6
-    |vpiName:terminate_on_error
-    |vpiFullName:work@simple_package.terminate_on_error
-    |vpiExpr:
-    \_constant: , line:7:33, endln:7:34
-      |vpiParent:
-      \_logic_net: (work@simple_package.terminate_on_error), line:7:12, endln:7:30
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-  |vpiNet:
-  \_logic_net: (work@simple_package.msgName), line:8:12, endln:8:19
-    |vpiParent:
-    \_module_inst: work@simple_package (work@simple_package), file:${SURELOG_DIR}/tests/UnitPackage/simple_pkg.sv, line:11:1, endln:30:10
-    |vpiTypespec:
-    \_ref_typespec: (work@simple_package.msgName)
-      |vpiParent:
-      \_logic_net: (work@simple_package.msgName), line:8:12, endln:8:19
-      |vpiFullName:work@simple_package.msgName
-      |vpiActual:
-      \_string_typespec: , line:8:3, endln:8:28
-    |vpiName:msgName
-    |vpiFullName:work@simple_package.msgName
-    |vpiExpr:
-    \_constant: , line:8:22, endln:8:28
-      |vpiParent:
-      \_logic_net: (work@simple_package.msgName), line:8:12, endln:8:19
-      |vpiDecompile:"NULL"
-      |vpiSize:32
-      |STRING:NULL
-      |vpiConstType:6
-  |vpiNet:
-  \_logic_net: (work@simple_package.errCnt), line:5:12, endln:5:18
-    |vpiParent:
-    \_module_inst: work@simple_package (work@simple_package), file:${SURELOG_DIR}/tests/UnitPackage/simple_pkg.sv, line:11:1, endln:30:10
-    |vpiTypespec:
-    \_ref_typespec: (work@simple_package.errCnt)
-      |vpiParent:
-      \_logic_net: (work@simple_package.errCnt), line:5:12, endln:5:18
-      |vpiFullName:work@simple_package.errCnt
-      |vpiActual:
-      \_integer_typespec: , line:5:3, endln:5:23
-    |vpiName:errCnt
-    |vpiFullName:work@simple_package.errCnt
-    |vpiSigned:1
-  |vpiNet:
-  \_logic_net: (work@simple_package.warnCnt), line:6:12, endln:6:19
-    |vpiParent:
-    \_module_inst: work@simple_package (work@simple_package), file:${SURELOG_DIR}/tests/UnitPackage/simple_pkg.sv, line:11:1, endln:30:10
-    |vpiTypespec:
-    \_ref_typespec: (work@simple_package.warnCnt)
-      |vpiParent:
-      \_logic_net: (work@simple_package.warnCnt), line:6:12, endln:6:19
-      |vpiFullName:work@simple_package.warnCnt
-      |vpiActual:
-      \_integer_typespec: , line:6:3, endln:6:23
-    |vpiName:warnCnt
-    |vpiFullName:work@simple_package.warnCnt
-    |vpiSigned:1
-  |vpiNet:
-  \_logic_net: (work@simple_package.terminate_on_error), line:7:12, endln:7:30
-    |vpiParent:
-    \_module_inst: work@simple_package (work@simple_package), file:${SURELOG_DIR}/tests/UnitPackage/simple_pkg.sv, line:11:1, endln:30:10
-    |vpiTypespec:
-    \_ref_typespec: (work@simple_package.terminate_on_error)
-      |vpiParent:
-      \_logic_net: (work@simple_package.terminate_on_error), line:7:12, endln:7:30
-      |vpiFullName:work@simple_package.terminate_on_error
-      |vpiActual:
-      \_bit_typespec: , line:7:3, endln:7:6
-    |vpiName:terminate_on_error
-    |vpiFullName:work@simple_package.terminate_on_error
-  |vpiNet:
-  \_logic_net: (work@simple_package.msgName), line:8:12, endln:8:19
-    |vpiParent:
-    \_module_inst: work@simple_package (work@simple_package), file:${SURELOG_DIR}/tests/UnitPackage/simple_pkg.sv, line:11:1, endln:30:10
-    |vpiTypespec:
-    \_ref_typespec: (work@simple_package.msgName)
-      |vpiParent:
-      \_logic_net: (work@simple_package.msgName), line:8:12, endln:8:19
-      |vpiFullName:work@simple_package.msgName
-      |vpiActual:
-      \_string_typespec: , line:8:3, endln:8:28
-    |vpiName:msgName
-    |vpiFullName:work@simple_package.msgName
-  |vpiNet:
   \_logic_net: (work@simple_package.value), line:13:8, endln:13:13
     |vpiParent:
     \_module_inst: work@simple_package (work@simple_package), file:${SURELOG_DIR}/tests/UnitPackage/simple_pkg.sv, line:11:1, endln:30:10
@@ -3750,192 +3610,6 @@ design: (work@simple_package)
   \_design: (work@simple_package)
   |vpiName:work@simple_package
   |vpiVariables:
-  \_integer_var: (work@simple_package.errCnt), line:5:12, endln:5:23
-    |vpiParent:
-    \_module_inst: work@simple_package (work@simple_package), file:${SURELOG_DIR}/tests/UnitPackage/simple_pkg.sv, line:11:1, endln:30:10
-    |vpiTypespec:
-    \_ref_typespec: (work@simple_package.errCnt)
-      |vpiParent:
-      \_integer_var: (work@simple_package.errCnt), line:5:12, endln:5:23
-      |vpiFullName:work@simple_package.errCnt
-      |vpiActual:
-      \_integer_typespec: , line:5:3, endln:5:10
-    |vpiName:errCnt
-    |vpiFullName:work@simple_package.errCnt
-    |vpiSigned:1
-    |vpiAutomatic:1
-    |vpiVisibility:1
-    |vpiExpr:
-    \_constant: , line:5:22, endln:5:23
-      |vpiParent:
-      \_integer_var: (work@simple_package.errCnt), line:5:12, endln:5:23
-      |vpiDecompile:0
-      |vpiSize:32
-      |UINT:0
-      |vpiConstType:9
-  |vpiVariables:
-  \_integer_var: (work@simple_package.warnCnt), line:6:12, endln:6:23
-    |vpiParent:
-    \_module_inst: work@simple_package (work@simple_package), file:${SURELOG_DIR}/tests/UnitPackage/simple_pkg.sv, line:11:1, endln:30:10
-    |vpiTypespec:
-    \_ref_typespec: (work@simple_package.warnCnt)
-      |vpiParent:
-      \_integer_var: (work@simple_package.warnCnt), line:6:12, endln:6:23
-      |vpiFullName:work@simple_package.warnCnt
-      |vpiActual:
-      \_integer_typespec: , line:6:3, endln:6:10
-    |vpiName:warnCnt
-    |vpiFullName:work@simple_package.warnCnt
-    |vpiSigned:1
-    |vpiAutomatic:1
-    |vpiVisibility:1
-    |vpiExpr:
-    \_constant: , line:6:22, endln:6:23
-      |vpiParent:
-      \_integer_var: (work@simple_package.warnCnt), line:6:12, endln:6:23
-      |vpiDecompile:0
-      |vpiSize:32
-      |UINT:0
-      |vpiConstType:9
-  |vpiVariables:
-  \_bit_var: (work@simple_package.terminate_on_error), line:7:12, endln:7:30
-    |vpiParent:
-    \_module_inst: work@simple_package (work@simple_package), file:${SURELOG_DIR}/tests/UnitPackage/simple_pkg.sv, line:11:1, endln:30:10
-    |vpiTypespec:
-    \_ref_typespec: (work@simple_package.terminate_on_error)
-      |vpiParent:
-      \_bit_var: (work@simple_package.terminate_on_error), line:7:12, endln:7:30
-      |vpiFullName:work@simple_package.terminate_on_error
-      |vpiActual:
-      \_bit_typespec: , line:7:3, endln:7:6
-    |vpiName:terminate_on_error
-    |vpiFullName:work@simple_package.terminate_on_error
-    |vpiVisibility:1
-    |vpiExpr:
-    \_constant: , line:7:33, endln:7:34
-      |vpiParent:
-      \_bit_var: (work@simple_package.terminate_on_error), line:7:12, endln:7:30
-      |vpiDecompile:0
-      |vpiSize:1
-      |UINT:0
-      |vpiConstType:9
-  |vpiVariables:
-  \_string_var: (work@simple_package.msgName), line:8:12, endln:8:28
-    |vpiParent:
-    \_module_inst: work@simple_package (work@simple_package), file:${SURELOG_DIR}/tests/UnitPackage/simple_pkg.sv, line:11:1, endln:30:10
-    |vpiTypespec:
-    \_ref_typespec: (work@simple_package.msgName)
-      |vpiParent:
-      \_string_var: (work@simple_package.msgName), line:8:12, endln:8:28
-      |vpiFullName:work@simple_package.msgName
-      |vpiActual:
-      \_string_typespec: , line:8:3, endln:8:9
-    |vpiName:msgName
-    |vpiFullName:work@simple_package.msgName
-    |vpiAutomatic:1
-    |vpiVisibility:1
-    |vpiExpr:
-    \_constant: , line:8:22, endln:8:28
-      |vpiParent:
-      \_string_var: (work@simple_package.msgName), line:8:12, endln:8:28
-      |vpiDecompile:"NULL"
-      |vpiSize:32
-      |STRING:NULL
-      |vpiConstType:6
-  |vpiVariables:
-  \_integer_var: (work@simple_package.errCnt), line:5:12, endln:5:23
-    |vpiParent:
-    \_module_inst: work@simple_package (work@simple_package), file:${SURELOG_DIR}/tests/UnitPackage/simple_pkg.sv, line:11:1, endln:30:10
-    |vpiTypespec:
-    \_ref_typespec: (work@simple_package.errCnt)
-      |vpiParent:
-      \_integer_var: (work@simple_package.errCnt), line:5:12, endln:5:23
-      |vpiFullName:work@simple_package.errCnt
-      |vpiActual:
-      \_integer_typespec: , line:5:3, endln:5:10
-    |vpiName:errCnt
-    |vpiFullName:work@simple_package.errCnt
-    |vpiSigned:1
-    |vpiAutomatic:1
-    |vpiVisibility:1
-    |vpiExpr:
-    \_constant: , line:5:22, endln:5:23
-      |vpiParent:
-      \_integer_var: (work@simple_package.errCnt), line:5:12, endln:5:23
-      |vpiDecompile:0
-      |vpiSize:32
-      |UINT:0
-      |vpiConstType:9
-  |vpiVariables:
-  \_integer_var: (work@simple_package.warnCnt), line:6:12, endln:6:23
-    |vpiParent:
-    \_module_inst: work@simple_package (work@simple_package), file:${SURELOG_DIR}/tests/UnitPackage/simple_pkg.sv, line:11:1, endln:30:10
-    |vpiTypespec:
-    \_ref_typespec: (work@simple_package.warnCnt)
-      |vpiParent:
-      \_integer_var: (work@simple_package.warnCnt), line:6:12, endln:6:23
-      |vpiFullName:work@simple_package.warnCnt
-      |vpiActual:
-      \_integer_typespec: , line:6:3, endln:6:10
-    |vpiName:warnCnt
-    |vpiFullName:work@simple_package.warnCnt
-    |vpiSigned:1
-    |vpiAutomatic:1
-    |vpiVisibility:1
-    |vpiExpr:
-    \_constant: , line:6:22, endln:6:23
-      |vpiParent:
-      \_integer_var: (work@simple_package.warnCnt), line:6:12, endln:6:23
-      |vpiDecompile:0
-      |vpiSize:32
-      |UINT:0
-      |vpiConstType:9
-  |vpiVariables:
-  \_bit_var: (work@simple_package.terminate_on_error), line:7:12, endln:7:30
-    |vpiParent:
-    \_module_inst: work@simple_package (work@simple_package), file:${SURELOG_DIR}/tests/UnitPackage/simple_pkg.sv, line:11:1, endln:30:10
-    |vpiTypespec:
-    \_ref_typespec: (work@simple_package.terminate_on_error)
-      |vpiParent:
-      \_bit_var: (work@simple_package.terminate_on_error), line:7:12, endln:7:30
-      |vpiFullName:work@simple_package.terminate_on_error
-      |vpiActual:
-      \_bit_typespec: , line:7:3, endln:7:6
-    |vpiName:terminate_on_error
-    |vpiFullName:work@simple_package.terminate_on_error
-    |vpiVisibility:1
-    |vpiExpr:
-    \_constant: , line:7:33, endln:7:34
-      |vpiParent:
-      \_bit_var: (work@simple_package.terminate_on_error), line:7:12, endln:7:30
-      |vpiDecompile:0
-      |vpiSize:1
-      |UINT:0
-      |vpiConstType:9
-  |vpiVariables:
-  \_string_var: (work@simple_package.msgName), line:8:12, endln:8:28
-    |vpiParent:
-    \_module_inst: work@simple_package (work@simple_package), file:${SURELOG_DIR}/tests/UnitPackage/simple_pkg.sv, line:11:1, endln:30:10
-    |vpiTypespec:
-    \_ref_typespec: (work@simple_package.msgName)
-      |vpiParent:
-      \_string_var: (work@simple_package.msgName), line:8:12, endln:8:28
-      |vpiFullName:work@simple_package.msgName
-      |vpiActual:
-      \_string_typespec: , line:8:3, endln:8:9
-    |vpiName:msgName
-    |vpiFullName:work@simple_package.msgName
-    |vpiAutomatic:1
-    |vpiVisibility:1
-    |vpiExpr:
-    \_constant: , line:8:22, endln:8:28
-      |vpiParent:
-      \_string_var: (work@simple_package.msgName), line:8:12, endln:8:28
-      |vpiDecompile:"NULL"
-      |vpiSize:32
-      |STRING:NULL
-      |vpiConstType:6
-  |vpiVariables:
   \_enum_var: (work@simple_package.value), line:13:8, endln:13:13
     |vpiParent:
     \_module_inst: work@simple_package (work@simple_package), file:${SURELOG_DIR}/tests/UnitPackage/simple_pkg.sv, line:11:1, endln:30:10
@@ -4020,7 +3694,7 @@ design: (work@simple_package)
           |vpiName:terminate_on_error
           |vpiFullName:work@simple_package.initMsgPkg.terminate_on_error
           |vpiActual:
-          \_bit_var: (work@simple_package.terminate_on_error), line:7:12, endln:7:30
+          \_bit_var: (msgPkg::terminate_on_error), line:7:12, endln:7:30
       |vpiStmt:
       \_assignment: , line:14:5, endln:14:20
         |vpiParent:
@@ -4042,7 +3716,7 @@ design: (work@simple_package)
           |vpiName:msgName
           |vpiFullName:work@simple_package.initMsgPkg.msgName
           |vpiActual:
-          \_string_var: (work@simple_package.msgName), line:8:12, endln:8:28
+          \_string_var: (msgPkg::msgName), line:8:12, endln:8:28
     |vpiInstance:
     \_module_inst: work@simple_package (work@simple_package), file:${SURELOG_DIR}/tests/UnitPackage/simple_pkg.sv, line:11:1, endln:30:10
   |vpiTaskFunc:
@@ -4083,7 +3757,7 @@ design: (work@simple_package)
         |vpiName:msgName
         |vpiFullName:work@simple_package.msg_info.msgName
         |vpiActual:
-        \_string_var: (work@simple_package.msgName), line:8:12, endln:8:28
+        \_string_var: (msgPkg::msgName), line:8:12, endln:8:28
       |vpiArgument:
       \_ref_obj: (work@simple_package.msg_info.msg), line:20:51, endln:20:54
         |vpiParent:
@@ -4138,7 +3812,7 @@ design: (work@simple_package)
           |vpiName:msgName
           |vpiFullName:work@simple_package.msg_warn.msgName
           |vpiActual:
-          \_string_var: (work@simple_package.msgName), line:8:12, endln:8:28
+          \_string_var: (msgPkg::msgName), line:8:12, endln:8:28
         |vpiArgument:
         \_ref_obj: (work@simple_package.msg_warn.msg), line:26:51, endln:26:54
           |vpiParent:
@@ -4160,7 +3834,7 @@ design: (work@simple_package)
           |vpiName:warnCnt
           |vpiFullName:work@simple_package.msg_warn.warnCnt
           |vpiActual:
-          \_integer_var: (work@simple_package.warnCnt), line:6:12, endln:6:23
+          \_integer_var: (msgPkg::warnCnt), line:6:12, endln:6:23
     |vpiInstance:
     \_module_inst: work@simple_package (work@simple_package), file:${SURELOG_DIR}/tests/UnitPackage/simple_pkg.sv, line:11:1, endln:30:10
   |vpiTaskFunc:
@@ -4206,7 +3880,7 @@ design: (work@simple_package)
           |vpiName:msgName
           |vpiFullName:work@simple_package.msg_error.msgName
           |vpiActual:
-          \_string_var: (work@simple_package.msgName), line:8:12, endln:8:28
+          \_string_var: (msgPkg::msgName), line:8:12, endln:8:28
         |vpiArgument:
         \_ref_obj: (work@simple_package.msg_error.msg), line:33:52, endln:33:55
           |vpiParent:
@@ -4228,7 +3902,7 @@ design: (work@simple_package)
           |vpiName:errCnt
           |vpiFullName:work@simple_package.msg_error.errCnt
           |vpiActual:
-          \_integer_var: (work@simple_package.errCnt), line:5:12, endln:5:23
+          \_integer_var: (msgPkg::errCnt), line:5:12, endln:5:23
       |vpiStmt:
       \_if_stmt: , line:35:5, endln:35:37
         |vpiParent:
@@ -4240,7 +3914,7 @@ design: (work@simple_package)
           |vpiName:terminate_on_error
           |vpiFullName:work@simple_package.msg_error.terminate_on_error
           |vpiActual:
-          \_bit_var: (work@simple_package.terminate_on_error), line:7:12, endln:7:30
+          \_bit_var: (msgPkg::terminate_on_error), line:7:12, endln:7:30
         |vpiStmt:
         \_sys_func_call: ($finish), line:35:29, endln:35:36
           |vpiParent:
@@ -4291,7 +3965,7 @@ design: (work@simple_package)
           |vpiName:msgName
           |vpiFullName:work@simple_package.msg_fatal.msgName
           |vpiActual:
-          \_string_var: (work@simple_package.msgName), line:8:12, endln:8:28
+          \_string_var: (msgPkg::msgName), line:8:12, endln:8:28
         |vpiArgument:
         \_ref_obj: (work@simple_package.msg_fatal.msg), line:41:52, endln:41:55
           |vpiParent:
@@ -4330,7 +4004,7 @@ design: (work@simple_package)
         |vpiName:errCnt
         |vpiFullName:work@simple_package.getErrCnt.errCnt
         |vpiActual:
-        \_integer_var: (work@simple_package.errCnt), line:5:12, endln:5:23
+        \_integer_var: (msgPkg::errCnt), line:5:12, endln:5:23
       |vpiLhs:
       \_ref_obj: (work@simple_package.getErrCnt.getErrCnt), line:48:5, endln:48:14
         |vpiParent:
@@ -4363,7 +4037,7 @@ design: (work@simple_package)
         |vpiName:warnCnt
         |vpiFullName:work@simple_package.getWarnCnt.warnCnt
         |vpiActual:
-        \_integer_var: (work@simple_package.warnCnt), line:6:12, endln:6:23
+        \_integer_var: (msgPkg::warnCnt), line:6:12, endln:6:23
       |vpiLhs:
       \_ref_obj: (work@simple_package.getWarnCnt.getWarnCnt), line:54:5, endln:54:15
         |vpiParent:
@@ -5245,32 +4919,6 @@ design: (work@simple_package)
   \_string_var: (msgPkg::msgName), line:8:12, endln:8:28
   |vpiInstance:
   \_package: msgPkg (msgPkg::), file:${SURELOG_DIR}/tests/UnitPackage/msgPkg.pkg, line:4:1, endln:57:11
-\_integer_typespec: , line:5:3, endln:5:10
-  |vpiParent:
-  \_integer_var: (work@simple_package.errCnt), line:5:12, endln:5:23
-  |vpiSigned:1
-\_integer_typespec: , line:6:3, endln:6:10
-  |vpiParent:
-  \_integer_var: (work@simple_package.warnCnt), line:6:12, endln:6:23
-  |vpiSigned:1
-\_bit_typespec: , line:7:3, endln:7:6
-  |vpiParent:
-  \_bit_var: (work@simple_package.terminate_on_error), line:7:12, endln:7:30
-\_string_typespec: , line:8:3, endln:8:9
-  |vpiParent:
-  \_string_var: (work@simple_package.msgName), line:8:12, endln:8:28
-\_integer_typespec: , line:5:3, endln:5:23
-  |vpiSigned:1
-\_integer_typespec: , line:6:3, endln:6:23
-  |vpiSigned:1
-\_bit_typespec: , line:7:3, endln:7:6
-\_string_typespec: , line:8:3, endln:8:28
-\_integer_typespec: , line:5:3, endln:5:23
-  |vpiSigned:1
-\_integer_typespec: , line:6:3, endln:6:23
-  |vpiSigned:1
-\_bit_typespec: , line:7:3, endln:7:6
-\_string_typespec: , line:8:3, endln:8:28
 ===================
 [  FATAL] : 0
 [ SYNTAX] : 0
