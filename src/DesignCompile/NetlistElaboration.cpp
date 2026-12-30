@@ -1078,6 +1078,20 @@ ModuleInstance* NetlistElaboration::getInterfaceInstance(
     ModuleInstance* instance, std::string_view portName, bool positional) {
   ModuleInstance* parent = instance->getParent();
   if (parent == nullptr) return nullptr;
+  // The actual is itself a port of the parent (`module mid (my_iface bus);
+  // sub s(.bus(bus));`): the interface instance is the one connected to that
+  // port, further up the hierarchy.
+  auto passedOnInterface = [](ModuleInstance* parent, std::string_view name,
+                              bool positional) -> ModuleInstance* {
+    if (name.empty()) return nullptr;
+    DesignComponent* def = parent->getDefinition();
+    if (def == nullptr) return nullptr;
+    for (const Signal* port : def->getPorts()) {
+      if (port->getName() == name)
+        return getInterfaceInstance(parent, name, positional);
+    }
+    return nullptr;
+  };
   const FileContent* fC = instance->getFileContent();
   NodeId Udp_instantiation = instance->getNodeId();
   VObjectType inst_type = fC->Type(Udp_instantiation);
@@ -1154,9 +1168,14 @@ ModuleInstance* NetlistElaboration::getInterfaceInstance(
         if (DesignComponent* def =
                 positional ? instance->getDefinition() : nullptr) {
           const auto& defPorts = def->getPorts();
-          if (index < defPorts.size() && defPorts[index]->getName() == portName)
+          if (index < defPorts.size() &&
+              defPorts[index]->getName() == portName) {
             for (auto inst : parent->getAllSubInstances())
               if (inst->getInstanceName() == sigName) return inst;
+            if (ModuleInstance* inst =
+                    passedOnInterface(parent, sigName, positional))
+              return inst;
+          }
         }
         Net_lvalue = fC->Sibling(Net_lvalue);
         index++;
@@ -1251,6 +1270,9 @@ ModuleInstance* NetlistElaboration::getInterfaceInstance(
               return inst;
             }
           }
+          if (ModuleInstance* inst =
+                  passedOnInterface(parent, baseName, positional))
+            return inst;
         }
         Named_port_connection = fC->Sibling(Named_port_connection);
         index++;
