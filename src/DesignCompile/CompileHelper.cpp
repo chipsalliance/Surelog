@@ -4813,7 +4813,15 @@ UHDM::constant* CompileHelper::adjustSize(const UHDM::typespec* ts,
   // (IEEE 1800-2017 5.7.1, 11.8.2): `logic [15:0] e = 12'shFFE` is 16'hFFFE,
   // not 16'h0FFE (#4977).  A binary literal into an `int` keeps the path
   // below, which already does it.
-  if (orig_size > 0 && orig_size < 64 && size > orig_size && size <= 64 &&
+  // An unsized one (`'sh80000000`) is of 32 bits (5.7.1): `logic signed
+  // [39:0] w = 'sh80000000` is 40'hFF80000000 (#5008).
+  std::string_view litDeco = c->VpiDecompile();
+  const size_t litQ = litDeco.find('\'');
+  const bool unsizedLiteral = litQ == 0;
+  const int32_t litSize = (orig_size > 0 && !unsizedLiteral)
+                              ? orig_size
+                              : (unsizedLiteral ? 32 : 0);
+  if (litSize > 0 && litSize < 64 && size > litSize && size <= 64 &&
       !(c->VpiConstType() == vpiBinaryConst &&
         ts->UhdmType() == uhdmint_typespec)) {
     bool literalSigned = false;
@@ -4822,22 +4830,30 @@ UHDM::constant* CompileHelper::adjustSize(const UHDM::typespec* ts,
       case vpiHexConst:
       case vpiOctConst:
       case vpiDecConst: {
-        std::string_view deco = c->VpiDecompile();
-        size_t q = deco.find('\'');
-        literalSigned = q != std::string_view::npos && q > 0 &&
-                        q + 1 < deco.size() &&
-                        (deco[q + 1] == 's' || deco[q + 1] == 'S');
+        literalSigned = litQ != std::string_view::npos &&
+                        litQ + 1 < litDeco.size() &&
+                        (litDeco[litQ + 1] == 's' || litDeco[litQ + 1] == 'S');
         break;
       }
       default:
         break;
     }
     if (literalSigned) {
+      std::string_view digits = c->VpiValue();
+      if (const size_t colon = digits.find(':');
+          colon != std::string_view::npos)
+        digits.remove_prefix(colon + 1);
+      if (digits.find_first_of("xXzZ?") != std::string_view::npos)
+        literalSigned = false;
+    }
+    if (literalSigned) {
       bool invalid = false;
       UHDM::ExprEval eval;
       const uint64_t bits = (uint64_t)eval.get_value(invalid, c);
-      const uint64_t origMask = NumUtils::getMask(orig_size);
-      if (!invalid && ((bits & origMask) >> (orig_size - 1))) {
+      const uint64_t origMask = NumUtils::getMask(litSize);
+      // An unsized literal whose digits do not fit in 32 bits is wider.
+      if (unsizedLiteral && (bits & ~origMask)) invalid = true;
+      if (!invalid && ((bits & origMask) >> (litSize - 1))) {
         const uint64_t ext = (bits | ~origMask) & NumUtils::getMask(size);
         // As the binary path below: an `int` typespec stamped on the literal
         // is unsigned when its target is.
