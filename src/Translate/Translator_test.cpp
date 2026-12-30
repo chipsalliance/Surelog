@@ -1618,6 +1618,156 @@ TEST(Translator, InterfaceMemberInitialValue) {
   EXPECT_FALSE(fs::exists(d / "out" / "ii.vhd"));
 }
 
+// A member of an interface of a packed structure, union or enumeration
+// type is a vector of its bits, as in a module: a field `m.req.inr.v` the
+// slice at its offset.  Writers of disjoint static bits (a process, a
+// continuous assignment) share it: the process writes back only its own
+// bits, since a VHDL driver of a static slice drives only those.  Of the
+// same bits, or of a dynamic select, they are refused by name.
+TEST(Translator, InterfaceStructMembers) {
+  const fs::path d = scratch();
+  const char* src[][2] = {
+      {"sa",
+       "package sp_e;\n"
+       "  typedef enum logic [1:0] {IDLE, RUN, DONE} st_t;\n"
+       "endpackage\n"
+       "interface sif;\n"
+       "  typedef struct packed { logic [1:0] k; logic [3:0] v; } in_t;\n"
+       "  typedef struct packed { logic wen; in_t inr; logic [7:0] wdt; } "
+       "req_t;\n"
+       "  req_t req;\n"
+       "  sp_e::st_t st;\n"
+       "  modport man (output req, output st);\n"
+       "  modport sub (input req, input st);\n"
+       "endinterface\n"},
+      {"sb",
+       "module sb (sif.man m, input logic a, input logic [7:0] d);\n"
+       "  always_comb begin\n"
+       "    m.req.wen = a;\n"
+       "    m.req.inr.k = 2'b10;\n"
+       "  end\n"
+       "  assign m.req.inr.v[3:0] = d[3:0];\n"
+       "  assign m.req.wdt = d;\n"
+       "  assign m.st = a ? sp_e::RUN : sp_e::IDLE;\n"
+       "endmodule\n"},
+      {"sc",
+       "module sc (sif.sub s, output logic [14:0] all, output logic [3:0] v, "
+       "output logic [1:0] st);\n"
+       "  assign all = s.req;\n"
+       "  assign v = s.req.inr.v;\n"
+       "  assign st = s.st;\n"
+       "endmodule\n"},
+      {"sd",
+       "module sd (input logic a, input logic [7:0] d, output logic [14:0] "
+       "all, output logic [3:0] v, output logic [1:0] st);\n"
+       "  sif u();\n"
+       "  sb w (.m(u), .a(a), .d(d));\n"
+       "  sc r (.s(u), .all(all), .v(v), .st(st));\n"
+       "endmodule\n"},
+      {"se",
+       "module se(input logic [2:0] i, input logic a, output logic [7:0] o);\n"
+       "  always_comb o[i] = a;\n"
+       "  assign o[7] = 1'b0;\n"
+       "endmodule\n"},
+      {"sf",
+       "module sf(input logic a, output logic [7:0] o);\n"
+       "  always_comb o[3:0] = {4{a}};\n"
+       "  assign o[7:3] = 5'b0;\n"
+       "endmodule\n"},
+  };
+  std::string files;
+  for (const auto& x : src) {
+    std::ofstream f(d / (std::string(x[0]) + ".sv"));
+    f << x[1];
+    files += std::string(" ") + x[0] + ".sv";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out" + files, log);
+  log = generic(log);
+  const std::string no = " Cannot translate into the target language: ";
+  for (const std::string& x : {
+           "se.sv:2:3:" + no +
+               "signal of several writers, one of them of bits that are not "
+               "static (all of it, or a select of a dynamic index): o",
+           "sf.sv:2:3:" + no + "signal of two writers of the same bits: o",
+       })
+    EXPECT_NE(log.find(x), std::string::npos) << x << "\n" << log;
+  EXPECT_FALSE(fs::exists(d / "out" / "se.vhd"));
+  EXPECT_FALSE(fs::exists(d / "out" / "sf.vhd"));
+  const std::string sb = readFile(d / "out" / "sb.vhd");
+  for (const char* x : {
+           "    m_req : out std_logic_vector(14 downto 0);\n"
+           "    m_st : out std_logic_vector(1 downto 0);\n",
+           "  m_req(11 downto 8) <= std_logic_vector(sv_u(d(3 downto 0)));\n",
+           "  m_req(7 downto 0) <= ",
+           "    v_m_req(14) := sv_bit(sv_u(a));\n"
+           "    v_m_req(13 downto 12) := std_logic_vector(unsigned'(\"10\"));\n"
+           "    m_req(14 downto 12) <= v_m_req(14 downto 12);\n",
+       })
+    EXPECT_NE(sb.find(x), std::string::npos) << x << "\n" << sb << log;
+  const std::string sc = readFile(d / "out" / "sc.vhd");
+  EXPECT_NE(sc.find("resize(sv_u(s_req(11 downto 8)), maximum(v'length, 4))"),
+            std::string::npos)
+      << sc;
+  const std::string sd = readFile(d / "out" / "sd.vhd");
+  EXPECT_NE(sd.find("  signal u_req : std_logic_vector(14 downto 0);\n"),
+            std::string::npos)
+      << sd;
+}
+
+// A port of a packed structure type is connected as a vector of its bits;
+// of a signed one, refused.
+TEST(Translator, StructPortConnection) {
+  const fs::path d = scratch();
+  const char* src[][2] = {
+      {"sg",
+       "package sp_p;\n"
+       "  typedef struct packed { logic [4:0] opc; logic [2:0] fn3; } d_t;\n"
+       "  typedef struct packed signed { logic [3:0] a; } sg_t;\n"
+       "endpackage\n"
+       "module spc(input sp_p::d_t d, output logic [2:0] f, output sp_p::d_t "
+       "q);\n"
+       "  assign f = d.fn3;\n"
+       "  assign q = d;\n"
+       "endmodule\n"
+       "module sp(input logic [7:0] x, output logic [2:0] f, output logic "
+       "[7:0] y);\n"
+       "  sp_p::d_t dd, qq;\n"
+       "  assign dd = x;\n"
+       "  spc u(.d(dd), .f(f), .q(qq));\n"
+       "  assign y = qq;\n"
+       "endmodule\n"},
+      {"sh",
+       "module sgc(input sp_p::sg_t a, output logic [3:0] o);\n"
+       "  assign o = a;\n"
+       "endmodule\n"
+       "module sg(input logic [3:0] x, output logic [3:0] o);\n"
+       "  sgc u(.a(x), .o(o));\n"
+       "endmodule\n"},
+  };
+  std::string files;
+  for (const auto& x : src) {
+    std::ofstream f(d / (std::string(x[0]) + ".sv"));
+    f << x[1];
+    files += std::string(" ") + x[0] + ".sv";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out" + files, log);
+  log = generic(log);
+  EXPECT_NE(log.find("sh.sv:1:29: Cannot translate into the target language: "
+                     "signed type"),
+            std::string::npos)
+      << log;
+  EXPECT_FALSE(fs::exists(d / "out" / "sh.vhd"));
+  const std::string sg = readFile(d / "out" / "sg.vhd");
+  for (const char* x : {
+           "    d : in std_logic_vector(7 downto 0);\n",
+           "    q : out std_logic_vector(7 downto 0));\n",
+           "      d => dd,\n      f => f,\n      q => qq);\n",
+       })
+    EXPECT_NE(sg.find(x), std::string::npos) << x << "\n" << sg << log;
+}
+
 TEST(Translator, UnitOrderInFile) {
   const fs::path d = scratch();
   {

@@ -479,6 +479,15 @@ class SvToVhdl::Impl {
         for (const variables* x : *e->Variables()) init(x, x->Expr());
     }
     for (const auto& [x, ts] : v) {
+      // A packed structure, union or enumeration: a vector of its bits, as
+      // in a module.
+      const struct_typespec* st = any_cast<const struct_typespec*>(ts);
+      const union_typespec* ut = any_cast<const union_typespec*>(ts);
+      if ((st && st->VpiPacked()) || (ut && ut->VpiPacked()) ||
+          any_cast<const enum_typespec*>(ts)) {
+        packedWidth(ts, at);  // refuses what it cannot lay out
+        continue;
+      }
       if (ts == nullptr || any_cast<const array_typespec*>(ts) ||
           (any_cast<const logic_typespec*>(ts) == nullptr &&
            any_cast<const bit_typespec*>(ts) == nullptr))
@@ -575,9 +584,12 @@ class SvToVhdl::Impl {
     if (b->UhdmType() != uhdmref_obj) return nullptr;
     const auto it = m_ifcs.find(std::string(b->VpiName()));
     if (it == m_ifcs.end()) return nullptr;
-    const auto t =
-        hp->Path_elems()->size() == 2 ? (*hp->Path_elems())[1]->UhdmType() : 0;
-    if (t != uhdmref_obj && t != uhdmbit_select && t != uhdmpart_select)
+    // `b.m`, `b.m[i]`, `b.m[l:r]`; `b.m.f...` of a member of a packed
+    // structure or union type.
+    const size_t len = hp->Path_elems()->size();
+    const auto t = (*hp->Path_elems())[1]->UhdmType();
+    if ((len > 2 && t != uhdmref_obj) ||
+        (t != uhdmref_obj && t != uhdmbit_select && t != uhdmpart_select))
       refuse(e, "select or member of an interface member");
     const std::string_view mn = (*hp->Path_elems())[1]->VpiName();
     for (const IfcMember& mm : it->second.ms)
@@ -793,7 +805,9 @@ class SvToVhdl::Impl {
         const int kids = c == m_ifcChildWrites.end() ? 0 : c->second;
         const std::string what = n + "." + mm.raw;
         const any* at = ifc.p ? static_cast<const any*>(ifc.p) : mm.key;
-        if (own + kids > 1)
+        // The module's writers of disjoint static bits are one; an
+        // instance's output member drives all of it.
+        if (kids > 1 || (kids && own) || (own > 1 && !m_shared.count(mm.key)))
           refuse(at, "interface member of two writers: " + what);
         if (ifc.p && mm.dir == vpiInput && own + kids > 0)
           refuse(at,
@@ -2194,54 +2208,12 @@ class SvToVhdl::Impl {
     }
   }
 
-  Member member(const any* e) {
-    if (const any* k = ifcRef(e)) {
-      Member m;
-      m.base = &m_objs.at(k);
-      m.bit = m.base->sh.k == Shape::Bit;
-      m.hi = packedWidth(m.base->ts, e) - 1;
-      const any* x = any_cast<const hier_path*>(e)->Path_elems()->at(1);
-      if (x->UhdmType() == uhdmref_obj) {
-        m.whole = true;
-        return m;
-      }
-      // Of a member [n:0]: its bits are its indexes.
-      int64_t l = 0, r = 0;
-      if (m.bit || !vecBounds(m.base->ts, l, r) || r != 0 || l < r)
-        refuse(e, "select of an interface member that is not a vector [n:0]");
-      memberSelect(m, m.base->ts, x, e);
-      return m;
-    }
-    const hier_path* hp = any_cast<const hier_path*>(e);
-    if (hp == nullptr || hp->Path_elems() == nullptr ||
-        hp->Path_elems()->size() < 2)
-      refuse(e, "hierarchical reference");
-    const VectorOfany& el = *hp->Path_elems();
-    const bit_select* elem = any_cast<const bit_select*>(el.front());
-    if (el.front()->UhdmType() != uhdmref_obj && elem == nullptr)
-      refuse(e, "hierarchical reference");
-    Member m;
-    // A path from an interface, an instance or a scope stays a refusal.
-    try {
-      m.base = &refObj(el.front());
-    } catch (const Refusal&) {
-      refuse(e, "hierarchical reference");
-    }
-    if (m.base->isArray != (elem != nullptr)) {
-      if (elem) refuse(e, "member of a select of a vector");
-      refuse(e, "member of an element of an array");
-    }
-    const typespec* ts = elem ? m.base->elemTs : m.base->ts;
-    if (elem) {
-      m.idx = elem->VpiIndex();
-      m.at = elem;
-    }
-    if (any_cast<const struct_typespec*>(ts) == nullptr &&
-        any_cast<const union_typespec*>(ts) == nullptr)
-      refuse(e, "hierarchical reference");
-    m.lo = 0;
-    m.hi = packedWidth(ts, e) - 1;
-    for (size_t i = 1; i < el.size(); i++) {
+  // The members `.f.g...` and the last select of the path `el` from its
+  // element `from`, of a packed structure or union of type `ts` whose bits
+  // are [m.hi:m.lo]: narrows m to those of the member.
+  void memberPath(Member& m, const typespec* ts, const VectorOfany& el,
+                  size_t from, const any* e) {
+    for (size_t i = from; i < el.size(); i++) {
       const any* x = el[i];
       const bool last = i + 1 == el.size();
       const bool sel =
@@ -2284,6 +2256,67 @@ class SvToVhdl::Impl {
       if (!sel) continue;
       memberSelect(m, mts, x, e);
     }
+  }
+  Member member(const any* e) {
+    if (const any* k = ifcRef(e)) {
+      Member m;
+      m.base = &m_objs.at(k);
+      m.bit = m.base->sh.k == Shape::Bit;
+      m.hi = packedWidth(m.base->ts, e) - 1;
+      const VectorOfany& el = *any_cast<const hier_path*>(e)->Path_elems();
+      const any* x = el.at(1);
+      if (x->UhdmType() == uhdmref_obj && el.size() == 2) {
+        m.whole = true;
+        return m;
+      }
+      // `b.m.f...`: of the member's vector, the bits of its field.
+      if (x->UhdmType() == uhdmref_obj) {
+        if (any_cast<const struct_typespec*>(m.base->ts) == nullptr &&
+            any_cast<const union_typespec*>(m.base->ts) == nullptr)
+          refuse(e,
+                 "member of an interface member that is not a structure "
+                 "or a union");
+        m.lo = 0;
+        memberPath(m, m.base->ts, el, 2, e);
+        return m;
+      }
+      // Of a member [n:0]: its bits are its indexes.
+      int64_t l = 0, r = 0;
+      if (m.bit || !vecBounds(m.base->ts, l, r) || r != 0 || l < r)
+        refuse(e, "select of an interface member that is not a vector [n:0]");
+      memberSelect(m, m.base->ts, x, e);
+      return m;
+    }
+    const hier_path* hp = any_cast<const hier_path*>(e);
+    if (hp == nullptr || hp->Path_elems() == nullptr ||
+        hp->Path_elems()->size() < 2)
+      refuse(e, "hierarchical reference");
+    const VectorOfany& el = *hp->Path_elems();
+    const bit_select* elem = any_cast<const bit_select*>(el.front());
+    if (el.front()->UhdmType() != uhdmref_obj && elem == nullptr)
+      refuse(e, "hierarchical reference");
+    Member m;
+    // A path from an interface, an instance or a scope stays a refusal.
+    try {
+      m.base = &refObj(el.front());
+    } catch (const Refusal&) {
+      refuse(e, "hierarchical reference");
+    }
+    if (m.base->isArray != (elem != nullptr)) {
+      if (elem) refuse(e, "member of a select of a vector");
+      refuse(e, "member of an element of an array");
+    }
+    const typespec* ts = elem ? m.base->elemTs : m.base->ts;
+    if (elem) {
+      m.idx = elem->VpiIndex();
+      m.at = elem;
+    }
+    if (any_cast<const struct_typespec*>(ts) == nullptr &&
+        any_cast<const union_typespec*>(ts) == nullptr)
+      refuse(e, "hierarchical reference");
+    m.lo = 0;
+    m.hi = packedWidth(ts, e) - 1;
+    memberPath(m, ts, el, 1, e);
     return m;
   }
 
@@ -4547,6 +4580,209 @@ class SvToVhdl::Impl {
     return "(" + r + ", others => " + dflt + ")";
   }
 
+  // ------------------------------------------- writers of disjoint bits
+
+  // The bits a writer writes of an object: some static ranges [hi:lo] of
+  // its vector, or the whole of it.
+  struct Bits {
+    bool whole = false;
+    std::vector<std::pair<int64_t, int64_t>> iv;  // (hi, lo)
+  };
+
+  // The static bits [hi:lo] an assignment target writes: a member of a
+  // packed structure or union, a constant select of a vector [n:0].
+  bool lhsBits(const any* lhs, int64_t& hi, int64_t& lo) {
+    try {
+      if (any_cast<const hier_path*>(lhs)) {
+        const Member mm = member(lhs);
+        if (mm.whole || mm.idx) return false;
+        hi = mm.hi;
+        lo = mm.lo;
+        return true;
+      }
+      const Obj* o = nullptr;
+      if (lhs->UhdmType() == uhdmbit_select ||
+          lhs->UhdmType() == uhdmpart_select)
+        o = &refObj(lhs);
+      if (o == nullptr || o->isArray) return false;
+      int64_t l = 0, r = 0;
+      if (!vecBounds(o->ts, l, r) || r != 0 || l < r) return false;
+      if (const bit_select* bs = any_cast<const bit_select*>(lhs)) {
+        int64_t k = 0;
+        if (!intOnly(bs->VpiIndex()) || readsModuleParam(bs->VpiIndex()) ||
+            !constEval(bs->VpiIndex(), k) || k < 0 || k > l)
+          return false;
+        hi = lo = k;
+        return true;
+      }
+      const part_select* ps = any_cast<const part_select*>(lhs);
+      int64_t a = 0, b = 0;
+      if (!intOnly(ps->Left_range()) || !intOnly(ps->Right_range()) ||
+          readsModuleParam(ps->Left_range()) ||
+          readsModuleParam(ps->Right_range()) ||
+          !constEval(ps->Left_range(), a) || !constEval(ps->Right_range(), b) ||
+          a < b || b < 0 || a > l)
+        return false;
+      hi = a;
+      lo = b;
+      return true;
+    } catch (const Refusal&) {
+      return false;
+    }
+  }
+
+  void addBits(std::map<const any*, Bits>& w, const any* lhs) {
+    const any* x = writtenObj(lhs);
+    if (x == nullptr) return;
+    Bits& b = w[x];
+    int64_t hi = 0, lo = 0;
+    if (lhsBits(lhs, hi, lo))
+      b.iv.emplace_back(hi, lo);
+    else
+      b.whole = true;
+  }
+
+  // The bits of the objects a statement writes (as written() does).
+  void writtenBits(const any* s, std::map<const any*, Bits>& w) {
+    if (s == nullptr) return;
+    switch (s->UhdmType()) {
+      case uhdmassignment:
+        addBits(w, any_cast<const assignment*>(s)->Lhs());
+        return;
+      case uhdmbegin:
+        if (const auto* v = any_cast<const begin*>(s)->Stmts())
+          for (const any* x : *v) writtenBits(x, w);
+        return;
+      case uhdmif_stmt:
+        writtenBits(any_cast<const if_stmt*>(s)->VpiStmt(), w);
+        return;
+      case uhdmif_else:
+        writtenBits(any_cast<const if_else*>(s)->VpiStmt(), w);
+        writtenBits(any_cast<const if_else*>(s)->VpiElseStmt(), w);
+        return;
+      case uhdmcase_stmt:
+        if (const auto* v = any_cast<const case_stmt*>(s)->Case_items())
+          for (const case_item* ci : *v) writtenBits(ci->Stmt(), w);
+        return;
+      case uhdmfor_stmt:
+        writtenBits(any_cast<const for_stmt*>(s)->VpiStmt(), w);
+        return;
+      default: {
+        // A call: of what it writes, all.
+        std::set<const any*> all;
+        written(s, all);
+        for (const any* x : all) w[x].whole = true;
+        return;
+      }
+    }
+  }
+
+  static const any* processBody(const process_stmt* p) {
+    const always* al = any_cast<const always*>(p);
+    if (al == nullptr) return nullptr;
+    const any* b = al->Stmt();
+    if (const event_control* ec = any_cast<const event_control*>(b))
+      b = ec->Stmt();
+    return b;
+  }
+
+  // The objects that the module's continuous assignments and processes
+  // write in disjoint static bits, each writer its own: the processes of
+  // them write only their bits back (a VHDL driver of a static slice
+  // drives only its bits; a dynamic one, all of the signal).  Not one an
+  // instance's port connects to.
+  void planShared(const module_inst* m) {
+    m_shared.clear();
+    m_unshared.clear();
+    m_writerCount.clear();
+    std::map<const any*, std::vector<Bits>> ws;
+    if (m->Cont_assigns())
+      for (const cont_assign* ca : *m->Cont_assigns()) {
+        std::map<const any*, Bits> w;
+        addBits(w, ca->Lhs());
+        for (const auto& [x, b] : w) ws[x].push_back(b);
+      }
+    if (m->Process())
+      for (const process_stmt* p : *m->Process()) {
+        if (m_initDone.count(p)) continue;
+        std::map<const any*, Bits> w;
+        writtenBits(processBody(p), w);
+        for (const auto& [x, b] : w) ws[x].push_back(b);
+      }
+    std::set<std::string> connected;
+    if (m->Ref_modules())
+      for (const ref_module* rm : *m->Ref_modules())
+        if (rm->Ports())
+          for (const port* pt : *rm->Ports()) {
+            std::set<std::string> rd;
+            reads(pt->High_conn(), rd);
+            connected.insert(rd.begin(), rd.end());
+          }
+    for (const auto& [x, v] : ws) {
+      m_writerCount[x] = static_cast<int>(v.size());
+      if (v.size() < 2) continue;
+      const Obj* o = objOf(x);
+      if (o == nullptr || connected.count(o->name)) continue;
+      bool whole = false, slices = false, overlap = false;
+      for (const Bits& b : v) {
+        whole = whole || b.whole;
+        slices = slices || !b.iv.empty();
+      }
+      // Of one writer, its ranges may overlap; of two, not.
+      for (size_t i = 0; i < v.size(); i++)
+        for (size_t j = i + 1; j < v.size(); j++)
+          for (const auto& [h1, l1] : v[i].iv)
+            for (const auto& [h2, l2] : v[j].iv)
+              if (l1 <= h2 && l2 <= h1) overlap = true;
+      if (!slices) continue;  // of whole writes: the refusal of before
+      if (whole)
+        m_unshared[x] =
+            "signal of several writers, one of them of bits that are not "
+            "static (all of it, or a select of a dynamic index): " +
+            o->name;
+      else if (overlap)
+        m_unshared[x] = "signal of two writers of the same bits: " + o->name;
+      else
+        m_shared.insert(x);
+    }
+  }
+
+  // The write back of a comb process's variable `v` to the signal `n` it
+  // shares with other writers: of each bit range the process writes.
+  std::string sharedWriteBack(const any* p, const any* x, const std::string& n,
+                              const std::string& v) {
+    std::map<const any*, Bits> w;
+    writtenBits(p, w);
+    std::set<std::pair<int64_t, int64_t>> rs(w[x].iv.begin(), w[x].iv.end());
+    // Merged: overlapping or adjacent ranges, one slice.
+    std::vector<std::pair<int64_t, int64_t>> lohi;
+    lohi.reserve(rs.size());
+    for (const auto& [h, l] : rs) lohi.emplace_back(l, h);
+    std::sort(lohi.begin(), lohi.end());
+    std::vector<std::pair<int64_t, int64_t>> mg;
+    for (const auto& [l, h] : lohi)
+      if (!mg.empty() && l <= mg.back().second + 1)
+        mg.back().second = std::max(mg.back().second, h);
+      else
+        mg.emplace_back(l, h);
+    std::string r;
+    for (auto it = mg.rbegin(); it != mg.rend(); ++it) {
+      const std::string sl = it->first == it->second
+                                 ? "(" + std::to_string(it->first) + ")"
+                                 : "(" + std::to_string(it->second) +
+                                       " downto " + std::to_string(it->first) +
+                                       ")";
+      r.append("    ")
+          .append(n)
+          .append(sl)
+          .append(" <= ")
+          .append(v)
+          .append(sl)
+          .append(";\n");
+    }
+    return r;
+  }
+
   std::string driverProcess(const process_stmt* p,
                             std::map<const any*, int>& drivers) {
     if (m_initDone.count(p)) return "";  // in the declarations' values
@@ -4558,10 +4794,13 @@ class SvToVhdl::Impl {
       written(b, w);
     }
     for (const any* x : w)
-      if (drivers[x]++)
+      if (drivers[x]++ && !m_shared.count(x)) {
+        if (const auto u = m_unshared.find(x); u != m_unshared.end())
+          refuse(p, u->second);
         refuse(p,
                "signal written by two processes or by a process and "
                "a continuous assignment");
+      }
     return process(p);
   }
 
@@ -5067,7 +5306,16 @@ class SvToVhdl::Impl {
         if (!firstNames.count(name))
           init.append("    ").append(v).append(" := ").append(name).append(
               ";\n");
-        fin.append("    ").append(name).append(" <= ").append(v).append(";\n");
+        const any* sx = nullptr;
+        for (const any* x : w)
+          if (const Obj* o = objOf(x);
+              o && o->name == name && m_shared.count(x))
+            sx = x;
+        if (sx)
+          fin += sharedWriteBack(body, sx, name, v);
+        else
+          fin.append("    ").append(name).append(" <= ").append(v).append(
+              ";\n");
       }
       // The variables stand for their signals inside the process.
       for (auto& [k, o] : m_objs) o.variable = m_procVars.count(o.name) != 0;
@@ -5462,12 +5710,22 @@ class SvToVhdl::Impl {
         // The formal's width, with the defaults of the child.
         const typespec* fts = actualTs(f->Typespec());
         const logic_typespec* flt = any_cast<const logic_typespec*>(fts);
-        if (fts != nullptr && flt == nullptr)
+        // A packed structure, union or enumeration: a vector of its bits,
+        // of a constant width (packedWidth refuses the others, and a signed
+        // one).
+        const struct_typespec* fst = any_cast<const struct_typespec*>(fts);
+        const union_typespec* fut = any_cast<const union_typespec*>(fts);
+        const bool packed = !vhdlChild && ((fst && fst->VpiPacked()) ||
+                                           (fut && fut->VpiPacked()) ||
+                                           any_cast<const enum_typespec*>(fts));
+        const int64_t pw = packed ? packedWidth(fts, p) : 0;
+        if (fts != nullptr && flt == nullptr && !packed)
           refuse(p, vhdlChild ? "connection to a VHDL port that is not of "
                                 "std_logic or std_logic_vector"
                               : "connection to a port that is not of bits");
-        const bool scalar = flt == nullptr || flt->Ranges() == nullptr ||
-                            flt->Ranges()->empty();
+        const bool scalar =
+            !packed && (flt == nullptr || flt->Ranges() == nullptr ||
+                        flt->Ranges()->empty());
         if (hc == nullptr) {
           if (!isOut) refuse(p, "input port left open");
           actual = "open";
@@ -5492,14 +5750,16 @@ class SvToVhdl::Impl {
                    "bit");
           if (!scalar) {
             int64_t fw = 0, aw = 0;
-            if (!formalWidth(def, f, generics, fw) || !actualWidth(hc, aw) ||
-                fw != aw)
+            if (packed) fw = pw;
+            if ((!packed && !formalWidth(def, f, generics, fw)) ||
+                !actualWidth(hc, aw) || fw != aw)
               refuse(p, "connection of another width");
           }
           actual = t.text;
         } else if (!isOut) {
           int64_t fw = 1;
-          if (!scalar && !formalWidth(def, f, generics, fw))
+          if (packed) fw = pw;
+          if (!scalar && !packed && !formalWidth(def, f, generics, fw))
             refuse(p, "connection to a port of a width that is not known");
           actual =
               scalar ? "sv_bit(" + exTo(hc, "1") + ")"
@@ -6234,6 +6494,7 @@ class SvToVhdl::Impl {
     // Statements.
     std::string body;
     std::map<const any*, int> drivers;
+    planShared(m);
     if (m->Cont_assigns())
       for (const cont_assign* ca : *m->Cont_assigns())
         body += contAssign(ca, drivers);
@@ -6259,6 +6520,13 @@ class SvToVhdl::Impl {
         if (!m_ifcs.count(std::string(rm->VpiName())) ||
             defOf(rm->VpiDefName()) != nullptr)
           body += instance(m, rm);
+    // A shared object: of no writer but those planShared saw (none in a
+    // generate scope).
+    for (const any* x : m_shared)
+      if (drivers[x] != m_writerCount[x])
+        refuse(x,
+               "signal written by two processes or by a process and "
+               "a continuous assignment");
     ifcCheckWrites(drivers);
     std::string out =
         "library ieee;\nuse ieee.std_logic_1164.all;\n"
@@ -6386,6 +6654,13 @@ class SvToVhdl::Impl {
   std::map<std::string, int64_t> m_widths;
   std::map<std::string, const any*> m_netOfName;
   std::map<const any*, int64_t> m_paramValues;
+  // Of the module: the objects of writers of disjoint static bits, and of
+  // each object written, its writers.
+  std::set<const any*> m_shared;
+  // Of the objects of several writers, some of them of static bits, not
+  // shared: why, the refusal.
+  std::map<const any*, std::string> m_unshared;
+  std::map<const any*, int> m_writerCount;
   std::map<std::string, const parameter*> m_paramByName;
   // The parameters of a bit or vector type: VHDL generics (constants) of
   // std_logic or std_logic_vector, read as the objects of that type.
