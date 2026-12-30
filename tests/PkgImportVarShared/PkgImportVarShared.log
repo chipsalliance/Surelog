@@ -1,0 +1,1573 @@
+[INF:CM0023] Creating log file "${SURELOG_DIR}/build/regression/PkgImportVarShared/slpp_all/surelog.log".
+[WRN:PA0205] ${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv:5:1: No timescale set for "pkg".
+[WRN:PA0205] ${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv:9:1: No timescale set for "p1".
+[WRN:PA0205] ${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv:12:1: No timescale set for "p2".
+[WRN:PA0205] ${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv:20:1: No timescale set for "ifc".
+[WRN:PA0205] ${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv:23:1: No timescale set for "wr".
+[WRN:PA0205] ${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv:26:1: No timescale set for "rd".
+[WRN:PA0205] ${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv:31:1: No timescale set for "top".
+[INF:CP0300] Compilation...
+[INF:CP0301] ${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv:5:1: Compile package "pkg".
+[INF:CP0301] ${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv:9:1: Compile package "p1".
+[INF:CP0301] ${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv:12:1: Compile package "p2".
+[INF:CP0304] ${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv:20:1: Compile interface "work@ifc".
+[INF:CP0303] ${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv:26:1: Compile module "work@rd".
+[INF:CP0303] ${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv:31:1: Compile module "work@top".
+[INF:CP0303] ${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv:23:1: Compile module "work@wr".
+[INF:EL0526] Design Elaboration...
+[NTE:EL0503] ${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv:31:1: Top level module "work@top".
+[NTE:EL0508] Nb Top level modules: 1.
+[NTE:EL0509] Max instance depth: 2.
+[NTE:EL0510] Nb instances: 3.
+[NTE:EL0511] Nb leaf instances: 1.
+[INF:UH0706] Creating UHDM Model...
+=== UHDM Object Stats Begin (Non-Elaborated Model) ===
+constant                                              37
+cont_assign                                            5
+design                                                 1
+func_call                                              1
+function                                               2
+import_typespec                                        3
+int_typespec                                          20
+int_var                                               12
+interface_inst                                         2
+logic_net                                             13
+logic_typespec                                        16
+logic_var                                              3
+module_inst                                            6
+operation                                              2
+package                                                6
+port                                                  19
+range                                                 14
+ref_module                                             3
+ref_obj                                               35
+ref_typespec                                          36
+return_stmt                                            2
+=== UHDM Object Stats End ===
+[INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/PkgImportVarShared/slpp_all/surelog.uhdm ...
+[INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/PkgImportVarShared/slpp_all/checker/surelog.chk.html ...
+[INF:UH0710] Loading UHDM DB: ${SURELOG_DIR}/build/regression/PkgImportVarShared/slpp_all/surelog.uhdm ...
+[INF:UH0711] Decompiling UHDM...
+====== UHDM =======
+design: (work@top)
+|vpiName:work@top
+|uhdmallPackages:
+\_package: pkg (pkg::), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:5:1, endln:8:11
+  |vpiParent:
+  \_design: (work@top)
+  |vpiName:pkg
+  |vpiFullName:pkg::
+  |vpiVariables:
+  \_logic_var: (pkg::shared), line:6:15, endln:6:21
+    |vpiParent:
+    \_package: pkg (pkg::), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:5:1, endln:8:11
+    |vpiTypespec:
+    \_ref_typespec: (pkg::shared)
+      |vpiParent:
+      \_logic_var: (pkg::shared), line:6:15, endln:6:21
+      |vpiFullName:pkg::shared
+      |vpiActual:
+      \_logic_typespec: , line:6:3, endln:6:14
+    |vpiName:shared
+    |vpiFullName:pkg::shared
+    |vpiAutomatic:1
+    |vpiVisibility:1
+  |vpiVariables:
+  \_int_var: (pkg::seed), line:7:16, endln:7:24
+    |vpiParent:
+    \_package: pkg (pkg::), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:5:1, endln:8:11
+    |vpiTypespec:
+    \_ref_typespec: (pkg::seed)
+      |vpiParent:
+      \_int_var: (pkg::seed), line:7:16, endln:7:24
+      |vpiFullName:pkg::seed
+      |vpiActual:
+      \_int_typespec: , line:7:3, endln:7:15
+    |vpiName:seed
+    |vpiFullName:pkg::seed
+    |vpiAutomatic:1
+    |vpiVisibility:1
+    |vpiExpr:
+    \_constant: , line:7:23, endln:7:24
+      |vpiParent:
+      \_int_var: (pkg::seed), line:7:16, endln:7:24
+      |vpiDecompile:5
+      |vpiSize:32
+      |UINT:5
+      |vpiConstType:9
+  |vpiDefName:pkg
+|uhdmallPackages:
+\_package: p1 (p1::), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:9:1, endln:11:11
+  |vpiParent:
+  \_design: (work@top)
+  |vpiName:p1
+  |vpiFullName:p1::
+  |vpiVariables:
+  \_int_var: (p1::a), line:10:7, endln:10:12
+    |vpiParent:
+    \_package: p1 (p1::), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:9:1, endln:11:11
+    |vpiTypespec:
+    \_ref_typespec: (p1::a)
+      |vpiParent:
+      \_int_var: (p1::a), line:10:7, endln:10:12
+      |vpiFullName:p1::a
+      |vpiActual:
+      \_int_typespec: , line:10:3, endln:10:6
+    |vpiName:a
+    |vpiFullName:p1::a
+    |vpiSigned:1
+    |vpiAutomatic:1
+    |vpiVisibility:1
+    |vpiExpr:
+    \_constant: , line:10:11, endln:10:12
+      |vpiParent:
+      \_int_var: (p1::a), line:10:7, endln:10:12
+      |vpiDecompile:3
+      |vpiSize:32
+      |UINT:3
+      |vpiConstType:9
+  |vpiDefName:p1
+|uhdmallPackages:
+\_package: p2 (p2::), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:12:1, endln:18:11
+  |vpiParent:
+  \_design: (work@top)
+  |vpiName:p2
+  |vpiFullName:p2::
+  |vpiVariables:
+  \_int_var: (p2::b), line:14:7, endln:14:12
+    |vpiParent:
+    \_package: p2 (p2::), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:12:1, endln:18:11
+    |vpiTypespec:
+    \_ref_typespec: (p2::b)
+      |vpiParent:
+      \_int_var: (p2::b), line:14:7, endln:14:12
+      |vpiFullName:p2::b
+      |vpiActual:
+      \_int_typespec: , line:14:3, endln:14:6
+    |vpiName:b
+    |vpiFullName:p2::b
+    |vpiSigned:1
+    |vpiAutomatic:1
+    |vpiVisibility:1
+    |vpiExpr:
+    \_constant: , line:14:11, endln:14:12
+      |vpiParent:
+      \_int_var: (p2::b), line:14:7, endln:14:12
+      |vpiDecompile:4
+      |vpiSize:32
+      |UINT:4
+      |vpiConstType:9
+  |vpiTypedef:
+  \_import_typespec: (p1), line:13:10, endln:13:15
+  |vpiDefName:p2
+  |vpiTaskFunc:
+  \_function: (p2::f), line:15:3, endln:17:14
+    |vpiParent:
+    \_package: p2 (p2::), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:12:1, endln:18:11
+    |vpiName:f
+    |vpiFullName:p2::f
+    |vpiVisibility:1
+    |vpiAutomatic:1
+    |vpiReturn:
+    \_int_var: (p2::f), line:15:22, endln:15:25
+      |vpiParent:
+      \_function: (p2::f), line:15:3, endln:17:14
+      |vpiTypespec:
+      \_ref_typespec: (p2::f)
+        |vpiParent:
+        \_int_var: (p2::f), line:15:22, endln:15:25
+        |vpiFullName:p2::f
+        |vpiActual:
+        \_int_typespec: , line:15:22, endln:15:25
+      |vpiFullName:p2::f
+      |vpiSigned:1
+    |vpiStmt:
+    \_return_stmt: , line:16:5, endln:16:11
+      |vpiParent:
+      \_function: (p2::f), line:15:3, endln:17:14
+      |vpiCondition:
+      \_operation: , line:16:12, endln:16:17
+        |vpiParent:
+        \_return_stmt: , line:16:5, endln:16:11
+        |vpiOpType:24
+        |vpiOperand:
+        \_ref_obj: (p2::f::a), line:16:12, endln:16:13
+          |vpiParent:
+          \_operation: , line:16:12, endln:16:17
+          |vpiName:a
+          |vpiFullName:p2::f::a
+          |vpiActual:
+          \_int_var: (p1::a), line:10:7, endln:10:12
+        |vpiOperand:
+        \_ref_obj: (p2::f::b), line:16:16, endln:16:17
+          |vpiParent:
+          \_operation: , line:16:12, endln:16:17
+          |vpiName:b
+          |vpiFullName:p2::f::b
+          |vpiActual:
+          \_int_var: (p2::b), line:14:7, endln:14:12
+    |vpiInstance:
+    \_package: p2 (p2::), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:12:1, endln:18:11
+|uhdmtopPackages:
+\_package: pkg (pkg::), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:5:1, endln:8:11
+  |vpiParent:
+  \_design: (work@top)
+  |vpiName:pkg
+  |vpiFullName:pkg::
+  |vpiVariables:
+  \_logic_var: (pkg::shared), line:6:15, endln:6:21
+    |vpiParent:
+    \_package: pkg (pkg::), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:5:1, endln:8:11
+    |vpiTypespec:
+    \_ref_typespec: (pkg::shared)
+      |vpiParent:
+      \_logic_var: (pkg::shared), line:6:15, endln:6:21
+      |vpiFullName:pkg::shared
+      |vpiActual:
+      \_logic_typespec: , line:6:3, endln:6:14
+    |vpiName:shared
+    |vpiFullName:pkg::shared
+    |vpiAutomatic:1
+    |vpiVisibility:1
+  |vpiVariables:
+  \_int_var: (pkg::seed), line:7:16, endln:7:24
+    |vpiParent:
+    \_package: pkg (pkg::), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:5:1, endln:8:11
+    |vpiTypespec:
+    \_ref_typespec: (pkg::seed)
+      |vpiParent:
+      \_int_var: (pkg::seed), line:7:16, endln:7:24
+      |vpiFullName:pkg::seed
+      |vpiActual:
+      \_int_typespec: , line:7:3, endln:7:15
+    |vpiName:seed
+    |vpiFullName:pkg::seed
+    |vpiAutomatic:1
+    |vpiVisibility:1
+    |vpiExpr:
+    \_constant: , line:7:23, endln:7:24
+      |vpiParent:
+      \_int_var: (pkg::seed), line:7:16, endln:7:24
+      |vpiDecompile:5
+      |vpiSize:32
+      |UINT:5
+      |vpiConstType:9
+  |vpiDefName:pkg
+  |vpiTop:1
+|uhdmtopPackages:
+\_package: p1 (p1::), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:9:1, endln:11:11
+  |vpiParent:
+  \_design: (work@top)
+  |vpiName:p1
+  |vpiFullName:p1::
+  |vpiVariables:
+  \_int_var: (p1::a), line:10:7, endln:10:12
+    |vpiParent:
+    \_package: p1 (p1::), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:9:1, endln:11:11
+    |vpiTypespec:
+    \_ref_typespec: (p1::a)
+      |vpiParent:
+      \_int_var: (p1::a), line:10:7, endln:10:12
+      |vpiFullName:p1::a
+      |vpiActual:
+      \_int_typespec: , line:10:3, endln:10:6
+    |vpiName:a
+    |vpiFullName:p1::a
+    |vpiSigned:1
+    |vpiAutomatic:1
+    |vpiVisibility:1
+    |vpiExpr:
+    \_constant: , line:10:11, endln:10:12
+      |vpiParent:
+      \_int_var: (p1::a), line:10:7, endln:10:12
+      |vpiDecompile:3
+      |vpiSize:32
+      |UINT:3
+      |vpiConstType:9
+  |vpiDefName:p1
+  |vpiTop:1
+|uhdmtopPackages:
+\_package: p2 (p2::), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:12:1, endln:18:11
+  |vpiParent:
+  \_design: (work@top)
+  |vpiName:p2
+  |vpiFullName:p2::
+  |vpiVariables:
+  \_int_var: (p2::b), line:14:7, endln:14:12
+    |vpiParent:
+    \_package: p2 (p2::), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:12:1, endln:18:11
+    |vpiTypespec:
+    \_ref_typespec: (p2::b)
+      |vpiParent:
+      \_int_var: (p2::b), line:14:7, endln:14:12
+      |vpiFullName:p2::b
+      |vpiActual:
+      \_int_typespec: , line:14:3, endln:14:6
+    |vpiName:b
+    |vpiFullName:p2::b
+    |vpiSigned:1
+    |vpiAutomatic:1
+    |vpiVisibility:1
+    |vpiExpr:
+    \_constant: , line:14:11, endln:14:12
+      |vpiParent:
+      \_int_var: (p2::b), line:14:7, endln:14:12
+      |vpiDecompile:4
+      |vpiSize:32
+      |UINT:4
+      |vpiConstType:9
+  |vpiTypedef:
+  \_import_typespec: (p1), line:13:10, endln:13:15
+  |vpiDefName:p2
+  |vpiTop:1
+  |vpiTaskFunc:
+  \_function: (p2::f), line:15:3, endln:17:14
+    |vpiParent:
+    \_package: p2 (p2::), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:12:1, endln:18:11
+    |vpiName:f
+    |vpiFullName:p2::f
+    |vpiVisibility:1
+    |vpiAutomatic:1
+    |vpiReturn:
+    \_int_var: (p2::f), line:15:22, endln:15:25
+      |vpiParent:
+      \_function: (p2::f), line:15:3, endln:17:14
+      |vpiTypespec:
+      \_ref_typespec: (p2::f)
+        |vpiParent:
+        \_int_var: (p2::f), line:15:22, endln:15:25
+        |vpiFullName:p2::f
+        |vpiActual:
+        \_int_typespec: , line:15:22, endln:15:25
+      |vpiFullName:p2::f
+      |vpiSigned:1
+    |vpiStmt:
+    \_return_stmt: , line:16:5, endln:16:11
+      |vpiParent:
+      \_function: (p2::f), line:15:3, endln:17:14
+      |vpiCondition:
+      \_operation: , line:16:12, endln:16:17
+        |vpiParent:
+        \_return_stmt: , line:16:5, endln:16:11
+        |vpiOpType:24
+        |vpiOperand:
+        \_ref_obj: (p2::f::a), line:16:12, endln:16:13
+          |vpiParent:
+          \_operation: , line:16:12, endln:16:17
+          |vpiName:a
+          |vpiFullName:p2::f::a
+          |vpiActual:
+          \_int_var: (p1::a), line:10:7, endln:10:12
+        |vpiOperand:
+        \_ref_obj: (p2::f::b), line:16:16, endln:16:17
+          |vpiParent:
+          \_operation: , line:16:12, endln:16:17
+          |vpiName:b
+          |vpiFullName:p2::f::b
+          |vpiActual:
+          \_int_var: (p2::b), line:14:7, endln:14:12
+    |vpiInstance:
+    \_package: p2 (p2::), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:12:1, endln:18:11
+|uhdmallInterfaces:
+\_interface_inst: work@ifc (work@ifc), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:20:1, endln:22:13
+  |vpiParent:
+  \_design: (work@top)
+  |vpiFullName:work@ifc
+  |vpiDefName:work@ifc
+  |vpiNet:
+  \_logic_net: (work@ifc.x), line:21:9, endln:21:10
+    |vpiParent:
+    \_interface_inst: work@ifc (work@ifc), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:20:1, endln:22:13
+    |vpiTypespec:
+    \_ref_typespec: (work@ifc.x)
+      |vpiParent:
+      \_logic_net: (work@ifc.x), line:21:9, endln:21:10
+      |vpiFullName:work@ifc.x
+      |vpiActual:
+      \_logic_typespec: , line:21:3, endln:21:8
+    |vpiName:x
+    |vpiFullName:work@ifc.x
+    |vpiNetType:36
+|uhdmallModules:
+\_module_inst: work@rd (work@rd), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:26:1, endln:30:10
+  |vpiParent:
+  \_design: (work@top)
+  |vpiFullName:work@rd
+  |vpiDefName:work@rd
+  |vpiNet:
+  \_logic_net: (work@rd.q), line:26:31, endln:26:32
+    |vpiParent:
+    \_module_inst: work@rd (work@rd), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:26:1, endln:30:10
+    |vpiName:q
+    |vpiFullName:work@rd.q
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@rd.s), line:26:54, endln:26:55
+    |vpiParent:
+    \_module_inst: work@rd (work@rd), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:26:1, endln:30:10
+    |vpiName:s
+    |vpiFullName:work@rd.s
+  |vpiPort:
+  \_port: (q), line:26:31, endln:26:32
+    |vpiParent:
+    \_module_inst: work@rd (work@rd), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:26:1, endln:30:10
+    |vpiName:q
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@rd.q.q), line:26:31, endln:26:32
+      |vpiParent:
+      \_port: (q), line:26:31, endln:26:32
+      |vpiName:q
+      |vpiFullName:work@rd.q.q
+      |vpiActual:
+      \_logic_net: (work@rd.q), line:26:31, endln:26:32
+    |vpiTypedef:
+    \_ref_typespec: (work@rd.q)
+      |vpiParent:
+      \_port: (q), line:26:31, endln:26:32
+      |vpiFullName:work@rd.q
+      |vpiActual:
+      \_logic_typespec: , line:26:19, endln:26:30
+  |vpiPort:
+  \_port: (s), line:26:54, endln:26:55
+    |vpiParent:
+    \_module_inst: work@rd (work@rd), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:26:1, endln:30:10
+    |vpiName:s
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@rd.s.s), line:26:54, endln:26:55
+      |vpiParent:
+      \_port: (s), line:26:54, endln:26:55
+      |vpiName:s
+      |vpiFullName:work@rd.s.s
+      |vpiActual:
+      \_logic_net: (work@rd.s), line:26:54, endln:26:55
+    |vpiTypedef:
+    \_ref_typespec: (work@rd.s)
+      |vpiParent:
+      \_port: (s), line:26:54, endln:26:55
+      |vpiFullName:work@rd.s
+      |vpiActual:
+      \_int_typespec: , line:26:41, endln:26:53
+  |vpiContAssign:
+  \_cont_assign: , line:28:10, endln:28:20
+    |vpiParent:
+    \_module_inst: work@rd (work@rd), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:26:1, endln:30:10
+    |vpiRhs:
+    \_ref_obj: (work@rd.shared), line:28:14, endln:28:20
+      |vpiParent:
+      \_cont_assign: , line:28:10, endln:28:20
+      |vpiName:shared
+      |vpiFullName:work@rd.shared
+      |vpiActual:
+      \_logic_var: (pkg::shared), line:6:15, endln:6:21
+    |vpiLhs:
+    \_ref_obj: (work@rd.q), line:28:10, endln:28:11
+      |vpiParent:
+      \_cont_assign: , line:28:10, endln:28:20
+      |vpiName:q
+      |vpiFullName:work@rd.q
+      |vpiActual:
+      \_logic_net: (work@rd.q), line:26:31, endln:26:32
+  |vpiContAssign:
+  \_cont_assign: , line:29:10, endln:29:18
+    |vpiParent:
+    \_module_inst: work@rd (work@rd), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:26:1, endln:30:10
+    |vpiRhs:
+    \_ref_obj: (work@rd.seed), line:29:14, endln:29:18
+      |vpiParent:
+      \_cont_assign: , line:29:10, endln:29:18
+      |vpiName:seed
+      |vpiFullName:work@rd.seed
+      |vpiActual:
+      \_int_var: (pkg::seed), line:7:16, endln:7:24
+    |vpiLhs:
+    \_ref_obj: (work@rd.s), line:29:10, endln:29:11
+      |vpiParent:
+      \_cont_assign: , line:29:10, endln:29:18
+      |vpiName:s
+      |vpiFullName:work@rd.s
+      |vpiActual:
+      \_logic_net: (work@rd.s), line:26:54, endln:26:55
+  |vpiRefModule:
+  \_ref_module: work@ifc (u), line:27:7, endln:27:8
+    |vpiParent:
+    \_module_inst: work@rd (work@rd), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:26:1, endln:30:10
+    |vpiName:u
+    |vpiDefName:work@ifc
+    |vpiActual:
+    \_interface_inst: work@ifc (work@ifc), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:20:1, endln:22:13
+|uhdmallModules:
+\_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:31:1, endln:38:10
+  |vpiParent:
+  \_design: (work@top)
+  |vpiFullName:work@top
+  |vpiTypedef:
+  \_import_typespec: (p2), line:33:10, endln:33:15
+  |vpiDefName:work@top
+  |vpiTaskFunc:
+  \_function: (p2::f), line:15:3, endln:17:14
+  |vpiNet:
+  \_logic_net: (work@top.d), line:31:31, endln:31:32
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:31:1, endln:38:10
+    |vpiName:d
+    |vpiFullName:work@top.d
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.q), line:31:53, endln:31:54
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:31:1, endln:38:10
+    |vpiName:q
+    |vpiFullName:work@top.q
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.s), line:31:76, endln:31:77
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:31:1, endln:38:10
+    |vpiName:s
+    |vpiFullName:work@top.s
+  |vpiNet:
+  \_logic_net: (work@top.o), line:32:24, endln:32:25
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:31:1, endln:38:10
+    |vpiName:o
+    |vpiFullName:work@top.o
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@top.o2), line:32:38, endln:32:40
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:31:1, endln:38:10
+    |vpiName:o2
+    |vpiFullName:work@top.o2
+    |vpiSigned:1
+  |vpiPort:
+  \_port: (d), line:31:31, endln:31:32
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:31:1, endln:38:10
+    |vpiName:d
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@top.d.d), line:31:31, endln:31:32
+      |vpiParent:
+      \_port: (d), line:31:31, endln:31:32
+      |vpiName:d
+      |vpiFullName:work@top.d.d
+      |vpiActual:
+      \_logic_net: (work@top.d), line:31:31, endln:31:32
+    |vpiTypedef:
+    \_ref_typespec: (work@top.d)
+      |vpiParent:
+      \_port: (d), line:31:31, endln:31:32
+      |vpiFullName:work@top.d
+      |vpiActual:
+      \_logic_typespec: , line:31:19, endln:31:30
+  |vpiPort:
+  \_port: (q), line:31:53, endln:31:54
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:31:1, endln:38:10
+    |vpiName:q
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.q.q), line:31:53, endln:31:54
+      |vpiParent:
+      \_port: (q), line:31:53, endln:31:54
+      |vpiName:q
+      |vpiFullName:work@top.q.q
+      |vpiActual:
+      \_logic_net: (work@top.q), line:31:53, endln:31:54
+    |vpiTypedef:
+    \_ref_typespec: (work@top.q)
+      |vpiParent:
+      \_port: (q), line:31:53, endln:31:54
+      |vpiFullName:work@top.q
+      |vpiActual:
+      \_logic_typespec: , line:31:41, endln:31:52
+  |vpiPort:
+  \_port: (s), line:31:76, endln:31:77
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:31:1, endln:38:10
+    |vpiName:s
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.s.s), line:31:76, endln:31:77
+      |vpiParent:
+      \_port: (s), line:31:76, endln:31:77
+      |vpiName:s
+      |vpiFullName:work@top.s.s
+      |vpiActual:
+      \_logic_net: (work@top.s), line:31:76, endln:31:77
+    |vpiTypedef:
+    \_ref_typespec: (work@top.s)
+      |vpiParent:
+      \_port: (s), line:31:76, endln:31:77
+      |vpiFullName:work@top.s
+      |vpiActual:
+      \_int_typespec: , line:31:63, endln:31:75
+  |vpiPort:
+  \_port: (o), line:32:24, endln:32:25
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:31:1, endln:38:10
+    |vpiName:o
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o.o), line:32:24, endln:32:25
+      |vpiParent:
+      \_port: (o), line:32:24, endln:32:25
+      |vpiName:o
+      |vpiFullName:work@top.o.o
+      |vpiActual:
+      \_logic_net: (work@top.o), line:32:24, endln:32:25
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o)
+      |vpiParent:
+      \_port: (o), line:32:24, endln:32:25
+      |vpiFullName:work@top.o
+      |vpiActual:
+      \_int_typespec: , line:32:20, endln:32:23
+  |vpiPort:
+  \_port: (o2), line:32:38, endln:32:40
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:31:1, endln:38:10
+    |vpiName:o2
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o2.o2), line:32:38, endln:32:40
+      |vpiParent:
+      \_port: (o2), line:32:38, endln:32:40
+      |vpiName:o2
+      |vpiFullName:work@top.o2.o2
+      |vpiActual:
+      \_logic_net: (work@top.o2), line:32:38, endln:32:40
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o2)
+      |vpiParent:
+      \_port: (o2), line:32:38, endln:32:40
+      |vpiFullName:work@top.o2
+      |vpiActual:
+      \_int_typespec: , line:32:34, endln:32:37
+  |vpiContAssign:
+  \_cont_assign: , line:36:10, endln:36:15
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:31:1, endln:38:10
+    |vpiRhs:
+    \_ref_obj: (work@top.b), line:36:14, endln:36:15
+      |vpiParent:
+      \_cont_assign: , line:36:10, endln:36:15
+      |vpiName:b
+      |vpiFullName:work@top.b
+      |vpiActual:
+      \_int_var: (p2::b), line:14:7, endln:14:12
+    |vpiLhs:
+    \_ref_obj: (work@top.o), line:36:10, endln:36:11
+      |vpiParent:
+      \_cont_assign: , line:36:10, endln:36:15
+      |vpiName:o
+      |vpiFullName:work@top.o
+      |vpiActual:
+      \_logic_net: (work@top.o), line:32:24, endln:32:25
+  |vpiContAssign:
+  \_cont_assign: , line:37:10, endln:37:18
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:31:1, endln:38:10
+    |vpiRhs:
+    \_func_call: (f), line:37:15, endln:37:18
+      |vpiParent:
+      \_cont_assign: , line:37:10, endln:37:18
+      |vpiName:f
+      |vpiFunction:
+      \_function: (p2::f), line:15:3, endln:17:14
+    |vpiLhs:
+    \_ref_obj: (work@top.o2), line:37:10, endln:37:12
+      |vpiParent:
+      \_cont_assign: , line:37:10, endln:37:18
+      |vpiName:o2
+      |vpiFullName:work@top.o2
+      |vpiActual:
+      \_logic_net: (work@top.o2), line:32:38, endln:32:40
+  |vpiRefModule:
+  \_ref_module: work@wr (u_wr), line:34:6, endln:34:10
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:31:1, endln:38:10
+    |vpiName:u_wr
+    |vpiDefName:work@wr
+    |vpiActual:
+    \_module_inst: work@wr (work@wr), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:23:1, endln:25:10
+    |vpiPort:
+    \_port: (d), line:34:12, endln:34:17
+      |vpiParent:
+      \_ref_module: work@wr (u_wr), line:34:6, endln:34:10
+      |vpiName:d
+      |vpiHighConn:
+      \_ref_obj: (work@top.u_wr.d.d), line:34:15, endln:34:16
+        |vpiParent:
+        \_port: (d), line:34:12, endln:34:17
+        |vpiName:d
+        |vpiFullName:work@top.u_wr.d.d
+        |vpiActual:
+        \_logic_net: (work@top.d), line:31:31, endln:31:32
+  |vpiRefModule:
+  \_ref_module: work@rd (u_rd), line:35:6, endln:35:10
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:31:1, endln:38:10
+    |vpiName:u_rd
+    |vpiDefName:work@rd
+    |vpiActual:
+    \_module_inst: work@rd (work@rd), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:26:1, endln:30:10
+    |vpiPort:
+    \_port: (q), line:35:12, endln:35:17
+      |vpiParent:
+      \_ref_module: work@rd (u_rd), line:35:6, endln:35:10
+      |vpiName:q
+      |vpiHighConn:
+      \_ref_obj: (work@top.u_rd.q.q), line:35:15, endln:35:16
+        |vpiParent:
+        \_port: (q), line:35:12, endln:35:17
+        |vpiName:q
+        |vpiFullName:work@top.u_rd.q.q
+        |vpiActual:
+        \_logic_net: (work@top.q), line:31:53, endln:31:54
+    |vpiPort:
+    \_port: (s), line:35:19, endln:35:24
+      |vpiParent:
+      \_ref_module: work@rd (u_rd), line:35:6, endln:35:10
+      |vpiName:s
+      |vpiHighConn:
+      \_ref_obj: (work@top.u_rd.s.s), line:35:22, endln:35:23
+        |vpiParent:
+        \_port: (s), line:35:19, endln:35:24
+        |vpiName:s
+        |vpiFullName:work@top.u_rd.s.s
+        |vpiActual:
+        \_logic_net: (work@top.s), line:31:76, endln:31:77
+|uhdmallModules:
+\_module_inst: work@wr (work@wr), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:23:1, endln:25:10
+  |vpiParent:
+  \_design: (work@top)
+  |vpiFullName:work@wr
+  |vpiDefName:work@wr
+  |vpiNet:
+  \_logic_net: (work@wr.d), line:23:30, endln:23:31
+    |vpiParent:
+    \_module_inst: work@wr (work@wr), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:23:1, endln:25:10
+    |vpiName:d
+    |vpiFullName:work@wr.d
+    |vpiNetType:36
+  |vpiPort:
+  \_port: (d), line:23:30, endln:23:31
+    |vpiParent:
+    \_module_inst: work@wr (work@wr), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:23:1, endln:25:10
+    |vpiName:d
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@wr.d.d), line:23:30, endln:23:31
+      |vpiParent:
+      \_port: (d), line:23:30, endln:23:31
+      |vpiName:d
+      |vpiFullName:work@wr.d.d
+      |vpiActual:
+      \_logic_net: (work@wr.d), line:23:30, endln:23:31
+    |vpiTypedef:
+    \_ref_typespec: (work@wr.d)
+      |vpiParent:
+      \_port: (d), line:23:30, endln:23:31
+      |vpiFullName:work@wr.d
+      |vpiActual:
+      \_logic_typespec: , line:23:18, endln:23:29
+  |vpiContAssign:
+  \_cont_assign: , line:24:10, endln:24:20
+    |vpiParent:
+    \_module_inst: work@wr (work@wr), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:23:1, endln:25:10
+    |vpiRhs:
+    \_ref_obj: (work@wr.d), line:24:19, endln:24:20
+      |vpiParent:
+      \_cont_assign: , line:24:10, endln:24:20
+      |vpiName:d
+      |vpiFullName:work@wr.d
+      |vpiActual:
+      \_logic_net: (work@wr.d), line:23:30, endln:23:31
+    |vpiLhs:
+    \_ref_obj: (work@wr.shared), line:24:10, endln:24:16
+      |vpiParent:
+      \_cont_assign: , line:24:10, endln:24:20
+      |vpiName:shared
+      |vpiFullName:work@wr.shared
+      |vpiActual:
+      \_logic_var: (pkg::shared), line:6:15, endln:6:21
+|uhdmtopModules:
+\_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:31:1, endln:38:10
+  |vpiParent:
+  \_design: (work@top)
+  |vpiName:work@top
+  |vpiVariables:
+  \_int_var: (work@top.s), line:31:76, endln:31:77
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:31:1, endln:38:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.s)
+      |vpiParent:
+      \_int_var: (work@top.s), line:31:76, endln:31:77
+      |vpiFullName:work@top.s
+      |vpiActual:
+      \_int_typespec: , line:31:63, endln:31:75
+    |vpiName:s
+    |vpiFullName:work@top.s
+    |vpiVisibility:1
+  |vpiVariables:
+  \_int_var: (work@top.o), line:32:24, endln:32:25
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:31:1, endln:38:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.o)
+      |vpiParent:
+      \_int_var: (work@top.o), line:32:24, endln:32:25
+      |vpiFullName:work@top.o
+      |vpiActual:
+      \_int_typespec: , line:32:20, endln:32:23
+    |vpiName:o
+    |vpiFullName:work@top.o
+    |vpiSigned:1
+    |vpiVisibility:1
+  |vpiVariables:
+  \_int_var: (work@top.o2), line:32:38, endln:32:40
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:31:1, endln:38:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.o2)
+      |vpiParent:
+      \_int_var: (work@top.o2), line:32:38, endln:32:40
+      |vpiFullName:work@top.o2
+      |vpiActual:
+      \_int_typespec: , line:32:34, endln:32:37
+    |vpiName:o2
+    |vpiFullName:work@top.o2
+    |vpiSigned:1
+    |vpiVisibility:1
+  |vpiTypedef:
+  \_import_typespec: (p2), line:33:10, endln:33:15
+  |vpiDefName:work@top
+  |vpiTop:1
+  |vpiTaskFunc:
+  \_function: (p2::f), line:15:3, endln:17:14
+  |vpiNet:
+  \_logic_net: (work@top.d), line:31:31, endln:31:32
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:31:1, endln:38:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.d)
+      |vpiParent:
+      \_logic_net: (work@top.d), line:31:31, endln:31:32
+      |vpiFullName:work@top.d
+      |vpiActual:
+      \_logic_typespec: , line:31:19, endln:31:30
+    |vpiName:d
+    |vpiFullName:work@top.d
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.q), line:31:53, endln:31:54
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:31:1, endln:38:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.q)
+      |vpiParent:
+      \_logic_net: (work@top.q), line:31:53, endln:31:54
+      |vpiFullName:work@top.q
+      |vpiActual:
+      \_logic_typespec: , line:31:41, endln:31:52
+    |vpiName:q
+    |vpiFullName:work@top.q
+    |vpiNetType:36
+  |vpiTopModule:1
+  |vpiPort:
+  \_port: (d), line:31:31, endln:31:32
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:31:1, endln:38:10
+    |vpiName:d
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@top.d), line:31:31, endln:31:32
+      |vpiParent:
+      \_port: (d), line:31:31, endln:31:32
+      |vpiName:d
+      |vpiFullName:work@top.d
+      |vpiActual:
+      \_logic_net: (work@top.d), line:31:31, endln:31:32
+    |vpiTypedef:
+    \_ref_typespec: (work@top.d)
+      |vpiParent:
+      \_port: (d), line:31:31, endln:31:32
+      |vpiFullName:work@top.d
+      |vpiActual:
+      \_logic_typespec: , line:31:19, endln:31:30
+  |vpiPort:
+  \_port: (q), line:31:53, endln:31:54
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:31:1, endln:38:10
+    |vpiName:q
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.q), line:31:53, endln:31:54
+      |vpiParent:
+      \_port: (q), line:31:53, endln:31:54
+      |vpiName:q
+      |vpiFullName:work@top.q
+      |vpiActual:
+      \_logic_net: (work@top.q), line:31:53, endln:31:54
+    |vpiTypedef:
+    \_ref_typespec: (work@top.q)
+      |vpiParent:
+      \_port: (q), line:31:53, endln:31:54
+      |vpiFullName:work@top.q
+      |vpiActual:
+      \_logic_typespec: , line:31:41, endln:31:52
+  |vpiPort:
+  \_port: (s), line:31:76, endln:31:77
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:31:1, endln:38:10
+    |vpiName:s
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.s), line:31:76, endln:31:77
+      |vpiParent:
+      \_port: (s), line:31:76, endln:31:77
+      |vpiName:s
+      |vpiFullName:work@top.s
+      |vpiActual:
+      \_int_var: (work@top.s), line:31:76, endln:31:77
+    |vpiTypedef:
+    \_ref_typespec: (work@top.s)
+      |vpiParent:
+      \_port: (s), line:31:76, endln:31:77
+      |vpiFullName:work@top.s
+      |vpiActual:
+      \_int_typespec: , line:31:63, endln:31:75
+  |vpiPort:
+  \_port: (o), line:32:24, endln:32:25
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:31:1, endln:38:10
+    |vpiName:o
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o), line:32:24, endln:32:25
+      |vpiParent:
+      \_port: (o), line:32:24, endln:32:25
+      |vpiName:o
+      |vpiFullName:work@top.o
+      |vpiActual:
+      \_int_var: (work@top.o), line:32:24, endln:32:25
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o)
+      |vpiParent:
+      \_port: (o), line:32:24, endln:32:25
+      |vpiFullName:work@top.o
+      |vpiActual:
+      \_int_typespec: , line:32:20, endln:32:23
+  |vpiPort:
+  \_port: (o2), line:32:38, endln:32:40
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:31:1, endln:38:10
+    |vpiName:o2
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o2), line:32:38, endln:32:40
+      |vpiParent:
+      \_port: (o2), line:32:38, endln:32:40
+      |vpiName:o2
+      |vpiFullName:work@top.o2
+      |vpiActual:
+      \_int_var: (work@top.o2), line:32:38, endln:32:40
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o2)
+      |vpiParent:
+      \_port: (o2), line:32:38, endln:32:40
+      |vpiFullName:work@top.o2
+      |vpiActual:
+      \_int_typespec: , line:32:34, endln:32:37
+  |vpiModule:
+  \_module_inst: work@wr (work@top.u_wr), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:34:3, endln:34:19
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:31:1, endln:38:10
+    |vpiName:u_wr
+    |vpiFullName:work@top.u_wr
+    |vpiDefName:work@wr
+    |vpiDefFile:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv
+    |vpiDefLineNo:23
+    |vpiNet:
+    \_logic_net: (work@top.u_wr.d), line:23:30, endln:23:31
+      |vpiParent:
+      \_module_inst: work@wr (work@top.u_wr), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:34:3, endln:34:19
+      |vpiTypespec:
+      \_ref_typespec: (work@top.u_wr.d)
+        |vpiParent:
+        \_logic_net: (work@top.u_wr.d), line:23:30, endln:23:31
+        |vpiFullName:work@top.u_wr.d
+        |vpiActual:
+        \_logic_typespec: , line:23:18, endln:23:29
+      |vpiName:d
+      |vpiFullName:work@top.u_wr.d
+      |vpiNetType:36
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:31:1, endln:38:10
+    |vpiPort:
+    \_port: (d), line:23:30, endln:23:31
+      |vpiParent:
+      \_module_inst: work@wr (work@top.u_wr), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:34:3, endln:34:19
+      |vpiName:d
+      |vpiDirection:1
+      |vpiHighConn:
+      \_ref_obj: (work@top.d), line:34:15, endln:34:16
+        |vpiParent:
+        \_port: (d), line:23:30, endln:23:31
+        |vpiName:d
+        |vpiFullName:work@top.d
+        |vpiActual:
+        \_logic_net: (work@top.d), line:31:31, endln:31:32
+      |vpiLowConn:
+      \_ref_obj: (work@top.u_wr.d), line:34:13, endln:34:14
+        |vpiParent:
+        \_port: (d), line:23:30, endln:23:31
+        |vpiName:d
+        |vpiFullName:work@top.u_wr.d
+        |vpiActual:
+        \_logic_net: (work@top.u_wr.d), line:23:30, endln:23:31
+      |vpiTypedef:
+      \_ref_typespec: (work@top.u_wr.d)
+        |vpiParent:
+        \_port: (d), line:23:30, endln:23:31
+        |vpiFullName:work@top.u_wr.d
+        |vpiActual:
+        \_logic_typespec: , line:23:18, endln:23:29
+    |vpiContAssign:
+    \_cont_assign: , line:24:10, endln:24:20
+  |vpiModule:
+  \_module_inst: work@rd (work@top.u_rd), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:35:3, endln:35:26
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:31:1, endln:38:10
+    |vpiName:u_rd
+    |vpiFullName:work@top.u_rd
+    |vpiVariables:
+    \_int_var: (work@top.u_rd.s), line:26:54, endln:26:55
+      |vpiParent:
+      \_module_inst: work@rd (work@top.u_rd), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:35:3, endln:35:26
+      |vpiTypespec:
+      \_ref_typespec: (work@top.u_rd.s)
+        |vpiParent:
+        \_int_var: (work@top.u_rd.s), line:26:54, endln:26:55
+        |vpiFullName:work@top.u_rd.s
+        |vpiActual:
+        \_int_typespec: , line:26:41, endln:26:53
+      |vpiName:s
+      |vpiFullName:work@top.u_rd.s
+      |vpiVisibility:1
+    |vpiDefName:work@rd
+    |vpiDefFile:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv
+    |vpiDefLineNo:26
+    |vpiNet:
+    \_logic_net: (work@top.u_rd.q), line:26:31, endln:26:32
+      |vpiParent:
+      \_module_inst: work@rd (work@top.u_rd), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:35:3, endln:35:26
+      |vpiTypespec:
+      \_ref_typespec: (work@top.u_rd.q)
+        |vpiParent:
+        \_logic_net: (work@top.u_rd.q), line:26:31, endln:26:32
+        |vpiFullName:work@top.u_rd.q
+        |vpiActual:
+        \_logic_typespec: , line:26:19, endln:26:30
+      |vpiName:q
+      |vpiFullName:work@top.u_rd.q
+      |vpiNetType:36
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:31:1, endln:38:10
+    |vpiPort:
+    \_port: (q), line:26:31, endln:26:32
+      |vpiParent:
+      \_module_inst: work@rd (work@top.u_rd), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:35:3, endln:35:26
+      |vpiName:q
+      |vpiDirection:2
+      |vpiHighConn:
+      \_ref_obj: (work@top.q), line:35:15, endln:35:16
+        |vpiParent:
+        \_port: (q), line:26:31, endln:26:32
+        |vpiName:q
+        |vpiFullName:work@top.q
+        |vpiActual:
+        \_logic_net: (work@top.q), line:31:53, endln:31:54
+      |vpiLowConn:
+      \_ref_obj: (work@top.u_rd.q), line:35:13, endln:35:14
+        |vpiParent:
+        \_port: (q), line:26:31, endln:26:32
+        |vpiName:q
+        |vpiFullName:work@top.u_rd.q
+        |vpiActual:
+        \_logic_net: (work@top.u_rd.q), line:26:31, endln:26:32
+      |vpiTypedef:
+      \_ref_typespec: (work@top.u_rd.q)
+        |vpiParent:
+        \_port: (q), line:26:31, endln:26:32
+        |vpiFullName:work@top.u_rd.q
+        |vpiActual:
+        \_logic_typespec: , line:26:19, endln:26:30
+    |vpiPort:
+    \_port: (s), line:26:54, endln:26:55
+      |vpiParent:
+      \_module_inst: work@rd (work@top.u_rd), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:35:3, endln:35:26
+      |vpiName:s
+      |vpiDirection:2
+      |vpiHighConn:
+      \_ref_obj: (work@top.s), line:35:22, endln:35:23
+        |vpiParent:
+        \_port: (s), line:26:54, endln:26:55
+        |vpiName:s
+        |vpiFullName:work@top.s
+        |vpiActual:
+        \_int_var: (work@top.s), line:31:76, endln:31:77
+      |vpiLowConn:
+      \_ref_obj: (work@top.u_rd.s), line:35:20, endln:35:21
+        |vpiParent:
+        \_port: (s), line:26:54, endln:26:55
+        |vpiName:s
+        |vpiFullName:work@top.u_rd.s
+        |vpiActual:
+        \_int_var: (work@top.u_rd.s), line:26:54, endln:26:55
+      |vpiTypedef:
+      \_ref_typespec: (work@top.u_rd.s)
+        |vpiParent:
+        \_port: (s), line:26:54, endln:26:55
+        |vpiFullName:work@top.u_rd.s
+        |vpiActual:
+        \_int_typespec: , line:26:41, endln:26:53
+    |vpiInterface:
+    \_interface_inst: work@ifc (work@top.u_rd.u), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:27:3, endln:27:12
+      |vpiParent:
+      \_module_inst: work@rd (work@top.u_rd), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:35:3, endln:35:26
+      |vpiName:u
+      |vpiFullName:work@top.u_rd.u
+      |vpiVariables:
+      \_logic_var: (work@top.u_rd.u.x), line:21:9, endln:21:10
+        |vpiParent:
+        \_interface_inst: work@ifc (work@top.u_rd.u), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:27:3, endln:27:12
+        |vpiTypespec:
+        \_ref_typespec: (work@top.u_rd.u.x)
+          |vpiParent:
+          \_logic_var: (work@top.u_rd.u.x), line:21:9, endln:21:10
+          |vpiFullName:work@top.u_rd.u.x
+          |vpiActual:
+          \_logic_typespec: , line:21:3, endln:21:8
+        |vpiName:x
+        |vpiFullName:work@top.u_rd.u.x
+        |vpiVisibility:1
+      |vpiDefName:work@ifc
+      |vpiDefFile:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv
+      |vpiDefLineNo:20
+      |vpiInstance:
+      \_module_inst: work@rd (work@top.u_rd), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:35:3, endln:35:26
+    |vpiContAssign:
+    \_cont_assign: , line:28:10, endln:28:20
+    |vpiContAssign:
+    \_cont_assign: , line:29:10, endln:29:18
+  |vpiContAssign:
+  \_cont_assign: , line:36:10, endln:36:15
+  |vpiContAssign:
+  \_cont_assign: , line:37:10, endln:37:18
+\_weaklyReferenced:
+\_int_typespec: , line:15:22, endln:15:25
+  |vpiInstance:
+  \_package: p2 (p2::), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:12:1, endln:18:11
+  |vpiSigned:1
+\_int_typespec: , line:15:22, endln:15:25
+  |vpiInstance:
+  \_package: p2 (p2::), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:12:1, endln:18:11
+  |vpiSigned:1
+\_int_typespec: , line:10:3, endln:10:6
+  |vpiParent:
+  \_int_var: (p1::a), line:10:7, endln:10:12
+  |vpiInstance:
+  \_package: p1 (p1::), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:9:1, endln:11:11
+  |vpiSigned:1
+\_int_typespec: , line:10:3, endln:10:6
+  |vpiParent:
+  \_int_var: (p1::a), line:10:7, endln:10:12
+  |vpiInstance:
+  \_package: p1 (p1::), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:9:1, endln:11:11
+  |vpiSigned:1
+\_int_typespec: , line:14:3, endln:14:6
+  |vpiParent:
+  \_int_var: (p2::b), line:14:7, endln:14:12
+  |vpiInstance:
+  \_package: p2 (p2::), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:12:1, endln:18:11
+  |vpiSigned:1
+\_int_typespec: , line:14:3, endln:14:6
+  |vpiParent:
+  \_int_var: (p2::b), line:14:7, endln:14:12
+  |vpiInstance:
+  \_package: p2 (p2::), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:12:1, endln:18:11
+  |vpiSigned:1
+\_logic_typespec: , line:6:3, endln:6:14
+  |vpiParent:
+  \_logic_var: (pkg::shared), line:6:15, endln:6:21
+  |vpiInstance:
+  \_package: pkg (pkg::), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:5:1, endln:8:11
+  |vpiRange:
+  \_range: , line:6:9, endln:6:14
+    |vpiParent:
+    \_logic_typespec: , line:6:3, endln:6:14
+    |vpiLeftRange:
+    \_constant: , line:6:10, endln:6:11
+      |vpiParent:
+      \_range: , line:6:9, endln:6:14
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:6:12, endln:6:13
+      |vpiParent:
+      \_range: , line:6:9, endln:6:14
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_int_typespec: , line:7:3, endln:7:15
+  |vpiParent:
+  \_int_var: (pkg::seed), line:7:16, endln:7:24
+  |vpiInstance:
+  \_package: pkg (pkg::), file:${SURELOG_DIR}/tests/PkgImportVarShared/dut.sv, line:5:1, endln:8:11
+\_logic_typespec: , line:6:3, endln:6:14
+  |vpiParent:
+  \_logic_var: (pkg::shared), line:6:15, endln:6:21
+  |vpiRange:
+  \_range: , line:6:9, endln:6:14
+    |vpiParent:
+    \_logic_typespec: , line:6:3, endln:6:14
+    |vpiLeftRange:
+    \_constant: , line:6:10, endln:6:11
+      |vpiParent:
+      \_range: , line:6:9, endln:6:14
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:6:12, endln:6:13
+      |vpiParent:
+      \_range: , line:6:9, endln:6:14
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_int_typespec: , line:7:3, endln:7:15
+  |vpiParent:
+  \_int_var: (pkg::seed), line:7:16, endln:7:24
+\_logic_typespec: , line:31:19, endln:31:30
+  |vpiRange:
+  \_range: , line:31:25, endln:31:30
+    |vpiParent:
+    \_logic_typespec: , line:31:19, endln:31:30
+    |vpiLeftRange:
+    \_constant: , line:31:26, endln:31:27
+      |vpiParent:
+      \_range: , line:31:25, endln:31:30
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:31:28, endln:31:29
+      |vpiParent:
+      \_range: , line:31:25, endln:31:30
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:31:41, endln:31:52
+  |vpiRange:
+  \_range: , line:31:47, endln:31:52
+    |vpiParent:
+    \_logic_typespec: , line:31:41, endln:31:52
+    |vpiLeftRange:
+    \_constant: , line:31:48, endln:31:49
+      |vpiParent:
+      \_range: , line:31:47, endln:31:52
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:31:50, endln:31:51
+      |vpiParent:
+      \_range: , line:31:47, endln:31:52
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_int_typespec: , line:31:63, endln:31:75
+\_int_typespec: , line:32:20, endln:32:23
+  |vpiSigned:1
+\_int_typespec: , line:32:34, endln:32:37
+  |vpiSigned:1
+\_logic_typespec: , line:31:19, endln:31:30
+  |vpiParent:
+  \_logic_net: (work@top.d), line:31:31, endln:31:32
+  |vpiRange:
+  \_range: , line:31:25, endln:31:30
+    |vpiParent:
+    \_logic_typespec: , line:31:19, endln:31:30
+    |vpiLeftRange:
+    \_constant: , line:31:26, endln:31:27
+      |vpiParent:
+      \_range: , line:31:25, endln:31:30
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:31:28, endln:31:29
+      |vpiParent:
+      \_range: , line:31:25, endln:31:30
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:31:41, endln:31:52
+  |vpiParent:
+  \_logic_net: (work@top.q), line:31:53, endln:31:54
+  |vpiRange:
+  \_range: , line:31:47, endln:31:52
+    |vpiParent:
+    \_logic_typespec: , line:31:41, endln:31:52
+    |vpiLeftRange:
+    \_constant: , line:31:48, endln:31:49
+      |vpiParent:
+      \_range: , line:31:47, endln:31:52
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:31:50, endln:31:51
+      |vpiParent:
+      \_range: , line:31:47, endln:31:52
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_int_typespec: , line:31:63, endln:31:75
+  |vpiParent:
+  \_int_var: (work@top.s), line:31:76, endln:31:77
+\_int_typespec: , line:32:20, endln:32:23
+  |vpiSigned:1
+\_int_typespec: , line:32:34, endln:32:37
+  |vpiSigned:1
+\_logic_typespec: , line:23:18, endln:23:29
+  |vpiRange:
+  \_range: , line:23:24, endln:23:29
+    |vpiParent:
+    \_logic_typespec: , line:23:18, endln:23:29
+    |vpiLeftRange:
+    \_constant: , line:23:25, endln:23:26
+      |vpiParent:
+      \_range: , line:23:24, endln:23:29
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:23:27, endln:23:28
+      |vpiParent:
+      \_range: , line:23:24, endln:23:29
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:23:18, endln:23:29
+  |vpiParent:
+  \_logic_net: (work@top.u_wr.d), line:23:30, endln:23:31
+  |vpiRange:
+  \_range: , line:23:24, endln:23:29
+    |vpiParent:
+    \_logic_typespec: , line:23:18, endln:23:29
+    |vpiLeftRange:
+    \_constant: , line:23:25, endln:23:26
+      |vpiParent:
+      \_range: , line:23:24, endln:23:29
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:23:27, endln:23:28
+      |vpiParent:
+      \_range: , line:23:24, endln:23:29
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:26:19, endln:26:30
+  |vpiRange:
+  \_range: , line:26:25, endln:26:30
+    |vpiParent:
+    \_logic_typespec: , line:26:19, endln:26:30
+    |vpiLeftRange:
+    \_constant: , line:26:26, endln:26:27
+      |vpiParent:
+      \_range: , line:26:25, endln:26:30
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:26:28, endln:26:29
+      |vpiParent:
+      \_range: , line:26:25, endln:26:30
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_int_typespec: , line:26:41, endln:26:53
+\_logic_typespec: , line:26:19, endln:26:30
+  |vpiRange:
+  \_range: , line:26:25, endln:26:30
+    |vpiParent:
+    \_logic_typespec: , line:26:19, endln:26:30
+    |vpiLeftRange:
+    \_constant: , line:26:26, endln:26:27
+      |vpiParent:
+      \_range: , line:26:25, endln:26:30
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:26:28, endln:26:29
+      |vpiParent:
+      \_range: , line:26:25, endln:26:30
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_int_typespec: , line:26:41, endln:26:53
+\_logic_typespec: , line:21:3, endln:21:8
+  |vpiParent:
+  \_logic_var: (work@top.u_rd.u.x), line:21:9, endln:21:10
+\_logic_typespec: , line:21:3, endln:21:8
+\_logic_typespec: , line:26:19, endln:26:30
+  |vpiRange:
+  \_range: , line:26:25, endln:26:30
+    |vpiParent:
+    \_logic_typespec: , line:26:19, endln:26:30
+    |vpiLeftRange:
+    \_constant: , line:26:26, endln:26:27
+      |vpiParent:
+      \_range: , line:26:25, endln:26:30
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:26:28, endln:26:29
+      |vpiParent:
+      \_range: , line:26:25, endln:26:30
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_int_typespec: , line:26:41, endln:26:53
+\_logic_typespec: , line:31:19, endln:31:30
+  |vpiRange:
+  \_range: , line:31:25, endln:31:30
+    |vpiParent:
+    \_logic_typespec: , line:31:19, endln:31:30
+    |vpiLeftRange:
+    \_constant: , line:31:26, endln:31:27
+      |vpiParent:
+      \_range: , line:31:25, endln:31:30
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:31:28, endln:31:29
+      |vpiParent:
+      \_range: , line:31:25, endln:31:30
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:31:41, endln:31:52
+  |vpiRange:
+  \_range: , line:31:47, endln:31:52
+    |vpiParent:
+    \_logic_typespec: , line:31:41, endln:31:52
+    |vpiLeftRange:
+    \_constant: , line:31:48, endln:31:49
+      |vpiParent:
+      \_range: , line:31:47, endln:31:52
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:31:50, endln:31:51
+      |vpiParent:
+      \_range: , line:31:47, endln:31:52
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_int_typespec: , line:31:63, endln:31:75
+\_int_typespec: , line:32:20, endln:32:23
+  |vpiSigned:1
+\_int_typespec: , line:32:34, endln:32:37
+  |vpiSigned:1
+\_logic_typespec: , line:23:18, endln:23:29
+  |vpiRange:
+  \_range: , line:23:24, endln:23:29
+    |vpiParent:
+    \_logic_typespec: , line:23:18, endln:23:29
+    |vpiLeftRange:
+    \_constant: , line:23:25, endln:23:26
+      |vpiParent:
+      \_range: , line:23:24, endln:23:29
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:23:27, endln:23:28
+      |vpiParent:
+      \_range: , line:23:24, endln:23:29
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+===================
+[NTE:UH0775] Folded model check, unpacked dimension: 0.
+[NTE:UH0775] Folded model check, net declaration assignment: 0.
+[NTE:UH0775] Folded model check, variable initializer: 0.
+[NTE:UH0775] Folded model check, port initial value: 0.
+[NTE:UH0775] Folded model check, signedness: 0.
+[NTE:UH0775] Folded model check, continuous assignment: 0.
+[NTE:UH0775] Folded model check, primitive: 0.
+[NTE:UH0775] Folded model check, instance array: 0.
+[NTE:UH0775] Folded model check, parameter override: 0.
+[NTE:UH0775] Folded model check, unbound reference in a generate scope: 0.
+[NTE:UH0775] Folded model check, unbound reference to a parameter: 0.
+[NTE:UH0775] Folded model check, unbound hierarchical reference: 0.
+[NTE:UH0775] Folded model check, unbound reference: 0.
+[NTE:UH0775] Folded model check, range width: 0.
+[NTE:UH0775] Folded model check, interface unpacked dimension: 0.
+[NTE:UH0775] Folded model check, interface net declaration assignment: 0.
+[NTE:UH0775] Folded model check, interface variable initializer: 0.
+[NTE:UH0775] Folded model check, interface port initial value: 0.
+[NTE:UH0775] Folded model check, interface signedness: 0.
+[NTE:UH0775] Folded model check, interface continuous assignment: 0.
+[NTE:UH0775] Folded model check, interface unbound reference in a generate scope: 0.
+[NTE:UH0775] Folded model check, interface unbound reference to a parameter: 0.
+[NTE:UH0775] Folded model check, interface unbound hierarchical reference: 0.
+[NTE:UH0775] Folded model check, interface unbound reference: 0.
+[NTE:UH0775] Folded model check, interface range width: 0.
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 7
+[   NOTE] : 30

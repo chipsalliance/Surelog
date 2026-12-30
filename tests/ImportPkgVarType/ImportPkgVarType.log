@@ -173,18 +173,16 @@ constant                                              17
 design                                                 1
 hier_path                                              2
 import_typespec                                        1
-logic_net                                              5
+logic_net                                              4
 logic_typespec                                         7
 module_inst                                            2
 package                                                2
 port                                                   2
 range                                                  7
 ref_obj                                                8
-ref_typespec                                          11
+ref_typespec                                           9
 struct_typespec                                        2
-struct_var                                             1
 typespec_member                                        4
-unsupported_typespec                                   1
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
@@ -195,18 +193,16 @@ constant                                              17
 design                                                 1
 hier_path                                              4
 import_typespec                                        1
-logic_net                                              5
+logic_net                                              4
 logic_typespec                                         7
 module_inst                                            2
 package                                                2
 port                                                   2
 range                                                  7
 ref_obj                                               14
-ref_typespec                                          11
+ref_typespec                                           9
 struct_typespec                                        2
-struct_var                                             1
 typespec_member                                        4
-unsupported_typespec                                   1
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/ImportPkgVarType/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/ImportPkgVarType/slpp_all/checker/surelog.chk.html ...
@@ -350,19 +346,6 @@ design: (work@top)
   \_import_typespec: (p1), line:15:10, endln:15:18
   |vpiDefName:work@top
   |vpiNet:
-  \_logic_net: (work@top.word), line:11:10, endln:11:14
-    |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/ImportPkgVarType/dut.sv, line:14:1, endln:21:10
-    |vpiTypespec:
-    \_ref_typespec: (work@top.word)
-      |vpiParent:
-      \_logic_net: (work@top.word), line:11:10, endln:11:14
-      |vpiFullName:work@top.word
-      |vpiActual:
-      \_unsupported_typespec: (word_t), line:11:3, endln:11:9
-    |vpiName:word
-    |vpiFullName:work@top.word
-  |vpiNet:
   \_logic_net: (work@top.o), line:14:32, endln:14:33
     |vpiParent:
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/ImportPkgVarType/dut.sv, line:14:1, endln:21:10
@@ -420,6 +403,8 @@ design: (work@top)
             |vpiParent:
             \_hier_path: (word.high), line:17:5, endln:17:14
             |vpiName:word
+            |vpiActual:
+            \_logic_net: (p1::word), line:11:10, endln:11:14
           |vpiActual:
           \_ref_obj: (high), line:17:10, endln:17:14
             |vpiParent:
@@ -447,6 +432,8 @@ design: (work@top)
             |vpiParent:
             \_hier_path: (word.low), line:18:5, endln:18:13
             |vpiName:word
+            |vpiActual:
+            \_logic_net: (p1::word), line:11:10, endln:11:14
           |vpiActual:
           \_ref_obj: (low), line:18:10, endln:18:13
             |vpiParent:
@@ -466,7 +453,7 @@ design: (work@top)
           |vpiName:word
           |vpiFullName:work@top.word
           |vpiActual:
-          \_logic_net: (work@top.word), line:11:10, endln:11:14
+          \_logic_net: (p1::word), line:11:10, endln:11:14
         |vpiLhs:
         \_ref_obj: (work@top.o), line:19:5, endln:19:6
           |vpiParent:
@@ -481,20 +468,6 @@ design: (work@top)
   |vpiParent:
   \_design: (work@top)
   |vpiName:work@top
-  |vpiVariables:
-  \_struct_var: (work@top.word), line:11:10, endln:11:14
-    |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/ImportPkgVarType/dut.sv, line:14:1, endln:21:10
-    |vpiTypespec:
-    \_ref_typespec: (work@top.word)
-      |vpiParent:
-      \_struct_var: (work@top.word), line:11:10, endln:11:14
-      |vpiFullName:work@top.word
-      |vpiActual:
-      \_struct_typespec: (p1::word_t), line:7:11, endln:10:4
-    |vpiName:word
-    |vpiFullName:work@top.word
-    |vpiVisibility:1
   |vpiTypedef:
   \_import_typespec: (p1), line:15:10, endln:15:18
   |vpiDefName:work@top
@@ -564,7 +537,7 @@ design: (work@top)
             \_hier_path: (word.high), line:17:5, endln:17:14
             |vpiName:word
             |vpiActual:
-            \_struct_var: (work@top.word), line:11:10, endln:11:14
+            \_logic_net: (p1::word), line:11:10, endln:11:14
           |vpiActual:
           \_ref_obj: (high), line:17:10, endln:17:14
             |vpiParent:
@@ -591,7 +564,7 @@ design: (work@top)
             \_hier_path: (word.low), line:18:5, endln:18:13
             |vpiName:word
             |vpiActual:
-            \_struct_var: (work@top.word), line:11:10, endln:11:14
+            \_logic_net: (p1::word), line:11:10, endln:11:14
           |vpiActual:
           \_ref_obj: (low), line:18:10, endln:18:13
             |vpiParent:
@@ -613,7 +586,7 @@ design: (work@top)
           |vpiName:word
           |vpiFullName:work@top.word
           |vpiActual:
-          \_struct_var: (work@top.word), line:11:10, endln:11:14
+          \_logic_net: (p1::word), line:11:10, endln:11:14
         |vpiLhs:
         \_ref_obj: (work@top.o), line:19:5, endln:19:6
           |vpiParent:
@@ -789,8 +762,6 @@ design: (work@top)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
-\_unsupported_typespec: (word_t), line:11:3, endln:11:9
-  |vpiName:word_t
 ===================
 [  FATAL] : 0
 [ SYNTAX] : 0

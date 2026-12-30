@@ -299,6 +299,10 @@ UHDM::any* CompileHelper::compileVariable(
     obj->VpiParent(path);
     elems->push_back(obj);
     fC->populateCoreMembers(variable, variable, obj);
+    // `word.high` of an imported package variable `word`: the package's,
+    // bound once the packages are written (#4996).
+    if (component && component->isImportedSignalName(fullName))
+      component->needLateBinding(obj);
     while (fC->Type(Packed_dimension) == VObjectType::slStringConst) {
       ref_obj* obj = s.MakeRef_obj();
       const std::string_view name = fC->SymName(Packed_dimension);
