@@ -367,6 +367,23 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
     - a range that calls a function when it reads such a parameter, or
       when a function of the module names one, or when its value differs
       between instances.
+- **Variables of packages.** A variable of a package (`logic [3:0] c;` in
+  `package pk`) is one object that every importer shares, so it becomes a
+  signal of the VHDL package `pk`. Modules use it by its selected name,
+  `work.pk.c`.
+  - Its initializer, of constants, is the signal's initial value. So is
+    the constant value that one initial process of a module of one
+    instance gives it at time 0.
+  - It is translated only when it has at most one writer in the whole
+    design: one continuous assignment, or one clocked process, of a
+    module of one instance. A VHDL signal of several drivers resolves
+    them, where SystemVerilog's last write wins.
+  - A combinational process cannot write it: the process variable that
+    stands for a written signal has no selected name.
+  - Refused: a variable that is not of bits (a structure, an array), and
+    a variable of more writers. A use of such a variable is refused with
+    the reason. A package function that reads one is refused as a
+    function that reads a signal, since a pure function reads none.
 - **Functions of packages and of `$unit`.** The functions of a package
   `pk` are those of a VHDL package `pk` (declarations, then a package
   body) in the translation of its file, with the parameters of integer or

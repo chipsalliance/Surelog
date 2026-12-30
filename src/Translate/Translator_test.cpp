@@ -1760,6 +1760,87 @@ TEST(Translator, ImmediateAssertions) {
       << vhd;
 }
 
+// The variables of a package: signals of its VHDL package, by their
+// selected names; an initial process's constant value is the initial
+// value.
+TEST(Translator, PackageVariables) {
+  const fs::path d = scratch();
+  const char* src[][2] = {
+      {"pv",
+       "package pk;\n"
+       "  int b = 4;\n"
+       "  logic [3:0] c;\n"
+       "  logic [1:0] v;\n"
+       "endpackage\n"
+       "module pv(input logic clk, input logic [3:0] d, output int o, "
+       "output logic [3:0] q, output logic [1:0] w);\n"
+       "  import pk::*;\n"
+       "  always_ff @(posedge clk) c <= d;\n"
+       "  initial v = 2'd2;\n"
+       "  assign o = b;\n"
+       "  assign q = c;\n"
+       "  assign w = v;\n"
+       "endmodule\n"},
+      {"r1",
+       "package pr1; logic a; endpackage\n"
+       "module r1a(input logic x); import pr1::*; assign a = x; endmodule\n"
+       "module r1(input logic x, output logic y);\n"
+       "  import pr1::*;\n"
+       "  r1a u1(.x(x));\n"
+       "  r1a u2(.x(x));\n"
+       "  assign y = a;\n"
+       "endmodule\n"},
+      {"r2",
+       "package pr2; logic a; endpackage\n"
+       "module r2(input logic x, output logic y);\n"
+       "  import pr2::*;\n"
+       "  always_comb a = x;\n"
+       "  assign y = a;\n"
+       "endmodule\n"},
+      {"r3",
+       "package pr3; typedef struct packed { logic p; } s_t; s_t a; "
+       "endpackage\n"
+       "module r3(output logic y);\n"
+       "  import pr3::*;\n"
+       "  assign y = a;\n"
+       "endmodule\n"},
+  };
+  std::string files;
+  for (const auto& x : src) {
+    std::ofstream f(d / (std::string(x[0]) + ".sv"));
+    f << x[1];
+    files += std::string(" ") + x[0] + ".sv";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out" + files, log);
+  log = generic(log);
+  const std::string no = " Cannot translate into the target language: ";
+  for (const std::string& x : {
+           no + "reference to a package variable that is not translated (a "
+                "package variable of more than one writer, or of a module of "
+                "more than one instance): a",
+           no + "reference to a package variable that is not translated (a "
+                "package variable a combinational process writes): a",
+           no + "reference to a package variable that is not translated (a "
+                "package variable that is not of bits): a",
+       })
+    EXPECT_NE(log.find(x), std::string::npos) << x << "\n" << log;
+  for (const char* f : {"r1", "r2", "r3"})
+    EXPECT_FALSE(fs::exists(d / "out" / (std::string(f) + ".vhd"))) << f;
+  const std::string vhd = readFile(d / "out" / "pv.vhd");
+  for (const char* x : {
+           "package pk is\n",
+           "  signal b : std_logic_vector(31 downto 0) := "
+           "std_logic_vector(sv_int(4, 32));\n",
+           "  signal c : std_logic_vector(3 downto 0);\n",
+           "  signal v : std_logic_vector(1 downto 0) := \"10\";\n",
+           "      work.pk.c <= ",
+           "  o <= std_logic_vector(resize(unsigned(resize(signed(sv_u("
+           "work.pk.b))",
+       })
+    EXPECT_NE(vhd.find(x), std::string::npos) << x << "\n" << vhd << log;
+}
+
 // The calls of functions out of a process: of a generate block's own
 // functions, of the module's from a generate block, in a range (folded by
 // the elaboration) and in an initializer.
