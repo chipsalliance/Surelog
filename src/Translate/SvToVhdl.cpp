@@ -2183,6 +2183,13 @@ class SvToVhdl::Impl {
   }
 
   const Obj* objOf(const any* actual) const {
+    // A copy of a package variable: the package's.
+    if (const any* c = pkgVarOf(actual); c && c != actual)
+      if (const auto it = m_objs.find(c); it != m_objs.end())
+        return &it->second;
+    return objOfC(actual);
+  }
+  const Obj* objOfC(const any* actual) const {
     auto it = m_objs.find(actual);
     return it == m_objs.end() ? nullptr : &it->second;
   }
@@ -2219,6 +2226,16 @@ class SvToVhdl::Impl {
             it != m_netOfName.end())
           o = objOf(it->second);
     }
+    // A VHDL pure function reads no signal.
+    if (o == nullptr && a && m_fnCur && pkgVarOf(a))
+      refuse(e, std::string(m_fnCur->task ? "task" : "function") +
+                    " that reads or writes a package variable: " +
+                    std::string(e->VpiName()));
+    if (o == nullptr && a)
+      if (const auto it = m_pkgVarRefused.find(pkgVarOf(a) ? pkgVarOf(a) : a);
+          it != m_pkgVarRefused.end())
+        refuse(e, "reference to a package variable that is not translated (" +
+                      it->second + "): " + std::string(e->VpiName()));
     if (o == nullptr)
       refuse(e, "reference to an object that is not a signal: " +
                     std::string(e->VpiName()) +
@@ -4755,6 +4772,15 @@ class SvToVhdl::Impl {
           refuse(s, "initial compound assignment");
         if (a->Delay_control() || a->Event_control())
           refuse(s, "initial process with a delay or an event control");
+        // Of a package variable: its package signal's initial value.
+        if (const ref_obj* r = any_cast<const ref_obj*>(a->Lhs()))
+          if (const any* c = pkgVarOf(r->Actual_group())) {
+            if (!m_pkgInitText.count(c) || !m_pkgVars.count(c))
+              refuse(s,
+                     "initial assignment to a package variable that is "
+                     "not translated");
+            return;
+          }
         initAssign(p, a);
         return;
       }
@@ -5944,8 +5970,20 @@ class SvToVhdl::Impl {
       std::set<std::string> byName;
       for (const any* x : w) {
         const Obj* o = objOf(x);
+        if (o == nullptr && pkgVarOf(x))
+          if (const auto it = m_pkgVarRefused.find(pkgVarOf(x));
+              it != m_pkgVarRefused.end())
+            refuse(p,
+                   "assignment to a package variable that is not "
+                   "translated (" +
+                       it->second + "): " + std::string(x->VpiName()));
         if (o == nullptr)
           refuse(p, "assignment to an object that is not a signal");
+        // A process variable stands for what a combinational process
+        // writes: not of a package signal's selected name.
+        if (pkgVarOf(x))
+          refuse(p, "combinational process that writes a package variable: " +
+                        std::string(x->VpiName()));
         byName.insert(o->name);
       }
       for (const std::string& name : byName) {
@@ -6832,6 +6870,161 @@ class SvToVhdl::Impl {
            p->VpiLanguage() != vpiVhdlLanguage;
   }
 
+  // The writers of the variables of packages, across the design.  A
+  // package variable is a VHDL package signal: one SystemVerilog object,
+  // as the signal is one VHDL object.  It is written by one continuous
+  // assignment or clocked process of a module of one instance (a VHDL
+  // signal of more drivers resolves them, where SystemVerilog's last
+  // write wins), or set at time 0 by one initial process of constant
+  // assignments (its value is the signal's initial value), and else not
+  // translated.
+  // The variables of a package (a `logic` one the model holds as a net).
+  static std::vector<const any*> pkgObjs(const package* p) {
+    std::vector<const any*> v;
+    if (p->Variables())
+      for (const variables* x : *p->Variables()) v.push_back(x);
+    if (p->Nets())
+      for (const nets* x : *p->Nets()) v.push_back(x);
+    return v;
+  }
+
+  // Whether a package variable is of bits (not a structure, an array).
+  static bool pkgBits(const any* v) {
+    const variables* va = any_cast<const variables*>(v);
+    const nets* ne = any_cast<const nets*>(v);
+    if (va ? !bitsVar(v) : (ne == nullptr || v->UhdmType() != uhdmlogic_net))
+      return false;
+    const typespec* ts = actualTs(va ? va->Typespec() : ne->Typespec());
+    return !(ts && (any_cast<const struct_typespec*>(ts) ||
+                    any_cast<const union_typespec*>(ts) ||
+                    any_cast<const enum_typespec*>(ts) ||
+                    any_cast<const array_typespec*>(ts)));
+  }
+
+  void pkgVarWriters() {
+    std::set<const any*> vars;
+    std::map<std::string, const any*>& byFull = m_pkgVarByFull;
+    if (m_design->AllPackages())
+      for (const package* p : *m_design->AllPackages())
+        if (svPackage(p))
+          for (const any* v : pkgObjs(p)) {
+            vars.insert(v);
+            m_pkgVarCanon[v] = v;
+            if (!pkgBits(v))
+              m_pkgVarRefused[v] = "a package variable that is not of bits";
+            byFull[std::string(p->VpiName()) +
+                   "::" + std::string(v->VpiName())] = v;
+          }
+    // The elaborated packages' copies: references bind to them.
+    if (m_design->TopPackages())
+      for (const package* p : *m_design->TopPackages())
+        for (const any* v : pkgObjs(p))
+          if (const auto it = byFull.find(std::string(p->VpiName()) +
+                                          "::" + std::string(v->VpiName()));
+              it != byFull.end())
+            m_pkgVarCanon[v] = it->second;
+    auto canon = [&](const any* o) -> const any* {
+      const any* c = pkgVarOf(o);
+      return c ? c : o;
+    };
+    if (vars.empty() || m_design->AllModules() == nullptr) return;
+    std::map<const any*, int> writers;
+    std::map<const any*, std::string> initOf;
+    auto lhsObj = [&](const any* lhs) -> const any* {
+      if (const hier_path* hp = any_cast<const hier_path*>(lhs))
+        if (hp->Path_elems() && !hp->Path_elems()->empty())
+          lhs = hp->Path_elems()->front();
+      if (const ref_obj* r = any_cast<const ref_obj*>(lhs))
+        return r->Actual_group();
+      return selectActual(lhs);
+    };
+    for (const module_inst* m : *m_design->AllModules()) {
+      const auto e = m_elabByDef.find(std::string(m->VpiDefName()));
+      const int insts =
+          e == m_elabByDef.end() ? 0 : static_cast<int>(e->second.size());
+      if (m->Cont_assigns())
+        for (const cont_assign* ca : *m->Cont_assigns())
+          if (const any* o = canon(lhsObj(ca->Lhs())); o && vars.count(o))
+            writers[o] += std::max(insts, 1);
+      if (m->Process() == nullptr) continue;
+      for (const process_stmt* ps : *m->Process()) {
+        std::set<const any*> w;
+        const initial* in = any_cast<const initial*>(ps);
+        const any* body = nullptr;
+        if (in)
+          body = in->Stmt();
+        else if (const always* al = any_cast<const always*>(ps))
+          body = al->Stmt();
+        try {
+          written(body, w);
+        } catch (const Refusal&) {
+          continue;
+        }
+        for (const any* ow : w) {
+          const any* o = canon(ow);
+          if (!vars.count(o)) continue;
+          if (in) {
+            initOf[o] = initialValue(in, o, insts);
+            writers[o] += 1;
+            continue;
+          }
+          const always* al = any_cast<const always*>(ps);
+          if (al->VpiAlwaysType() == vpiAlwaysComb || !clockedBody(al))
+            m_pkgVarRefused[o] =
+                "a package variable a combinational process writes";
+          writers[o] += std::max(insts, 1);
+        }
+      }
+    }
+    for (const auto& [o, n] : writers) {
+      if (n > 1)
+        m_pkgVarRefused.emplace(o,
+                                "a package variable of more than one "
+                                "writer, or of a module of more than "
+                                "one instance");
+      else if (const auto it = initOf.find(o);
+               it != initOf.end() && it->second.empty())
+        m_pkgVarRefused.emplace(o,
+                                "a package variable an initial process "
+                                "writes but not of constants");
+      else if (it != initOf.end())
+        m_pkgInitText[o] = it->second;
+    }
+  }
+
+  // Whether a process is clocked: of an event control of edges.
+  static bool clockedBody(const always* al) {
+    const event_control* ec = any_cast<const event_control*>(al->Stmt());
+    if (ec == nullptr) return false;
+    const operation* op = any_cast<const operation*>(ec->VpiCondition());
+    if (op == nullptr) return false;
+    return edgeOnly(op);
+  }
+
+  // The value an initial process gives an object at time 0: of a body of
+  // assignments of constants to it, the last; empty if not.
+  std::string initialValue(const initial* in, const any* o, int insts) {
+    if (insts != 1) return "";
+    std::vector<const any*> ss;
+    const any* b = in->Stmt();
+    if (const UHDM::begin* bg = any_cast<const UHDM::begin*>(b)) {
+      if (bg->Stmts()) ss.assign(bg->Stmts()->begin(), bg->Stmts()->end());
+    } else if (b) {
+      ss.push_back(b);
+    }
+    std::string v;
+    for (const any* x : ss) {
+      const assignment* a = any_cast<const assignment*>(x);
+      if (a == nullptr) return "";
+      const ref_obj* r = any_cast<const ref_obj*>(a->Lhs());
+      if (r == nullptr || pkgVarOf(r->Actual_group()) != o) continue;
+      int64_t k = 0;
+      if (!constEval(a->Rhs(), k)) return "";
+      v = std::to_string(k);
+    }
+    return v;
+  }
+
   // Translates every package and the `$unit` functions of each file, once:
   // a call is translated by the names of its function's translation.
   void preparePackages() {
@@ -6841,6 +7034,7 @@ class SvToVhdl::Impl {
     if (m_design->AllModules())
       for (const module_inst* m : *m_design->AllModules())
         defs.insert(lower(vname(unitName(m->VpiDefName()))));
+    pkgVarWriters();
     if (m_design->AllPackages())
       for (const package* p : *m_design->AllPackages()) {
         if (!svPackage(p)) continue;
@@ -6870,7 +7064,14 @@ class SvToVhdl::Impl {
                     const std::set<std::string>& defs) {
     PkgOut& o = m_pkgOut[unit];
     std::vector<std::pair<const task_func*, std::string>> left;
-    while (!fs.empty()) {
+    // A package of variables is translated of no function too.
+    const package* pk = any_cast<const package*>(unit);
+    bool vars = false;
+    if (pk)
+      for (const any* v : pkgObjs(pk)) vars = vars || !m_pkgVarRefused.count(v);
+    const bool hasVars = vars;
+    while (!fs.empty() || vars) {
+      vars = false;
       std::map<std::string, Fn> done;
       try {
         scopePackageOnce(unit, name, pas, fs, defs, o, done, left);
@@ -6895,10 +7096,11 @@ class SvToVhdl::Impl {
                  " " + std::string(bad->VpiName()) + " not translated (" +
                  r.what + "): a call of it is refused"});
         fs.erase(std::find(fs.begin(), fs.end(), bad));
+        vars = hasVars;
       }
     }
     // Of no function translated: the comments alone.
-    if (fs.empty() && !o.refused)
+    if (fs.empty() && !o.refused && o.text.empty())
       for (const auto& [f, why] : byLine(left)) o.text += leftOut(f, why);
     resetState();
   }
@@ -6980,6 +7182,75 @@ class SvToVhdl::Impl {
             }
           }
         std::string decls;
+        // Its variables: signals (of bits; else, as of more writers,
+        // their uses refused).
+        std::string sigs;
+        std::map<const any*, PkgVar> pvs;
+        if (const package* pk = any_cast<const package*>(unit))
+          for (const any* v : pkgObjs(pk)) {
+            if (m_pkgVarRefused.count(v)) continue;
+            const variables* va = any_cast<const variables*>(v);
+            const nets* ne = any_cast<const nets*>(v);
+            const typespec* ts = actualTs(va ? va->Typespec() : ne->Typespec());
+            const expr* vinit = va ? va->Expr() : nullptr;
+            if ((va ? !bitsVar(v) : v->UhdmType() != uhdmlogic_net) ||
+                (ts && (any_cast<const struct_typespec*>(ts) ||
+                        any_cast<const union_typespec*>(ts) ||
+                        any_cast<const enum_typespec*>(ts) ||
+                        any_cast<const array_typespec*>(ts)))) {
+              m_pkgVarRefused[v] = "a package variable that is not of bits";
+              continue;
+            }
+            try {
+              const std::string raw(v->VpiName());
+              declare(v, raw);
+              const std::string n = vname(raw);
+              Shape sh;
+              const std::string t = vhdlType(ts, v, sh, n);
+              std::string iv;
+              Target tg;
+              tg.text = n;
+              tg.width = sh.k == Shape::Bit ? "1" : std::to_string(widthOf(ts));
+              tg.bit = sh.k == Shape::Bit;
+              const auto ini = m_pkgInitText.find(v);
+              if (vinit && ini != m_pkgInitText.end())
+                refuse(v,
+                       "package variable of an initializer that an "
+                       "initial process writes");
+              if (vinit) {
+                std::set<std::string> rd;
+                reads(vinit, rd);
+                if (!rd.empty())
+                  refuse(vinit, "initializer that reads a signal");
+                iv = " := " + value(tg, vinit);
+              } else if (ini != m_pkgInitText.end()) {
+                std::string bits;
+                if (!valueBits("INT:" + ini->second, widthOf(ts), bits))
+                  refuse(v,
+                         "package variable of an initial value that is "
+                         "not of bits");
+                iv = " := " + bitsLiteral(bits, sh.k == Shape::Bit);
+              } else if (twoState(ts)) {
+                iv = sh.k == Shape::Bit ? " := '0'" : " := (others => '0')";
+              }
+              sigs += "  signal ";
+              sigs += n;
+              sigs += " : ";
+              sigs += t;
+              sigs += iv;
+              sigs += ";\n";
+              PkgVar pv;
+              pv.type = t;
+              pv.obj.name = n;
+              pv.obj.sh = sh;
+              pv.obj.ts = ts;
+              pv.obj.sgn = objSigned(v, ts);
+              pvs[v] = pv;
+            } catch (const Refusal& r) {
+              m_pkgVarRefused[v] = r.what;
+            }
+          }
+        decls += sigs;
         // A function left out: a comment where it was, before the next
         // function translated (else at the end of the body).
         std::map<const task_func*, std::string> before;
@@ -7016,6 +7287,12 @@ class SvToVhdl::Impl {
           qual(fn.res.sh.width);
           for (Obj& a : fn.args) qual(a.sh.width);
           done[extKey(f)] = fn;
+        }
+        for (auto& [v, pv] : pvs) {
+          pv.obj.name = q + pv.obj.name;
+          if (pv.obj.sh.k == Shape::Vec)
+            pv.obj.sh.width = pv.obj.name + "'length";
+          m_pkgVars[v] = pv;
         }
       } catch (const std::exception& e) {
         refuse(unit, std::string("construct of an unexpected form (") +
@@ -7318,6 +7595,10 @@ class SvToVhdl::Impl {
   std::string module_(const module_inst* m) {
     resetState();
     m_module = m;
+    for (const auto& [c, v] : m_pkgVarCanon)
+      if (const auto it = m_pkgVars.find(v); it != m_pkgVars.end())
+        addObj(c, it->second.obj.name, it->second.obj.sh, it->second.type,
+               it->second.obj.ts, false);
     m_loopOnly = loopOnlyVars(m);
     const std::string ent = vname(unitName(m->VpiDefName()));
     if (m->Gen_scope_arrays() && !m->Gen_scope_arrays()->empty())
@@ -7855,6 +8136,34 @@ class SvToVhdl::Impl {
   // The packages and the `$unit` functions of each file: their texts or
   // refusals, by unit (a package, the first function of a file).
   std::map<const any*, PkgOut> m_pkgOut;
+  // The variables of packages: signals of their VHDL packages (by their
+  // selected names), or the reason they are not.
+  struct PkgVar {
+    Obj obj;
+    std::string type;
+    std::string init;  // a value at time 0 an initial process gives
+  };
+  std::map<const any*, PkgVar> m_pkgVars;
+  std::map<const any*, std::string> m_pkgVarRefused;
+  std::map<const any*, std::string> m_pkgInitText;  // integer values
+  // Of each package variable (of the elaborated packages' too), the one
+  // of its package.
+  std::map<const any*, const any*> m_pkgVarCanon;
+  std::map<std::string, const any*> m_pkgVarByFull;  // `<pkg>::<name>`
+
+  // The package variable an object is (of a copy of its package, too);
+  // null if it is none.
+  const any* pkgVarOf(const any* o) const {
+    if (o == nullptr) return nullptr;
+    if (const auto it = m_pkgVarCanon.find(o); it != m_pkgVarCanon.end())
+      return it->second;
+    if (const package* p = any_cast<const package*>(o->VpiParent()))
+      if (const auto it = m_pkgVarByFull.find(std::string(p->VpiName()) +
+                                              "::" + std::string(o->VpiName()));
+          it != m_pkgVarByFull.end())
+        return it->second;
+    return nullptr;
+  }
   bool m_pkgsDone = false;
   // Of the package translated: its constants of bits, which its functions
   // read.
