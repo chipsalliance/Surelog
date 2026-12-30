@@ -95,6 +95,21 @@ class RdParserBase {
 
   // The parse stopped because the input nests deeper than the stack allows.
   bool tooDeep() const { return m_tooDeep; }
+  // The parse stopped because its speculation went past the budget set by
+  // setWorkBudget(): the caller parses the file with ANTLR instead, whose
+  // tree this parser builds.  Nested calls `f(g(h(x)))` in an association
+  // list make the alternatives of each level speculate those of the levels
+  // inside, in every context around them (each a continuation check that
+  // reads the whole stack): exponential in the depth.
+  bool overBudget() const { return m_overBudget; }
+  uint64_t work() const { return m_work; }
+  // At most `floor + perToken * tokens` speculative rule invocations (by
+  // default, no limit).  A budget of 0 stops every parse at once.
+  void setWorkBudget(uint64_t perToken, uint64_t floor) {
+    m_budgetOn = true;
+    m_budgetPerToken = perToken;
+    m_budgetFloor = floor;
+  }
   // The token where the (non-speculative) parse failed, or nullptr.
   antlr4::Token* failureToken() const;
   // Statistics: speculations run, memo entries.
@@ -294,6 +309,12 @@ class RdParserBase {
   bool m_build = true;
   bool m_abort = false;
   bool m_tooDeep = false;
+  bool m_overBudget = false;
+  bool m_budgetOn = false;
+  uint64_t m_budgetPerToken = 0;
+  uint64_t m_budgetFloor = 0;
+  uint64_t m_budget = ~uint64_t{0};
+  uint64_t m_work = 0;  // speculative rule invocations of this parse
   bool m_matchedEOF = false;
   uint64_t m_speculations = 0;
   size_t m_failPos = ~size_t{0};

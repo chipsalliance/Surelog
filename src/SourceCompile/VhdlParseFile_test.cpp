@@ -16,7 +16,10 @@
 
 #include "Surelog/SourceCompile/VhdlParseFile.h"
 
+#include <antlr4-runtime.h>
 #include <gtest/gtest.h>
+#include <parser/VhdlLexer.h>
+#include <parser/VhdlParser.h>
 
 #include <algorithm>
 #include <chrono>
@@ -36,6 +39,7 @@
 #include "Surelog/ErrorReporting/Error.h"
 #include "Surelog/ErrorReporting/ErrorContainer.h"
 #include "Surelog/ErrorReporting/ErrorDefinition.h"
+#include "Surelog/SourceCompile/RdParser/RdTreeCompare.h"
 #include "Surelog/SourceCompile/SymbolTable.h"
 #include "Surelog/Utils/StringUtils.h"
 
@@ -55,6 +59,8 @@ struct ParseResult {
   bool ok = false;
   uint32_t syntaxErrors = 0;
   uint32_t reportedSyntax = 0;
+  // How the tree differs from ANTLR's (empty: the same).
+  std::string treeDiff;
 };
 
 ParseResult parseText(std::string_view text, int standard = 2019) {
@@ -83,6 +89,19 @@ ParseResult parseText(std::string_view text, int standard = 2019) {
   r.syntaxErrors = parser.getSyntaxErrorCount();
   r.reportedSyntax = errors->getErrorStats().nbSyntax;
   EXPECT_NE(parser.getTree(), nullptr);
+  {
+    antlr4::ANTLRInputStream input{std::string(text)};
+    VhdlLexer lexer(&input);
+    lexer.removeErrorListeners();
+    antlr4::CommonTokenStream tokens(&lexer);
+    VhdlParser antlrParser(&tokens);
+    antlrParser.removeErrorListeners();
+    antlr4::tree::ParseTree* expected = antlrParser.design_file();
+    antlr4::Token* where = nullptr;
+    if (parser.getTree() != nullptr)
+      r.treeDiff = rd::compareParseTrees(expected, parser.getTree(),
+                                         antlrParser.getRuleNames(), &where);
+  }
   fileSystem->remove(fileId);
   return r;
 }
@@ -576,6 +595,29 @@ end architecture;
   EXPECT_FALSE(r.ok);
   EXPECT_GT(r.syntaxErrors, 0);
   EXPECT_EQ(r.reportedSyntax, r.syntaxErrors);
+}
+
+// Calls nested in association lists make the recursive-descent parser
+// exponential (#4995): past its work budget the file is parsed by ANTLR.
+// At depth 12 the unbounded parse takes minutes; with the budget, well
+// under a second, and the tree is ANTLR's.
+TEST(VhdlParseFileTest, NestedCallsFallBackToAntlr) {
+  std::string text =
+      "entity dut is port (a : in bit; y : out bit); end entity;\n"
+      "architecture rtl of dut is\nbegin\n  y <= ";
+  for (int i = 0; i < 12; ++i) text += "f(";
+  text += "a";
+  for (int i = 0; i < 12; ++i) text += ")";
+  text += ";\nend architecture;\n";
+  const auto start = std::chrono::steady_clock::now();
+  const ParseResult r = parseText(text);
+  const double seconds =
+      std::chrono::duration<double>(std::chrono::steady_clock::now() - start)
+          .count();
+  EXPECT_TRUE(r.ok);
+  EXPECT_EQ(r.syntaxErrors, 0u);
+  EXPECT_EQ(r.treeDiff, "");
+  EXPECT_LT(seconds, 10.0);
 }
 
 }  // namespace SURELOG

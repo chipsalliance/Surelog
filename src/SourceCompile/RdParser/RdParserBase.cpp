@@ -162,6 +162,14 @@ bool RdParserBase::beginParse(bool retry) {
   m_stop = false;
   m_ll2 = std::getenv("SURELOG_RDPARSER_NOLL2") == nullptr;
   m_tooDeep = false;
+  m_overBudget = false;
+  m_work = 0;
+  m_budget = m_budgetOn ? m_budgetFloor + m_budgetPerToken * m_types.size()
+                        : ~uint64_t{0};
+  if (m_budget == 0) {
+    m_overBudget = true;
+    return false;
+  }
   m_matchedEOF = false;
   m_failPos = ~size_t{0};
   m_consumedEnd = 0;
@@ -565,6 +573,12 @@ RdParserBase::RuleFrame::RuleFrame(RdParserBase* parser, size_t rule, int prec,
   m_ctx = ctx;
   if (parser->m_build && parser->m_memo.size() > parser->m_memoLimit)
     parser->trimMemo();
+  if (!parser->m_build && ++parser->m_work > parser->m_budget) {
+    parser->m_abort = true;
+    parser->m_overBudget = true;
+    m_done = true;
+    return;
+  }
   if (!parser->m_build) {
     m_key = (uint64_t{rule} << 40) | (uint64_t(prec & 0xff) << 32) | follow;
     m_key2 = m_start;

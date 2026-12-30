@@ -53,6 +53,19 @@
 namespace SURELOG {
 
 namespace {
+// The work budget of the recursive-descent parser, in speculative rule
+// invocations: kRdWorkFloor + kRdWorkPerToken * tokens.  Past it, the file is
+// parsed by ANTLR (see RdParserBase::overBudget()).  Measured on the VHDL
+// sweep of uhdm2rtlil (16887 cases, 42435 parses, IEEE packages included):
+// at most 341 per token (math_real_test.cob.vhdl, 33029 for 97 tokens) and
+// 483798 in all (float_generic_pkg-body.vhdl, 33848 tokens).  The budget is
+// about 6 times either, and no file of the sweep comes near it; the nested
+// calls of #4995 cross it within a few seconds.
+constexpr uint64_t kRdWorkPerToken = 2000;
+constexpr uint64_t kRdWorkFloor = 200000;
+}  // namespace
+
+namespace {
 class VhdlErrorListener final : public antlr4::BaseErrorListener {
  public:
   explicit VhdlErrorListener(VhdlParseFile* file) : m_file(file) {}
@@ -657,6 +670,7 @@ bool VhdlParseFile::parse() {
     rdMode = (v == "off" || v == "0") ? 0 : (v == "check") ? 2 : 1;
   }
   bool parsed = false;
+  bool rdOverBudget = false;
   if (rdMode == 1) {
     // The recursive-descent parser.  It reports the syntax errors itself,
     // at the token where the parse failed, and recovers by deleting the
@@ -665,6 +679,13 @@ bool VhdlParseFile::parse() {
     m_tokens->fill();
     Timer rdTmr;
     auto rdParser = std::make_unique<rd::VhdlRdParser>(m_tokens.get());
+    // Past its work budget (nested calls in association lists, see
+    // RdParserBase::overBudget()) the file is parsed by ANTLR instead.
+    // SURELOG_RDPARSER_BUDGET=<n> sets n per token and no floor: 0 sends
+    // every file to ANTLR, through this same path.
+    rdParser->setWorkBudget(kRdWorkPerToken, kRdWorkFloor);
+    if (const char* b = std::getenv("SURELOG_RDPARSER_BUDGET"))
+      rdParser->setWorkBudget(std::strtoull(b, nullptr, 10), 0);
     rdParser->setRecoveryTokens(
         {VhdlParser::SEMI},
         {VhdlParser::KW_BEGIN, VhdlParser::KW_END, VhdlParser::KW_IS});
@@ -677,14 +698,18 @@ bool VhdlParseFile::parse() {
     antlr4::Token* t = rdParser->failureToken();
     if (std::getenv("SURELOG_RDPARSER_LOG") != nullptr) {
       rd::rdLog(StrCat("RDPARSE ",
-                       tree != nullptr       ? "OK "
-                       : rdParser->tooDeep() ? "DEEP "
-                                             : "INVALID ",
+                       tree != nullptr          ? "OK "
+                       : rdParser->tooDeep()    ? "DEEP "
+                       : rdParser->overBudget() ? "BUDGET "
+                                                : "INVALID ",
                        fileSystem->toPath(m_fileId), ":",
                        tree == nullptr && t ? t->getLine() : 0,
                        " errors=", rdParser->syntaxErrors().size(),
-                       " rd=", rdTmr.elapsed()));
+                       " rd=", rdTmr.elapsed(), " work=", rdParser->work(),
+                       " tokens=", m_tokens->size()));
     }
+    const bool overBudget = tree == nullptr && rdParser->overBudget();
+    rdOverBudget = overBudget;
     if (tree == nullptr && rdParser->tooDeep()) {
       // Nested deeper than the stack allows: ANTLR would overflow it.
       Location loc(
@@ -697,15 +722,16 @@ bool VhdlParseFile::parse() {
     }
     // No deletion made the input valid (or it is too deep): the errors are
     // reported, and the file stands as empty.
-    if (tree == nullptr) tree = rdParser->parseEmpty();
+    if (tree == nullptr && !overBudget) tree = rdParser->parseEmpty();
     if (tree != nullptr) {
       m_tree = tree;
       m_rdParser = std::move(rdParser);
       parsed = true;
     }
   }
-  // ANTLR's parser runs only with -nordparser or -rdparser-check.
-  if (!parsed && rdMode != 1) {
+  // ANTLR's parser runs only with -nordparser or -rdparser-check, or when
+  // the recursive-descent parser ran out of its budget.
+  if (!parsed && (rdMode != 1 || rdOverBudget)) {
     Timer antlrTmr;
     m_parser = std::make_unique<VhdlParser>(m_tokens.get());
     m_parser->removeErrorListeners();
