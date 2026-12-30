@@ -45,6 +45,9 @@ YOSYS = os.environ.get("UHDM2RTLIL_YOSYS", "yosys")
 PLUGIN = os.environ.get("UHDM2RTLIL_PLUGIN", "uhdm2rtlil")
 VERILATOR = os.environ.get("VERILATOR", "verilator")
 NVC = os.environ.get("NVC", "nvc")
+# --xz: the X/Z formal check of every proven SystemVerilog case, not only of
+# those whose translation writes X or Z literals.
+FORCE_XZ = False
 CYCLES = 96
 SEQ = 12
 
@@ -1084,11 +1087,12 @@ def check_sv(case, surelog, work):
             res["formal_noinit"] = formal(
                 orig_uhdm, trans_uhdm, case.top, clocked,
                 os.path.join(cd, "formal_noinit.log"), wrapper, noinit=True)
-    # Of X or Z literals in the translation: their bits compared too.
-    if res["formal"] == "proven" and any(
+    # Of X or Z literals in the translation (or of --xz): their bits
+    # compared too.
+    if res["formal"] == "proven" and (FORCE_XZ or any(
             re.search(r"'[XZ]'|\"[01XZ]*[XZ][01XZ]*\"", open(f).read())
             for f in files if f.endswith(".vhd")
-            and not f.endswith("sv2vhd_pkg.vhd")):
+            and not f.endswith("sv2vhd_pkg.vhd"))):
         res["formal_xz"] = formal(orig_uhdm, trans_uhdm, case.top, clocked,
                                   os.path.join(cd, "formal_xz.log"), wrapper,
                                   xz=True)
@@ -1109,7 +1113,7 @@ def check_sv(case, surelog, work):
 
 
 def main():
-    global YOSYS, PLUGIN, VERILATOR, NVC
+    global YOSYS, PLUGIN, VERILATOR, NVC, FORCE_XZ
     ap = argparse.ArgumentParser()
     ap.add_argument("--surelog", required=True)
     ap.add_argument("--work", required=True)
@@ -1120,7 +1124,11 @@ def main():
     ap.add_argument("--plugin", default=PLUGIN)
     ap.add_argument("--verilator", default=VERILATOR)
     ap.add_argument("--nvc", default=NVC)
+    ap.add_argument("--xz", action="store_true",
+                    help="run the X/Z formal check of every proven "
+                    "SystemVerilog case")
     a = ap.parse_args()
+    FORCE_XZ = a.xz
     YOSYS, PLUGIN, VERILATOR, NVC = a.yosys, a.plugin, a.verilator, a.nvc
     for opt, tool in (("--yosys", YOSYS), ("--verilator", VERILATOR),
                       ("--nvc", NVC)):

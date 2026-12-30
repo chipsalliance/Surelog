@@ -273,10 +273,13 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   parameters do not have the same integer values at each of its
   instances. With the same values, the members are flattened at them:
   `bus_if #(.W(8)) u()` gives `u_data : std_logic_vector(7 downto 0)`, and
-  a port of `bus_if` gives the same width. Also refused: an interface with
+  a port of `bus_if` gives the same width. A member of a packed structure
+  type is the vector of its bits, as in a module: `u.req.wdt` is the slice
+  `u_req(7 downto 0)`. Also refused: an interface with
   ports, logic (continuous assignments, processes, functions,
   tasks, clocking blocks, assertions), arrays, or members with an initial
-  value or that are not vectors of bits; and arrays of interfaces,
+  value or that are not vectors of bits or of a packed structure, union or
+  enumeration type; and arrays of interfaces,
   generic `interface` ports and modport expressions.
 - **Functions and tasks.** A function of the module is a pure VHDL
   function of its architecture, and a task (or a `void` function) is a
@@ -341,7 +344,19 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   signal index are refused. A member of an element of an unpacked array of
   them, `q[i].f`, is the slice of the element, `q(i)(3 downto 0)`; the
   element's index is as for any element (written at a signal index in a
-  process only, guarded by the test that it is known).
+  process only, guarded by the test that it is known). A port of such a
+  type is a vector port, connected as a vector of its bits; a signed one is
+  refused.
+- **Writers of disjoint bits.** A signal of several writers (continuous
+  assignments, processes) is kept when each writes static bits that no
+  other writes: members of a packed structure, constant selects of a
+  vector `[n:0]`. A process writes back only its own bits
+  (`r(14 downto 12) <= v_r(14 downto 12)`), since a VHDL driver of a static
+  slice drives only those bits, where a dynamic one drives all of the
+  signal. Refused by name: two writers of the same bits, and a writer of
+  bits that are not static (all of the signal, or a select at a dynamic
+  index); also a signal of several writers in a generate scope, or that an
+  instance's port connects to.
 - **Packed arrays.** A packed vector of more than one dimension,
   `logic [3:0][7:0] a` (`byte_t [1:0] c` of a vector type), is the one
   `std_logic_vector` of all its bits, `(31 downto 0)`: the first
