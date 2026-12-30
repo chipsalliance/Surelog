@@ -59,6 +59,7 @@
 #include <cstdlib>
 #include <exception>
 #include <filesystem>
+#include <fstream>
 #include <functional>
 #include <map>
 #include <memory>
@@ -1265,7 +1266,94 @@ class SvToVhdl::Impl {
     return resized("unsigned'(\"" + bits + "\")", std::to_string(n), w);
   }
 
+  // Whether an expression calls a function.
+  static bool hasCall(const any* e) {
+    if (e == nullptr) return false;
+    if (any_cast<const func_call*>(e)) return true;
+    if (const operation* o = any_cast<const operation*>(e))
+      if (o->Operands())
+        for (const any* a : *o->Operands())
+          if (hasCall(a)) return true;
+    return false;
+  }
+
+  // The ranges of an object's type.
+  static const VectorOfrange* rangesOf(const any* o) {
+    const ref_typespec* rt = nullptr;
+    if (const port* p = any_cast<const port*>(o))
+      rt = p->Typespec();
+    else if (const nets* n = any_cast<const nets*>(o))
+      rt = n->Typespec();
+    else if (const variables* v = any_cast<const variables*>(o))
+      rt = v->Typespec();
+    const typespec* ts = rt ? rt->Actual_typespec() : nullptr;
+    if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts))
+      return lt->Ranges();
+    if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts))
+      return bt->Ranges();
+    return nullptr;
+  }
+
+  // A range of an object of the module that calls a function (`wire
+  // [f(0)-1:0] x`): its bounds in the elaborated instances, which evaluate
+  // the call, when every instance has the same and neither the call nor a
+  // function of the module names a parameter an instance may set.
+  std::string calledRange(const range* r, const any* at) {
+    if (m_module == nullptr) refuse(at, "range that calls a function");
+    const VectorOfrange* own = rangesOf(at);
+    size_t idx = 0;
+    if (own == nullptr) refuse(at, "range that calls a function");
+    while (idx < own->size() && (*own)[idx] != r) idx++;
+    if (idx == own->size()) refuse(at, "range that calls a function");
+    if (readsModuleParam(r->Left_expr()) || readsModuleParam(r->Right_expr()))
+      refuse(at, "range that calls a function and reads a parameter");
+    if (m_module->Task_funcs())
+      for (const task_func* f : *m_module->Task_funcs())
+        if (const std::string pn = namedParam(f); !pn.empty())
+          refuse(at,
+                 "range that calls a function of a module whose "
+                 "functions read a parameter: " +
+                     pn);
+    const auto it = m_elabByDef.find(std::string(m_module->VpiDefName()));
+    if (it == m_elabByDef.end()) refuse(at, "range that calls a function");
+    std::optional<std::pair<int64_t, int64_t>> lr;
+    const std::string n(at->VpiName());
+    for (const module_inst* m : it->second) {
+      const any* e = nullptr;
+      if (m->Ports())
+        for (const port* p : *m->Ports())
+          if (p->VpiName() == n) e = p;
+      if (e == nullptr && m->Nets())
+        for (const nets* x : *m->Nets())
+          if (x->VpiName() == n) e = x;
+      if (e == nullptr && m->Variables())
+        for (const variables* x : *m->Variables())
+          if (x->VpiName() == n) e = x;
+      const VectorOfrange* rs = e ? rangesOf(e) : nullptr;
+      int64_t l = 0, rv = 0;
+      if (rs == nullptr || rs->size() <= idx ||
+          !constEval((*rs)[idx]->Left_expr(), l) ||
+          !constEval((*rs)[idx]->Right_expr(), rv))
+        refuse(at,
+               "range that calls a function the elaboration does not "
+               "evaluate");
+      if (lr && *lr != std::make_pair(l, rv))
+        refuse(at,
+               "range that calls a function of values that differ "
+               "between instances");
+      lr = std::make_pair(l, rv);
+    }
+    if (!lr) refuse(at, "range that calls a function");
+    if (lr->first < 0 || lr->second < 0)
+      refuse(at, "vector range with a negative bound");
+    return std::to_string(lr->first) +
+           (lr->first >= lr->second ? " downto " : " to ") +
+           std::to_string(lr->second);
+  }
+
   std::string rangeText(const range* r, const any* at) {
+    if (hasCall(r->Left_expr()) || hasCall(r->Right_expr()))
+      return calledRange(r, at);
     const std::string l = intex(r->Left_expr()), rr = intex(r->Right_expr());
     int64_t lv = 0, rv = 0;
     const bool lk = constEval(r->Left_expr(), lv),
@@ -5355,12 +5443,26 @@ class SvToVhdl::Impl {
     return out;
   }
 
+  // The name of a generate block; empty if unnamed.
+  static std::string genRaw(const any* blk) {
+    if (const named_begin* nb = any_cast<const named_begin*>(blk))
+      return std::string(nb->VpiName());
+    return "";
+  }
+
   std::string genBranch(const any* blk, const std::string& scheme, int d,
                         std::map<const any*, int>& drivers, bool inFor,
                         std::set<std::string>& names) {
     const std::string label = genLabel(blk, d, names);
     std::string decls, items;
-    genItems(blk, d + 1, drivers, inFor, names, decls, items);
+    m_genPath.emplace_back(genRaw(blk), false);
+    try {
+      genItems(blk, d + 1, drivers, inFor, names, decls, items);
+    } catch (...) {
+      m_genPath.pop_back();
+      throw;
+    }
+    m_genPath.pop_back();
     return ind(d) + label + " : " + scheme + " generate\n" +
            (decls.empty() ? "" : decls + ind(d) + "begin\n") + items + ind(d) +
            "end generate " + label + ";\n";
@@ -5403,13 +5505,16 @@ class SvToVhdl::Impl {
       if (h.up ? va <= last : va >= last) m_loopRange[k] = {va, last};
     }
     std::string decls, items;
+    m_genPath.emplace_back(genRaw(g->VpiStmt()), true);
     try {
       genItems(g->VpiStmt(), d + 1, drivers, true, names, decls, items);
     } catch (...) {
       m_loopVarByName.erase(raw);
+      m_genPath.pop_back();
       throw;
     }
     m_loopVarByName.erase(raw);
+    m_genPath.pop_back();
     return ind(d) + label + " : for " + k + " in " + h.range + " generate\n" +
            (decls.empty() ? "" : decls + ind(d) + "begin\n") + items + ind(d) +
            "end generate " + label + ";\n";
@@ -5446,6 +5551,44 @@ class SvToVhdl::Impl {
             v.push_back(y);
     };
     items_of(blk);
+    // The block's functions: of the elaborated scopes, the definition holds
+    // none.  Translated when of one instance and of no for generate (else
+    // a call of one is refused).
+    m_genFnScopes.emplace_back();
+    struct PopFns {
+      std::vector<std::map<std::string, const Fn*>>* v;
+      ~PopFns() { v->pop_back(); }
+    } popFns{&m_genFnScopes};
+    if (std::none_of(m_genPath.begin(), m_genPath.end(),
+                     [](const auto& e) { return e.first.empty(); })) {
+      const auto per = genScopeFns(m_genPath);
+      std::set<std::string> fnNames;
+      for (const auto& fv : per)
+        for (const task_func* f : fv) fnNames.insert(std::string(f->VpiName()));
+      const bool ofFor = std::any_of(m_genPath.begin(), m_genPath.end(),
+                                     [](const auto& e) { return e.second; });
+      if (!fnNames.empty() && (ofFor || per.size() != 1)) {
+        for (const std::string& n : fnNames) m_genFnScopes.back()[n] = nullptr;
+      } else if (!fnNames.empty()) {
+        // The elaborated body holds a parameter's value, not the parameter:
+        // of a function whose text names one that an instance may set, it
+        // would hold one instance's.
+        for (const task_func* f : per.front())
+          if (const std::string pn = namedParam(f); !pn.empty())
+            refuse(f, "function of a generate block that reads a parameter: " +
+                          pn);
+        auto declare = [&](const any* at, const std::string& n) {
+          if (!names.insert(lower(n)).second)
+            refuse(at,
+                   "two names that differ only in case, or a name declared "
+                   "twice: " +
+                       n);
+        };
+        decls += functions(per.front(), declare);
+        for (const task_func* f : per.front())
+          m_genFnScopes.back()[std::string(f->VpiName())] = &m_fns.at(f);
+      }
+    }
     // The block's own objects hide the module's of their names.
     std::vector<std::pair<std::string, std::optional<Obj>>> savedObj;
     std::vector<std::pair<std::string, const any*>> savedKey;
@@ -6499,14 +6642,125 @@ class SvToVhdl::Impl {
     }
   }
 
+  // The function of a call the definition leaves unbound (of a generate
+  // block, or out of a process): of the generate blocks around it, else
+  // of the module when no generate block of an instance has a function of
+  // its name.
+  const Fn* fnByName(const func_call* fc) {
+    const std::string n(fc->VpiName());
+    for (auto it = m_genFnScopes.rbegin(); it != m_genFnScopes.rend(); ++it)
+      if (const auto f = it->find(n); f != it->end()) {
+        if (f->second == nullptr)
+          refuse(fc, "call of a function of a for generate block: " + n);
+        return f->second;
+      }
+    if (m_genFnNames.count(n))
+      refuse(fc, "call of a function of a generate block from out of it: " + n);
+    for (const auto& [k, f] : m_fns)
+      if (f.raw == n && f.decl && extKey(f.decl).empty() &&
+          f.decl->VpiParent() == m_module)
+        return &f;
+    return nullptr;
+  }
+
+  // The functions of the elaborated generate scopes at a path of block
+  // names from the module (`[i]` of a for generate dropped), of each
+  // instance.
+  std::vector<std::vector<const task_func*>> genScopeFns(
+      const std::vector<std::pair<std::string, bool>>& path) const {
+    std::vector<std::vector<const task_func*>> r;
+    const auto it = m_elabByDef.find(std::string(m_module->VpiDefName()));
+    if (it == m_elabByDef.end() || path.empty()) return r;
+    for (const module_inst* m : it->second) {
+      std::vector<const task_func*> v;
+      std::function<void(const VectorOfgen_scope_array*, size_t)> walk =
+          [&](const VectorOfgen_scope_array* a, size_t i) {
+            if (a == nullptr) return;
+            for (const gen_scope_array* g : *a) {
+              std::string n(g->VpiName());
+              if (const size_t k = n.find('['); k != std::string::npos)
+                n.resize(k);
+              if (n != path[i].first || g->Gen_scopes() == nullptr) continue;
+              for (const gen_scope* sc : *g->Gen_scopes()) {
+                if (i + 1 < path.size()) {
+                  walk(sc->Gen_scope_arrays(), i + 1);
+                } else if (sc->Task_funcs()) {
+                  for (const task_func* f : *sc->Task_funcs()) v.push_back(f);
+                }
+              }
+            }
+          };
+      walk(m->Gen_scope_arrays(), 0);
+      r.push_back(v);
+    }
+    return r;
+  }
+
+  // A parameter of the module that an instance may set (or a local
+  // parameter of its value) that the text of a function names; empty if
+  // none.
+  std::string namedParam(const any* f) const {
+    std::set<std::string> ps;
+    if (m_module->Param_assigns())
+      for (const param_assign* pa : *m_module->Param_assigns())
+        if (const parameter* p = any_cast<const parameter*>(pa->Lhs()))
+          if (!p->VpiLocalParam() || readsModuleParam(pa->Rhs()))
+            ps.insert(std::string(p->VpiName()));
+    if (ps.empty()) return "";
+    std::ifstream in{std::filesystem::path(std::string(f->VpiFile()))};
+    std::string line;
+    for (uint32_t n = 1; std::getline(in, line); n++) {
+      if (n < f->VpiLineNo()) continue;
+      if (n > f->VpiEndLineNo()) break;
+      for (size_t i = 0; i < line.size();) {
+        if (std::isalpha(static_cast<unsigned char>(line[i])) ||
+            line[i] == '_') {
+          size_t j = i;
+          while (j < line.size() &&
+                 (std::isalnum(static_cast<unsigned char>(line[j])) ||
+                  line[j] == '_' || line[j] == '$'))
+            j++;
+          if (const std::string w = line.substr(i, j - i); ps.count(w))
+            return w;
+          i = j;
+        } else {
+          i++;
+        }
+      }
+    }
+    return "";
+  }
+
+  // The names of the functions of every generate scope of the module's
+  // instances.
+  void collectGenFnNames(const module_inst* def) {
+    m_genFnNames.clear();
+    const auto it = m_elabByDef.find(std::string(def->VpiDefName()));
+    if (it == m_elabByDef.end()) return;
+    std::function<void(const VectorOfgen_scope_array*)> walk =
+        [&](const VectorOfgen_scope_array* a) {
+          if (a == nullptr) return;
+          for (const gen_scope_array* g : *a)
+            if (g->Gen_scopes())
+              for (const gen_scope* sc : *g->Gen_scopes()) {
+                if (sc->Task_funcs())
+                  for (const task_func* f : *sc->Task_funcs())
+                    m_genFnNames.insert(std::string(f->VpiName()));
+                walk(sc->Gen_scope_arrays());
+              }
+        };
+    for (const module_inst* m : it->second) walk(m->Gen_scope_arrays());
+  }
+
   // The function a call calls: one of the module's, or of a package or of
   // `$unit` (its translation's, by its qualified name).
   const Fn& fnOf(const func_call* fc) {
     const Fn* f = nullptr;
     if (const auto it = m_fns.find(fc->Function()); it != m_fns.end())
       f = &it->second;
-    else
-      f = extFn(fc);
+    else if (fc->Function() == nullptr)
+      f = fnByName(fc);
+    if (f == nullptr) f = extFn(fc);
     if (f == nullptr || f->task)
       refuse(fc, "call of a function that is not of the module");
     const size_t n = fc->Tf_call_args() ? fc->Tf_call_args()->size() : 0;
@@ -7077,6 +7331,7 @@ class SvToVhdl::Impl {
       refuse(m->Def_params()->front(), "defparam");
     m_elabInits.clear();
     m_elabSigned.clear();
+    collectGenFnNames(m);
     const std::set<std::string> arrays = arrayNames(m);
     std::set<std::string> names;  // lower case: VHDL does not tell case
     m_archNames = &names;
@@ -7283,7 +7538,15 @@ class SvToVhdl::Impl {
             ifcSigs += ifcInstance(rm, d, names);
     // Nets and variables.
     std::string sigs = ifcSigs;
+    // An object whose initializer calls a function is declared after the
+    // functions (a VHDL function is called once its body is elaborated).
+    std::vector<std::tuple<const any*, const typespec*, const expr*>> late;
+    bool fnsDone = false;
     auto sig = [&](const any* o, const typespec* ts, const expr* init) {
+      if (!fnsDone && hasCall(init)) {
+        late.emplace_back(o, ts, init);
+        return;
+      }
       const std::string raw(o->VpiName());
       const array_typespec* at = any_cast<const array_typespec*>(ts);
       // The definition holds an array as an array_typespec (#4923); an
@@ -7377,6 +7640,15 @@ class SvToVhdl::Impl {
       for (const task_func* tf : *m->Task_funcs())
         if (extKey(tf).empty()) ownFs.push_back(tf);
     const std::string fns = functions(ownFs, declare);
+    fnsDone = true;
+    std::string lateSigs;
+    if (!late.empty()) {
+      std::string early = std::move(sigs);
+      sigs.clear();
+      for (const auto& [o, ts, init] : late) sig(o, ts, init);
+      lateSigs = std::move(sigs);
+      sigs = std::move(early);
+    }
     // Statements.
     std::string body;
     std::map<const any*, int> drivers;
@@ -7465,7 +7737,8 @@ class SvToVhdl::Impl {
       dropped = "  sv_t0 <= true;\n" + dropped;
     }
     out += "architecture sv of " + ent + " is\n" + consts + sigs + helpers +
-           fns + "begin\n" + dropped + body + "end architecture sv;\n";
+           fns + lateSigs + "begin\n" + dropped + body +
+           "end architecture sv;\n";
     return out;
   }
 
@@ -7612,6 +7885,15 @@ class SvToVhdl::Impl {
   // read or write: each loop's parameter stands for them.
   std::set<const any*> m_loopOnly;
   const module_inst* m_module = nullptr;  // the module translated
+  // The generate blocks translated, from the module's: their names (raw)
+  // and whether of a for generate.
+  std::vector<std::pair<std::string, bool>> m_genPath;
+  // The functions of the generate blocks translated, innermost last, by
+  // name: null of one that is not translated.
+  std::vector<std::map<std::string, const Fn*>> m_genFnScopes;
+  // The names of the functions of the module's generate blocks, of its
+  // elaborated instances.
+  std::set<std::string> m_genFnNames;
   int m_genCount = 0;
   // The generate blocks translated: their names, and the unnamed ones.
   // By depth (1 for the module's own).
