@@ -2834,6 +2834,124 @@ TEST(Translator, ParameterOverrideExpressions) {
     EXPECT_FALSE(fs::exists(d / "out" / f)) << f;
 }
 
+// A hierarchical reference is translated where it is a signal or a port:
+// a net of a generate block that the module names by its path
+// (`gb[1].x`) is an array signal of the architecture, of the block's
+// alias of its element; an object of an instance that is not a port
+// (`u.r`) is an output port of its entity, `sv_xmr_r`, connected to a
+// signal of the module.  Any other is refused by what it names.
+TEST(Translator, HierarchicalReferences) {
+  const fs::path d = scratch();
+  const char* src[][2] = {
+      {"g1",
+       "module g1(input [1:0] a, output [3:0] o, output p);\n"
+       "  genvar i;\n"
+       "  for (i = 0; i < 2; i = i + 1) begin : gb\n"
+       "    wire x;\n"
+       "    assign x = ~a[i];\n"
+       "  end\n"
+       "  if (1) begin : nb\n"
+       "    wire [1:0] y;\n"
+       "    assign y = a;\n"
+       "  end\n"
+       "  assign o = {gb[1].x, gb[0].x, nb.y};\n"
+       "  assign p = gb[0].x;\n"
+       "endmodule\n"},
+      {"hx",
+       "module hxc(input [3:0] a, output [3:0] y);\n"
+       "  wire [3:0] t = ~a;\n"
+       "  logic r;\n"
+       "  assign r = ^a;\n"
+       "  assign y = t;\n"
+       "endmodule\n"
+       "module hx(input [3:0] a, output [3:0] y, z, output p, q);\n"
+       "  hxc u(.a(a), .y(y));\n"
+       "  hxc v(.a(~a), .y(z));\n"
+       "  assign p = u.r;\n"
+       "  assign q = v.r ^ u.t == 4'h0;\n"
+       "endmodule\n"},
+      {"hw",
+       "module hwc(input a, output y);\n"
+       "  logic f;\n"
+       "  assign y = a ^ f;\n"
+       "endmodule\n"
+       "module hw(input a, output y);\n"
+       "  hwc u(.a(a), .y(y));\n"
+       "  assign u.f = 1'b1;\n"
+       "endmodule\n"},
+      {"hu",
+       "module hu(input a, output y);\n"
+       "  assign y = hu.a;\n"
+       "endmodule\n"},
+      {"hg",
+       "module hg(input [1:0] a, output y);\n"
+       "  genvar i;\n"
+       "  for (i = 0; i < 2; i++) begin : gb\n"
+       "    wire x;\n"
+       "    assign x = a[i];\n"
+       "    if (i == 1) begin : in\n"
+       "      wire w;\n"
+       "      assign w = gb[0].x;\n"
+       "    end\n"
+       "  end\n"
+       "  assign y = gb[1].x;\n"
+       "endmodule\n"},
+      {"hs",
+       "module hsc(input [3:0] a, output [3:0] y);\n"
+       "  wire [3:0] t = ~a;\n"
+       "  assign y = t;\n"
+       "endmodule\n"
+       "module hs(input [3:0] a, output [3:0] y, output q);\n"
+       "  hsc u(.a(a), .y(y));\n"
+       "  assign q = u.t[0];\n"
+       "endmodule\n"},
+  };
+  std::string files;
+  for (const auto& x : src) {
+    std::ofstream f(d / (std::string(x[0]) + ".sv"));
+    f << x[1];
+    files += std::string(" ") + x[0] + ".sv";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out" + files, log);
+  log = generic(log);
+  const std::string g1 = readFile(d / "out" / "g1.vhd");
+  for (const char* x : {
+           "  type sv_g_gb_x_t is array (0 to 2 - 1) of std_logic;\n",
+           "  signal sv_g_gb_x : sv_g_gb_x_t;\n",
+           "  signal sv_g_nb_y : std_logic_vector(1 downto 0);\n",
+           "(sv_u(sv_g_gb_x(1)) & sv_u(sv_g_gb_x(0)) & sv_u(sv_g_nb_y))",
+           "    alias x : std_logic is sv_g_gb_x(sv_gb_i);\n",
+           "    alias y : std_logic_vector(1 downto 0) is sv_g_nb_y;\n",
+       })
+    EXPECT_NE(g1.find(x), std::string::npos) << x << "\n" << g1 << log;
+  const std::string hx = readFile(d / "out" / "hx.vhd");
+  for (const char* x : {
+           "    sv_xmr_r : out std_logic;\n",
+           "    sv_xmr_t : out std_logic_vector(3 downto 0));\n",
+           "  sv_xmr_r <= r;\n",
+           "  signal sv_x_u_r : std_logic;\n",
+           "  p <= sv_bit(sv_u(sv_x_u_r));\n",
+           "      sv_xmr_r => sv_x_u_r,\n      sv_xmr_t => sv_x_u_t);\n",
+           "      sv_xmr_r => sv_x_v_r);\n",
+       })
+    EXPECT_NE(hx.find(x), std::string::npos) << x << "\n" << hx << log;
+  for (const char* x : {
+           "hw.sv:7:10: Cannot translate into the target language: "
+           "assignment to an object of an instance by its path: u.f",
+           "hu.sv:2:14: Cannot translate into the target language: upward "
+           "or absolute hierarchical reference: hu.a",
+           "hg.sv:8:18: Cannot translate into the target language: "
+           "hierarchical reference to a net of a generate block from a "
+           "generate block: gb[0].x",
+           "hs.sv:7:14: Cannot translate into the target language: "
+           "hierarchical reference into an instance: u.t[0]",
+       })
+    EXPECT_NE(log.find(x), std::string::npos) << x << "\n" << log;
+  for (const char* f : {"hw.vhd", "hu.vhd", "hg.vhd", "hs.vhd"})
+    EXPECT_FALSE(fs::exists(d / "out" / f)) << f;
+}
+
 // Without the options nothing is translated: the run writes no translated.f.
 TEST(Translator, OffByDefault) {
   const fs::path d = scratch();
