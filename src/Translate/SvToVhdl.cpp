@@ -313,18 +313,26 @@ class SvToVhdl::Impl {
     }
   }
 
-  const std::map<std::string, int64_t>& ifcParams(const interface_inst* d,
-                                                  const any* at) {
-    const std::string n = plainDef(d->VpiDefName());
-    if (const auto it = m_ifcParams.find(n); it != m_ifcParams.end())
-      return it->second;
+  // The instances of the interface of definition `d` in the elaborated
+  // design.
+  const std::vector<const interface_inst*>& elabIfcs(const interface_inst* d) {
     if (!m_elabIfcsDone) {
       m_elabIfcsDone = true;
       if (m_design->TopModules())
         for (const module_inst* m : *m_design->TopModules()) walkIfcs(m);
     }
+    static const std::vector<const interface_inst*> none;
     const auto it = m_elabIfcs.find(std::string(d->VpiDefName()));
-    if (it == m_elabIfcs.end() || it->second.empty())
+    return it == m_elabIfcs.end() ? none : it->second;
+  }
+
+  const std::map<std::string, int64_t>& ifcParams(const interface_inst* d,
+                                                  const any* at) {
+    const std::string n = plainDef(d->VpiDefName());
+    if (const auto it = m_ifcParams.find(n); it != m_ifcParams.end())
+      return it->second;
+    const std::vector<const interface_inst*>& elab = elabIfcs(d);
+    if (elab.empty())
       refuse(at, "interface of parameters that is not instantiated: " + n);
     // `<what>: <interface>.<parameter>`.
     auto named = [&](const char* what, const std::string& pn) {
@@ -334,7 +342,7 @@ class SvToVhdl::Impl {
     };
     std::map<std::string, int64_t> first;
     bool have = false;
-    for (const interface_inst* e : it->second) {
+    for (const interface_inst* e : elab) {
       std::map<std::string, int64_t> v;
       if (e->Param_assigns())
         for (const param_assign* pa : *e->Param_assigns()) {
@@ -457,6 +465,19 @@ class SvToVhdl::Impl {
                          std::string(x->VpiName()));
         v.emplace_back(x, actualTs(x->Typespec()));
       }
+    // The definition leaves out the initial values: its instances in the
+    // elaborated design hold them.
+    for (const interface_inst* e : elabIfcs(d)) {
+      auto init = [&](const any* x, const any* ex) {
+        if (ex)
+          refuse(at, "interface member with an initial value: " + n + "." +
+                         std::string(x->VpiName()));
+      };
+      if (e->Nets())
+        for (const nets* x : *e->Nets()) init(x, x->Expr());
+      if (e->Variables())
+        for (const variables* x : *e->Variables()) init(x, x->Expr());
+    }
     for (const auto& [x, ts] : v) {
       if (ts == nullptr || any_cast<const array_typespec*>(ts) ||
           (any_cast<const logic_typespec*>(ts) == nullptr &&
@@ -1086,6 +1107,11 @@ class SvToVhdl::Impl {
     if (const operation* o = any_cast<const operation*>(e))
       if (o->Operands())
         for (const any* a : *o->Operands())
+          if (readsModuleParam(a)) return true;
+    // $clog2(P) and the like.
+    if (const tf_call* f = any_cast<const tf_call*>(e))
+      if (f->Tf_call_args())
+        for (const any* a : *f->Tf_call_args())
           if (readsModuleParam(a)) return true;
     return false;
   }
@@ -1900,6 +1926,11 @@ class SvToVhdl::Impl {
       return std::to_string(v);
     }
     if (const parameter* p = paramOf(e)) {
+      // Of a package, of a value that is not folded (a structure): VHDL
+      // would name what it does not declare.
+      if (!m_vecParams.count(p) && !m_paramValues.count(p))
+        refuse(e, "parameter that the translation does not declare: " +
+                      std::string(p->VpiName()));
       if (!m_vecParams.count(p)) return vname(p->VpiName());
       // A vector parameter as an integer: its unsigned value, which a VHDL
       // integer holds up to 31 bits.
@@ -2537,6 +2568,7 @@ class SvToVhdl::Impl {
     if (e == nullptr) refuse(e, "missing expression");
     if (intOnly(e)) return "32";
     if (const any* a = castArg(e)) return width(a);
+    if (Cast c; castOf(e, c)) return c.w;
     if (const constant* k = any_cast<const constant*>(e)) {
       char c;
       if (fill(k, c)) return "1";
@@ -2573,6 +2605,9 @@ class SvToVhdl::Impl {
         if (refObj(e).isArray) refuse(e, "slice of an array");
         if (!intOnly(p->Width_expr()))
           refuse(e, "indexed part select of a width that is not constant");
+        // Of a value it is known to have: positive (11.5.1).
+        if (int64_t n = 0; constEval(p->Width_expr(), n) && n < 1)
+          refuse(e, "indexed part select of a width that is not positive");
         return intex(p->Width_expr());
       }
       default:
@@ -2631,11 +2666,119 @@ class SvToVhdl::Impl {
       case vpiMultiConcatOp: {
         if (!intOnly(ops.at(0)))
           refuse(e, "replication of a count that is not constant");
+        // Of a value it is known to have: not negative (11.4.12.1).
+        if (int64_t n = 0; constEval(ops.at(0), n) && n < 0)
+          refuse(e, "replication of a negative count");
         return "(" + intex(ops.at(0)) + " * " + width(ops.at(1)) + ")";
       }
       default:
         refuse(e, "operator " + std::to_string(o->VpiOpType()));
     }
+  }
+
+  // A cast `T'(x)` (IEEE 1800-2017 6.24.1) to a vector of bits: its
+  // width, a VHDL integer expression, and signedness. A size cast `N'(x)`
+  // keeps the signedness of x; a cast to a 2-state type makes an X or Z
+  // bit 0. x is evaluated as if assigned to an object of the type.
+  struct Cast {
+    const any* x = nullptr;
+    std::string w;
+    bool sgn = false;
+    bool twoState = false;
+  };
+
+  bool castOf(const any* e, Cast& c) {
+    const operation* o = any_cast<const operation*>(e);
+    if (o == nullptr || o->VpiOpType() != vpiCastOp) return false;
+    if (o->Operands() == nullptr || o->Operands()->size() != 1)
+      refuse(e, "cast of no single operand");
+    c.x = o->Operands()->front();
+    // A type parameter: the definition holds its default, not the
+    // instance's type.
+    if (const ref_typespec* rt = o->Typespec();
+        rt && !rt->VpiName().empty() && m_module && m_module->Parameters())
+      for (const any* x : *m_module->Parameters())
+        if (x->UhdmType() == uhdmtype_parameter &&
+            x->VpiName() == rt->VpiName())
+          refuse(e, "cast to a type parameter: " + std::string(x->VpiName()));
+    const typespec* ts = actualTs(o->Typespec());
+    if (ts == nullptr) refuse(e, "cast to a type that is not known");
+    // N'(x): Surelog gives an integer type of the value N.
+    if (const integer_typespec* it = any_cast<const integer_typespec*>(ts);
+        it && !it->VpiValue().empty()) {
+      std::string bits;
+      if (it->VpiValue().find(":-") != std::string_view::npos ||
+          !valueBits(it->VpiValue(), 62, bits))
+        refuse(e, "size cast of a size that is not a positive integer");
+      const int64_t n = std::stoll(bits, nullptr, 2);
+      if (n < 1 || n > (int64_t{1} << 20))
+        refuse(e, "size cast of a size that is not a positive integer");
+      c.w = std::to_string(n);
+      c.sgn = sgn(c.x);
+      return true;
+    }
+    // (expr)'(x): Surelog gives an int or integer type of the expression.
+    const any* sizeExpr = nullptr;
+    if (const integer_typespec* it = any_cast<const integer_typespec*>(ts))
+      sizeExpr = it->Expr();
+    else if (const int_typespec* nt = any_cast<const int_typespec*>(ts))
+      sizeExpr = nt->Cast_to_expr();
+    if (const any* n = sizeExpr) {
+      if (!intOnly(n)) refuse(e, "size cast of a size that is not an integer");
+      if (int64_t v = 0; constEval(n, v) && v < 1)
+        refuse(e, "size cast of a size that is not positive");
+      if (int64_t v = 0; !readsModuleParam(n) && constEval(n, v))
+        c.w = std::to_string(v);
+      else
+        c.w = "(" + intex(n) + ")";
+      c.sgn = sgn(c.x);
+      return true;
+    }
+    if (const int64_t n = intTypeWidth(ts)) {
+      c.w = std::to_string(n);
+      c.sgn = tsSigned(ts);
+      c.twoState = ts->UhdmType() != uhdminteger_typespec;
+      return true;
+    }
+    const logic_typespec* lt = any_cast<const logic_typespec*>(ts);
+    const bit_typespec* bt = any_cast<const bit_typespec*>(ts);
+    if (lt == nullptr && bt == nullptr)
+      refuse(e, "cast to a type that is not a vector of bits");
+    const VectorOfrange* rs = lt ? lt->Ranges() : bt->Ranges();
+    // W'(x): Surelog gives a vector type [W-1:0] of no name.
+    const bool sizeCast = lt && lt->VpiName().empty() && rs &&
+                          rs->size() == 1 && lt->Elem_typespec() == nullptr;
+    c.twoState = bt != nullptr;
+    if (sizeCast) {
+      c.sgn = sgn(c.x);
+      const range* r = rs->front();
+      int64_t l = 0, h = 0;
+      // A parameter of the module is a generic: of the instance's value.
+      if (!readsModuleParam(r->Left_expr()) &&
+          !readsModuleParam(r->Right_expr()) && constEval(r->Left_expr(), l) &&
+          constEval(r->Right_expr(), h)) {
+        c.w = std::to_string((l > h ? l - h : h - l) + 1);
+      } else {
+        if (!intOnly(r->Left_expr()) || !intOnly(r->Right_expr()))
+          refuse(e, "size cast of a size that is not an integer");
+        // [W-1:0], as Surelog gives it: W bits.
+        if (int64_t z = 1; !readsModuleParam(r->Right_expr()) &&
+                           constEval(r->Right_expr(), z) && z == 0)
+          c.w = "(" + intex(r->Left_expr()) + " + 1)";
+        else
+          c.w = "(abs((" + intex(r->Left_expr()) + ") - (" +
+                intex(r->Right_expr()) + ")) + 1)";
+      }
+      // Of a value it is known to have: positive (6.24.1).
+      if (int64_t l2 = 0, h2 = 0; constEval(r->Left_expr(), l2) &&
+                                  constEval(r->Right_expr(), h2) &&
+                                  l2 - h2 + 1 < 1)
+        refuse(e, "size cast of a size that is not positive");
+      return true;
+    }
+    c.sgn = tsSigned(ts);
+    c.w = std::to_string(packedWidth(ts, e));
+    return true;
   }
 
   // The operand of $signed / $unsigned, or null.
@@ -2663,6 +2806,7 @@ class SvToVhdl::Impl {
   // signed operands.  A select, a concatenation, a relation are unsigned.
   bool sgn(const any* e) {
     if (e == nullptr) return false;
+    if (Cast c; castOf(e, c)) return c.sgn;
     if (const constant* k = any_cast<const constant*>(e)) return constSigned(k);
     if (const parameter* p = paramOf(e)) {
       if (m_vecParams.count(p)) return false;  // refused when signed
@@ -2824,6 +2968,12 @@ class SvToVhdl::Impl {
              ")";
     if (const any* a = castArg(e))
       return ext(exs(a, width(a), sgn(a)), width(a), w, s);
+    if (Cast c; castOf(e, c)) {
+      const std::string m = maxw(c.w, width(c.x));
+      std::string v = resized(exs(c.x, m, sgn(c.x)), m, c.w);
+      if (c.twoState) v = "sv_2s(" + v + ")";
+      return ext(v, c.w, w, s);
+    }
     if (const constant* k = any_cast<const constant*>(e)) {
       char c;
       if (fill(k, c)) {
@@ -6345,6 +6495,7 @@ package sv2vhd_pkg is
   function sv_in(x : std_logic_vector; i : unsigned) return boolean;
   function sv_known(a : unsigned) return boolean;
   function sv_clog2(v : integer) return integer;
+  function sv_2s(x : unsigned) return unsigned;
 end package sv2vhd_pkg;
 
 package body sv2vhd_pkg is
@@ -6422,6 +6573,21 @@ package body sv2vhd_pkg is
   function sv_bit(x : unsigned) return std_logic is
   begin
     return x(x'right);
+  end function;
+
+  -- The value of a 2-state type: an X or Z bit is 0 (6.24.1).
+  function sv_2s(x : unsigned) return unsigned is
+    variable r : unsigned(x'length - 1 downto 0);
+    alias v : unsigned(x'length - 1 downto 0) is x;
+  begin
+    for i in r'range loop
+      if v(i) = '1' then
+        r(i) := '1';
+      else
+        r(i) := '0';
+      end if;
+    end loop;
+    return r;
   end function;
 
   -- c ? a : b; an X condition merges a and b, bit by bit.

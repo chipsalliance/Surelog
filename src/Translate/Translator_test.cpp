@@ -1493,6 +1493,131 @@ TEST(Translator, InterfaceParameters) {
     EXPECT_NE(pw.find(x), std::string::npos) << x << "\n" << pw << log;
 }
 
+// A cast T'(x) (6.24.1): x as if assigned to an object of the type.  A
+// size cast N'(x), W'(x), (expr)'(x) keeps the signedness of x; a cast to
+// a 2-state type makes an X or Z bit 0 (sv_2s).  A cast to a type
+// parameter, and a size that is not positive, are refused.  So is a
+// reference to a parameter the translation does not declare.
+TEST(Translator, Casts) {
+  const fs::path d = scratch();
+  const char* src[][2] = {
+      {"ca",
+       "module ca #(parameter int W = 6) (input logic [7:0] a, input logic "
+       "signed [3:0] s,\n"
+       "    output logic [9:0] y, output logic [9:0] z, output logic [31:0] "
+       "i,\n"
+       "    output logic [9:0] t, output logic [9:0] b, output logic [1:0] "
+       "c);\n"
+       "  typedef logic [4:0] t5;\n"
+       "  typedef bit [4:0] b5;\n"
+       "  assign y = 10'(a + a);\n"
+       "  assign z = W'(s);\n"
+       "  assign i = int'(s);\n"
+       "  assign t = t5'(a);\n"
+       "  assign b = b5'(a);\n"
+       "  assign c = $clog2(W)'(a);\n"
+       "endmodule\n"},
+      {"cb",
+       "module cb #(parameter type T = logic) (input logic [3:0] a, output "
+       "logic [3:0] y);\n"
+       "  assign y = {3'b0, T'(a)};\n"
+       "endmodule\n"},
+      {"cc",
+       "module cc(input int x, output int y);\n"
+       "  localparam int N = -1;\n"
+       "  assign y = N'(x);\n"
+       "endmodule\n"},
+      {"cd",
+       "package cdp;\n"
+       "  typedef struct packed { logic [3:0] a; } s_t;\n"
+       "  parameter s_t S = '{a: 4'b1010};\n"
+       "endpackage\n"
+       "module cd(output int o);\n"
+       "  assign o = cdp::S;\n"
+       "endmodule\n"},
+      {"ce",
+       "module ce #(parameter int unsigned W = 6) (input logic [7:0] a, output "
+       "logic [9:0] e);\n"
+       "  assign e = (W)'(a);\n"
+       "endmodule\n"},
+  };
+  std::string files;
+  for (const auto& x : src) {
+    std::ofstream f(d / (std::string(x[0]) + ".sv"));
+    f << x[1];
+    files += std::string(" ") + x[0] + ".sv";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out" + files, log);
+  log = generic(log);
+  const std::string no = " Cannot translate into the target language: ";
+  for (const std::string& x : {
+           "cb.sv:2:21:" + no + "cast to a type parameter: T",
+           "cc.sv:3:14:" + no + "size cast of a size that is not positive",
+           // Of a package, a structure: VHDL would name what it does not
+           // declare.
+           "cd.sv:6:14:" + no +
+               "parameter that the translation does not declare: S",
+       })
+    EXPECT_NE(log.find(x), std::string::npos) << x << "\n" << log;
+  EXPECT_FALSE(fs::exists(d / "out" / "cb.vhd"));
+  EXPECT_FALSE(fs::exists(d / "out" / "cc.vhd"));
+  EXPECT_FALSE(fs::exists(d / "out" / "cd.vhd"));
+  // (W)'(a): Surelog gives an int type whose Cast_to_expr is W.
+  EXPECT_NE(readFile(d / "out" / "ce.vhd")
+                .find("resize(sv_u(a), maximum((W), a'length)), (W))"),
+            std::string::npos);
+  const std::string vhd = readFile(d / "out" / "ca.vhd");
+  for (const char* x : {
+           // 10'(a + a): the sum of 10 bits.
+           "  y <= std_logic_vector(resize(resize(resize((resize(sv_u(a), "
+           "maximum(10, a'length)) + resize(sv_u(a), maximum(10, "
+           "a'length))), 10), ",
+           // W'(s): of the generic, signed as s is.
+           "  z <= std_logic_vector(resize(unsigned(resize(signed(resize("
+           "unsigned(resize(signed(sv_u(s)), maximum(((W - 1) + 1), "
+           "s'length))), ((W - 1) + 1))), ",
+           // int'(s): 32 bits, signed, 2-state.
+           "  i <= std_logic_vector(resize(unsigned(resize(signed(sv_2s(",
+           // A 2-state typedef.
+           "  b <= std_logic_vector(resize(resize(sv_2s(resize(resize("
+           "sv_u(a), maximum(5, a'length)), 5)), ",
+           // $clog2(W)'(a): of the generic.
+           "resize(sv_u(a), maximum((sv_clog2(W)), a'length)), "
+           "(sv_clog2(W)))",
+       })
+    EXPECT_NE(vhd.find(x), std::string::npos) << x << "\n" << vhd << log;
+  const std::string pkg = readFile(d / "out" / "sv2vhd_pkg.vhd");
+  EXPECT_NE(pkg.find("function sv_2s(x : unsigned) return unsigned is"),
+            std::string::npos);
+}
+
+// The definition of an interface leaves out the initial values of its
+// members; its elaborated instances hold them.  A member of one is
+// refused, not translated without it.
+TEST(Translator, InterfaceMemberInitialValue) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "ii.sv");
+    f << "interface ii_if;\n"
+         "  logic [9:0] start_addr = '1;\n"
+         "endinterface\n"
+         "module ii(output logic [9:0] o);\n"
+         "  ii_if u();\n"
+         "  assign o = u.start_addr;\n"
+         "endmodule\n";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out ii.sv", log);
+  log = generic(log);
+  EXPECT_NE(log.find("ii.sv:5:9: Cannot translate into the target language: "
+                     "interface member with an initial value: "
+                     "ii_if.start_addr"),
+            std::string::npos)
+      << log;
+  EXPECT_FALSE(fs::exists(d / "out" / "ii.vhd"));
+}
+
 TEST(Translator, UnitOrderInFile) {
   const fs::path d = scratch();
   {

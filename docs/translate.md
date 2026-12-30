@@ -246,6 +246,17 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   statements, `-- sv2vhd: dropped concurrent assertion (assert property)
   at dut.sv:17`. An immediate assertion in a process (`assert (...)`)
   is refused.
+- **Casts.** A cast `T'(x)` (6.24.1) is x as if assigned to an object of
+  the type: x is evaluated at the wider of its width and the type's, then
+  truncated. A size cast `N'(x)`, `W'(x)`, `(W)'(x)` or `$clog2(W)'(x)` keeps the
+  signedness of x, and its size may be a generic. A cast to `int`,
+  `integer`, `byte`, `shortint`, `longint`, `logic`, or a vector type or
+  typedef of bits, has the type's width and signedness. A cast to a 2-state
+  type (`int`, `bit`, ...) makes an X or Z bit 0 (`sv_2s`). A cast to a type
+  parameter (the definition holds its default, not the instance's type), to
+  a structure or an enumeration, and a size that is not positive, are
+  refused. So is a reference to a parameter that the translation does not
+  declare, such as a package parameter of a structure type.
 - **Interfaces.** An interface is flattened into the modules that use
   it, and its file is written with only a comment saying so. A member of
   an interface instance `u` is a signal `u_<member>`. A member of an
