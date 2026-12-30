@@ -562,6 +562,24 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   are to variables, copied to their signals at its end (a read after a
   write sees the new value). `case` is an `if` chain of `==` at the widest
   of the selector and the items.
+- **Hierarchical references.** A path is translated where it is a
+  signal or a port of the translation. A net of a generate block that
+  the module's own statements name by its path, `gb[1].x`, `nb.y`, is a
+  signal of the architecture, `sv_g_gb_x`, of a dimension per loop of the
+  path (`array (0 to 2 - 1) of std_logic`, of the loops' ranges), and the
+  block declares its net as an alias of its element (`alias x :
+  std_logic is sv_g_gb_x(sv_gb_i)`), so that both name one signal. A read
+  of an object of an instance that is not a port, `u.r`, of bits of a
+  type of no parameter, is an output port of the instance's entity,
+  `sv_xmr_r`, of the object's value, connected to a signal of the
+  module, `sv_x_u_r` (an instance that does not read it leaves it open).
+  Refused, each by what it names: a path in a generate block, an upward
+  or absolute path (`top.mode`), a generate block of no name
+  (`genblk1.t`), a select of a net named by its path (`u.t[0]`,
+  `gb[0].x[1]`), a write through an instance (`assign u.f = 1`) or in a
+  process to a net of a generate block, a loop range that reads an outer
+  loop's index, a net of two types in the blocks that declare it, and a
+  path of other objects.
 - **Instances** are entity instantiations. In a module of no parameters,
   an instance's parameter values are read from the elaborated instances,
   each a literal of the generic map. In a module that has parameters, an

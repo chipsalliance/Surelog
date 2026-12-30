@@ -238,6 +238,7 @@ class SvToVhdl::Impl {
              "-- signals and ports (<instance>_<member>, <port>_<member>).\n";
     m_notes.clear();
     preparePackages();
+    prepareXmrs();
     // A package, or the `$unit` functions of a file.
     if (const auto it = m_pkgOut.find(unit); it != m_pkgOut.end()) {
       if (it->second.refused) throw it->second.r;
@@ -2642,6 +2643,33 @@ class SvToVhdl::Impl {
       memberSelect(m, mts, x, e);
     }
   }
+  // Refuses a path that names no member of a structure, by what its
+  // first element names: an instance (a VHDL entity's objects are not
+  // visible outside it, and only ports and signals are translated), a
+  // generate block of no name, the module or another (an upward or
+  // absolute path), else a path of no translation.
+  [[noreturn]] void hierRefuse(const any* e) {
+    const hier_path* hp = any_cast<const hier_path*>(e);
+    const std::string path(e->VpiName());
+    const VectorOfany* el = hp ? hp->Path_elems() : nullptr;
+    const std::string first =
+        el && !el->empty() ? std::string(el->front()->VpiName()) : "";
+    if (m_module && m_module->Ref_modules())
+      for (const ref_module* rm : *m_module->Ref_modules())
+        if (rm->VpiName() == first)
+          refuse(e, "hierarchical reference into an instance: " + path);
+    if (!m_genPath.empty())
+      refuse(e, "hierarchical reference in a generate block: " + path);
+    if (first.rfind("genblk", 0) == 0)
+      refuse(e, "hierarchical reference into a generate block of no name: " +
+                    path);
+    if (m_design->AllModules())
+      for (const module_inst* d : *m_design->AllModules())
+        if (unitName(d->VpiDefName()) == first)
+          refuse(e, "upward or absolute hierarchical reference: " + path);
+    refuse(e, "hierarchical reference: " + path);
+  }
+
   Member member(const any* e) {
     if (const any* k = ifcRef(e)) {
       Member m;
@@ -2675,17 +2703,16 @@ class SvToVhdl::Impl {
     const hier_path* hp = any_cast<const hier_path*>(e);
     if (hp == nullptr || hp->Path_elems() == nullptr ||
         hp->Path_elems()->size() < 2)
-      refuse(e, "hierarchical reference");
+      hierRefuse(e);
     const VectorOfany& el = *hp->Path_elems();
     const bit_select* elem = any_cast<const bit_select*>(el.front());
-    if (el.front()->UhdmType() != uhdmref_obj && elem == nullptr)
-      refuse(e, "hierarchical reference");
+    if (el.front()->UhdmType() != uhdmref_obj && elem == nullptr) hierRefuse(e);
     Member m;
     // A path from an interface, an instance or a scope stays a refusal.
     try {
       m.base = &refObj(el.front());
     } catch (const Refusal&) {
-      refuse(e, "hierarchical reference");
+      hierRefuse(e);
     }
     if (m.base->isArray != (elem != nullptr)) {
       if (elem) refuse(e, "member of a select of a vector");
@@ -2698,7 +2725,7 @@ class SvToVhdl::Impl {
     }
     if (any_cast<const struct_typespec*>(ts) == nullptr &&
         any_cast<const union_typespec*>(ts) == nullptr)
-      refuse(e, "hierarchical reference");
+      hierRefuse(e);
     m.lo = 0;
     m.hi = packedWidth(ts, e) - 1;
     memberPath(m, ts, el, 1, e);
@@ -3010,6 +3037,8 @@ class SvToVhdl::Impl {
     if (PSel ps; psel(e, ps)) return ps.bit ? "1" : ps.w;
     switch (e->UhdmType()) {
       case uhdmhier_path:
+        if (const Obj* g = genRefObj(e)) return g->sh.width;
+        if (const Obj* g = xmrObj(e, false)) return g->sh.width;
         return memberWidth(member(e));
       case uhdmref_obj:
         if (refObj(e).isArray) refuse(e, "whole array");
@@ -3432,6 +3461,10 @@ class SvToVhdl::Impl {
       return resized(pkRead(ps, nameOf(*ps.o)), ps.bit ? "1" : ps.w, w);
     switch (e->UhdmType()) {
       case uhdmhier_path: {
+        if (const Obj* g = genRefObj(e))
+          return ext("sv_u(" + g->name + ")", g->sh.width, w, s);
+        if (const Obj* g = xmrObj(e, false))
+          return ext("sv_u(" + g->name + ")", g->sh.width, w, s);
         const Member m = member(e);
         return resized("sv_u(" + memberText(m, nameOf(*m.base)) + ")",
                        memberWidth(m), w);
@@ -3800,6 +3833,18 @@ class SvToVhdl::Impl {
     }
     switch (lhs ? lhs->UhdmType() : 0) {
       case uhdmhier_path: {
+        xmrObj(lhs, true);
+        if (const Obj* g = genRefObj(lhs)) {
+          if (inProcess)
+            refuse(lhs,
+                   "assignment in a process to a net of a generate "
+                   "block by its path: " +
+                       std::string(lhs->VpiName()));
+          t.text = g->name;
+          t.width = g->sh.width;
+          t.bit = g->sh.k == Shape::Bit;
+          return t;
+        }
         const Member m = member(lhs);
         if (m.idx && !inProcess && !intOnly(m.idx))
           refuse(lhs, "continuous assignment to an element of a signal index");
@@ -3972,6 +4017,14 @@ class SvToVhdl::Impl {
     if (e == nullptr) return;
     switch (e->UhdmType()) {
       case uhdmhier_path:
+        if (const Obj* g = genRefObj(e)) {
+          r.insert(g->name.substr(0, g->name.find('(')));
+          return;
+        }
+        if (const Obj* g = xmrObj(e, false)) {
+          r.insert(g->name);
+          return;
+        }
         if (const any* k = ifcRef(e)) {
           r.insert(m_objs.at(k).name);
           return;
@@ -4190,7 +4243,7 @@ class SvToVhdl::Impl {
     if (e == nullptr) return "";
     switch (e->UhdmType()) {
       case uhdmhier_path:
-        if (ifcRef(e)) return "";
+        if (ifcRef(e) || genRefObj(e) || xmrObj(e, false)) return "";
         return std::string(e->VpiName());
       case uhdmref_obj:
       case uhdmbit_select:
@@ -5809,6 +5862,391 @@ class SvToVhdl::Impl {
     return out;
   }
 
+  struct Hoist {
+    const any* at = nullptr;  // a reference
+    std::string name;         // the architecture's signal
+    std::string type;         // of an element; empty until declared
+    Shape sh;
+    const typespec* ts = nullptr;
+    size_t loops = 0;
+  };
+
+  // A VHDL basic identifier: letters, digits and single underscores, of
+  // no underscore at its end.
+  static bool plainName(const std::string& n) {
+    if (n.empty() || n.back() == '_' || n.find("__") != std::string::npos)
+      return false;
+    return std::all_of(n.begin(), n.end(), [](char c) {
+      return std::isalnum(static_cast<unsigned char>(c)) || c == '_';
+    });
+  }
+
+  // A path `u.n` in a module, of an instance u and an object n of its
+  // module that is not a port: the module's object, or null.
+  const any* xmrTarget(const module_inst* m, const hier_path* h,
+                       const module_inst** child = nullptr) const {
+    const VectorOfany* el = h->Path_elems();
+    if (m == nullptr || m->Ref_modules() == nullptr || el == nullptr ||
+        el->size() != 2 || el->front()->UhdmType() != uhdmref_obj ||
+        el->back()->UhdmType() != uhdmref_obj)
+      return nullptr;
+    const std::string u(el->front()->VpiName()), n(el->back()->VpiName());
+    for (const ref_module* rm : *m->Ref_modules()) {
+      if (rm->VpiName() != u) continue;
+      const module_inst* cd = defOf(rm->VpiDefName());
+      if (cd == nullptr || cd->VpiLanguage() == vpiVhdlLanguage) return nullptr;
+      if (cd->Ports())
+        for (const port* p : *cd->Ports())
+          if (p->VpiName() == n) return nullptr;
+      if (child) *child = cd;
+      if (cd->Nets())
+        for (const nets* x : *cd->Nets())
+          if (x->VpiName() == n) return x;
+      if (cd->Variables())
+        for (const variables* x : *cd->Variables())
+          if (x->VpiName() == n) return x;
+      return nullptr;
+    }
+    return nullptr;
+  }
+
+  // The objects that each module reads by a path through an instance
+  // (m_xmrs): of a bit or vector type of no parameter, read and not
+  // written.
+  void prepareXmrs() {
+    if (m_xmrsDone) return;
+    m_xmrsDone = true;
+    if (m_design->AllModules() == nullptr) return;
+    struct Scan : public UhdmListener {
+      std::vector<const hier_path*> found;
+      std::set<const any*> lhs;
+      void enterAssignment(const assignment* a) final { lhs.insert(a->Lhs()); }
+      void enterCont_assign(const cont_assign* a) final {
+        lhs.insert(a->Lhs());
+      }
+      void enterHier_path(const hier_path* h) final { found.push_back(h); }
+    };
+    for (const module_inst* m : *m_design->AllModules()) {
+      Scan scan;
+      if (m->Cont_assigns())
+        for (const cont_assign* ca : *m->Cont_assigns()) scan.listenAny(ca);
+      if (m->Process())
+        for (const process_stmt* ps : *m->Process()) scan.listenAny(ps);
+      for (const hier_path* h : scan.found) {
+        if (scan.lhs.count(h)) continue;
+        const module_inst* cd = nullptr;
+        const any* x = xmrTarget(m, h, &cd);
+        if (x == nullptr) continue;
+        const ref_typespec* rt = nullptr;
+        if (const nets* n = any_cast<const nets*>(x)) rt = n->Typespec();
+        if (const variables* v = any_cast<const variables*>(x))
+          rt = v->Typespec();
+        const typespec* ts = actualTs(rt);
+        if (ts && (any_cast<const logic_typespec*>(ts) == nullptr ||
+                   !literalType(ts) || tsSigned(ts)))
+          continue;
+        m_xmrs[std::string(cd->VpiDefName())][std::string(x->VpiName())] = ts;
+      }
+    }
+  }
+
+  // A read of `u.n`, an object of an instance that is not a port: the
+  // module's signal `u_n` of the entity's port `sv_xmr_n`; null for
+  // another path.  A write, or an object that is not of bits of a literal
+  // type, is refused.
+  const Obj* xmrObj(const any* e, bool write) {
+    const hier_path* h = any_cast<const hier_path*>(e);
+    const module_inst* cd = nullptr;
+    if (h == nullptr || xmrTarget(m_module, h, &cd) == nullptr) return nullptr;
+    const std::string path(e->VpiName());
+    if (write)
+      refuse(e, "assignment to an object of an instance by its path: " + path);
+    if (!m_genPath.empty())
+      refuse(e,
+             "reference to an object of an instance by its path from a "
+             "generate block: " +
+                 path);
+    const auto d = m_xmrs.find(std::string(cd->VpiDefName()));
+    const std::string n(h->Path_elems()->back()->VpiName());
+    const auto x =
+        d == m_xmrs.end() ? decltype(d->second.end())() : d->second.find(n);
+    if (d == m_xmrs.end() || x == d->second.end())
+      refuse(e,
+             "reference to an object of an instance by its path that is "
+             "not of bits of a type of no parameter: " +
+                 path);
+    if (const auto it = m_objs.find(e); it != m_objs.end()) return &it->second;
+    const std::string u(h->Path_elems()->front()->VpiName());
+    auto& used = m_xmrUsed[u];
+    std::string sig;
+    if (const auto it = used.find(n); it != used.end()) {
+      sig = it->second;
+    } else {
+      sig = "sv_x_" + u + "_" + n;
+      if (!plainName(sig))
+        refuse(e,
+               "object of an instance read by its path whose VHDL name "
+               "would not be an identifier: " +
+                   sig);
+      used[n] = sig;
+      Shape sh;
+      sh.width = "1";
+      const std::string t =
+          x->second ? vhdlType(x->second, e, sh, sig) : "std_logic";
+      m_hoistDecls += "  signal " + sig + " : " + t + ";\n";
+      m_types[sig] = t;
+    }
+    Obj ob;
+    ob.name = sig;
+    ob.ts = x->second;
+    ob.sgn = false;
+    ob.sh.width = "1";
+    if (x->second) vhdlType(x->second, e, ob.sh, sig);
+    if (ob.sh.k == Shape::Vec) {
+      int64_t l = 0, r = 0;
+      vecBounds(x->second, l, r);
+      m_widths[sig] = (l > r ? l - r : r - l) + 1;
+      m_downto[sig] = l >= r;
+      m_bounds[sig] = {std::min(l, r), std::max(l, r)};
+      ob.dims = pdims(x->second, e);
+    } else {
+      m_widths[sig] = 1;
+    }
+    m_objs[e] = ob;
+    return &m_objs[e];
+  }
+
+  // The nets of generate blocks that the module's own statements name by
+  // their path, `gb[1].x`, `nb.sub.y`: each an array signal of the
+  // architecture, of a dimension per loop of the path (m_genHoist).
+  void genHoists(const module_inst* m, const std::set<std::string>& names) {
+    struct Scan : public UhdmListener {
+      std::vector<const hier_path*> found;
+      void enterHier_path(const hier_path* h) final { found.push_back(h); }
+    } scan;
+    if (m->Cont_assigns())
+      for (const cont_assign* ca : *m->Cont_assigns()) scan.listenAny(ca);
+    if (m->Process())
+      for (const process_stmt* ps : *m->Process()) scan.listenAny(ps);
+    for (const hier_path* h : scan.found) {
+      std::string key;
+      size_t loops = 0;
+      if (!genPathOf(m, h, key, loops)) continue;
+      Hoist& x = m_genHoist[key];
+      if (x.at) continue;
+      x.at = h;
+      x.loops = loops;
+      std::string n = "sv_g";
+      for (char c : ("." + key)) n += c == '.' ? '_' : c;
+      if (!plainName(n))
+        refuse(h,
+               "net of a generate block named by its path whose VHDL "
+               "name would not be an identifier: " +
+                   n);
+      const std::string base = n;
+      for (int k = 2; names.count(lower(n)) || m_objByName.count(n); k++)
+        n = base + "_v" + std::to_string(k);
+      x.name = n;
+    }
+  }
+
+  // The block names of a path from the module (`gb[1].x`: "gb.x"), its
+  // loops; false if its first element names no generate block of the
+  // module.  A block of no name, or an element that is not a block, is
+  // refused.
+  bool genPathOf(const module_inst* m, const hier_path* h, std::string& key,
+                 size_t& loops) const {
+    const VectorOfany* el = h->Path_elems();
+    if (m->Gen_stmts() == nullptr || el == nullptr || el->size() < 2)
+      return false;
+    // The blocks of a list of generate statements, by name: whether a
+    // loop, and their items.
+    auto blocks =
+        [](const any* x,
+           std::vector<std::tuple<std::string, bool, const any*>>& out) {
+          std::function<void(const any*)> add = [&](const any* g) {
+            if (const gen_for* f = any_cast<const gen_for*>(g)) {
+              out.emplace_back(genRaw(f->VpiStmt()), true, f->VpiStmt());
+            } else if (const gen_if_else* ie =
+                           any_cast<const gen_if_else*>(g)) {
+              out.emplace_back(genRaw(ie->VpiStmt()), false, ie->VpiStmt());
+              if (any_cast<const gen_if*>(ie->VpiElseStmt()) ||
+                  any_cast<const gen_if_else*>(ie->VpiElseStmt()))
+                add(ie->VpiElseStmt());
+              else
+                out.emplace_back(genRaw(ie->VpiElseStmt()), false,
+                                 ie->VpiElseStmt());
+            } else if (const gen_if* gi = any_cast<const gen_if*>(g)) {
+              out.emplace_back(genRaw(gi->VpiStmt()), false, gi->VpiStmt());
+            } else if (const gen_region* r = any_cast<const gen_region*>(g)) {
+              // `generate ... endgenerate`: its items in place.
+              const VectorOfany* st = nullptr;
+              if (const begin* b = any_cast<const begin*>(r->VpiStmt()))
+                st = b->Stmts();
+              else if (const named_begin* nb =
+                           any_cast<const named_begin*>(r->VpiStmt()))
+                st = nb->Stmts();
+              if (st)
+                for (const any* y : *st) add(y);
+            }
+          };
+          add(x);
+        };
+    std::vector<std::tuple<std::string, bool, const any*>> level;
+    for (const any* g : *m->Gen_stmts()) blocks(g, level);
+    for (size_t i = 0; i + 1 < el->size(); i++) {
+      const any* x = (*el)[i];
+      const bool indexed = x->UhdmType() == uhdmbit_select;
+      if (x->UhdmType() != uhdmref_obj && !indexed) {
+        if (i == 0) return false;
+        refuse(h,
+               "hierarchical reference of a path that is not of generate "
+               "blocks: " +
+                   std::string(h->VpiName()));
+      }
+      const std::string bn(x->VpiName());
+      bool found = false, isFor = false;
+      std::vector<std::tuple<std::string, bool, const any*>> next;
+      for (const auto& [n, f, b] : level)
+        if (!n.empty() && n == bn) {
+          found = true;
+          isFor = f;
+          if (const named_begin* nb = any_cast<const named_begin*>(b))
+            if (nb->Stmts())
+              for (const any* y : *nb->Stmts()) blocks(y, next);
+        }
+      if (!found) {
+        if (i == 0) return false;
+        refuse(h,
+               "hierarchical reference into a generate block that the "
+               "path does not name: " +
+                   std::string(h->VpiName()));
+      }
+      if (isFor != indexed)
+        refuse(h, std::string(isFor ? "hierarchical reference into a "
+                                      "generate loop of no index: "
+                                    : "hierarchical reference of an index "
+                                      "of a generate block that is not a "
+                                      "loop: ") +
+                      std::string(h->VpiName()));
+      loops += isFor;
+      key += bn + ".";
+      level = std::move(next);
+    }
+    const any* last = el->back();
+    if (last->UhdmType() != uhdmref_obj)
+      refuse(h, "select of a net of a generate block by its path: " +
+                    std::string(h->VpiName()));
+    key += std::string(last->VpiName());
+    return true;
+  }
+
+  // The hoisted net `raw` of the block of m_genPath, or null.
+  Hoist* hoistOf(const std::string& raw) {
+    if (m_genHoist.empty()) return nullptr;
+    std::string key;
+    for (const auto& [n, f] : m_genPath) {
+      if (n.empty()) return nullptr;
+      key += n + ".";
+    }
+    const auto it = m_genHoist.find(key + raw);
+    return it == m_genHoist.end() ? nullptr : &it->second;
+  }
+
+  // The index of the element of the block of m_genPath: its loops'.
+  std::string hoistIndex() const {
+    std::string r;
+    for (const std::string& k : m_genLoopVars)
+      r += (r.empty() ? "(" : ", ") + k;
+    return r.empty() ? r : r + ")";
+  }
+
+  // Declares the architecture's signal of a hoisted net of type t: of a
+  // dimension per loop, of its range (of generics and literals; one that
+  // reads an outer loop's index is refused).  Of one type in each block
+  // that declares it.
+  void hoistDecl(Hoist& h, const any* o, const std::string& t, const Shape& sh,
+                 const typespec* ts) {
+    if (!h.type.empty()) {
+      if (h.type != t)
+        refuse(o, "net of a generate block named by its path of two types: " +
+                      std::string(o->VpiName()));
+      return;
+    }
+    if (m_genLoopVars.size() != h.loops)
+      refuse(o,
+             "net of a generate block named by its path of another "
+             "depth of loops: " +
+                 std::string(o->VpiName()));
+    h.type = t;
+    h.sh = sh;
+    h.ts = ts;
+    if (h.loops == 0) {
+      m_hoistDecls += "  signal " + h.name + " : " + t + ";\n";
+      return;
+    }
+    std::string dims;
+    for (const std::string& r : m_genRanges) {
+      for (const std::string& k : m_genLoopVars)
+        if (r.find(k) != std::string::npos)
+          refuse(o,
+                 "net of a generate block named by its path, of a loop "
+                 "whose range reads an outer loop's index: " +
+                     std::string(o->VpiName()));
+      dims += (dims.empty() ? "" : ", ") + r;
+    }
+    m_hoistDecls += "  type " + h.name + "_t is array (" + dims + ") of " + t +
+                    ";\n  signal " + h.name + " : " + h.name + "_t;\n";
+  }
+
+  // The object of a reference to a hoisted net, `gb[1].x`: its element
+  // of the architecture's signal; null for another path.
+  const Obj* genRefObj(const any* e) {
+    const hier_path* h = any_cast<const hier_path*>(e);
+    if (h == nullptr || m_genHoist.empty() || m_module == nullptr)
+      return nullptr;
+    if (const auto it = m_objs.find(e); it != m_objs.end()) return &it->second;
+    std::string key;
+    size_t loops = 0;
+    if (!genPathOf(m_module, h, key, loops)) return nullptr;
+    const auto it = m_genHoist.find(key);
+    if (it == m_genHoist.end()) return nullptr;
+    if (!m_genPath.empty())
+      refuse(e,
+             "hierarchical reference to a net of a generate block from "
+             "a generate block: " +
+                 std::string(h->VpiName()));
+    const Hoist& x = it->second;
+    std::string idx;
+    for (const any* p : *h->Path_elems())
+      if (const bit_select* b = any_cast<const bit_select*>(p))
+        idx += (idx.empty() ? "" : ", ") + intex(b->VpiIndex());
+    Obj ob;
+    ob.name = x.name + (idx.empty() ? "" : "(" + idx + ")");
+    ob.sh = x.sh;
+    ob.ts = x.ts;
+    ob.sgn = false;
+    if (ob.sh.k == Shape::Vec && x.ts) {
+      int64_t l = 0, r = 0;
+      if (!vecBounds(x.ts, l, r))
+        refuse(e,
+               "net of a generate block named by its path of bounds "
+               "that are not constant: " +
+                   std::string(h->VpiName()));
+      const int64_t w = (l > r ? l - r : r - l) + 1;
+      ob.sh.width = std::to_string(w);
+      m_widths[ob.name] = w;
+      m_downto[ob.name] = l >= r;
+      m_bounds[ob.name] = {std::min(l, r), std::max(l, r)};
+      ob.dims = pdims(x.ts, e);
+    } else {
+      m_widths[ob.name] = 1;
+    }
+    m_types[ob.name] = x.type;
+    m_objs[e] = ob;
+    return &m_objs[e];
+  }
+
   // The name of a generate block; empty if unnamed.
   static std::string genRaw(const any* blk) {
     if (const named_begin* nb = any_cast<const named_begin*>(blk))
@@ -5872,15 +6310,21 @@ class SvToVhdl::Impl {
     }
     std::string decls, items;
     m_genPath.emplace_back(genRaw(g->VpiStmt()), true);
+    m_genRanges.push_back(h.range);
+    m_genLoopVars.push_back(k);
     try {
       genItems(g->VpiStmt(), d + 1, drivers, true, names, decls, items);
     } catch (...) {
       m_loopVarByName.erase(raw);
       m_genPath.pop_back();
+      m_genRanges.pop_back();
+      m_genLoopVars.pop_back();
       throw;
     }
     m_loopVarByName.erase(raw);
     m_genPath.pop_back();
+    m_genRanges.pop_back();
+    m_genLoopVars.pop_back();
     return ind(d) + label + " : for " + k + " in " + h.range + " generate\n" +
            (decls.empty() ? "" : decls + ind(d) + "begin\n") + items + ind(d) +
            "end generate " + label + ";\n";
@@ -6192,14 +6636,27 @@ class SvToVhdl::Impl {
       sh.width = "1";
       const std::string n = vname(raw);
       const std::string t = ts ? vhdlType(ts, o, sh, n) : "std_logic";
-      decls += ind(d);
-      decls += "signal ";
-      decls += n;
-      decls += " : ";
-      decls += t;
-      if (twoState(ts))
-        decls += sh.k == Shape::Bit ? " := '0'" : " := (others => '0')";
-      decls += ";\n";
+      if (Hoist* h = hoistOf(raw)) {
+        // Named from outside the block: an alias of its element of the
+        // architecture's signal.
+        if (twoState(ts))
+          refuse(o,
+                 "net of a generate block named by its path that is of "
+                 "a 2-state type: " +
+                     raw);
+        hoistDecl(*h, o, t, sh, ts);
+        decls += ind(d) + "alias " + n + " : " + t + " is " + h->name +
+                 hoistIndex() + ";\n";
+      } else {
+        decls += ind(d);
+        decls += "signal ";
+        decls += n;
+        decls += " : ";
+        decls += t;
+        if (twoState(ts))
+          decls += sh.k == Shape::Bit ? " := '0'" : " := (others => '0')";
+        decls += ";\n";
+      }
       const auto ob = m_objByName.find(raw);
       savedObj.emplace_back(raw, ob == m_objByName.end()
                                      ? std::nullopt
@@ -7189,6 +7646,12 @@ class SvToVhdl::Impl {
         pm += std::string(pm.empty() ? "" : ",\n") + "      " +
               vname(f->VpiName()) + " => " + actual;
       }
+    // The objects of the instance that the module reads by a path.
+    if (const auto it = m_xmrUsed.find(std::string(rm->VpiName()));
+        it != m_xmrUsed.end())
+      for (const auto& [n, sig] : it->second)
+        pm += std::string(pm.empty() ? "" : ",\n") + "      sv_xmr_" +
+              vname(n) + " => " + sig;
     if (!pm.empty()) out += "    port map (\n" + pm + ")";
     if (out.back() == '\n') out.pop_back();
     return out + ";\n";
@@ -8265,6 +8728,11 @@ class SvToVhdl::Impl {
   void resetState() {
     m_needT0 = false;
     m_pkgParamDecls.clear();
+    m_genHoist.clear();
+    m_xmrUsed.clear();
+    m_hoistDecls.clear();
+    m_genRanges.clear();
+    m_genLoopVars.clear();
     m_objs.clear();
     m_types.clear();
     m_downto.clear();
@@ -8642,16 +9110,15 @@ class SvToVhdl::Impl {
     std::string body;
     std::map<const any*, int> drivers;
     planShared(m);
-    if (m->Cont_assigns())
-      for (const cont_assign* ca : *m->Cont_assigns())
-        body += contAssign(ca, drivers);
-    if (m->Process())
-      for (const process_stmt* p : *m->Process())
-        body += driverProcess(p, drivers);
+    // The nets of generate blocks that the module names by their path
+    // (`gb[1].x`): signals of the architecture, of the block's alias.
+    // The generate statements first, so that their types are known.
+    genHoists(m, names);
+    std::string genText;
     if (m->Gen_stmts())
       for (const any* g : *m->Gen_stmts()) {
         if (g->UhdmType() != uhdmgen_region) {
-          body += genStmt(g, 1, drivers, false, names);
+          genText += genStmt(g, 1, drivers, false, names);
           continue;
         }
         // A region: its items in place (a declaration in it would be the
@@ -8659,8 +9126,21 @@ class SvToVhdl::Impl {
         std::string decls, items;
         genItems(g, 1, drivers, false, names, decls, items);
         if (!decls.empty()) refuse(g, "declaration in a generate region");
-        body += items;
+        genText += items;
       }
+    for (const auto& [k, h] : m_genHoist)
+      if (h.type.empty())
+        refuse(h.at,
+               "reference to a net that its generate block does not "
+               "declare: " +
+                   k);
+    if (m->Cont_assigns())
+      for (const cont_assign* ca : *m->Cont_assigns())
+        body += contAssign(ca, drivers);
+    if (m->Process())
+      for (const process_stmt* p : *m->Process())
+        body += driverProcess(p, drivers);
+    body += genText;
     checkGenScopes(m);
     if (m->Ref_modules())
       for (const ref_module* rm : *m->Ref_modules())
@@ -8675,6 +9155,24 @@ class SvToVhdl::Impl {
                "signal written by two processes or by a process and "
                "a continuous assignment");
     ifcCheckWrites(drivers);
+    // The objects that a module reads by a path through an instance of
+    // this one: output ports of their values.
+    if (const auto xs = m_xmrs.find(std::string(m->VpiDefName()));
+        xs != m_xmrs.end())
+      for (const auto& [n, ts] : xs->second) {
+        const auto o = m_objByName.find(n);
+        if (o == m_objByName.end() || o->second.isArray)
+          refuse(m,
+                 "object that a module reads by a path through an "
+                 "instance that is not a signal: " +
+                     n);
+        const std::string pn = "sv_xmr_" + o->second.name;
+        if (names.count(lower(pn)))
+          refuse(m, "object of the name of the translation's " + pn);
+        if (!ports.empty()) ports += ";\n";
+        ports += "    " + pn + " : out " + m_types.at(o->second.name);
+        body += "  " + pn + " <= " + o->second.name + ";\n";
+      }
     std::string out =
         "library ieee;\nuse ieee.std_logic_1164.all;\n"
         "use ieee.numeric_std.all;\nuse work.sv2vhd_pkg.all;\n\n";
@@ -8726,8 +9224,8 @@ class SvToVhdl::Impl {
       dropped = "  sv_t0 <= true;\n" + dropped;
     }
     out += "architecture sv of " + ent + " is\n" + consts + m_pkgParamDecls +
-           sigs + helpers + fns + lateSigs + "begin\n" + dropped + body +
-           "end architecture sv;\n";
+           sigs + m_hoistDecls + helpers + fns + lateSigs + "begin\n" +
+           dropped + body + "end architecture sv;\n";
     return out;
   }
 
@@ -8873,12 +9371,27 @@ class SvToVhdl::Impl {
     return nullptr;
   }
   bool m_pkgsDone = false;
+  bool m_xmrsDone = false;
+  // The objects of a module that a module reads by a path through an
+  // instance of it (`u.n`), by its definition's name: an output port of
+  // the entity, `sv_xmr_<n>`, of the object's value (their types).
+  std::map<std::string, std::map<std::string, const typespec*>> m_xmrs;
+  // Of the module translated: the instances' objects read by a path, an
+  // association of each (instance -> object -> signal).
+  std::map<std::string, std::map<std::string, std::string>> m_xmrUsed;
   // Of the package translated: its constants of bits, which its functions
   // read.
   std::set<std::string> m_pkgConsts;
   // The overrides of an instance of the generics of its module, by the
   // child's parameter name (instance).
   std::map<std::string, const any*> m_genExprs;
+  // A net of a generate block that the module names by its path: an
+  // array signal of the architecture (of a dimension per loop of its
+  // path), of the block's alias of its element.
+  std::map<std::string, Hoist> m_genHoist;  // by "b1.b2.net"
+  std::string m_hoistDecls;
+  std::vector<std::string> m_genRanges;  // of the loops of m_genPath
+  std::vector<std::string> m_genLoopVars;
   bool m_atParents = false;
   // The constants of the package vector parameters a module selects of.
   std::string m_pkgParamDecls;
