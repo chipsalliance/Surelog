@@ -171,7 +171,7 @@ class UhdmWriter final {
   // the instances are written: those share the definitions' continuous
   // assignments, which reference the definitions' nets.
   struct VarInit {
-    ModuleDefinition* mod = nullptr;
+    DesignComponent* mod = nullptr;
     const FileContent* fC = nullptr;
     NodeId expr;
     UHDM::nets* dest = nullptr;

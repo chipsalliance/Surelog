@@ -937,5 +937,43 @@ endmodule
   }
   EXPECT_TRUE(bound);
 }
+TEST(Uhdm, PackageStructVariableKeepsItsInitializer) {
+  // A package variable of a packed struct typedef, `const` or not, is held
+  // as a net; its initializer is the net's Expr, in the package and in its
+  // elaborated view alike (#5001).
+  ElaboratorHarness eharness;
+  Design* design;
+  FileContent* fC;
+  CompileDesign* compileDesign;
+  std::tie(design, fC, compileDesign) = eharness.elaborate(R"(
+package p;
+  typedef struct packed {
+    logic [3:0] op;
+    logic       en;
+  } ctl_t;
+  const ctl_t CTL_NOP = '{op: 4'h9, en: 1'b1};
+  ctl_t ctl_var = '{op: 4'h3, en: 1'b0};
+endpackage
+module m (output logic [3:0] o);
+  assign o = p::CTL_NOP.op;
+endmodule
+)");
+  Compiler* compiler = compileDesign->getCompiler();
+  UHDM::design* udesign = UhdmDesignFromVpiHandle(compiler->getUhdmDesign());
+  int withInit = 0;
+  for (const UHDM::VectorOfpackage* pkgs :
+       {udesign->AllPackages(), udesign->TopPackages()}) {
+    ASSERT_NE(pkgs, nullptr);
+    for (const UHDM::package* pk : *pkgs) {
+      ASSERT_NE(pk->Nets(), nullptr);
+      for (const UHDM::net* n : *pk->Nets()) {
+        if (n->VpiName() != "CTL_NOP" && n->VpiName() != "ctl_var") continue;
+        EXPECT_NE(n->Expr(), nullptr) << n->VpiFullName();
+        if (n->Expr()) ++withInit;
+      }
+    }
+  }
+  EXPECT_EQ(withInit, 4);
+}
 }  // namespace
 }  // namespace SURELOG
