@@ -30,10 +30,13 @@
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
+#include <functional>
+#include <map>
 #include <set>
 #include <sstream>
 #include <string>
 #include <system_error>
+#include <utility>
 #include <vector>
 
 #include "Surelog/CommandLine/CommandLineParser.h"
@@ -169,7 +172,7 @@ bool translateDesign(CommandLineParser* clp, ErrorContainer* errors,
     pkgList += "sv2vhd_pkg.vhd\n";
   }
   bool ok = true;
-  std::string fileList;
+  std::vector<std::pair<fs::path, std::string>> fileEntries;
   std::set<fs::path> written;
   for (size_t k = 0; k < ids.size(); k++) {
     const fs::path& src = paths[k];
@@ -261,7 +264,8 @@ bool translateDesign(CommandLineParser* clp, ErrorContainer* errors,
       } else {
         for (const UHDM::BaseClass* u : sv.unitsOf(src)) {
           try {
-            text += "\n" + sv.translate(u);
+            // A package of no function translates to nothing.
+            if (std::string t = sv.translate(u); !t.empty()) text += "\n" + t;
             for (const SvToVhdl::Note& n : sv.notes()) notes.push_back(n);
           } catch (const SvToVhdl::Refusal& r) {
             refusal(r.at ? r.at : u, r.what);
@@ -287,10 +291,39 @@ bool translateDesign(CommandLineParser* clp, ErrorContainer* errors,
     }
     report(ErrorDefinition::UHDM_TRANSLATE_WRITTEN, ids[k], 0, 0,
            dst.string() + (isVhdl != toSv ? " (copied)" : ""));
-    std::string& list =
-        pkgFiles.count(src) && !modFiles.count(src) ? pkgList : fileList;
-    list += dst.lexically_relative(outDir).generic_string() + "\n";
+    const std::string line =
+        dst.lexically_relative(outDir).generic_string() + "\n";
+    if (pkgFiles.count(src) && !modFiles.count(src))
+      pkgList += line;
+    else
+      fileEntries.emplace_back(src, line);
   }
+  // A file calling the functions outside any module (of `$unit`) of
+  // another: after it, the order of the command line kept otherwise.
+  std::string fileList;
+  std::map<fs::path, size_t> at;
+  for (size_t i = 0; i < fileEntries.size(); i++) at[fileEntries[i].first] = i;
+  std::vector<int> state(fileEntries.size(), 0);  // 1 open, 2 done
+  std::function<void(size_t)> visit = [&](size_t i) {
+    if (state[i] == 2) return;
+    if (state[i] == 1) {
+      report(ErrorDefinition::UHDM_TRANSLATE_UNSUPPORTED,
+             fileSystem->toPathId(fileEntries[i].first.string(), symbols), 0, 0,
+             "files that call each other's functions declared outside a "
+             "module: no order of analysis");
+      ok = false;
+      return;
+    }
+    state[i] = 1;
+    if (const auto u = sv.unitUses().find(fileEntries[i].first);
+        u != sv.unitUses().end())
+      for (const fs::path& d : u->second)
+        if (const auto j = at.find(d); j != at.end() && j->second != i)
+          visit(j->second);
+    state[i] = 2;
+    fileList += fileEntries[i].second;
+  };
+  for (size_t i = 0; i < fileEntries.size(); i++) visit(i);
   if (!writeFile(outDir / "translated.f", pkgList + fileList)) ok = false;
   return ok;
 }
