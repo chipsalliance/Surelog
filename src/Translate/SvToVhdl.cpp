@@ -1595,6 +1595,29 @@ class SvToVhdl::Impl {
     return k->VpiName();
   }
 
+  // The bits of an ordered pattern of a packed array of dimensions of
+  // `sizes` from `k` (`'{4'h1, 4'h2}` of `bit [1:0][3:0]`), n bits, its
+  // first element in the highest; an element of more dimensions is a
+  // pattern of them or a value of its bits.
+  bool patternBits(const any* v, const std::vector<int64_t>& sizes, size_t k,
+                   int64_t n, std::string& bits) {
+    const operation* o = any_cast<const operation*>(v);
+    if (k >= sizes.size() || o == nullptr ||
+        o->VpiOpType() != vpiAssignmentPatternOp || o->Operands() == nullptr)
+      return paramBits(v, n, bits);
+    const VectorOfany& ops = *o->Operands();
+    if (static_cast<int64_t>(ops.size()) != sizes[k]) return false;
+    const int64_t w = n / sizes[k];
+    bits.clear();
+    for (const any* x : ops) {
+      if (any_cast<const tagged_pattern*>(x)) return false;
+      std::string b;
+      if (!patternBits(x, sizes, k + 1, w, b)) return false;
+      bits += b;
+    }
+    return true;
+  }
+
   // The bits of a value of the packed type `ts`, `n` of them, MSB first:
   // a value paramBits takes, a cast to the type, or an assignment pattern
   // of a packed structure, its members in order or by name and a
@@ -1610,6 +1633,20 @@ class SvToVhdl::Impl {
     if (o->VpiOpType() == vpiCastOp && ops.size() == 1)
       return typedBits(ops[0], ts, n, bits);
     if (o->VpiOpType() != vpiAssignmentPatternOp) return paramBits(v, n, bits);
+    if (std::vector<const range*> rs; !any_cast<const struct_typespec*>(ts) &&
+                                      packedRanges(ts, rs) && rs.size() > 1) {
+      std::vector<int64_t> sizes;
+      for (const range* rg : rs) {
+        int64_t l = 0, r = 0;
+        if (!constEval(rg->Left_expr(), l) || !constEval(rg->Right_expr(), r))
+          return false;
+        sizes.push_back((l > r ? l - r : r - l) + 1);
+      }
+      int64_t all = 1;
+      for (int64_t z : sizes) all *= z;
+      if (all != n) return false;
+      return patternBits(v, sizes, 0, n, bits);
+    }
     const struct_typespec* st = any_cast<const struct_typespec*>(ts);
     if (st == nullptr || !st->VpiPacked() || st->Members() == nullptr)
       return false;
@@ -1710,9 +1747,55 @@ class SvToVhdl::Impl {
       }
       return constBits(k, n, bits);
     }
+    // A concatenation or replication of sized literals (`{8'hA5, 8'h3C}`,
+    // `{2{4'h3}}`): their bits, zero-extended or truncated to n (it is
+    // unsigned, 11.8.1).
+    if (std::string b; concatBits(v, b)) {
+      const int64_t w = static_cast<int64_t>(b.size());
+      bits = w >= n ? b.substr(static_cast<size_t>(w - n))
+                    : std::string(static_cast<size_t>(n - w), '0') + b;
+      return true;
+    }
     int64_t x;
     if (!intOnly(v) || !constEval(v, x)) return false;
     return valueBits("INT:" + std::to_string(x), n, bits);
+  }
+
+  // The bits of a concatenation or replication of sized literals of 0 and
+  // 1 bits (and of such concatenations), or false.
+  bool concatBits(const any* v, std::string& bits) {
+    const operation* o = any_cast<const operation*>(v);
+    if (o == nullptr || o->Operands() == nullptr) return false;
+    const VectorOfany& ops = *o->Operands();
+    auto part = [&](const any* x, std::string& b) {
+      if (const constant* k = any_cast<const constant*>(x)) {
+        const std::string_view d = k->VpiDecompile();
+        // Of a size: an unsized literal has no width in a concatenation.
+        if (k->VpiSize() <= 0 || d.find('\'') == std::string_view::npos ||
+            d.find('\'') == 0)
+          return false;
+        return constBits(k, k->VpiSize(), b);
+      }
+      return concatBits(x, b);
+    };
+    bits.clear();
+    if (o->VpiOpType() == vpiConcatOp) {
+      for (const any* x : ops) {
+        std::string b;
+        if (!part(x, b)) return false;
+        bits += b;
+      }
+      return !bits.empty();
+    }
+    if (o->VpiOpType() == vpiMultiConcatOp && ops.size() == 2) {
+      int64_t r = 0;
+      std::string b;
+      if (!constEval(ops[0], r) || r < 1 || r > 4096 || !part(ops[1], b))
+        return false;
+      for (int64_t i = 0; i < r; i++) bits += b;
+      return true;
+    }
+    return false;
   }
 
   static std::string bitsLiteral(const std::string& bits, bool scalar) {
@@ -1807,7 +1890,13 @@ class SvToVhdl::Impl {
       rs = bt->Ranges();
     else if (rangedInt(ts))
       rs = any_cast<const int_typespec*>(ts)->Ranges();
-    if (rs && rs->size() > 1) refuse(p, "parameter of more than one dimension");
+    // Of more than one dimension (`logic [7:0][3:0] X`): one vector of all
+    // its bits, as a signal of them (pdims); a select of it is a slice.
+    if (rs && rs->size() > 1)
+      for (const range* rg : *rs)
+        if (readsModuleParam(rg->Left_expr()) ||
+            readsModuleParam(rg->Right_expr()))
+          refuse(p, "parameter whose width is a parameter");
     // Of no type and a signed range (`parameter signed [7:0] P`): a
     // signed vector, of its bits.
     if (tsSigned(ts) && !rangedInt(ts))
@@ -1815,6 +1904,9 @@ class SvToVhdl::Impl {
     int64_t n = 1;
     if (packedAggregate(ts) || vecEnum(ts)) {
       n = packedWidth(ts, p);
+    } else if (rs && rs->size() > 1) {
+      pdims(ts, p);  // refuses bounds that are not constant
+      n = widthOf(ts);
     } else if (rs && !rs->empty()) {
       const range* rg = rs->front();
       if (readsModuleParam(rg->Left_expr()) ||
@@ -1845,7 +1937,7 @@ class SvToVhdl::Impl {
     if (const ref_obj* r = any_cast<const ref_obj*>(e))
       if (e->UhdmType() == uhdmref_obj) {
         if (const parameter* p = any_cast<const parameter*>(r->Actual_group()))
-          return p;
+          return pkgVecParam(p) ? nullptr : p;
         // The definition's reference may be unbound: by name.  Of a
         // package, a reference to its parameter is bound to its value.
         if (r->Actual_group() == nullptr ||
@@ -2282,6 +2374,70 @@ class SvToVhdl::Impl {
     return it == m_objs.end() ? nullptr : &it->second;
   }
 
+  // `pk::T` of a select of a vector parameter of a package (`pk::T[i]`,
+  // which the model leaves unbound): a constant of the architecture,
+  // `pk_T`, of its value; null for another name.  A reference to it that
+  // is not a select is bound to its value.
+  const Obj* pkgParamObj(const any* e) {
+    if (m_module == nullptr || m_design->AllPackages() == nullptr)
+      return nullptr;
+    const std::string full(e->VpiName());
+    const size_t c = full.find("::");
+    if (c == std::string::npos || full.find("::", c + 2) != std::string::npos)
+      return nullptr;
+    if (const auto it = m_objByName.find(full); it != m_objByName.end())
+      return &it->second;
+    const std::string pkn = full.substr(0, c), pn = full.substr(c + 2);
+    const param_assign* pa = nullptr;
+    for (const package* pk : *m_design->AllPackages())
+      if (pk->VpiName() == pkn && pk->Param_assigns())
+        for (const param_assign* x : *pk->Param_assigns())
+          if (x->Lhs() && x->Lhs()->VpiName() == pn) pa = x;
+    const parameter* p = pa ? any_cast<const parameter*>(pa->Lhs()) : nullptr;
+    if (p == nullptr) return nullptr;
+    if (const auto it = m_objs.find(p); it != m_objs.end()) return &it->second;
+    const typespec* ts = actualTs(p->Typespec());
+    if (!vecParamType(p, ts) || packedAggregate(ts) || vecEnum(ts))
+      refuse(e, "select of a package parameter that is not a vector: " + full);
+    if (tsSigned(ts))
+      refuse(e, "select of a signed package parameter: " + full);
+    pdims(ts, e);  // refuses bounds that are not constant
+    const int64_t n = widthOf(ts);
+    std::string bits;
+    if (!typedBits(pa->Rhs(), ts, n, bits) && !intParamBits(pa->Rhs(), n, bits))
+      refuse(e,
+             "select of a package parameter whose value is not a constant of "
+             "0 and 1 bits: " +
+                 full);
+    const std::string vn = vname(pkn) + "_" + vname(pn);
+    for (const auto& [k, ob] : m_objs)
+      if (lower(ob.name) == lower(vn))
+        refuse(e,
+               "package parameter of the name of an object of its module "
+               "as a constant: " +
+                   vn);
+    Shape sh;
+    const std::string t = vhdlType(ts, p, sh, vn);
+    addObj(p, vn, sh, t, ts, false);
+    m_objs[p].sgn = false;
+    m_objByName[full] = m_objs[p];
+    m_pkgConsts.insert(vn);
+    m_pkgParamDecls += "  constant " + vn + " : " + t +
+                       " := " + bitsLiteral(bits, sh.k == Shape::Bit) + ";\n";
+    return &m_objs[p];
+  }
+
+  // A vector parameter of a package that a module reads (`pk::U`, bound
+  // to it): a constant of the architecture (pkgParamObj), not a generic.
+  bool pkgVecParam(const parameter* p) const {
+    if (m_module == nullptr || p == nullptr ||
+        any_cast<const package*>(p->VpiParent()) == nullptr)
+      return false;
+    const typespec* ts = actualTs(p->Typespec());
+    return vecParamType(p, ts) && !packedAggregate(ts) && !vecEnum(ts) &&
+           !tsSigned(ts);
+  }
+
   const Obj& refObj(const any* e) {
     const any* a = nullptr;
     if (const ref_obj* r = any_cast<const ref_obj*>(e)) a = r->Actual_group();
@@ -2324,6 +2480,9 @@ class SvToVhdl::Impl {
           it != m_pkgVarRefused.end())
         refuse(e, "reference to a package variable that is not translated (" +
                       it->second + "): " + std::string(e->VpiName()));
+    if (o == nullptr &&
+        (a == nullptr || pkgVecParam(any_cast<const parameter*>(a))))
+      o = pkgParamObj(e);
     if (o == nullptr && a == nullptr)
       if (const auto it = m_genNetWhy.find(std::string(e->VpiName()));
           it != m_genNetWhy.end())
@@ -7967,6 +8126,7 @@ class SvToVhdl::Impl {
 
   void resetState() {
     m_needT0 = false;
+    m_pkgParamDecls.clear();
     m_objs.clear();
     m_types.clear();
     m_downto.clear();
@@ -8427,8 +8587,8 @@ class SvToVhdl::Impl {
       sigs += "  signal sv_t0 : boolean := false;\n";
       dropped = "  sv_t0 <= true;\n" + dropped;
     }
-    out += "architecture sv of " + ent + " is\n" + consts + sigs + helpers +
-           fns + lateSigs + "begin\n" + dropped + body +
+    out += "architecture sv of " + ent + " is\n" + consts + m_pkgParamDecls +
+           sigs + helpers + fns + lateSigs + "begin\n" + dropped + body +
            "end architecture sv;\n";
     return out;
   }
@@ -8578,6 +8738,8 @@ class SvToVhdl::Impl {
   // Of the package translated: its constants of bits, which its functions
   // read.
   std::set<std::string> m_pkgConsts;
+  // The constants of the package vector parameters a module selects of.
+  std::string m_pkgParamDecls;
   // Their functions, by extKey(): translated, or the refusal.
   std::map<std::string, Fn> m_extFns;
   std::map<std::string, std::string> m_extRefused;
