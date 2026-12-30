@@ -31,6 +31,7 @@ Prints one line per case and a summary table.
 """
 
 import argparse
+import collections
 import json
 import os
 import random
@@ -296,7 +297,10 @@ def formal(orig_uhdm, trans_uhdm, top, clocked, log_path, wrapper=None,
     z bits of both designs are made x, and a gold x is no longer ignored.
     It checks where the metavalues are, which neither the default miter
     (-ignore_gold_x) nor cosim (two-state Verilator) sees."""
-    drop = ["setattr -unset init w:*"] if noinit else []
+    # The designs' own assertions are not proved: they hold for some inputs
+    # only.  Whether both fire the same is cosim's to check.
+    drop = ["chformal -remove"] + (["setattr -unset init w:*"] if noinit
+                                   else [])
     seq = f"-seq {SEQ} -set-init-zero" if clocked else ""
     wrap = [f"read_rtlil {wrapper}", "hierarchy -top gold_w", "flatten",
             "delete gold", "rename gold_w gold"] if wrapper else []
@@ -603,7 +607,10 @@ def cosim(case_dir, ref_files, ref_top, ref_types, ctx, sv_filelist, sv_top,
     for (n, w) in inputs:
         if pkey(n) not in sv_inputs:
             return "n/a", f"input {n} not in the translation"
-    if not outputs:
+    # A design of no output is still run for its assertions.
+    asserts = any(re.search(r"^\s*(\w+\s*:\s*)?assert\b", open(f, errors="replace").read(),
+                            re.M | re.I) for f in ref_files)
+    if not outputs and not asserts:
         return "n/a", "no common output"
     vecs, toggled, total = make_vectors(inputs, 4909, ranges)
     vf = os.path.join(case_dir, "vectors.txt")
@@ -717,7 +724,12 @@ end;
                   timeout=900)
     with open(os.path.join(case_dir, "nvc.log"), "w") as f:
         f.write(out)
-    if rc != 0:
+    nvc_out = out
+    # An assertion of severity error or failure makes nvc's status 1: the
+    # run went on (or stopped where the SystemVerilog one stops, on a
+    # failure), which the comparison below sees.
+    if rc != 0 and (re.search(r"^\*\* Fatal", out, re.M) or
+                    not re.search(r"^\*\* (Error|Failure): ", out, re.M)):
         return "ref-error", "nvc failed on the original (nvc.log)"
     # An index that is a metavalue after time 0: VHDL's to_integer gives 0
     # where SystemVerilog reads X (docs/translate.md).  Verilator, 2-state,
@@ -777,6 +789,7 @@ end;
 {chr(10).join(unflat)}
       #1;
       $display(" {' '.join('%b' for _ in outputs)}"{''.join(', ' + flat(n) for n, w in outputs)});
+      $display("tc_t %t", $realtime);
 {''.join(f'      {tcn(c)} = 1;' + chr(10) for c in clocks)}      #1;
 {''.join(f'      {tcn(c)} = 0;' + chr(10) for c in clocks)}      #1;
     end
@@ -789,7 +802,7 @@ endmodule
         f.write(tbs)
     vdir = os.path.join(case_dir, "vobj")
     shutil.rmtree(vdir, ignore_errors=True)
-    rc, out = run([VERILATOR, "--binary", "--timing", "-Wno-fatal",
+    rc, out = run([VERILATOR, "--binary", "--timing", "--assert", "-Wno-fatal",
                    "-Wno-lint", "-Wno-style", "--top-module", "tc_tb",
                    "-Mdir", vdir] + sv_files(sv_filelist) + [tbsv],
                   cwd=case_dir,
@@ -798,12 +811,13 @@ endmodule
         f.write(out)
     if rc != 0:
         return "error", "verilator build failed"
-    rc, out = run([os.path.join(vdir, "Vtc_tb")], cwd=case_dir)
+    rc, out = run([os.path.join(vdir, "Vtc_tb"), "+verilator+error+limit+1000000"],
+                  cwd=case_dir)
     with open(os.path.join(case_dir, "verilator_run.log"), "w") as f:
         f.write(out)
     got = [l.split() for l in out.splitlines()
            if re.fullmatch(r"( [01xz]+)+", l)]
-    if len(got) != len(ref) or not ref:
+    if outputs and (len(got) != len(ref) or not ref):
         return "FAIL", f"{len(ref)} vs {len(got)} cycles, {cov}"
     compared = skipped = 0
     for c, (a, b) in enumerate(zip(ref, got)):
@@ -815,8 +829,180 @@ endmodule
             if x != y:
                 return "FAIL", (f"cycle {c} output {outputs[k][0]}: "
                                 f"{x} vs {y}, {cov}")
+    # The assertions: in each cycle, the reports of each assertion, of
+    # their severity and message.  Before the first inputs, only of a design
+    # of no input: an X input reads 0 in two-state Verilator, which does not
+    # evaluate an assertion of 4-state values either: those are not
+    # compared.  (Verilator evaluates its combinational processes again at
+    # $finish, past the last cycle.)
+    first = 0 if inputs else -1
+    svf = sv_files(sv_filelist)
+    ra = {r for r in vhdl_reports(nvc_out, ref_files)
+          if first <= r[0] < len(vecs)}
+    sa = {r for r in sv_reports(out, svf, dropped_assertions(ref_files))
+          if first <= r[0] < len(vecs)}
+    skip = four_state(ra | sa | {(0, x, "", "") for x in
+                                 translated_asserts(ref_files)}, svf)
+    ra = {r for r in ra if r[1] not in skip}
+    sa = {r for r in sa if r[1] not in skip}
+    # An assertion of a combinational process (a postponed process of the
+    # translation) reports when its process runs, on a change of what it
+    # reads: Verilator evaluates its combinational processes on any event,
+    # so in every cycle the condition fails.  So its reports are compared
+    # as runs of cycles: each nvc report is in a run of Verilator's, and
+    # each run starts with one.
+    comb = comb_asserts(ref_files)
+    bad = None
+    for key in {r[1:] for r in ra | sa}:
+        h = {r[0] for r in ra if r[1:] == key}
+        v = {r[0] for r in sa if r[1:] == key}
+        if key[0] not in comb:
+            diff = h ^ v
+        else:
+            diff = (h - v) | {c for c in v if c - 1 not in v and c not in h}
+        if diff and (bad is None or min(diff) < bad[0]):
+            bad = (min(diff), key, min(diff) in h)
+    if bad:
+        c, key, nvc_side = bad
+        return "FAIL", (f"cycle {c} assertion {key[0][0]}:{key[0][1]} "
+                        f"({key[1]}{', ' + key[2] if key[2] else ''}) "
+                        f"reported by {'nvc' if nvc_side else 'verilator'} "
+                        f"only, {cov}")
+    notc = "".join(f", assertion not compared (4-state condition): {f}:{l}"
+                   for f, l in sorted(skip))
+    nrep = len(ra)
     status = "equal" if toggled == total else "equal-partial-toggle"
-    return status, f"{compared} values, {skipped} metavalues skipped, {cov}"
+    return status, (f"{compared} values, {skipped} metavalues skipped, "
+                    f"{nrep} assertion reports, {cov}{notc}")
+
+
+# Both testbenches drive the inputs of cycle k at 1 + 3k time units (1 ns
+# in VHDL), and the clocks rise at 2 + 3k: a report at t belongs to cycle
+# floor((t - 1) / 3), -1 before the first inputs.  A report is keyed by the
+# SystemVerilog line of its assertion: Verilator gives it, and a translated
+# assertion ends with a comment of it (`-- dut.sv:12`).
+SEVERITY = {"Note": "note", "Info": "note", "Warning": "warning",
+            "Error": "error", "Failure": "failure", "Fatal": "failure"}
+TIME_FS = {"fs": 1, "ps": 10**3, "ns": 10**6, "us": 10**9, "ms": 10**12,
+           "sec": 10**15}
+# A condition of 4-state values (===, !==, an x, z or ? digit): two-state
+# Verilator does not evaluate it as nvc does.
+FOUR_STATE = re.compile(r"===|!==|'[sS]?[bBoOhHdD]?[0-9a-fA-F_]*[xXzZ?]|'[xXzZ]")
+
+
+def _lines(path, cache):
+    if path not in cache:
+        try:
+            with open(path, errors="replace") as h:
+                cache[path] = h.read().splitlines()
+        except OSError:
+            cache[path] = []
+    return cache[path]
+
+
+def vhdl_reports(out, files):
+    """{(cycle, (file, line), severity, message)} of the assertion reports
+    nvc made from statements of `files` (message "": the default one)."""
+    paths = {os.path.basename(f): f for f in files}
+    cache = {}
+    lines = out.splitlines()
+    reps = set()
+    for i, l in enumerate(lines):
+        m = re.match(r"\*\* (Note|Warning|Error|Failure): (\d+)(fs|ps|ns|us|ms|sec)"
+                     r"\+\d+: (.*)$", l)
+        if not m:
+            continue
+        loc = None
+        for nl in lines[i + 1:i + 4]:
+            n = re.search(r"(?: at |> )(\S+):(\d+)\s*$", nl)
+            if n:
+                loc = (os.path.basename(n.group(1)), int(n.group(2)))
+                break
+        if loc is None or loc[0] not in paths:
+            continue
+        src = _lines(paths[loc[0]], cache)
+        if 0 < loc[1] <= len(src):
+            c = re.search(r"-- (\S+):(\d+)\s*$", src[loc[1] - 1])
+            if c:
+                loc = (c.group(1), int(c.group(2)))
+        t = int(m.group(2)) * TIME_FS[m.group(3)] / 10**6
+        msg = "" if m.group(4) == "Assertion violation." else m.group(4)
+        reps.add((int((t - 1) // 3), loc, SEVERITY[m.group(1)], msg))
+    return reps
+
+
+def sv_reports(out, files, dropped):
+    """The same of Verilator's reports from statements of `files`, but the
+    concurrent assertions the translation dropped."""
+    names = {os.path.basename(f) for f in files}
+    marks = [int(m.group(1)) for m in re.finditer(r"^tc_t\s+(\d+)", out, re.M)]
+    if len(marks) < 2:
+        return set()
+    u = (marks[1] - marks[0]) / 3  # the testbench's time unit
+    reps = set()
+    for l in out.splitlines():
+        m = re.match(r"^\[(\d+)\] (?:%(Error|Warning|Fatal)|-(Info)): (\S+):(\d+): "
+                     r"(?:Assertion failed in )?[\w.$\[\]]+: (.*)$", l)
+        if not m:
+            continue
+        loc = (os.path.basename(m.group(4)), int(m.group(5)))
+        if loc[0] not in names or loc in dropped:
+            continue
+        t = (int(m.group(1)) - (marks[0] - 2 * u)) / u
+        msg = "" if m.group(6) == "'assert' failed." else m.group(6)
+        reps.add((int((t - 1) // 3), loc, SEVERITY[m.group(2) or m.group(3)],
+                  msg))
+    return reps
+
+
+def four_state(reps, files):
+    """The assertions of `reps` whose SystemVerilog line is of 4-state
+    values."""
+    paths = {os.path.basename(f): f for f in files}
+    cache = {}
+    res = set()
+    for _, loc, _, _ in reps:
+        src = _lines(paths.get(loc[0], ""), cache)
+        if 0 < loc[1] <= len(src) and FOUR_STATE.search(src[loc[1] - 1]):
+            res.add(loc)
+    return res
+
+
+def comb_asserts(files):
+    """(file, line) of the assertions a translation holds in its postponed
+    processes."""
+    res = set()
+    for f in files:
+        with open(f, errors="replace") as h:
+            for blk in re.findall(r"postponed process.*?end process;", h.read(),
+                                  re.S):
+                for m in re.finditer(r"^\s*assert .*-- (\S+):(\d+)\s*$", blk,
+                                     re.M):
+                    res.add((m.group(1), int(m.group(2))))
+    return res
+
+
+def translated_asserts(files):
+    """(file, line) of the assertions a translation holds, from the
+    comments that end them."""
+    res = set()
+    for f in files:
+        with open(f, errors="replace") as h:
+            for m in re.finditer(r"^\s*assert .*-- (\S+):(\d+)\s*$", h.read(),
+                                 re.M):
+                res.add((m.group(1), int(m.group(2))))
+    return res
+
+
+def dropped_assertions(files):
+    """(file, line) of the concurrent assertions the translation dropped."""
+    res = set()
+    for f in files:
+        with open(f, errors="replace") as h:
+            for m in re.finditer(r"-- sv2vhd: dropped concurrent assertion "
+                                 r"\(.*?\) at (\S+):(\d+)", h.read()):
+                res.add((os.path.basename(m.group(1)), int(m.group(2))))
+    return res
 
 
 def sv_files(flist):

@@ -3614,6 +3614,211 @@ class SvToVhdl::Impl {
 
   // `blocking`: the process is combinational (its assignments blocking);
   // otherwise clocked (non-blocking).
+  // An immediate assertion: `assert C;` and `assert C else $error(...)`
+  // become the sequential `assert C report "..." severity ...;`, the
+  // failure's severity from its system task ($info: note, $warning,
+  // $error -- the default --, $fatal: failure) and its message kept.  An
+  // X or Z condition fails, in both.  In a clocked process it stays in
+  // place.  In a combinational process it would report the values of the
+  // delta cycles too (the inputs before the logic settles, an output's
+  // initial value at time 0): it goes to a postponed process, run once in
+  // a time step, on its last delta cycle, which is what a deferred
+  // assertion (`assert #0`, `assert final`, 16.4) reports, and so they go
+  // there too.  Refused: a pass action, a failure action that is not one
+  // of those tasks, a message of format arguments, specifiers or escapes
+  // (but \" and \\); in a combinational process, a condition (its own or
+  // of an if or a case around it) that reads what is not a signal, or an
+  // assertion in a loop; one in a function.  The label is dropped; a comment
+  // gives the source line (which the cosimulation of the harness reads).
+  std::string immediateAssert(const immediate_assert* a) {
+    if (m_fnCur != nullptr)
+      refuse(a, "immediate assertion in a function or a task");
+    if (a->Stmt() != nullptr) refuse(a, "assertion with a pass action");
+    std::string sev = "error";
+    std::string msg;
+    const any* e = a->Else_stmt();
+    while (e != nullptr && e->UhdmType() == uhdmbegin) {
+      const auto* v = any_cast<const begin*>(e)->Stmts();
+      if (v == nullptr || v->empty())
+        refuse(e, "assertion with an empty failure action");
+      if (v->size() != 1)
+        refuse(e, "assertion failure action of more than one statement");
+      e = v->front();
+    }
+    if (e != nullptr) {
+      const sys_func_call* f = any_cast<const sys_func_call*>(e);
+      const std::string_view n = f ? f->VpiName() : std::string_view();
+      if (n == "$info")
+        sev = "note";
+      else if (n == "$warning")
+        sev = "warning";
+      else if (n == "$error")
+        sev = "error";
+      else if (n == "$fatal")
+        sev = "failure";
+      else
+        refuse(e,
+               "assertion failure action that is not $info, $warning, "
+               "$error or $fatal" +
+                   (n.empty() ? std::string() : ": " + std::string(n)));
+      std::vector<const any*> args;
+      if (f->Tf_call_args())
+        for (const any* x : *f->Tf_call_args()) args.push_back(x);
+      // $fatal's first argument, the finish number, is not reported.
+      if (n == "$fatal" && !args.empty() && !isString(args.front()))
+        args.erase(args.begin());
+      if (args.size() > 1) refuse(e, "assertion message with format arguments");
+      if (!args.empty()) {
+        if (!isString(args.front()))
+          refuse(args.front(), "assertion message that is not a string");
+        std::string_view v =
+            any_cast<const constant*>(args.front())->VpiValue();
+        v.remove_prefix(std::string_view("STRING:").size());
+        for (size_t i = 0; i < v.size(); ++i) {
+          const char c = v[i];
+          if (c == '%') {
+            if (i + 1 < v.size() && v[i + 1] == '%') {
+              msg += '%';
+              ++i;
+              continue;
+            }
+            refuse(args.front(), "assertion message with a format specifier");
+          }
+          char ch = c;
+          // \" and \\ are their characters; another escape (\n, \t, an
+          // octal code) is refused.
+          if (c == '\\') {
+            if (i + 1 < v.size() && (v[i + 1] == '"' || v[i + 1] == '\\'))
+              ch = v[++i];
+            else
+              refuse(args.front(), "assertion message with an escape");
+          }
+          if (static_cast<unsigned char>(ch) < 0x20 ||
+              static_cast<unsigned char>(ch) > 0x7e)
+            refuse(args.front(),
+                   "assertion message with a non-printable character");
+          msg += ch;
+          if (ch == '"') msg += '"';
+        }
+      }
+    }
+    if (m_combAssert) {
+      if (const std::string x = notSignal(a->Expr()); !x.empty())
+        refuse(a->Expr(), x.rfind("loop:", 0) == 0
+                              ? "immediate assertion in a combinational "
+                                "process that reads a loop variable: " +
+                                    x.substr(5)
+                              : "immediate assertion in a combinational "
+                                "process that reads a process variable: " +
+                                    x);
+      if (!m_loopVars.empty())
+        refuse(a, "immediate assertion in a loop of a combinational process");
+      for (const Guard& gd : m_guards)
+        if (!gd.bad.empty())
+          refuse(a,
+                 "immediate assertion in a combinational process under a "
+                 "condition that reads a process variable: " +
+                     gd.bad);
+    }
+    const std::string text =
+        "assert " + cond(a->Expr()) +
+        (e != nullptr && !msg.empty() ? " report \"" + msg + "\"" : "") +
+        " severity " + sev + ";  -- " +
+        std::filesystem::path(std::string(a->VpiFile())).filename().string() +
+        ":" + std::to_string(a->VpiLineNo()) + "\n";
+    if (!m_combAssert) return text;
+    std::string g;
+    for (const Guard& gd : m_guards) g += (g.empty() ? "" : " and ") + gd.text;
+    if (g.empty())
+      m_postponed += "    " + text;
+    else
+      m_postponed += "    if " + g + " then\n      " + text + "    end if;\n";
+    return "";
+  }
+
+  // The first name an expression reads that is not a signal: a process
+  // variable (an object the process writes), a loop variable ("loop:j"),
+  // another object; "" if none.
+  std::string notSignal(const any* e) {
+    if (e == nullptr) return "";
+    switch (e->UhdmType()) {
+      case uhdmhier_path:
+        if (ifcRef(e)) return "";
+        return std::string(e->VpiName());
+      case uhdmref_obj:
+      case uhdmbit_select:
+      case uhdmpart_select:
+      case uhdmindexed_part_select:
+      case uhdmvar_select: {
+        if (enumOf(e) || paramOf(e)) return "";
+        if (const ref_obj* ro = any_cast<const ref_obj*>(e);
+            ro && (m_loopVars.count(ro->Actual_group()) ||
+                   m_loopVarByName.count(std::string(ro->VpiName()))))
+          return "loop:" + std::string(e->VpiName());
+        try {
+          const Obj& o = refObj(e);
+          if (o.variable || m_procVars.count(o.name)) return o.name;
+        } catch (const Refusal&) {
+          return std::string(e->VpiName());
+        }
+        std::string x;
+        if (const bit_select* b = any_cast<const bit_select*>(e))
+          x = notSignal(b->VpiIndex());
+        if (const part_select* p = any_cast<const part_select*>(e))
+          if (x.empty()) x = notSignal(p->Left_range());
+        if (const part_select* p = any_cast<const part_select*>(e))
+          if (x.empty()) x = notSignal(p->Right_range());
+        if (const indexed_part_select* p =
+                any_cast<const indexed_part_select*>(e))
+          if (x.empty()) x = notSignal(p->Base_expr());
+        if (const var_select* v = any_cast<const var_select*>(e))
+          if (v->Exprs())
+            for (const any* y : *v->Exprs())
+              if (x.empty()) x = notSignal(y);
+        return x;
+      }
+      default:
+        break;
+    }
+    if (const operation* o = any_cast<const operation*>(e))
+      if (o->Operands())
+        for (const any* a : *o->Operands())
+          if (std::string x = notSignal(a); !x.empty()) return x;
+    if (const any* a = castArg(e)) return notSignal(a);
+    if (const tf_call* fc = any_cast<const tf_call*>(e))
+      if (fc->Tf_call_args())
+        for (const any* a : *fc->Tf_call_args())
+          if (std::string x = notSignal(a); !x.empty()) return x;
+    return "";
+  }
+
+  // A condition around an assertion of a combinational process.
+  struct Guard {
+    std::string text;  // a VHDL boolean
+    std::string bad;   // what it reads that is not a signal, if any
+  };
+
+  // Pushes the guard of a branch of a combinational process while its
+  // statements are translated.
+  struct GuardScope {
+    GuardScope(std::vector<Guard>& v, bool on, Guard g) : v_(v), on_(on) {
+      if (on_) v_.push_back(std::move(g));
+    }
+    ~GuardScope() {
+      if (on_) v_.pop_back();
+    }
+    GuardScope(const GuardScope&) = delete;
+    GuardScope& operator=(const GuardScope&) = delete;
+    std::vector<Guard>& v_;
+    bool on_;
+  };
+
+  static bool isString(const any* x) {
+    const constant* k = any_cast<const constant*>(x);
+    return k != nullptr && k->VpiConstType() == vpiStringConst &&
+           k->VpiValue().rfind("STRING:", 0) == 0;
+  }
+
   void stmt(const any* s, int d, std::string& out, bool blocking) {
     if (s == nullptr) {
       out += ind(d) + "null;\n";
@@ -3629,6 +3834,13 @@ class SvToVhdl::Impl {
       }
       case uhdmnull_stmt:
         out += ind(d) + "null;\n";
+        return;
+      case uhdmimmediate_assert:
+        // Of a combinational process, it goes to a postponed process.
+        if (const std::string t =
+                immediateAssert(any_cast<const immediate_assert*>(s));
+            !t.empty())
+          out += ind(d) + t;
         return;
       case uhdmreturn_stmt: {
         if (m_fnCur == nullptr) refuse(s, "return outside a function");
@@ -3724,18 +3936,32 @@ class SvToVhdl::Impl {
       case uhdmif_stmt: {
         const if_stmt* i = any_cast<const if_stmt*>(s);
         if (i->VpiQualifier()) refuse(s, "unique / priority if");
-        out += ind(d) + "if " + cond(i->VpiCondition()) + " then\n";
-        stmt(i->VpiStmt(), d + 1, out, blocking);
+        const std::string c = cond(i->VpiCondition());
+        out += ind(d) + "if " + c + " then\n";
+        {
+          GuardScope g(m_guards, m_combAssert,
+                       {c, m_combAssert ? notSignal(i->VpiCondition()) : ""});
+          stmt(i->VpiStmt(), d + 1, out, blocking);
+        }
         out += ind(d) + "end if;\n";
         return;
       }
       case uhdmif_else: {
         const if_else* i = any_cast<const if_else*>(s);
         if (i->VpiQualifier()) refuse(s, "unique / priority if");
-        out += ind(d) + "if " + cond(i->VpiCondition()) + " then\n";
-        stmt(i->VpiStmt(), d + 1, out, blocking);
+        const std::string c = cond(i->VpiCondition());
+        const std::string bad =
+            m_combAssert ? notSignal(i->VpiCondition()) : "";
+        out += ind(d) + "if " + c + " then\n";
+        {
+          GuardScope g(m_guards, m_combAssert, {c, bad});
+          stmt(i->VpiStmt(), d + 1, out, blocking);
+        }
         out += ind(d) + "else\n";
-        stmt(i->VpiElseStmt(), d + 1, out, blocking);
+        {
+          GuardScope g(m_guards, m_combAssert, {"(not " + c + ")", bad});
+          stmt(i->VpiElseStmt(), d + 1, out, blocking);
+        }
         out += ind(d) + "end if;\n";
         return;
       }
@@ -3760,6 +3986,22 @@ class SvToVhdl::Impl {
             if (ci->VpiExprs())
               for (const any* x : *ci->VpiExprs()) cs = cs && sgn(x);
         const std::string sel = exs(c->VpiCondition(), m, cs);
+        // For the assertions of a combinational process: what the selector
+        // and the items read that is not a signal, and the tests so far.
+        std::string bad;
+        if (m_combAssert) {
+          bad = notSignal(c->VpiCondition());
+          if (c->Case_items())
+            for (const case_item* ci : *c->Case_items())
+              if (ci->VpiExprs())
+                for (const any* x : *ci->VpiExprs())
+                  if (bad.empty()) bad = notSignal(x);
+        }
+        std::string before;  // "not (t1) and not (t2) ..."
+        auto notBefore = [&]() { return before; };
+        auto guarded = [&](const std::string& t) {
+          return before.empty() ? t : before + " and " + t;
+        };
         bool first = true;
         // Every 2-state value of the selector has an item: as synthesis
         // reads it, the last item is the else branch (no latch). Only a
@@ -3771,6 +4013,8 @@ class SvToVhdl::Impl {
             if (ci == deflt) continue;
             if (ci == last && !first) {
               out += ind(d) + "else\n";
+              GuardScope g(m_guards, m_combAssert,
+                           {"(" + notBefore() + ")", bad});
               stmt(ci->Stmt(), d + 1, out, blocking);
               continue;
             }
@@ -3779,7 +4023,13 @@ class SvToVhdl::Impl {
               test += (test.empty() ? "" : " or ") + std::string("(") + sel +
                       " = " + exs(x, m, cs) + ")";
             out += ind(d) + (first ? "if " : "elsif ") + test + " then\n";
-            stmt(ci->Stmt(), d + 1, out, blocking);
+            {
+              GuardScope g(m_guards, m_combAssert,
+                           {"(" + guarded("(" + test + ")") + ")", bad});
+              stmt(ci->Stmt(), d + 1, out, blocking);
+            }
+            before += (before.empty() ? "" : " and ") + std::string("(not (") +
+                      test + "))";
             first = false;
           }
         if (first) {
@@ -3788,6 +4038,7 @@ class SvToVhdl::Impl {
         }
         if (deflt) {
           out += ind(d) + "else\n";
+          GuardScope g(m_guards, m_combAssert, {"(" + notBefore() + ")", bad});
           stmt(deflt->Stmt(), d + 1, out, blocking);
         }
         out += ind(d) + "end if;\n";
@@ -5358,11 +5609,43 @@ class SvToVhdl::Impl {
       // The variables stand for their signals inside the process.
       for (auto& [k, o] : m_objs) o.variable = m_procVars.count(o.name) != 0;
       std::string b;
-      stmt(body, 2, b, true);
+      m_combAssert = true;
+      m_guards.clear();
+      m_postponed.clear();
+      try {
+        stmt(body, 2, b, true);
+      } catch (...) {
+        m_combAssert = false;
+        throw;
+      }
+      m_combAssert = false;
       for (auto& [k, o] : m_objs) o.variable = false;
-      m_procVars.clear();
       out += "  process (all)\n" + decls + "  begin\n" + init + b + fin +
              "  end process;\n";
+      if (!m_postponed.empty()) {
+        // The assertions, on the last delta cycle of a time step in which
+        // the process would run: on the signals it reads (always_comb: but
+        // those it writes, 9.2.2.2.1), and at time 0 for always_comb only.
+        // Not at the initialization, which runs every process, postponed
+        // or not, on the initial values: sv_t0 turns true in the first
+        // delta cycle of time 0, and the process waits on it.
+        std::set<std::string> rd;
+        stmtReads(body, rd);
+        if (type == vpiAlwaysComb)
+          for (const std::string& n : byName) rd.erase(n);
+        std::string sens;
+        for (const std::string& n : rd) sens += (sens.empty() ? "" : ", ") + n;
+        if (type == vpiAlwaysComb)
+          sens += (sens.empty() ? "" : ", ") + std::string("sv_t0");
+        if (!sens.empty()) {
+          m_needT0 = true;
+          out += "  postponed process (" + sens +
+                 ")\n  begin\n    if sv_t0 then\n" + indented(m_postponed, 2) +
+                 "    end if;\n  end process;\n";
+        }
+        m_postponed.clear();
+      }
+      m_procVars.clear();
       return out;
     }
     // Clocked: one edge, or one edge and one asynchronous reset tested
@@ -5919,6 +6202,9 @@ class SvToVhdl::Impl {
       }
       case uhdmreturn_stmt:
         reads(any_cast<const return_stmt*>(s)->VpiCondition(), r);
+        return;
+      case uhdmimmediate_assert:
+        reads(any_cast<const immediate_assert*>(s)->Expr(), r);
         return;
       case uhdmfor_stmt:
         stmtReads(any_cast<const for_stmt*>(s)->VpiStmt(), r);
@@ -6486,6 +6772,7 @@ class SvToVhdl::Impl {
   }
 
   void resetState() {
+    m_needT0 = false;
     m_objs.clear();
     m_types.clear();
     m_downto.clear();
@@ -6912,6 +7199,13 @@ class SvToVhdl::Impl {
       for (const module_inst* e : it->second) scopes(e->Gen_scope_arrays());
     std::string dropped;
     for (const auto& [k, a] : found) dropped += dropAssertion(a, 1);
+    if (m_needT0) {
+      for (const auto& [k, o] : m_objs)
+        if (lower(o.name) == "sv_t0")
+          refuse(k, "object of the name of the translation's sv_t0");
+      sigs += "  signal sv_t0 : boolean := false;\n";
+      dropped = "  sv_t0 <= true;\n" + dropped;
+    }
     out += "architecture sv of " + ent + " is\n" + consts + sigs + helpers +
            fns + "begin\n" + dropped + body + "end architecture sv;\n";
     return out;
@@ -7009,6 +7303,12 @@ class SvToVhdl::Impl {
   std::map<std::string, Obj> m_objByName;
   std::map<std::string, const any*> m_keyByName;
   std::set<std::string> m_procVars;
+  // In a combinational process: its immediate assertions go to a postponed
+  // process (see immediateAssert), under the conditions around them.
+  bool m_combAssert = false;
+  bool m_needT0 = false;  // the architecture declares sv_t0
+  std::vector<Guard> m_guards;
+  std::string m_postponed;
   std::map<const any*, Fn> m_fns;
   // The packages and the `$unit` functions of each file: their texts or
   // refusals, by unit (a package, the first function of a file).

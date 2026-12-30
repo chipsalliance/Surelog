@@ -131,6 +131,9 @@ translated approximately.
    copied original is reported apart.
 3. A yosys + uhdm2rtlil miter of the original and the translation is
    proven (`sat -prove-asserts`, 12 cycles from zero for a clocked design).
+   The designs' own assertions are removed first (`chformal -remove`):
+   they hold for some inputs only, and whether both fire alike is the
+   cosimulation's to check.
    The miter ignores an X of the original (`-ignore_gold_x`), and the
    cosimulation skips metavalues. So for a translation with X or Z
    literals, a second miter (`formal_xz`) compares those bits too: both
@@ -138,7 +141,20 @@ translated approximately.
    z as 0), and the miter no longer ignores X.
 4. A cosimulation of random vectors: nvc runs the original VHDL and
    Verilator the translation, cycle by cycle. The outputs are compared, and
-   the toggle coverage of the inputs is recorded.
+   the toggle coverage of the inputs is recorded. So are the assertion
+   reports (Verilator runs with `--assert`): in each cycle, the assertions
+   that fail, by their SystemVerilog line (a translated assertion ends with
+   a comment of it), severity and message. Verilator evaluates a
+   combinational process on any event, and so reports its assertions in
+   every cycle that their condition fails, where nvc reports them when
+   the process runs, on a change of what it reads: those (the assertions
+   of a postponed process) are compared as runs of cycles, each nvc report
+   in a run of Verilator's and each run starting with one. A design of no output but with
+   assertions is run for them alone. The reports before the first inputs
+   are compared only for a design of no input, and an assertion of 4-state
+   values (`===`, an x or z digit) is not compared, since two-state
+   Verilator reads X as 0: each is listed, `assertion not compared (4-state
+   condition)`.
 
 The script finds yosys, the uhdm2rtlil plugin, Verilator and nvc with
 `--yosys`, `--plugin`, `--verilator` and `--nvc`, else with the
@@ -246,8 +262,39 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   translation: concurrent assertion dropped (assert property)`, at its
   place in the source) and a comment at the top of the architecture's
   statements, `-- sv2vhd: dropped concurrent assertion (assert property)
-  at dut.sv:17`. An immediate assertion in a process (`assert (...)`)
-  is refused.
+  at dut.sv:17`.
+- **Immediate assertions.** `assert (C);` and `assert (C) else $error("...");`
+  become the sequential `assert C report "..." severity error;`, followed by
+  a comment of the source line (`-- dut.sv:12`). The severity is that of
+  the failure's system task: `$info` is `note`, `$warning` `warning`,
+  `$error` (and no failure action) `error`, `$fatal` `failure` (its finish
+  number is not reported). The message is kept: `\"` and `\\` are their
+  characters, `%%` is `%`. An X or Z condition fails, as in
+  SystemVerilog. The label is dropped.
+  - In a clocked process the assertion stays in place: it reads the values
+    at the edge in both languages.
+  - In a combinational process (`always_comb`, `always @*`), a VHDL
+    assertion in place would report the values of each delta cycle: the
+    inputs before the logic settles, an output's initial `'U'` at time 0.
+    So the assertion goes to a `postponed process`, run once in a time
+    step, on its last delta cycle, under the conditions of the `if` and
+    `case` branches around it (`if s then assert ...; end if;`). It is
+    sensitive to what the process reads (for `always_comb`, except what it
+    writes, 9.2.2.2.1), and for `always_comb` it also runs at time 0, on
+    the values that time 0 settles to. VHDL's initialization runs every
+    process, postponed ones too, on the initial values: so the postponed
+    process tests `sv_t0`, a signal that turns true in the first delta
+    cycle of time 0 (and that an `always_comb` process waits on). That
+    is what a deferred assertion reports (16.4): of the executions of a
+    time step, only the last one's report matures. So `assert #0` and
+    `assert final` are translated the same way, and the same way in place
+    in a clocked process, which runs once a time step.
+  - Refused: a pass action, a failure action that is not one of those four
+    tasks or of more than one statement, a message of format arguments, a
+    format specifier or another escape; in a combinational process, a
+    condition, its own or of an `if` or a `case` around it, that reads a
+    variable of the process (an object it writes) or of a loop, and an
+    assertion in a loop; an assertion in a function or a task.
 - **Casts.** A cast `T'(x)` (6.24.1) is x as if assigned to an object of
   the type: x is evaluated at the wider of its width and the type's, then
   truncated. A size cast `N'(x)`, `W'(x)`, `(W)'(x)` or `$clog2(W)'(x)` keeps the

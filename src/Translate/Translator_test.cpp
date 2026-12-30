@@ -1592,6 +1592,174 @@ TEST(Translator, Casts) {
             std::string::npos);
 }
 
+// An immediate assertion: the sequential `assert ... report ... severity`,
+// its severity from the failure's system task and its message kept, and a
+// comment of its source line.  Of a clocked process it stays in place; of
+// a combinational process it goes, under the conditions around it, to a
+// postponed process (as a deferred assertion does).  What VHDL cannot say
+// is refused by name.
+TEST(Translator, ImmediateAssertions) {
+  const fs::path d = scratch();
+  const char* src[][2] = {
+      {"ia",
+       "module ia(input logic clk, input logic s, input logic [3:0] a, output "
+       "logic [3:0] y);\n"
+       "  always_comb begin\n"
+       "    y = a;\n"
+       "    assert (a != 4'd1);\n"
+       "    assert (a != 4'd2) else $error(\"two \\\"q\\\" 100%%\");\n"
+       "    if (s) assert (a != 4'd3);\n"
+       "    else assert final (a != 4'd4) else $warning(\"four\");\n"
+       "    case (a)\n"
+       "      4'd5: assert #0 (s) else $info(\"five\");\n"
+       "      default: ;\n"
+       "    endcase\n"
+       "  end\n"
+       "  always_ff @(posedge clk) begin\n"
+       "    assert (a != 4'd6) else $warning(\"six\");\n"
+       "    assert (a != 4'd7) else $info(\"seven\");\n"
+       "    assert (a != 4'd8) else $fatal(1, \"eight\");\n"
+       "    assert (a != 4'd9) else begin $fatal; end\n"
+       "  end\n"
+       "  always @* begin\n"
+       "    assert (a != 4'd10);\n"
+       "  end\n"
+       "endmodule\n"},
+      {"r1",
+       "module r1(input logic a, output logic y);\n"
+       "  function automatic logic f(input logic x);\n"
+       "    assert (x);\n"
+       "    return x;\n"
+       "  endfunction\n"
+       "  assign y = f(a);\n"
+       "endmodule\n"},
+      {"r2",
+       "module r2(input logic a, output logic y);\n"
+       "  always_comb begin y = a; assert (a) $display(\"ok\"); end\n"
+       "endmodule\n"},
+      {"r3",
+       "module r3(input logic a, output logic y);\n"
+       "  always_comb begin y = a; assert (a) else $display(\"no\"); end\n"
+       "endmodule\n"},
+      {"r4",
+       "module r4(input logic a, output logic y);\n"
+       "  always_comb begin y = a; assert (a) else $error(\"v=%0d\", a); end\n"
+       "endmodule\n"},
+      {"r5",
+       "module r5(input logic a, output logic y);\n"
+       "  always_comb begin y = a; assert (a) else $error(\"v=%d\"); end\n"
+       "endmodule\n"},
+      {"r6",
+       "module r6(input logic a, output logic y);\n"
+       "  always_comb begin\n"
+       "    y = a;\n"
+       "    assert (a) else begin $error(\"p\"); $error(\"q\"); end\n"
+       "  end\n"
+       "endmodule\n"},
+      {"r7",
+       "module r7(input logic a, output logic y);\n"
+       "  always_comb begin y = a; assert (a) else $error(\"a\\n\"); end\n"
+       "endmodule\n"},
+      {"r8",
+       "module r8(input logic [1:0] a, output logic [1:0] y);\n"
+       "  always_comb begin y = a; assert (y != 0); end\n"
+       "endmodule\n"},
+      {"r9",
+       "module r9(input logic [1:0] a, output logic [1:0] y);\n"
+       "  always_comb begin\n"
+       "    y = a;\n"
+       "    for (int j = 0; j < 2; j++) assert (a[j]);\n"
+       "  end\n"
+       "endmodule\n"},
+      {"r10",
+       "module r10(input logic [1:0] a, output logic [1:0] y);\n"
+       "  always_comb begin\n"
+       "    y = a;\n"
+       "    for (int j = 0; j < 2; j++) assert (a[0]);\n"
+       "  end\n"
+       "endmodule\n"},
+      {"r11",
+       "module r11(input logic [1:0] a, output logic [1:0] y);\n"
+       "  always_comb begin y = a; if (y[0]) assert (a[1]); end\n"
+       "endmodule\n"},
+  };
+  std::string files;
+  for (const auto& x : src) {
+    std::ofstream f(d / (std::string(x[0]) + ".sv"));
+    f << x[1];
+    files += std::string(" ") + x[0] + ".sv";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out" + files, log);
+  log = generic(log);
+  const std::string no = " Cannot translate into the target language: ";
+  const std::string comb = "immediate assertion in a combinational process ";
+  for (const std::string& x : {
+           "r1.sv:3:5:" + no + "immediate assertion in a function or a task",
+           "r2.sv:2:28:" + no + "assertion with a pass action",
+           "r3.sv:2:44:" + no +
+               "assertion failure action that is not $info, $warning, "
+               "$error or $fatal: $display",
+           "r4.sv:2:44:" + no + "assertion message with format arguments",
+           "r5.sv:2:51:" + no + "assertion message with a format specifier",
+           "r6.sv:4:21:" + no +
+               "assertion failure action of more than one statement",
+           "r7.sv:2:51:" + no + "assertion message with an escape",
+           "r8.sv:2:36:" + no + (comb + "that reads a process variable: y"),
+           "r9.sv:4:43:" + no + (comb + "that reads a loop variable: j"),
+           "r10.sv:4:33:" + no +
+               "immediate assertion in a loop of a combinational process",
+           "r11.sv:2:38:" + no +
+               (comb + "under a condition that reads a process variable: y"),
+       })
+    EXPECT_NE(log.find(x), std::string::npos) << x << "\n" << log;
+  for (const char* f :
+       {"r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "r11"})
+    EXPECT_FALSE(fs::exists(d / "out" / (std::string(f) + ".vhd"))) << f;
+  const std::string vhd = readFile(d / "out" / "ia.vhd");
+  // The combinational process's assertions: in a postponed process on what
+  // the process reads, at time 0 too (always_comb: sv_t0), not at the
+  // initialization, under their guards.
+  EXPECT_NE(vhd.find("  signal sv_t0 : boolean := false;\n"),
+            std::string::npos);
+  EXPECT_NE(vhd.find("begin\n  sv_t0 <= true;\n"), std::string::npos);
+  const size_t pp = vhd.find(
+      "  postponed process (a, s, sv_t0)\n  begin\n    if sv_t0 then\n");
+  ASSERT_NE(pp, std::string::npos) << vhd << log;
+  const size_t ff = vhd.find("  process (clk)");
+  ASSERT_NE(ff, std::string::npos) << vhd;
+  const size_t star =
+      vhd.find("  postponed process (a)\n  begin\n    if sv_t0 then\n");
+  ASSERT_NE(star, std::string::npos) << vhd;
+  const std::string combPart = vhd.substr(pp, ff - pp);
+  for (const char* x : {
+           "      assert sv_is1(sv_ne(",
+           "unsigned'(\"0001\"), maximum(a'length, 4)))) severity error;  -- "
+           "ia.sv:4\n",
+           "maximum(a'length, 4)))) report \"two \"\"q\"\" 100%\" severity "
+           "error;  -- ia.sv:5\n",
+           "      if sv_is1(sv_truth(sv_u(s))) then\n        assert sv_is1(",
+           "severity error;  -- ia.sv:6\n      end if;\n",
+           "      if (not sv_is1(sv_truth(sv_u(s)))) then\n        assert "
+           "sv_is1(",
+           "report \"four\" severity warning;  -- ia.sv:7\n      end if;\n",
+           "      if (((resize(sv_u(a), ",
+           "report \"five\" severity note;  -- ia.sv:9\n      end if;\n",
+       })
+    EXPECT_NE(combPart.find(x), std::string::npos) << x << "\n" << vhd;
+  const std::string ffPart = vhd.substr(ff, star - ff);
+  for (const char* x : {
+           "report \"six\" severity warning;  -- ia.sv:14\n",
+           "report \"seven\" severity note;  -- ia.sv:15\n",
+           "report \"eight\" severity failure;  -- ia.sv:16\n",
+           "unsigned'(\"1001\"), maximum(a'length, 4)))) severity failure;  -- "
+           "ia.sv:17\n",
+       })
+    EXPECT_NE(ffPart.find(x), std::string::npos) << x << "\n" << vhd;
+  EXPECT_NE(vhd.find("severity error;  -- ia.sv:20\n", star), std::string::npos)
+      << vhd;
+}
+
 // The functions of a package: a VHDL package of its name, in its file,
 // with the parameters they read as constants; of `$unit`, a package
 // `<file>_unit`.  A call is qualified (`work.pa.mix`), an imported one too;
