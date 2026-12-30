@@ -2444,6 +2444,176 @@ TEST(Translator, UnitOrderInFile) {
   EXPECT_LT(mid, top);
   EXPECT_LT(top, other);
 }
+// The nets of generate blocks: a declaration the definition drops is taken
+// from the elaborated scopes; a whole name a continuous assignment of the
+// block writes, declared nowhere, is an implicit 1-bit net.
+TEST(Translator, GenerateBlockNets) {
+  const fs::path d = scratch();
+  const char* src[][2] = {
+      {"gn",
+       "module gn(input [3:0] a, b, output [3:0] y, output z);\n"
+       "  for (genvar i = 0; i < 4; i++) begin : g\n"
+       "    wire t;\n"
+       "    wire [1:0] u;\n"
+       "    assign t = a[i] & b[i];\n"
+       "    assign u = {t, a[i]};\n"
+       "    assign y[i] = ^u;\n"
+       "  end\n"
+       "  if (1) begin : h\n"
+       "    assign v = a[0] | b[0];\n"
+       "    assign z = v;\n"
+       "  end\n"
+       "endmodule\n"},
+      {"gu",
+       "module gu(input a, output y);\n"
+       "  if (1) begin\n"
+       "    assign v = a;\n"
+       "  end\n"
+       "  assign y = a;\n"
+       "endmodule\n"},
+      {"gp",
+       "module gp #(parameter W = 4) (input [W-1:0] a, output [W-1:0] y);\n"
+       "  if (1) begin : h\n"
+       "    wire [W-1:0] t;\n"
+       "    wire [W-1:0] unused;\n"
+       "    assign t = a;\n"
+       "    assign y = t;\n"
+       "  end\n"
+       "endmodule\n"},
+  };
+  std::string files;
+  for (const auto& x : src) {
+    std::ofstream f(d / (std::string(x[0]) + ".sv"));
+    f << x[1];
+    files += std::string(" ") + x[0] + ".sv";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out" + files, log);
+  log = generic(log);
+  const std::string gn = readFile(d / "out" / "gn.vhd");
+  for (const char* x : {
+           "  g : for sv_g_i in 0 to 4 - 1 generate\n"
+           "    signal t : std_logic;\n"
+           "    signal u : std_logic_vector(1 downto 0);\n"
+           "  begin\n",
+           "  h : if (1 /= 0) generate\n    signal v : std_logic;\n  begin\n",
+       })
+    EXPECT_NE(gn.find(x), std::string::npos) << x << "\n" << gn << log;
+  for (const char* x : {
+           "gu.sv:3:12: Cannot translate into the target language: net of a "
+           "generate block of no name (its declaration is not in the "
+           "definition): v",
+           "gp.sv:5:12: Cannot translate into the target language: generate "
+           "block net of a type that names a parameter, a genvar or a type "
+           "(its scopes hold its values): t",
+       })
+    EXPECT_NE(log.find(x), std::string::npos) << x << "\n" << log;
+  for (const char* f : {"gu.vhd", "gp.vhd"})
+    EXPECT_FALSE(fs::exists(d / "out" / f)) << f;
+  // The `default_nettype before the module in its file: gv's is wire.
+  const fs::path d2 = scratch();
+  {
+    std::ofstream f(d2 / "gw.sv");
+    f << "module gv(input a, output y);\n"
+         "  if (1) begin : h\n"
+         "    assign v = a;\n"
+         "    assign y = v;\n"
+         "  end\n"
+         "endmodule\n"
+         "`default_nettype tri\n"
+         "module gw(input a, output y);\n"
+         "  if (1) begin : h\n"
+         "    assign v = a;\n"
+         "    assign y = v;\n"
+         "  end\n"
+         "endmodule\n"
+         "`default_nettype wire\n";
+  }
+  log.clear();
+  run(d2, "-parse -sv2vhd -o out gw.sv", log);
+  log = generic(log);
+  EXPECT_NE(log.find("gw.sv:10:12: Cannot translate into the target "
+                     "language: implicit net under `default_nettype tri: v"),
+            std::string::npos)
+      << log;
+  EXPECT_EQ(log.find("gw.sv:3:12: Cannot"), std::string::npos) << log;
+}
+
+// A select of a loop variable, a genvar or an integer parameter: the bits of
+// its 32-bit value.
+TEST(Translator, IntegerSelects) {
+  const fs::path d = scratch();
+  const char* src[][2] = {
+      {"is",
+       "module is #(parameter P = 21, parameter int Q = -3)\n"
+       "  (input clk, input [3:0] s, output logic [2:0] l, output [4:0] y,\n"
+       "   output [3:0] z, output b, output [3:0] g);\n"
+       "  integer i;\n"
+       "  always @(posedge clk)\n"
+       "    for (i = 0; i < 4; i = i + 1)\n"
+       "      if (s[i]) l <= i[2:0];\n"
+       "  assign y = P[4:0];\n"
+       "  assign z = Q[3:0];\n"
+       "  assign b = Q[s];\n"
+       "  for (genvar k = 0; k < 4; k++) begin : gk\n"
+       "    assign g[k] = ^k[1:0];\n"
+       "  end\n"
+       "endmodule\n"},
+      {"iv",
+       "module iv #(parameter [3:0] M = 4'h5) (output [1:0] y);\n"
+       "  assign y = M[1:0];\n"
+       "endmodule\n"},
+      {"io",
+       "module ioc #(parameter P = 16) (output [3:0] y);\n"
+       "  assign y = P[3:0];\n"
+       "endmodule\n"
+       "module io(output [3:0] y);\n"
+       "  ioc #(.P(4'd3)) u(.y(y));\n"
+       "endmodule\n"},
+      {"ib",
+       "module ib(input clk, output logic [3:0] y);\n"
+       "  always @(posedge clk)\n"
+       "    for (int i = 0; i < 2; i++) y <= i[33:30];\n"
+       "endmodule\n"},
+      {"ia",
+       "module ia(input clk, output logic [3:0] y);\n"
+       "  always @(posedge clk)\n"
+       "    for (int i = 0; i < 2; i++) y <= i[0:3];\n"
+       "endmodule\n"},
+  };
+  std::string files;
+  for (const auto& x : src) {
+    std::ofstream f(d / (std::string(x[0]) + ".sv"));
+    f << x[1];
+    files += std::string(" ") + x[0] + ".sv";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out" + files, log);
+  log = generic(log);
+  const std::string is = readFile(d / "out" / "is.vhd");
+  for (const char* x : {
+           "sv_int(sv_loop1, 32)(2 downto 0)",
+           "sv_int(P, 32)(4 downto 0)",
+           "sv_int(Q, 32)(3 downto 0)",
+           "sv_bitsel(std_logic_vector(sv_int(Q, 32)), ",
+           "sv_int(sv_gk_i, 32)(1 downto 0)",
+       })
+    EXPECT_NE(is.find(x), std::string::npos) << x << "\n" << is << log;
+  for (const char* x : {
+           "iv.sv:2:14: Cannot translate into the target language: select of "
+           "a parameter that is not of 32 bits: M",
+           "io.sv:2:14: Cannot translate into the target language: select of "
+           "a parameter of no type that an instance sets to a sized value: P",
+           "ib.sv:3:38: Cannot translate into the target language: part "
+           "select of an integer beyond its 32 bits",
+           "ia.sv:3:38: Cannot translate into the target language: part "
+           "select of an integer against its direction ([31:0])",
+       })
+    EXPECT_NE(log.find(x), std::string::npos) << x << "\n" << log;
+  for (const char* f : {"iv.vhd", "io.vhd", "ib.vhd", "ia.vhd"})
+    EXPECT_FALSE(fs::exists(d / "out" / f)) << f;
+}
+
 // Without the options nothing is translated: the run writes no translated.f.
 TEST(Translator, OffByDefault) {
   const fs::path d = scratch();

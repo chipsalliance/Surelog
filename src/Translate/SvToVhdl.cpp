@@ -1891,6 +1891,47 @@ class SvToVhdl::Impl {
     return ok;
   }
 
+  // The integer that a select of a loop variable, a genvar or a parameter
+  // of an integer value selects (`i[3:0]`, `j[i]`, `P[7:0]`): its VHDL
+  // name (a loop parameter, a generic or a constant), or empty.  `loop`
+  // tells a loop's.
+  std::string intSelBase(const any* e, bool* loop = nullptr,
+                         const parameter** param = nullptr) const {
+    const any* a = nullptr;
+    if (const bit_select* b = any_cast<const bit_select*>(e))
+      a = b->Actual_group();
+    else if (const part_select* p = any_cast<const part_select*>(e))
+      a = p->Actual_group();
+    else if (const indexed_part_select* ip =
+                 any_cast<const indexed_part_select*>(e))
+      a = ip->Actual_group();
+    else
+      return "";
+    if (loop) *loop = true;
+    if (a) {
+      if (const auto it = m_loopVars.find(a); it != m_loopVars.end())
+        return it->second;
+    } else if (const auto it = m_loopVarByName.find(std::string(e->VpiName()));
+               it != m_loopVarByName.end()) {
+      return it->second;
+    }
+    if (loop) *loop = false;
+    const parameter* p = any_cast<const parameter*>(a);
+    if (a == nullptr)
+      if (const auto it = m_paramByName.find(std::string(e->VpiName()));
+          it != m_paramByName.end())
+        p = it->second;
+    // Of an integer value: declared, of an integer type or of none.
+    if (p == nullptr || m_vecParams.count(p) || !m_paramValues.count(p))
+      return "";
+    const typespec* ts = actualTs(p->Typespec());
+    if (ts && !any_cast<const int_typespec*>(ts) &&
+        !any_cast<const integer_typespec*>(ts))
+      return "";
+    if (param) *param = p;
+    return vname(p->VpiName());
+  }
+
   // Whether an expression reads an unsigned loop variable.
   bool readsUnsignedLoop(const any* e) const {
     std::set<std::string> ks;
@@ -2236,6 +2277,10 @@ class SvToVhdl::Impl {
           it != m_pkgVarRefused.end())
         refuse(e, "reference to a package variable that is not translated (" +
                       it->second + "): " + std::string(e->VpiName()));
+    if (o == nullptr && a == nullptr)
+      if (const auto it = m_genNetWhy.find(std::string(e->VpiName()));
+          it != m_genNetWhy.end())
+        refuse(e, it->second);
     if (o == nullptr)
       refuse(e, "reference to an object that is not a signal: " +
                     std::string(e->VpiName()) +
@@ -2744,6 +2789,18 @@ class SvToVhdl::Impl {
     if (const enum_const* c = enumOf(e)) return std::to_string(enumWidth(c));
     if (const func_call* fc = any_cast<const func_call*>(e))
       return fnOf(fc).res.sh.width;
+    if (!intSelBase(e).empty()) {
+      if (const part_select* p = any_cast<const part_select*>(e)) {
+        int64_t l = 0, r = 0;
+        if (constEval(p->Left_range(), l) && constEval(p->Right_range(), r) &&
+            !readsModuleParam(p->Left_range()) &&
+            !readsModuleParam(p->Right_range()))
+          return std::to_string(l - r + 1);
+        return "(" + intex(p->Left_range()) + " - " + intex(p->Right_range()) +
+               " + 1)";
+      }
+      return "1";
+    }
     if (PSel ps; psel(e, ps)) return ps.bit ? "1" : ps.w;
     switch (e->UhdmType()) {
       case uhdmhier_path:
@@ -2982,6 +3039,7 @@ class SvToVhdl::Impl {
     }
     if (enumOf(e)) return false;
     if (const std::string* k = loopVarOf(e)) return !m_loopUnsigned.count(*k);
+    if (!intSelBase(e).empty()) return false;  // a select is unsigned
     if (const func_call* fc = any_cast<const func_call*>(e))
       return fnOf(fc).res.sgn;
     switch (e->UhdmType()) {
@@ -3161,6 +3219,8 @@ class SvToVhdl::Impl {
     if (const enum_const* c = enumOf(e)) return enumEx(c, e, w);
     if (const func_call* fc = any_cast<const func_call*>(e))
       return ext("sv_u(" + call(fc) + ")", fnOf(fc).res.sh.width, w, s);
+    if (const std::string k = intSelBase(e); !k.empty())
+      return resized(intSel(e, k), width(e), w);
     if (PSel ps; psel(e, ps))
       return resized(pkRead(ps, nameOf(*ps.o)), ps.bit ? "1" : ps.w, w);
     switch (e->UhdmType()) {
@@ -3319,6 +3379,87 @@ class SvToVhdl::Impl {
       default:
         refuse(e, "operator " + std::to_string(o->VpiOpType()));
     }
+  }
+
+  // A select of a loop variable, a genvar or a parameter of an integer
+  // value, of the VHDL integer `k`: of the bits of its 32-bit two's
+  // complement value, `sv_int(k, 32)` (an `int`, an `integer`, a genvar
+  // and a parameter of an unsized integer are of 32 bits, [31:0]).  A bit
+  // select at an index that may leave the 32 bits reads X (sv_bitsel); a
+  // part select is of constant bounds within them, which may be generics
+  // (where another value leaves them, the VHDL elaboration stops).
+  std::string intSel(const any* e, const std::string& k) {
+    // A parameter of no type takes the type of a sized value an instance
+    // gives it (IEEE 1800-2017 6.20.2): then of other bits than 32 (the
+    // elaborated value is of its size).
+    const parameter* pm = nullptr;
+    intSelBase(e, nullptr, &pm);
+    // Of 32 bits: of the type `int` or `integer`, or of no type and an
+    // integer value (`parameter [3:0] P` has an int_typespec of its
+    // range).
+    if (pm && !untypedParam(pm)) {
+      static const std::regex intType(
+          R"(\s*(int|integer)(\s+(signed|unsigned))?\s*)");
+      std::string t;
+      if (!sourceText(actualTs(pm->Typespec()), t) ||
+          !std::regex_match(t, intType))
+        refuse(e, "select of a parameter that is not of 32 bits: " +
+                      std::string(pm->VpiName()));
+    }
+    if (pm && untypedParam(pm)) {
+      const any* v = nullptr;
+      if (m_module && m_module->Param_assigns())
+        for (const param_assign* pa : *m_module->Param_assigns())
+          if (pa->Lhs() == pm) v = pa->Rhs();
+      if (!intOnly(v))
+        refuse(e,
+               "select of a parameter of no type whose value is not of "
+               "integers: " +
+                   std::string(pm->VpiName()));
+    }
+    if (pm && untypedParam(pm) && m_module) {
+      const auto it = m_elabByDef.find(std::string(m_module->VpiDefName()));
+      if (it != m_elabByDef.end())
+        for (const module_inst* m : it->second)
+          if (m->Param_assigns())
+            for (const param_assign* pa : *m->Param_assigns())
+              if (pa->Lhs() && pa->Lhs()->VpiName() == pm->VpiName())
+                if (const constant* c = any_cast<const constant*>(pa->Rhs());
+                    c == nullptr || c->VpiSize() != 32)
+                  refuse(e,
+                         "select of a parameter of no type that an instance "
+                         "sets to a sized value: " +
+                             std::string(pm->VpiName()));
+    }
+    const std::string v = "sv_int(" + k + ", 32)";
+    if (const bit_select* b = any_cast<const bit_select*>(e)) {
+      const any* idx = b->VpiIndex();
+      if (intOnly(idx) && !readsModuleParam(idx) && loopIndexIn(idx, 0, 31)) {
+        int64_t c = 0;
+        if (readsLoop(idx) || (constEval(idx, c) && c >= 0 && c <= 31))
+          return "sv_u(" + v + "(" + intex(idx) + "))";
+      }
+      return "sv_u(sv_bitsel(std_logic_vector(" + v + "), " +
+             ex(idx, width(idx)) + "))";
+    }
+    if (const part_select* p = any_cast<const part_select*>(e)) {
+      const any* l = p->Left_range();
+      const any* r = p->Right_range();
+      int64_t lv = 0, rv = 0;
+      if (!intOnly(l) || !intOnly(r) || readsLoop(l) || readsLoop(r) ||
+          !constEval(l, lv) || !constEval(r, rv))
+        refuse(e,
+               "part select of an integer of bounds that are not "
+               "constant");
+      if (lv < rv)
+        refuse(e,
+               "part select of an integer against its direction "
+               "([31:0])");
+      if (rv < 0 || lv > 31)
+        refuse(e, "part select of an integer beyond its 32 bits");
+      return v + "(" + intex(l) + " downto " + intex(r) + ")";
+    }
+    refuse(e, "indexed part select of an integer");
   }
 
   // The VHDL range of a constant part select [l:r] of `o`: it runs in the
@@ -3864,6 +4005,8 @@ class SvToVhdl::Impl {
             ro && (m_loopVars.count(ro->Actual_group()) ||
                    m_loopVarByName.count(std::string(ro->VpiName()))))
           return "loop:" + std::string(e->VpiName());
+        if (bool loop = false; !intSelBase(e, &loop).empty())
+          return loop ? "loop:" + std::string(e->VpiName()) : "";
         try {
           const Obj& o = refObj(e);
           if (o.variable || m_procVars.count(o.name)) return o.name;
@@ -5546,6 +5689,201 @@ class SvToVhdl::Impl {
            "end generate " + label + ";\n";
   }
 
+  // The source text of `x`, of one line.
+  static bool sourceText(const any* x, std::string& t) {
+    if (x == nullptr || x->VpiLineNo() == 0 ||
+        x->VpiLineNo() != x->VpiEndLineNo() || x->VpiColumnNo() == 0 ||
+        x->VpiEndColumnNo() <= x->VpiColumnNo())
+      return false;
+    std::ifstream in{std::filesystem::path(std::string(x->VpiFile()))};
+    std::string line;
+    for (uint32_t n = 1; n <= x->VpiLineNo(); n++)
+      if (!std::getline(in, line)) return false;
+    if (x->VpiEndColumnNo() - 1 > line.size()) return false;
+    t = line.substr(x->VpiColumnNo() - 1,
+                    x->VpiEndColumnNo() - x->VpiColumnNo());
+    return true;
+  }
+
+  // Whether the source text of `x` names nothing but the keywords of a
+  // net's type (`wire [3:0]`, `logic signed`): no parameter, genvar or
+  // type name, whose value or meaning the elaborated scope folds.
+  static bool literalType(const any* x) {
+    std::string t;
+    if (!sourceText(x, t)) return false;
+    static const std::set<std::string> kw{"wire", "tri", "uwire",  "logic",
+                                          "reg",  "bit", "signed", "unsigned"};
+    for (size_t i = 0; i < t.size();) {
+      const unsigned char c = t[i];
+      if (std::isalpha(c) || c == '_' || c == '$' || c == '`' || c == '\\') {
+        size_t j = i + 1;
+        while (j < t.size() &&
+               (std::isalnum(static_cast<unsigned char>(t[j])) || t[j] == '_' ||
+                t[j] == '$'))
+          j++;
+        if (!kw.count(t.substr(i, j - i))) return false;
+        i = j;
+      } else if (std::isdigit(c) || std::isspace(c) || c == '[' || c == ']' ||
+                 c == ':') {
+        i++;
+      } else {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  // The nets of a generate block that the definition does not hold.  The
+  // definition drops a net declaration of a generate block (`wire t;`),
+  // which its elaborated scopes hold: each is declared (`signal`) of its
+  // type there, the same at every scope (each iteration, each instance)
+  // and of a text of no parameter or genvar.  A name that only the whole
+  // left side of a continuous assignment of the block names is an
+  // implicit net (IEEE 1800-2017 6.10), a 1-bit wire, which no scope
+  // holds: a std_logic.  Of a block of no name (whose scopes are not
+  // found by it) or of a `default_nettype other than wire, it is refused.
+  template <typename Signal, typename Why>
+  void genNets(const std::vector<const any*>& v, Signal& signal, Why& why) {
+    std::set<std::string> held;  // of the definition's declarations
+    for (const any* x : v)
+      if (const assignment* as = any_cast<const assignment*>(x))
+        if (as->Lhs()) held.insert(std::string(as->Lhs()->VpiName()));
+    // The unbound names that a continuous assignment writes whole.
+    std::vector<const ref_obj*> lhs;
+    std::set<std::string> lhsNames;
+    for (const any* x : v)
+      if (const cont_assign* ca = any_cast<const cont_assign*>(x))
+        if (const ref_obj* r = any_cast<const ref_obj*>(ca->Lhs());
+            r && ca->Lhs()->UhdmType() == uhdmref_obj &&
+            r->Actual_group() == nullptr) {
+          const std::string n(r->VpiName());
+          if (n.find("::") == std::string::npos && !held.count(n) &&
+              !m_objByName.count(n) && !m_genNetWhy.count(n) &&
+              lhsNames.insert(n).second)
+            lhs.push_back(r);
+        }
+    const bool named =
+        std::none_of(m_genPath.begin(), m_genPath.end(),
+                     [](const auto& e) { return e.first.empty(); });
+    if (!named) {
+      if (!lhs.empty())
+        refuse(lhs.front(),
+               "net of a generate block of no name (its declaration is not "
+               "in the definition): " +
+                   std::string(lhs.front()->VpiName()));
+      return;
+    }
+    const auto per = genScopes(m_genPath);
+    size_t scopes = 0;
+    std::map<std::string, std::vector<const nets*>> byName;
+    std::vector<std::string> order;
+    for (const auto& scs : per)
+      for (const gen_scope* sc : scs) {
+        scopes++;
+        if (sc->Nets())
+          for (const nets* n : *sc->Nets()) {
+            const std::string raw(n->VpiName());
+            if (held.count(raw)) continue;
+            auto& vn = byName[raw];
+            if (vn.empty()) order.push_back(raw);
+            vn.push_back(n);
+          }
+      }
+    // A net that is not translated: a use of it is refused, with why.
+    for (const std::string& raw : order) {
+      const auto& vn = byName.at(raw);
+      try {
+        if (vn.size() != scopes)
+          refuse(
+              vn.front(),
+              "generate block net that its scopes do not all declare: " + raw);
+        std::string key;
+        for (const nets* n : vn) {
+          const logic_net* ln = any_cast<const logic_net*>(n);
+          if (ln == nullptr)
+            refuse(n, "generate block net that is not a logic net: " + raw);
+          const int nt = ln->VpiNetType();
+          if (nt != 0 && nt != vpiWire && nt != vpiTri && nt != vpiUwire)
+            refuse(ln, "generate block net of a type other than wire: " + raw);
+          const typespec* ts = actualTs(ln->Typespec());
+          if (ts == nullptr || any_cast<const logic_typespec*>(ts) == nullptr)
+            refuse(ln, "generate block net that is not of bits: " + raw);
+          if (!literalType(ts))
+            refuse(ln,
+                   "generate block net of a type that names a parameter, a "
+                   "genvar or a type (its scopes hold its values): " +
+                       raw);
+          std::string k = std::to_string(objSigned(ln, ts));
+          if (const VectorOfrange* rs = rangesOf(ln); rs && !rs->empty()) {
+            int64_t l = 0, r = 0;
+            if (rs->size() > 1 || !vecBounds(ts, l, r))
+              refuse(ln,
+                     "generate block net that is not a bit or a vector of "
+                     "constant bounds: " +
+                         raw);
+            k += ":" + std::to_string(l) + ":" + std::to_string(r);
+          }
+          if (key.empty()) key = k;
+          if (k != key)
+            refuse(ln,
+                   "generate block net of a type that differs between its "
+                   "scopes: " +
+                       raw);
+        }
+        signal(vn.front(),
+               actualTs(any_cast<const logic_net*>(vn.front())->Typespec()));
+      } catch (const Refusal& r) {
+        why(raw, r.what);
+      }
+    }
+    for (const ref_obj* r : lhs) {
+      const std::string n(r->VpiName());
+      if (byName.count(n)) continue;
+      if (const std::string t = defaultNettype(r); t != "wire") {
+        std::string w = "implicit net under `default_nettype ";
+        w += t;
+        w += ": ";
+        w += n;
+        refuse(r, w);
+      }
+      signal(r, nullptr);
+    }
+  }
+
+  // The `default_nettype at `at`: of the last directive before it in its
+  // file (`resetall is wire), else "wire" unless another source of the
+  // design sets another anywhere (whose order is not known here; that one
+  // is returned).
+  std::string defaultNettype(const any* at) {
+    static const std::regex dn("`(default_nettype\\s+(\\w+)|resetall)");
+    auto scan = [&](const std::string& f, uint32_t before, std::string& last) {
+      std::ifstream in{std::filesystem::path(f)};
+      std::string line;
+      for (uint32_t n = 1; std::getline(in, line) && n < before; n++)
+        for (std::sregex_iterator it(line.begin(), line.end(), dn), e; it != e;
+             ++it)
+          last = (*it)[2].matched ? std::string((*it)[2]) : "wire";
+    };
+    std::string last;
+    const std::string file(at->VpiFile());
+    scan(file, at->VpiLineNo(), last);
+    if (!last.empty()) return last;
+    if (m_fileNettype.empty()) {
+      std::set<std::string> files;
+      auto add = [&](const auto* v) {
+        if (v)
+          for (const auto* x : *v) files.insert(std::string(x->VpiFile()));
+      };
+      add(m_design->AllModules());
+      add(m_design->AllPackages());
+      add(m_design->AllInterfaces());
+      for (const std::string& f : files) scan(f, UINT32_MAX, m_fileNettype[f]);
+    }
+    for (const auto& [f, l] : m_fileNettype)
+      if (f != file && !l.empty() && l != "wire") return l;
+    return "wire";
+  }
+
   // The items of a generate block: its declarations (bits and vectors
   // with no initializer), continuous assignments, processes and nested
   // generate statements.  A combinational process of a for generate
@@ -5618,6 +5956,7 @@ class SvToVhdl::Impl {
     // The block's own objects hide the module's of their names.
     std::vector<std::pair<std::string, std::optional<Obj>>> savedObj;
     std::vector<std::pair<std::string, const any*>> savedKey;
+    std::vector<std::pair<std::string, std::optional<std::string>>> savedWhy;
     auto restore = [&]() {
       for (auto it = savedObj.rbegin(); it != savedObj.rend(); ++it) {
         if (it->second)
@@ -5631,8 +5970,50 @@ class SvToVhdl::Impl {
         else
           m_keyByName.erase(it->first);
       }
+      for (auto it = savedWhy.rbegin(); it != savedWhy.rend(); ++it) {
+        if (it->second)
+          m_genNetWhy[it->first] = *it->second;
+        else
+          m_genNetWhy.erase(it->first);
+      }
+    };
+    // A net of the block that is not translated, and why.
+    auto why = [&](const std::string& raw, const std::string& w) {
+      const auto it = m_genNetWhy.find(raw);
+      savedWhy.emplace_back(raw, it == m_genNetWhy.end()
+                                     ? std::nullopt
+                                     : std::optional<std::string>(it->second));
+      m_genNetWhy[raw] = w;
+    };
+    // A signal of the block, of the object `o` of type `ts` (null: a
+    // std_logic).
+    auto signal = [&](const any* o, const typespec* ts) {
+      const std::string raw(o->VpiName());
+      if (names.count(lower(raw)))
+        refuse(o, "generate block object of a name declared twice: " + raw);
+      Shape sh;
+      sh.width = "1";
+      const std::string n = vname(raw);
+      const std::string t = ts ? vhdlType(ts, o, sh, n) : "std_logic";
+      decls += ind(d);
+      decls += "signal ";
+      decls += n;
+      decls += " : ";
+      decls += t;
+      if (twoState(ts))
+        decls += sh.k == Shape::Bit ? " := '0'" : " := (others => '0')";
+      decls += ";\n";
+      const auto ob = m_objByName.find(raw);
+      savedObj.emplace_back(raw, ob == m_objByName.end()
+                                     ? std::nullopt
+                                     : std::optional<Obj>(ob->second));
+      const auto kb = m_keyByName.find(raw);
+      savedKey.emplace_back(raw,
+                            kb == m_keyByName.end() ? nullptr : kb->second);
+      addObj(o, n, sh, t, ts);
     };
     try {
+      genNets(v, signal, why);
       for (const any* x : v) {
         switch (x->UhdmType()) {
           case uhdmassignment: {
@@ -5643,34 +6024,11 @@ class SvToVhdl::Impl {
               refuse(x, "generate item assignment");
             if (as->Rhs())
               refuse(x, "generate block variable with an initial value");
-            const std::string raw(o->VpiName());
-            if (names.count(lower(raw)))
-              refuse(o,
-                     "generate block object of a name declared twice: " + raw);
             const ref_typespec* rt =
                 o->UhdmType() == uhdmlogic_var
                     ? any_cast<const variables*>(o)->Typespec()
                     : any_cast<const logic_net*>(o)->Typespec();
-            const typespec* ts = actualTs(rt);
-            Shape sh;
-            const std::string n = vname(raw);
-            const std::string t = vhdlType(ts, o, sh, n);
-            decls += ind(d);
-            decls += "signal ";
-            decls += n;
-            decls += " : ";
-            decls += t;
-            if (twoState(ts))
-              decls += sh.k == Shape::Bit ? " := '0'" : " := (others => '0')";
-            decls += ";\n";
-            const auto ob = m_objByName.find(raw);
-            savedObj.emplace_back(raw, ob == m_objByName.end()
-                                           ? std::nullopt
-                                           : std::optional<Obj>(ob->second));
-            const auto kb = m_keyByName.find(raw);
-            savedKey.emplace_back(
-                raw, kb == m_keyByName.end() ? nullptr : kb->second);
-            addObj(o, n, sh, t, ts);
+            signal(o, actualTs(rt));
             break;
           }
           case uhdmcont_assign:
@@ -6701,16 +7059,16 @@ class SvToVhdl::Impl {
     return nullptr;
   }
 
-  // The functions of the elaborated generate scopes at a path of block
-  // names from the module (`[i]` of a for generate dropped), of each
-  // instance.
-  std::vector<std::vector<const task_func*>> genScopeFns(
+  // The elaborated generate scopes at a path of block names from the
+  // module (`[i]` of a for generate dropped), of each instance: of a for
+  // generate, one per iteration.
+  std::vector<std::vector<const gen_scope*>> genScopes(
       const std::vector<std::pair<std::string, bool>>& path) const {
-    std::vector<std::vector<const task_func*>> r;
+    std::vector<std::vector<const gen_scope*>> r;
     const auto it = m_elabByDef.find(std::string(m_module->VpiDefName()));
     if (it == m_elabByDef.end() || path.empty()) return r;
     for (const module_inst* m : it->second) {
-      std::vector<const task_func*> v;
+      std::vector<const gen_scope*> v;
       std::function<void(const VectorOfgen_scope_array*, size_t)> walk =
           [&](const VectorOfgen_scope_array* a, size_t i) {
             if (a == nullptr) return;
@@ -6720,15 +7078,29 @@ class SvToVhdl::Impl {
                 n.resize(k);
               if (n != path[i].first || g->Gen_scopes() == nullptr) continue;
               for (const gen_scope* sc : *g->Gen_scopes()) {
-                if (i + 1 < path.size()) {
+                if (i + 1 < path.size())
                   walk(sc->Gen_scope_arrays(), i + 1);
-                } else if (sc->Task_funcs()) {
-                  for (const task_func* f : *sc->Task_funcs()) v.push_back(f);
-                }
+                else
+                  v.push_back(sc);
               }
             }
           };
       walk(m->Gen_scope_arrays(), 0);
+      r.push_back(v);
+    }
+    return r;
+  }
+
+  // The functions of the elaborated generate scopes at a path, of each
+  // instance.
+  std::vector<std::vector<const task_func*>> genScopeFns(
+      const std::vector<std::pair<std::string, bool>>& path) const {
+    std::vector<std::vector<const task_func*>> r;
+    for (const auto& scs : genScopes(path)) {
+      std::vector<const task_func*> v;
+      for (const gen_scope* sc : scs)
+        if (sc->Task_funcs())
+          for (const task_func* f : *sc->Task_funcs()) v.push_back(f);
       r.push_back(v);
     }
     return r;
@@ -8197,6 +8569,11 @@ class SvToVhdl::Impl {
   // The generate blocks translated, from the module's: their names (raw)
   // and whether of a for generate.
   std::vector<std::pair<std::string, bool>> m_genPath;
+  // The last `default_nettype of each source of the design ("" if none),
+  // once read.
+  std::map<std::string, std::string> m_fileNettype;
+  // The nets of the generate blocks around that are not translated, why.
+  std::map<std::string, std::string> m_genNetWhy;
   // The functions of the generate blocks translated, innermost last, by
   // name: null of one that is not translated.
   std::vector<std::map<std::string, const Fn*>> m_genFnScopes;
