@@ -2060,6 +2060,13 @@ UHDM::any *CompileHelper::compileSelectExpression(
       Bit_select = fC->Sibling(Bit_select);
     }
   }
+  // `seed[7:0]` of an imported package variable `seed`: the package's,
+  // bound once the packages are written (#4996).
+  if (UHDM::ref_obj *ro = any_cast<UHDM::ref_obj *>(result)) {
+    if (component && ro->Actual_group() == nullptr && !name.empty() &&
+        component->isImportedSignalName(name))
+      component->needLateBinding(ro);
+  }
   return result;
 }
 
