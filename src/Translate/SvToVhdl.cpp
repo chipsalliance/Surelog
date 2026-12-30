@@ -3486,6 +3486,10 @@ class SvToVhdl::Impl {
         if (const auto* v = any_cast<const begin*>(s)->Stmts())
           for (const any* x : *v) written(x, w);
         return;
+      case uhdmnamed_begin:
+        if (const auto* v = any_cast<const named_begin*>(s)->Stmts())
+          for (const any* x : *v) written(x, w);
+        return;
       case uhdmif_stmt:
         written(any_cast<const if_stmt*>(s)->VpiStmt(), w);
         return;
@@ -3758,6 +3762,9 @@ class SvToVhdl::Impl {
         try {
           const Obj& o = refObj(e);
           if (o.variable || m_procVars.count(o.name)) return o.name;
+          if (const ref_obj* r = any_cast<const ref_obj*>(e);
+              r && m_locals.count(r->Actual_group()))
+            return o.name;
         } catch (const Refusal&) {
           return std::string(e->VpiName());
         }
@@ -3825,9 +3832,40 @@ class SvToVhdl::Impl {
       return;
     }
     switch (s->UhdmType()) {
-      case uhdmbegin: {
-        const auto* v = any_cast<const begin*>(s)->Stmts();
-        if (v == nullptr || v->empty()) out += ind(d) + "null;\n";
+      case uhdmbegin:
+      case uhdmnamed_begin: {
+        const auto* v = s->UhdmType() == uhdmbegin
+                            ? any_cast<const begin*>(s)->Stmts()
+                            : any_cast<const named_begin*>(s)->Stmts();
+        const scope* sc = any_cast<const scope*>(s);
+        if (sc && sc->Variables())
+          for (const variables* lv : *sc->Variables()) {
+            if (m_locals.count(lv) || objOf(lv) || m_loopOnly.count(lv))
+              continue;
+            if (m_fnCur) {
+              // Of a function: its body's of the names of its own are its
+              // own; one that nothing reads or writes is left out.
+              const task_func* f = m_fnCur->decl;
+              if (f && f->Stmt() == s &&
+                  m_fnNames.count(
+                      vname(m_fnCur->raw + "_" + std::string(lv->VpiName()))))
+                continue;
+              if (!refersTo(s, lv)) continue;
+              refuse(lv, "variable of a block of a function or a task");
+            }
+            refuse(lv, "variable of a block out of a process");
+          }
+        // Its automatic variables, set at each entry.
+        if (const auto it = m_localEntry.find(s); it != m_localEntry.end()) {
+          std::string e = it->second;
+          for (size_t i = 0; i < e.size();) {
+            const size_t n = e.find('\n', i);
+            out += ind(d) + e.substr(i, n - i + 1);
+            i = n + 1;
+          }
+        }
+        if ((v == nullptr || v->empty()) && !m_localEntry.count(s))
+          out += ind(d) + "null;\n";
         if (v)
           for (const any* x : *v) stmt(x, d, out, blocking);
         return;
@@ -3914,12 +3952,30 @@ class SvToVhdl::Impl {
           refuse(s, "compound assignment");
         if (a->Delay_control() || a->Event_control())
           refuse(s, "assignment with a delay");
-        if (a->VpiBlocking() != blocking)
+        // The initializer of a variable of a block: of a static one, its
+        // initial value; of an automatic one, set at each entry.
+        if (m_locals.count(a->Lhs())) {
+          const any* lv = a->Lhs();
+          if (!any_cast<const variables*>(lv)->VpiAutomatic()) return;
+          const Obj& o = m_objs.at(lv);
+          Target t;
+          t.text = o.name;
+          t.width =
+              o.sh.k == Shape::Vec ? std::to_string(m_widths.at(o.name)) : "1";
+          t.bit = o.sh.k != Shape::Vec;
+          out += ind(d) + o.name + " := " + value(t, a->Rhs()) + ";\n";
+          return;
+        }
+        // A variable of a block: written as it is read, at once.
+        const bool local = m_locals.count(writtenObj(a->Lhs())) != 0;
+        if (local && !a->VpiBlocking())
+          refuse(s, "non-blocking assignment to a variable of a block");
+        if (!local && a->VpiBlocking() != blocking)
           refuse(s, blocking ? "non-blocking assignment in a combinational "
                                "process"
                              : "blocking assignment in a clocked process");
         const Target t = target(a->Lhs(), true);
-        const std::string op = blocking ? " := " : " <= ";
+        const std::string op = blocking || local ? " := " : " <= ";
         const std::string line = t.text + op + value(t, a->Rhs()) + ";\n";
         int dd = d;
         for (const std::string& l : t.loops)
@@ -4942,6 +4998,10 @@ class SvToVhdl::Impl {
         if (const auto* v = any_cast<const begin*>(s)->Stmts())
           for (const any* x : *v) writtenBits(x, w);
         return;
+      case uhdmnamed_begin:
+        if (const auto* v = any_cast<const named_begin*>(s)->Stmts())
+          for (const any* x : *v) writtenBits(x, w);
+        return;
       case uhdmif_stmt:
         writtenBits(any_cast<const if_stmt*>(s)->VpiStmt(), w);
         return;
@@ -5519,7 +5579,166 @@ class SvToVhdl::Impl {
     return false;
   }
 
+  // Whether a statement refers to an object.
+  class RefersTo : public UhdmListener {
+   public:
+    explicit RefersTo(const any* o) : m_o(o) {}
+    bool found = false;
+    void enterRef_obj(const ref_obj* r) final {
+      if (r->Actual_group() == m_o) found = true;
+    }
+
+   private:
+    const any* m_o;
+  };
+  static bool refersTo(const any* s, const any* o) {
+    RefersTo r(o);
+    r.listenAny(s);
+    return r.found;
+  }
+
+  // The blocks of a process body that declare variables.
+  static void blocksOf(const any* s, std::vector<const scope*>& v) {
+    if (s == nullptr) return;
+    switch (s->UhdmType()) {
+      case uhdmbegin:
+      case uhdmnamed_begin: {
+        v.push_back(any_cast<const scope*>(s));
+        const auto* ss = s->UhdmType() == uhdmbegin
+                             ? any_cast<const begin*>(s)->Stmts()
+                             : any_cast<const named_begin*>(s)->Stmts();
+        if (ss)
+          for (const any* x : *ss) blocksOf(x, v);
+        return;
+      }
+      case uhdmif_stmt:
+        blocksOf(any_cast<const if_stmt*>(s)->VpiStmt(), v);
+        return;
+      case uhdmif_else:
+        blocksOf(any_cast<const if_else*>(s)->VpiStmt(), v);
+        blocksOf(any_cast<const if_else*>(s)->VpiElseStmt(), v);
+        return;
+      case uhdmcase_stmt:
+        if (const auto* cs = any_cast<const case_stmt*>(s)->Case_items())
+          for (const case_item* ci : *cs) blocksOf(ci->Stmt(), v);
+        return;
+      case uhdmfor_stmt:
+        blocksOf(any_cast<const for_stmt*>(s)->VpiStmt(), v);
+        return;
+      default:
+        return;
+    }
+  }
+
+  // The variables of the blocks of a process (`begin : b logic [3:0] t;`):
+  // variables of the VHDL process, of their own names, which no other
+  // object of the architecture or of the process may have.  A static one
+  // keeps its value from run to run, as a process variable does; its
+  // initializer, of constants, is its initial value.  An automatic one is
+  // set at each entry of its block: to its initializer, else to X (0 of a
+  // 2-state type).
+  std::string declareLocals(const any* body) {
+    std::vector<const scope*> blocks;
+    blocksOf(body, blocks);
+    std::string decls;
+    // The architecture's objects, their process variables (`v_x`) and its
+    // functions; the names of the translation's own (`sv_...`).
+    std::set<std::string> taken;
+    for (const auto& [n, t] : m_types) {
+      taken.insert(lower(n));
+      taken.insert(lower(varName(n)));
+    }
+    for (const auto& [k, f] : m_fns) taken.insert(lower(f.name));
+    if (m_archNames) taken.insert(m_archNames->begin(), m_archNames->end());
+    for (const scope* sc : blocks) {
+      if (sc->Variables() == nullptr) continue;
+      const VectorOfany* ss = sc->UhdmType() == uhdmbegin
+                                  ? any_cast<const UHDM::begin*>(sc)->Stmts()
+                                  : any_cast<const named_begin*>(sc)->Stmts();
+      if (ss)
+        for (const any* x : *ss)
+          if (const assignment* as = any_cast<const assignment*>(x))
+            if (as->Lhs() && as->Lhs()->UhdmType() != uhdmref_obj)
+              m_localInit[as->Lhs()] = as->Rhs();
+      for (const variables* lv : *sc->Variables()) {
+        if (m_loopOnly.count(lv)) continue;  // a loop parameter
+        const std::string raw(lv->VpiName());
+        if (!bitsVar(lv))
+          refuse(lv, "variable of a block that is not of bits: " + raw);
+        const typespec* ts = actualTs(lv->Typespec());
+        const std::string n = vname(raw);
+        if (lower(raw).rfind("sv_", 0) == 0 || !taken.insert(lower(n)).second)
+          refuse(lv,
+                 "variable of a block of the name of another object: " + raw);
+        Shape sh;
+        const std::string t = vhdlType(ts, lv, sh, n);
+        addObj(lv, n, sh, t, ts, false);
+        m_locals.insert(lv);
+        std::string iv;
+        Target tg;
+        tg.text = n;
+        tg.width = sh.k == Shape::Bit ? "1" : std::to_string(widthOf(ts));
+        tg.bit = sh.k == Shape::Bit;
+        const std::string unset =
+            twoState(ts) ? (sh.k == Shape::Bit ? "'0'" : "(others => '0')")
+                         : (sh.k == Shape::Bit ? "'X'" : "(others => 'X')");
+        const any* init = lv->Expr();
+        if (const auto it = m_localInit.find(lv); it != m_localInit.end())
+          init = it->second;
+        if (lv->VpiAutomatic()) {
+          if (init == nullptr) {
+            std::string& e = m_localEntry[sc];
+            e += n;
+            e += " := ";
+            e += unset;
+            e += ";\n";
+          }
+        } else if (init) {
+          std::set<std::string> rd;
+          reads(init, rd);
+          if (!rd.empty())
+            refuse(init,
+                   "initializer of a static variable of a block that reads "
+                   "a signal");
+          iv = " := " + value(tg, init);
+        } else if (twoState(ts)) {
+          iv = " := " + unset;
+        }
+        decls += "    variable ";
+        decls += n;
+        decls += " : ";
+        decls += t;
+        decls += iv;
+        decls += ";\n";
+      }
+    }
+    return decls;
+  }
+
+  void dropLocals() {
+    for (const any* x : m_locals) {
+      if (const auto it = m_objs.find(x); it != m_objs.end()) {
+        m_types.erase(it->second.name);
+        m_widths.erase(it->second.name);
+        m_downto.erase(it->second.name);
+        m_bounds.erase(it->second.name);
+        m_objs.erase(it);
+      }
+    }
+    m_locals.clear();
+    m_localEntry.clear();
+    m_localInit.clear();
+  }
+
   std::string process(const process_stmt* p) {
+    struct Drop {
+      Impl* i;
+      ~Drop() { i->dropLocals(); }
+    } drop{this};
+    return processText(p);
+  }
+
+  std::string processText(const process_stmt* p) {
     const always* al = any_cast<const always*>(p);
     if (al == nullptr) refuse(p, "initial or final process");
     const int type = al->VpiAlwaysType();
@@ -5540,11 +5759,13 @@ class SvToVhdl::Impl {
       refuse(p, "always without an event control");
     }
     std::string out;
+    const std::string locals = declareLocals(body);
     if (comb) {
       if (!evs.empty()) refuse(p, "always_comb with edges");
       std::set<const any*> w;
       written(body, w);
-      std::string decls, init, fin;
+      for (const any* x : m_locals) w.erase(x);
+      std::string decls = locals, init, fin;
       m_procVars.clear();
       // The objects the process assigns whole before anything else reads or
       // branches: their variables need not start from the signal (which
@@ -5633,6 +5854,8 @@ class SvToVhdl::Impl {
         stmtReads(body, rd);
         if (type == vpiAlwaysComb)
           for (const std::string& n : byName) rd.erase(n);
+        for (const any* x : m_locals)
+          if (const Obj* o = objOf(x)) rd.erase(o->name);
         std::string sens;
         for (const std::string& n : rd) sens += (sens.empty() ? "" : ", ") + n;
         if (type == vpiAlwaysComb)
@@ -5662,14 +5885,40 @@ class SvToVhdl::Impl {
       b += "    if " + edgeFn(evs[0]) + " then\n";
       stmt(body, 3, b, false);
       b += "    end if;\n";
-      out += "  process (" + refObj(evs[0].sig).name + ")\n  begin\n" + b +
-             "  end process;\n";
+      out += "  process (" + refObj(evs[0].sig).name + ")\n" + locals +
+             "  begin\n" + b + "  end process;\n";
       return out;
     }
     // The reset: the edge the first if tests.
+    // Of a block, its variables are set first, at each run of the process
+    // (their declarations' initializers, the model's first assignments of
+    // the block, and the automatic ones left without).
     const any* first = body;
-    if (const begin* bg = any_cast<const begin*>(first))
-      if (bg->Stmts() && bg->Stmts()->size() == 1) first = bg->Stmts()->front();
+    std::string entry;
+    if (body->UhdmType() == uhdmbegin || body->UhdmType() == uhdmnamed_begin) {
+      const VectorOfany* ss = body->UhdmType() == uhdmbegin
+                                  ? any_cast<const UHDM::begin*>(body)->Stmts()
+                                  : any_cast<const named_begin*>(body)->Stmts();
+      std::vector<const any*> rest;
+      if (ss)
+        for (const any* x : *ss) {
+          const assignment* as = any_cast<const assignment*>(x);
+          if (rest.empty() && as && m_locals.count(as->Lhs()))
+            stmt(x, 2, entry, false);
+          else
+            rest.push_back(x);
+        }
+      if (rest.size() == 1) {
+        first = rest.front();
+        if (const auto it = m_localEntry.find(body); it != m_localEntry.end())
+          for (size_t i = 0; i < it->second.size();) {
+            const size_t n = it->second.find('\n', i);
+            entry += "    " + it->second.substr(i, n - i + 1);
+            i = n + 1;
+          }
+      }
+    }
+    b += entry;
     const if_else* ie = any_cast<const if_else*>(first);
     const if_stmt* is = any_cast<const if_stmt*>(first);
     const any* c = ie ? ie->VpiCondition() : is ? is->VpiCondition() : nullptr;
@@ -5692,7 +5941,7 @@ class SvToVhdl::Impl {
       b += "      null;\n";
     b += "    end if;\n";
     out += "  process (" + refObj(clk.sig).name + ", " + refObj(r.sig).name +
-           ")\n  begin\n" + b + "  end process;\n";
+           ")\n" + locals + "  begin\n" + b + "  end process;\n";
     return out;
   }
 
@@ -6178,6 +6427,10 @@ class SvToVhdl::Impl {
       }
       case uhdmbegin:
         if (const auto* v = any_cast<const begin*>(s)->Stmts())
+          for (const any* x : *v) stmtReads(x, r);
+        return;
+      case uhdmnamed_begin:
+        if (const auto* v = any_cast<const named_begin*>(s)->Stmts())
           for (const any* x : *v) stmtReads(x, r);
         return;
       case uhdmif_stmt:
@@ -6826,6 +7079,11 @@ class SvToVhdl::Impl {
     m_elabSigned.clear();
     const std::set<std::string> arrays = arrayNames(m);
     std::set<std::string> names;  // lower case: VHDL does not tell case
+    m_archNames = &names;
+    struct ArchNames {
+      const std::set<std::string>** p;
+      ~ArchNames() { *p = nullptr; }
+    } archNames{&m_archNames};
     auto declare = [&](const any* at, const std::string& n) {
       if (!names.insert(lower(n)).second)
         refuse(at,
@@ -7306,6 +7564,17 @@ class SvToVhdl::Impl {
   // In a combinational process: its immediate assertions go to a postponed
   // process (see immediateAssert), under the conditions around them.
   bool m_combAssert = false;
+  // The variables of the blocks of the process translated: process
+  // variables; of an automatic one, the assignments that set it at each
+  // entry of its block.
+  std::set<const any*> m_locals;
+  // The declarations' initializers (`logic t = e;`), which the model
+  // gives as the first assignments of their block, to the variable
+  // itself.
+  std::map<const any*, const any*> m_localInit;
+  // The names the architecture declares (lower case).
+  const std::set<std::string>* m_archNames = nullptr;
+  std::map<const any*, std::string> m_localEntry;
   bool m_needT0 = false;  // the architecture declares sv_t0
   std::vector<Guard> m_guards;
   std::string m_postponed;

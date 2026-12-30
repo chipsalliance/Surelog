@@ -1760,6 +1760,129 @@ TEST(Translator, ImmediateAssertions) {
       << vhd;
 }
 
+// The variables of the blocks of a process: variables of the VHDL process.
+// A static one keeps its value, of its initial value; an automatic one is
+// set at each entry of its block.
+TEST(Translator, BlockVariables) {
+  const fs::path d = scratch();
+  const char* src[][2] = {
+      {"nb",
+       "module nb(input logic clk, input logic [3:0] a, output logic [3:0] "
+       "y, output logic [3:0] z, output logic [3:0] q);\n"
+       "  always_comb begin : b1\n"
+       "    logic [3:0] t;\n"
+       "    t = a ^ 4'd5;\n"
+       "    y = t;\n"
+       "  end\n"
+       "  always_comb begin\n"
+       "    begin : b2\n"
+       "      automatic logic [3:0] w = a;\n"
+       "      automatic logic [3:0] e;\n"
+       "      z = w;\n"
+       "    end\n"
+       "  end\n"
+       "  always_ff @(posedge clk) begin : b3\n"
+       "    static logic [3:0] u = 4'd2;\n"
+       "    u = u + a;\n"
+       "    q <= u;\n"
+       "  end\n"
+       "endmodule\n"},
+      {"r1",
+       "module r1(input logic clk, input logic a, output logic q);\n"
+       "  always_ff @(posedge clk) begin : b logic t; t <= a; q <= t; end\n"
+       "endmodule\n"},
+      {"r2",
+       "module r2(input logic a, output logic y);\n"
+       "  always_comb begin : b logic y; y = a; end\n"
+       "endmodule\n"},
+      {"r3",
+       "module r3(input logic a, output logic y);\n"
+       "  typedef struct packed { logic p; } s_t;\n"
+       "  always_comb begin : b s_t s; s.p = a; y = s.p; end\n"
+       "endmodule\n"},
+      {"r4",
+       "module r4(input logic [3:0] a, output logic [3:0] y);\n"
+       "  function automatic logic [3:0] f(input logic [3:0] x);\n"
+       "    begin : b logic [3:0] t; t = x; return t; end\n"
+       "  endfunction\n"
+       "  assign y = f(a);\n"
+       "endmodule\n"},
+      {"r5",
+       "module r5(input logic [3:0] a, output logic [3:0] y);\n"
+       "  always_comb begin : b static logic [3:0] t = a; y = t; end\n"
+       "endmodule\n"},
+      {"r6",
+       "module r6(input logic a, output logic y);\n"
+       "  always_comb begin : b logic v_y; v_y = a; y = v_y; end\n"
+       "endmodule\n"},
+      {"r7",
+       "module r7(input logic a, output logic y);\n"
+       "  always_comb begin : b logic sv_u; sv_u = a; y = sv_u; end\n"
+       "endmodule\n"},
+      {"r8",
+       "module r8(input logic [1:0] s, input logic [3:0] a, output logic "
+       "[3:0] y);\n"
+       "  always_comb\n"
+       "    case (s)\n"
+       "      0: begin automatic logic [3:0] i; i = a; y = i; end\n"
+       "      default: begin automatic logic [3:0] i; i = ~a; y = i; end\n"
+       "    endcase\n"
+       "endmodule\n"},
+      {"r9",
+       "module r9 #(parameter int N = 3)(input logic [3:0] a, output logic "
+       "[3:0] y);\n"
+       "  always_comb begin : b logic [3:0] N; N = a; y = N; end\n"
+       "endmodule\n"},
+  };
+  std::string files;
+  for (const auto& x : src) {
+    std::ofstream f(d / (std::string(x[0]) + ".sv"));
+    f << x[1];
+    files += std::string(" ") + x[0] + ".sv";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out" + files, log);
+  log = generic(log);
+  const std::string no = " Cannot translate into the target language: ";
+  for (const std::string& x : {
+           "r1.sv:2:47:" + no +
+               "non-blocking assignment to a variable of a block",
+           "r2.sv:2:31:" + no +
+               "variable of a block of the name of another object: y",
+           "r3.sv:3:29:" + no + "variable of a block that is not of bits: s",
+           "r4.sv:3:27:" + no + "variable of a block of a function or a task",
+           "r5.sv:2:48:" + no +
+               "initializer of a static variable of a block that reads a "
+               "signal",
+           "r6.sv:2:31:" + no +
+               "variable of a block of the name of another object: v_y",
+           "r7.sv:2:31:" + no +
+               "variable of a block of the name of another object: sv_u",
+           "r8.sv:5:44:" + no +
+               "variable of a block of the name of another object: i",
+           "r9.sv:2:37:" + no +
+               "variable of a block of the name of another object: N",
+       })
+    EXPECT_NE(log.find(x), std::string::npos) << x << "\n" << log;
+  for (const char* f : {"r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8", "r9"})
+    EXPECT_FALSE(fs::exists(d / "out" / (std::string(f) + ".vhd"))) << f;
+  const std::string vhd = readFile(d / "out" / "nb.vhd");
+  for (const char* x : {
+           "  process (all)\n    variable t : std_logic_vector(3 downto 0);\n",
+           "    t := std_logic_vector(",
+           "    v_y := std_logic_vector(resize(resize(sv_u(t), ",
+           "    variable w : std_logic_vector(3 downto 0);\n"
+           "    variable e : std_logic_vector(3 downto 0);\n",
+           "    w := std_logic_vector(resize(resize(sv_u(a), ",
+           "    e := (others => 'X');\n",
+           "  process (clk)\n    variable u : std_logic_vector(3 downto 0) "
+           ":= std_logic_vector(",
+           "      u := std_logic_vector(",
+           "      q <= std_logic_vector(resize(resize(sv_u(u), ",
+       })
+    EXPECT_NE(vhd.find(x), std::string::npos) << x << "\n" << vhd << log;
+}
+
 // The functions of a package: a VHDL package of its name, in its file,
 // with the parameters they read as constants; of `$unit`, a package
 // `<file>_unit`.  A call is qualified (`work.pa.mix`), an imported one too;

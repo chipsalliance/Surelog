@@ -375,6 +375,21 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   loop over the variable of a loop around it, another condition or step,
   a variable read or written out of its loops, and of an unsigned variable
   a difference that may go below 0 or a division.
+- **Variables of blocks.** A variable declared in a block of a process
+  (`begin : b logic [3:0] t; ... end`, named or not, at any depth) is a
+  variable of the VHDL process, of its SystemVerilog name; it is written
+  with `:=`, in a clocked process too (a write is seen at once, as of a
+  blocking assignment), and a combinational process is not sensitive to
+  it. A static variable keeps its value from run to run, as a process
+  variable does; its initializer, of constants and parameters, is its
+  initial value. An automatic one is set at each entry of its block: to
+  its initializer, else to X (0 of a 2-state type). Refused: a name that
+  another object of the architecture or of the process has (VHDL has one
+  name space; two blocks of a process that declare the same name are
+  refused too, as is a name of the form `v_<signal>` or `sv_...`), a
+  non-blocking assignment to it, a variable that is not of bits, a static
+  one whose initializer reads a signal, and a block of a function or a
+  task that declares variables.
 - **Generate.** `for (genvar i = A; i < B; i++) begin : b` is
   `b : for sv_b_i in A to B - 1 generate`, of the loop heads and bounds of
   the for loops above; `if (c) A else if (d) B else C` is one

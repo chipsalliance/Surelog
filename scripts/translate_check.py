@@ -734,9 +734,11 @@ end;
     # An index that is a metavalue after time 0: VHDL's to_integer gives 0
     # where SystemVerilog reads X (docs/translate.md).  Verilator, 2-state,
     # may agree by chance: the run neither proves nor disproves the
-    # translation.
+    # translation.  Of time 0, any delta cycle: the inputs are not set yet
+    # (a process sensitive to what it writes runs again before they are).
     late = [l for l in out.splitlines()
-            if "TO_INTEGER: metavalue detected" in l and "0ms+0:" not in l]
+            if "TO_INTEGER: metavalue detected" in l and
+            not re.match(r"\*\* Warning: 0ms\+\d+:", l)]
     if late:
         return "metaindex", (f"{len(late)} metavalue indices after time 0 "
                              "(nvc.log)")
