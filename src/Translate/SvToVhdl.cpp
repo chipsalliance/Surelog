@@ -923,10 +923,18 @@ class SvToVhdl::Impl {
     return r ? r->Actual_typespec() : nullptr;
   }
 
+  // `parameter [3:0] M`, a packed range and no type: an int_typespec of
+  // that range, a vector of it (IEEE 1800-2017 6.20.2), signed if declared
+  // so.
+  static bool rangedInt(const typespec* ts) {
+    const int_typespec* t = any_cast<const int_typespec*>(ts);
+    return t && t->Ranges() && !t->Ranges()->empty();
+  }
+
   // The width of an integer type (int, integer, byte, shortint, longint),
-  // or 0 for another type.
+  // or 0 for another type (a ranged int_typespec is a vector).
   static int64_t intTypeWidth(const typespec* ts) {
-    if (ts == nullptr) return 0;
+    if (ts == nullptr || rangedInt(ts)) return 0;
     switch (ts->UhdmType()) {
       case uhdmint_typespec:
       case uhdminteger_typespec:
@@ -946,7 +954,7 @@ class SvToVhdl::Impl {
   // its objects start at 0 (IEEE 1800-2017 6.8), where a std_logic starts
   // at 'U'.
   static bool twoState(const typespec* ts) {
-    if (ts == nullptr) return false;
+    if (ts == nullptr || rangedInt(ts)) return false;
     switch (ts->UhdmType()) {
       case uhdmbit_typespec:
       case uhdmint_typespec:
@@ -1022,6 +1030,11 @@ class SvToVhdl::Impl {
         for (const range* r : *lt->Ranges()) rs.push_back(r);
       return el == nullptr || packedRanges(el, rs);
     }
+    if (rangedInt(ts)) {
+      for (const range* r : *any_cast<const int_typespec*>(ts)->Ranges())
+        rs.push_back(r);
+      return true;
+    }
     if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts)) {
       if (bt->Ranges())
         for (const range* r : *bt->Ranges()) rs.push_back(r);
@@ -1037,7 +1050,7 @@ class SvToVhdl::Impl {
     std::vector<PDim> ds;
     std::vector<const range*> rs;
     if (any_cast<const logic_typespec*>(ts) == nullptr &&
-        any_cast<const bit_typespec*>(ts) == nullptr)
+        any_cast<const bit_typespec*>(ts) == nullptr && !rangedInt(ts))
       return ds;
     if (!packedRanges(ts, rs))
       refuse(at, "packed array of an element that is not of bits");
@@ -1109,6 +1122,11 @@ class SvToVhdl::Impl {
       if (bt->Ranges() == nullptr || bt->Ranges()->empty()) return "";
       *scalar = false;
       return rangeText(bt->Ranges()->front(), at);
+    }
+    if (rangedInt(ts)) {
+      *scalar = false;
+      return rangeText(any_cast<const int_typespec*>(ts)->Ranges()->front(),
+                       at);
     }
     if (const enum_typespec* et = any_cast<const enum_typespec*>(ts)) {
       const typespec* b = actualTs(et->Base_typespec());
@@ -1291,6 +1309,7 @@ class SvToVhdl::Impl {
       return lt->Ranges();
     if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts))
       return bt->Ranges();
+    if (rangedInt(ts)) return any_cast<const int_typespec*>(ts)->Ranges();
     return nullptr;
   }
 
@@ -1546,8 +1565,8 @@ class SvToVhdl::Impl {
   static bool vecParamType(const parameter* p, const typespec* ts) {
     return ts != nullptr && !untypedParam(p) &&
            (any_cast<const logic_typespec*>(ts) ||
-            any_cast<const bit_typespec*>(ts) || packedAggregate(ts) ||
-            vecEnum(ts));
+            any_cast<const bit_typespec*>(ts) || rangedInt(ts) ||
+            packedAggregate(ts) || vecEnum(ts));
   }
 
   // An enumeration of a base vector type (`enum logic [1:0]`).
@@ -1681,6 +1700,14 @@ class SvToVhdl::Impl {
         bits = std::string(n, c);
         return true;
       }
+      // A signed literal narrower than the parameter is sign-extended
+      // (IEEE 1800-2017 11.8.2): `parameter [1:0] P = 1'sb1` is 2'b11.
+      if (const int64_t w = k->VpiSize(); constSigned(k) && w > 0 && w < n) {
+        std::string b;
+        if (!constBits(k, w, b)) return false;
+        bits = std::string(static_cast<size_t>(n - w), b[0]) + b;
+        return true;
+      }
       return constBits(k, n, bits);
     }
     int64_t x;
@@ -1718,6 +1745,19 @@ class SvToVhdl::Impl {
     }
     if (vs.size() != 1) return false;
     bits = *vs.begin();
+    return true;
+  }
+
+  // A value of integers (`-8'sd3`, `2 * 3`) that reads no parameter of
+  // the module (whose value an instance may set) as the n bits of its
+  // two's complement value, as an assignment to n bits truncates it.
+  bool intParamBits(const any* v, int64_t n, std::string& bits) const {
+    int64_t x = 0;
+    if (n < 1 || n > 62 || readsModuleParam(v) || !constEval(v, x))
+      return false;
+    bits.assign(static_cast<size_t>(n), '0');
+    for (int64_t i = 0; i < n; i++)
+      if ((static_cast<uint64_t>(x) >> i) & 1) bits[n - 1 - i] = '1';
     return true;
   }
 
@@ -1765,8 +1805,13 @@ class SvToVhdl::Impl {
       rs = lt->Ranges();
     else if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts))
       rs = bt->Ranges();
+    else if (rangedInt(ts))
+      rs = any_cast<const int_typespec*>(ts)->Ranges();
     if (rs && rs->size() > 1) refuse(p, "parameter of more than one dimension");
-    if (tsSigned(ts)) refuse(p, "signed parameter of a vector type");
+    // Of no type and a signed range (`parameter signed [7:0] P`): a
+    // signed vector, of its bits.
+    if (tsSigned(ts) && !rangedInt(ts))
+      refuse(p, "signed parameter of a vector type");
     int64_t n = 1;
     if (packedAggregate(ts) || vecEnum(ts)) {
       n = packedWidth(ts, p);
@@ -1782,7 +1827,8 @@ class SvToVhdl::Impl {
     }
     std::string bits;
     const std::string raw(p->VpiName());
-    if (!typedBits(pa->Rhs(), ts, n, bits) && !elabParamBits(raw, ts, n, bits))
+    if (!typedBits(pa->Rhs(), ts, n, bits) &&
+        !intParamBits(pa->Rhs(), n, bits) && !elabParamBits(raw, ts, n, bits))
       refuse(p, "parameter whose value is not a constant of 0 and 1 bits");
     declare(p, raw);
     const std::string vn = vname(raw);
@@ -1925,8 +1971,9 @@ class SvToVhdl::Impl {
     if (p == nullptr || m_vecParams.count(p) || !m_paramValues.count(p))
       return "";
     const typespec* ts = actualTs(p->Typespec());
-    if (ts && !any_cast<const int_typespec*>(ts) &&
-        !any_cast<const integer_typespec*>(ts))
+    if ((ts && !any_cast<const int_typespec*>(ts) &&
+         !any_cast<const integer_typespec*>(ts)) ||
+        rangedInt(ts))
       return "";
     if (param) *param = p;
     return vname(p->VpiName());
@@ -3033,7 +3080,8 @@ class SvToVhdl::Impl {
     if (Cast c; castOf(e, c)) return c.sgn;
     if (const constant* k = any_cast<const constant*>(e)) return constSigned(k);
     if (const parameter* p = paramOf(e)) {
-      if (m_vecParams.count(p)) return false;  // refused when signed
+      // Refused when signed, but of a signed range and no type.
+      if (m_vecParams.count(p)) return tsSigned(actualTs(p->Typespec()));
       const typespec* ts = actualTs(p->Typespec());
       return ts == nullptr || tsSigned(ts);
     }
@@ -3394,18 +3442,8 @@ class SvToVhdl::Impl {
     // elaborated value is of its size).
     const parameter* pm = nullptr;
     intSelBase(e, nullptr, &pm);
-    // Of 32 bits: of the type `int` or `integer`, or of no type and an
-    // integer value (`parameter [3:0] P` has an int_typespec of its
-    // range).
-    if (pm && !untypedParam(pm)) {
-      static const std::regex intType(
-          R"(\s*(int|integer)(\s+(signed|unsigned))?\s*)");
-      std::string t;
-      if (!sourceText(actualTs(pm->Typespec()), t) ||
-          !std::regex_match(t, intType))
-        refuse(e, "select of a parameter that is not of 32 bits: " +
-                      std::string(pm->VpiName()));
-    }
+    // Of 32 bits: of the type `int` or `integer` (intSelBase), or of no
+    // type and an integer value.
     if (pm && untypedParam(pm)) {
       const any* v = nullptr;
       if (m_module && m_module->Param_assigns())

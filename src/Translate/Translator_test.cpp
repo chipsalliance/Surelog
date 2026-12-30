@@ -2600,8 +2600,6 @@ TEST(Translator, IntegerSelects) {
        })
     EXPECT_NE(is.find(x), std::string::npos) << x << "\n" << is << log;
   for (const char* x : {
-           "iv.sv:2:14: Cannot translate into the target language: select of "
-           "a parameter that is not of 32 bits: M",
            "io.sv:2:14: Cannot translate into the target language: select of "
            "a parameter of no type that an instance sets to a sized value: P",
            "ib.sv:3:38: Cannot translate into the target language: part "
@@ -2610,8 +2608,74 @@ TEST(Translator, IntegerSelects) {
            "select of an integer against its direction ([31:0])",
        })
     EXPECT_NE(log.find(x), std::string::npos) << x << "\n" << log;
-  for (const char* f : {"iv.vhd", "io.vhd", "ib.vhd", "ia.vhd"})
+  // A parameter of a range is a vector: its select is a slice.
+  EXPECT_NE(readFile(d / "out" / "iv.vhd").find("sv_u(M(1 downto 0))"),
+            std::string::npos)
+      << log;
+  for (const char* f : {"io.vhd", "ib.vhd", "ia.vhd"})
     EXPECT_FALSE(fs::exists(d / "out" / f)) << f;
+}
+
+// `parameter [3:0] M` (a range and no type) is a vector of its range
+// (IEEE 1800-2017 6.20.2), of an int_typespec of that range in the model:
+// `{2{M}}` is 8'h55, not the replication of a 32-bit integer.  An
+// instance's override is a literal of the range.
+TEST(Translator, RangedUntypedParameter) {
+  const fs::path d = scratch();
+  const char* src[][2] = {
+      {"rm",
+       "module rmc #(parameter [3:0] M = 4'h5) (output [7:0] z);\n"
+       "  assign z = {2{M}};\n"
+       "endmodule\n"
+       "module rm(output [7:0] a, b);\n"
+       "  rmc u1(.z(a));\n"
+       "  rmc #(.M(4'hA)) u2(.z(b));\n"
+       "endmodule\n"},
+      {"rs",
+       "module rs(output [7:0] z, w);\n"
+       "  parameter signed [3:0] S = 4'sh5;\n"
+       "  localparam signed [3:0] N = -4'sd3;\n"
+       "  localparam [1:0] E = 1'sb1;\n"
+       "  assign z = S;\n"
+       "  assign w = {N, E, E};\n"
+       "endmodule\n"},
+      {"rw",
+       "module rw #(parameter W = 4, parameter [W-1:0] V = 1)\n"
+       "  (output [7:0] z);\n"
+       "  assign z = V;\n"
+       "endmodule\n"},
+  };
+  std::string files;
+  for (const auto& x : src) {
+    std::ofstream f(d / (std::string(x[0]) + ".sv"));
+    f << x[1];
+    files += std::string(" ") + x[0] + ".sv";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out" + files, log);
+  log = generic(log);
+  const std::string rm = readFile(d / "out" / "rm.vhd");
+  for (const char* x : {
+           "    M : std_logic_vector(3 downto 0) := \"0101\");\n",
+           "((sv_u(M)) & (sv_u(M))), maximum(z'length, (2 * (M'length)))",
+           "      M => \"1010\")\n",
+       })
+    EXPECT_NE(rm.find(x), std::string::npos) << x << "\n" << rm << log;
+  // A signed range: a signed vector, sign-extended (`-4'sd3` is "1101");
+  // a signed literal narrower than the range is sign-extended to it.
+  const std::string rs = readFile(d / "out" / "rs.vhd");
+  for (const char* x : {
+           "    S : std_logic_vector(3 downto 0) := \"0101\");\n",
+           "  constant N : std_logic_vector(3 downto 0) := \"1101\";\n",
+           "  constant E : std_logic_vector(1 downto 0) := \"11\";\n",
+           "resize(signed(sv_u(S)), maximum(z'length, S'length))",
+       })
+    EXPECT_NE(rs.find(x), std::string::npos) << x << "\n" << rs << log;
+  EXPECT_NE(log.find("rw.sv:1:48: Cannot translate into the target language: "
+                     "parameter whose width is a parameter"),
+            std::string::npos)
+      << log;
+  EXPECT_FALSE(fs::exists(d / "out" / "rw.vhd"));
 }
 
 // Without the options nothing is translated: the run writes no translated.f.

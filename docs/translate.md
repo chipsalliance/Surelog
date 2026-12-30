@@ -193,13 +193,17 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   `K : std_logic_vector(7 downto 0) := "10100101"`, read as an object of
   that type (a select of it too); a localparam a constant. Of no type and
   a sized value, `parameter P = 4'h3`, it is a vector of the value's width
-  (IEEE 1800-2017 6.20.2). The value is a literal, an expression of
-  integers, or else the one value of the elaborated instances (a
-  replication, a pattern, a cast); an override is a literal of the generic
+  (IEEE 1800-2017 6.20.2). Of no type and a packed range, `parameter
+  [3:0] M` (an `int_typespec` of that range in the model), it is a vector
+  of the range, as `logic [3:0]` (`{2{M}}` is `M & M`, eight bits), and
+  `parameter signed [7:0] P` a signed one, sign-extended where it is
+  read (its value of integers, `-8'sd3`, is its two's complement bits).
+  The value is a literal, an expression of integers, or else the one
+  value of the elaborated instances (a replication, a pattern, a cast); an override is a literal of the generic
   map. As an integer (a bound, a generate condition) it is
-  `to_integer(sv_u(K))`, up to 31 bits. Refused: a signed one, more than
-  one dimension, a width that is a parameter, a value of X or Z bits, and
-  of no type an override of another width or sign (it would change the
+  `to_integer(sv_u(K))`, up to 31 bits. Refused: a signed one of a type
+  (`logic signed`), more than one dimension, a width that is a parameter,
+  a value of X or Z bits, and of no type an override of another width or sign (it would change the
   generic's type).
 - **Structure and enumeration parameters.** A parameter of a packed
   structure or union, `parameter s_t P = '{a: 4'h3, b: 8'h21}`, is a vector
@@ -419,10 +423,9 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   0)`. A bit select at an index that may leave the 32 bits is
   `sv_bitsel` (X beyond them). A part select is of constant bounds in
   `[31:0]`; they may be generics (`P[W-1:0]`), and at a value that leaves
-  the 32 bits the VHDL elaboration stops. Refused: a parameter of a
-  range (`parameter [3:0] M`, whose model is an integer of its value), a
-  parameter of no type that an instance sets to a sized value (it takes
-  the value's type, 6.20.2), bounds beyond `[31:0]` or against its
+  the 32 bits the VHDL elaboration stops. Refused: a parameter of no type
+  that an instance sets to a sized value (it takes the value's type,
+  6.20.2), bounds beyond `[31:0]` or against its
   direction, bounds that read a loop variable, and an indexed part
   select.
 - **Variables of blocks.** A variable declared in a block of a process
