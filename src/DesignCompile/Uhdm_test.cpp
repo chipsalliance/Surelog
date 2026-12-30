@@ -27,6 +27,7 @@
 #include "Surelog/DesignCompile/CompileDesign.h"
 #include "Surelog/DesignCompile/CompileHelper.h"
 #include "Surelog/DesignCompile/ElaboratorHarness.h"
+#include "Surelog/DesignCompile/FoldedModelCheck.h"
 #include "Surelog/SourceCompile/Compiler.h"
 #include "Surelog/Utils/StringUtils.h"
 
@@ -827,6 +828,48 @@ endmodule
   EXPECT_EQ(left["m22"], 21);
   EXPECT_EQ(w["m22.s"], 22);
   EXPECT_EQ(left["m22.s"], 21);
+}
+
+TEST(Uhdm, InterfaceDefinitionKeepsMemberInitializers) {
+  // An interface definition (uhdmallInterfaces) holds a variable's
+  // initializer as the Expr of its net, and a net declaration assignment as
+  // a continuous assignment, as a module definition does; -checkfolded
+  // compares it with its instances (#4990).
+  ElaboratorHarness eharness;
+  Design* design;
+  FileContent* fC;
+  CompileDesign* compileDesign;
+  std::tie(design, fC, compileDesign) = eharness.elaborate(R"(
+interface ii_if;
+  logic [9:0] start_addr = '1;
+  wire [3:0] w = 4'h5;
+endinterface
+module ii (output logic [9:0] o, output logic [3:0] o3);
+  ii_if u ();
+  assign o = u.start_addr;
+  assign o3 = u.w;
+endmodule
+)");
+  Compiler* compiler = compileDesign->getCompiler();
+  UHDM::design* udesign = UhdmDesignFromVpiHandle(compiler->getUhdmDesign());
+  ASSERT_NE(udesign->AllInterfaces(), nullptr);
+  bool init = false;
+  bool netDeclAssign = false;
+  for (const UHDM::interface_inst* i : *udesign->AllInterfaces()) {
+    if (i->Nets())
+      for (const UHDM::nets* n : *i->Nets())
+        if (n->VpiName() == "start_addr") init = n->Expr() != nullptr;
+    if (i->Cont_assigns())
+      for (const UHDM::cont_assign* ca : *i->Cont_assigns())
+        if (ca->VpiNetDeclAssign() && ca->Lhs() && ca->Lhs()->VpiName() == "w")
+          netDeclAssign = true;
+  }
+  EXPECT_TRUE(init);
+  EXPECT_TRUE(netDeclAssign);
+  int interfaceMismatches = 0;
+  for (const FoldedMismatch& fm : checkFoldedModel(udesign))
+    if (fm.kind.rfind("interface ", 0) == 0) interfaceMismatches++;
+  EXPECT_EQ(interfaceMismatches, 0);
 }
 }  // namespace
 }  // namespace SURELOG

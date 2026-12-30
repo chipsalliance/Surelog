@@ -109,7 +109,7 @@ class UhdmWriter final {
                       UHDM::VectorOfvariables* dest_vars, UHDM::Serializer& s);
   void writeNetDeclAssigns(ModuleDefinition* mod,
                            const std::vector<Signal*>& orig_nets,
-                           UHDM::module_inst* m, UHDM::Serializer& s,
+                           UHDM::instance* m, UHDM::Serializer& s,
                            SignalBaseClassMap& signalBaseMap,
                            SignalMap& portMap);
   void writeModule(ModuleDefinition* mod, UHDM::module_inst* m,

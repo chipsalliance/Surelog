@@ -1,0 +1,1 @@
+-parse -checkfolded -d uhdm dut.sv -nobuiltin

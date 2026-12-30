@@ -21,7 +21,9 @@
  * instances (uhdmtopModules) hold, apart from what elaboration computes:
  * a tool that reads the definitions, such as -sv2vhd, otherwise sees
  * less than the source says.  Each kind is checked by object name, at the
- * level of the module (not in its generate scopes).
+ * level of the module (not in its generate scopes).  An interface
+ * definition (uhdmallInterfaces) is checked against its elaborated
+ * instances alike, its kinds counted apart ("interface ...").
  */
 
 #include "Surelog/DesignCompile/FoldedModelCheck.h"
@@ -36,6 +38,7 @@
 #include <set>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -190,7 +193,8 @@ struct Level {
   size_t moduleArrays = 0;
 };
 
-Level levelOf(const module_inst* m) {
+template <typename T>
+Level levelOf(const T* m) {
   Level l;
   auto obj = [&](const any* o) {
     const std::string n(o->VpiName());
@@ -234,37 +238,70 @@ Level levelOf(const module_inst* m) {
       if (const any* lhs = ca->Lhs())
         l.inits.insert(std::string(lhs->VpiName()));
     }
-  l.primitives = sizeOf(m->Primitives()) + sizeOf(m->Primitive_arrays());
-  // A definition holds an array of instances as a module_array, an
-  // instance as the modules of its elements, `c[0]`, `c[1]`.
-  l.moduleArrays = sizeOf(m->Module_arrays());
-  if (m->Modules()) {
-    std::set<std::string> bases;
-    for (const module_inst* c : *m->Modules())
-      if (c->VpiName().find('[') != std::string_view::npos)
-        bases.insert(baseName(c->VpiName()));
-    l.moduleArrays = std::max(l.moduleArrays, bases.size());
+  if constexpr (std::is_same_v<T, module_inst>) {
+    l.primitives = sizeOf(m->Primitives()) + sizeOf(m->Primitive_arrays());
+    // A definition holds an array of instances as a module_array, an
+    // instance as the modules of its elements, `c[0]`, `c[1]`.
+    l.moduleArrays = sizeOf(m->Module_arrays());
+    if (m->Modules()) {
+      std::set<std::string> bases;
+      for (const module_inst* c : *m->Modules())
+        if (c->VpiName().find('[') != std::string_view::npos)
+          bases.insert(baseName(c->VpiName()));
+      l.moduleArrays = std::max(l.moduleArrays, bases.size());
+    }
   }
   return l;
 }
 
-void collectInstances(
-    const module_inst* m,
-    std::map<std::string, std::vector<const module_inst*>>& byDef) {
+using ByDef = std::map<std::string, std::vector<const module_inst*>>;
+using IfaceByDef = std::map<std::string, std::vector<const interface_inst*>>;
+
+void collectInterface(const interface_inst* i, IfaceByDef& ifaces);
+
+template <typename T>
+void collectInterfaces(const T* m, IfaceByDef& ifaces) {
+  if (m->Interfaces())
+    for (const interface_inst* i : *m->Interfaces())
+      collectInterface(i, ifaces);
+  if (m->Interface_arrays())
+    for (const interface_array* a : *m->Interface_arrays())
+      if (a->Instances())
+        for (const instance* i : *a->Instances())
+          if (const interface_inst* ii = any_cast<const interface_inst*>(i))
+            collectInterface(ii, ifaces);
+}
+
+void collectInterface(const interface_inst* i, IfaceByDef& ifaces) {
+  ifaces[std::string(i->VpiDefName())].push_back(i);
+  collectInterfaces(i, ifaces);
+  if (i->Gen_scope_arrays())
+    for (const gen_scope_array* g : *i->Gen_scope_arrays())
+      if (g->Gen_scopes())
+        for (const gen_scope* s : *g->Gen_scopes())
+          collectInterfaces(s, ifaces);
+}
+
+void collectInstances(const module_inst* m, ByDef& byDef, IfaceByDef& ifaces) {
   byDef[std::string(m->VpiDefName())].push_back(m);
+  collectInterfaces(m, ifaces);
   if (m->Modules())
-    for (const module_inst* c : *m->Modules()) collectInstances(c, byDef);
+    for (const module_inst* c : *m->Modules())
+      collectInstances(c, byDef, ifaces);
   if (m->Module_arrays())
     for (const module_array* a : *m->Module_arrays())
       if (a->Modules())
-        for (const module_inst* c : *a->Modules()) collectInstances(c, byDef);
+        for (const module_inst* c : *a->Modules())
+          collectInstances(c, byDef, ifaces);
   if (m->Gen_scope_arrays())
     for (const gen_scope_array* g : *m->Gen_scope_arrays())
       if (g->Gen_scopes())
-        for (const gen_scope* s : *g->Gen_scopes())
+        for (const gen_scope* s : *g->Gen_scopes()) {
+          collectInterfaces(s, ifaces);
           if (s->Modules())
             for (const module_inst* c : *s->Modules())
-              collectInstances(c, byDef);
+              collectInstances(c, byDef, ifaces);
+        }
 }
 
 // The references of the definitions that are bound to no object, and the
@@ -298,6 +335,13 @@ class UnboundRefs final : public UhdmListener {
         default:
           break;
       }
+      if (p->UhdmType() == uhdminterface_inst) {
+        // An interface definition's own reference; an interface a module
+        // definition holds is not one.
+        if (!m_defs.count(p)) continue;
+        m_found[p].push_back({ref, inGen});
+        return;
+      }
       if (p->UhdmType() != uhdmmodule_inst) continue;
       if (m_defs.count(p)) m_found[p].push_back({ref, inGen});
       return;
@@ -326,36 +370,31 @@ class UnboundRefs final : public UhdmListener {
   const std::set<const any*>& m_defs;
 };
 
-}  // namespace
-
-const std::vector<std::string>& foldedCheckKinds() {
+// The kinds an interface definition is checked for: an interface holds no
+// primitive and no module instance.
+const std::vector<std::string>& interfaceKinds() {
   static const std::vector<std::string> kinds = {
-      kArray,        kNetDeclAssign, kVarInit,     kPortInit,      kSigned,
-      kContAssign,   kPrimitive,     kModuleArray, kParamOverride, kUnboundGen,
-      kUnboundParam, kUnboundHier,   kUnbound,     kRangeWidth};
+      kArray,       kNetDeclAssign, kVarInit,    kPortInit,
+      kSigned,      kContAssign,    kUnboundGen, kUnboundParam,
+      kUnboundHier, kUnbound,       kRangeWidth};
   return kinds;
 }
 
-std::vector<FoldedMismatch> checkFoldedModel(const design* d) {
-  std::vector<FoldedMismatch> out;
-  if (d == nullptr || d->AllModules() == nullptr) return out;
-  std::map<std::string, std::vector<const module_inst*>> byDef;
-  if (d->TopModules())
-    for (const module_inst* m : *d->TopModules()) collectInstances(m, byDef);
-  std::set<const any*> defs;
-  for (const module_inst* def : *d->AllModules())
-    if (def->VpiLanguage() != vpiVhdlLanguage) defs.insert(def);
-  UnboundRefs unbound(defs);
-  for (const module_inst* def : *d->AllModules())
-    if (defs.count(def)) unbound.listenAny(def);
+const std::string kInterfacePrefix = "interface ";
 
-  for (const module_inst* def : *d->AllModules()) {
-    if (!defs.count(def)) continue;
+// The mismatches of the definitions `all` (module or interface ones) with
+// their instances `byDef`, each kind prefixed with `prefix`.
+template <typename T>
+void checkDefinitions(const std::vector<const T*>& all,
+                      const std::map<std::string, std::vector<const T*>>& byDef,
+                      const UnboundRefs& unbound, const std::string& prefix,
+                      std::vector<FoldedMismatch>& out) {
+  for (const T* def : all) {
     const auto it = byDef.find(std::string(def->VpiDefName()));
     std::set<std::pair<std::string, std::string>> seen;
     auto add = [&](const char* kind, const any* at, const std::string& what) {
       if (!seen.emplace(kind, what).second) return;
-      out.push_back({kind, at, what});
+      out.push_back({prefix + kind, at, what});
     };
     const auto ub = unbound.m_found.find(def);
     if (ub != unbound.m_found.end())
@@ -378,7 +417,7 @@ std::vector<FoldedMismatch> checkFoldedModel(const design* d) {
       const auto o = f.objs.find(n);
       return o != f.objs.end() ? o->second : elab;
     };
-    for (const module_inst* m : it->second) {
+    for (const T* m : it->second) {
       const Level e = levelOf(m);
       for (const std::string& n : e.arrays)
         if (!f.arrays.count(n)) add(kArray, at(n, e.objs.at(n)), n);
@@ -404,30 +443,78 @@ std::vector<FoldedMismatch> checkFoldedModel(const design* d) {
           add(kRangeWidth, at(n, nullptr), n);
       }
       if (e.contAssigns > f.contAssigns) add(kContAssign, def, "");
-      if (e.primitives > f.primitives) add(kPrimitive, def, "");
-      if (e.moduleArrays > f.moduleArrays) add(kModuleArray, def, "");
-      if (m->Modules())
-        for (const module_inst* c : *m->Modules()) {
-          bool overridden = false;
-          if (c->Param_assigns())
-            for (const param_assign* pa : *c->Param_assigns())
-              overridden = overridden || pa->VpiOverriden();
-          if (!overridden) continue;
-          const std::string n = baseName(c->VpiName());
-          const ref_module* rm = nullptr;
-          if (def->Ref_modules())
-            for (const ref_module* r : *def->Ref_modules())
-              if (r->VpiName() == n) rm = r;
-          bool held = false;
-          if (const auto ov = unbound.m_overrides.find(def);
-              ov != unbound.m_overrides.end())
-            if (const auto h = ov->second.find(n); h != ov->second.end())
-              held = h->second;
-          if (!held)
-            add(kParamOverride, rm ? static_cast<const any*>(rm) : def, n);
-        }
+      if constexpr (std::is_same_v<T, module_inst>) {
+        if (e.primitives > f.primitives) add(kPrimitive, def, "");
+        if (e.moduleArrays > f.moduleArrays) add(kModuleArray, def, "");
+        if (m->Modules())
+          for (const module_inst* c : *m->Modules()) {
+            bool overridden = false;
+            if (c->Param_assigns())
+              for (const param_assign* pa : *c->Param_assigns())
+                overridden = overridden || pa->VpiOverriden();
+            if (!overridden) continue;
+            const std::string n = baseName(c->VpiName());
+            const ref_module* rm = nullptr;
+            if (def->Ref_modules())
+              for (const ref_module* r : *def->Ref_modules())
+                if (r->VpiName() == n) rm = r;
+            bool held = false;
+            if (const auto ov = unbound.m_overrides.find(def);
+                ov != unbound.m_overrides.end())
+              if (const auto h = ov->second.find(n); h != ov->second.end())
+                held = h->second;
+            if (!held)
+              add(kParamOverride, rm ? static_cast<const any*>(rm) : def, n);
+          }
+      }
     }
   }
+}
+
+}  // namespace
+
+const std::vector<std::string>& foldedCheckKinds() {
+  static const std::vector<std::string> kinds = [] {
+    std::vector<std::string> k = {kArray,      kNetDeclAssign, kVarInit,
+                                  kPortInit,   kSigned,        kContAssign,
+                                  kPrimitive,  kModuleArray,   kParamOverride,
+                                  kUnboundGen, kUnboundParam,  kUnboundHier,
+                                  kUnbound,    kRangeWidth};
+    for (const std::string& i : interfaceKinds())
+      k.push_back(kInterfacePrefix + i);
+    return k;
+  }();
+  return kinds;
+}
+
+std::vector<FoldedMismatch> checkFoldedModel(const design* d) {
+  std::vector<FoldedMismatch> out;
+  if (d == nullptr) return out;
+  ByDef byDef;
+  IfaceByDef ifaceByDef;
+  if (d->TopModules())
+    for (const module_inst* m : *d->TopModules())
+      collectInstances(m, byDef, ifaceByDef);
+  std::set<const any*> defs;
+  std::vector<const module_inst*> modules;
+  std::vector<const interface_inst*> interfaces;
+  if (d->AllModules())
+    for (const module_inst* def : *d->AllModules())
+      if (def->VpiLanguage() != vpiVhdlLanguage) {
+        defs.insert(def);
+        modules.push_back(def);
+      }
+  if (d->AllInterfaces())
+    for (const interface_inst* def : *d->AllInterfaces())
+      if (def->VpiLanguage() != vpiVhdlLanguage) {
+        defs.insert(def);
+        interfaces.push_back(def);
+      }
+  UnboundRefs unbound(defs);
+  for (const module_inst* def : modules) unbound.listenAny(def);
+  for (const interface_inst* def : interfaces) unbound.listenAny(def);
+  checkDefinitions(modules, byDef, unbound, "", out);
+  checkDefinitions(interfaces, ifaceByDef, unbound, kInterfacePrefix, out);
   return out;
 }
 
