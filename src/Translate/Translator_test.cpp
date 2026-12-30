@@ -1760,6 +1760,94 @@ TEST(Translator, ImmediateAssertions) {
       << vhd;
 }
 
+// The calls of functions out of a process: of a generate block's own
+// functions, of the module's from a generate block, in a range (folded by
+// the elaboration) and in an initializer.
+TEST(Translator, FunctionContexts) {
+  const fs::path d = scratch();
+  const char* src[][2] = {
+      {"fc",
+       "module fc(input logic [3:0] a, output logic [3:0] y [2], output "
+       "logic [7:0] z, output logic [f(0)-1:0] w, output logic [31:0] v);\n"
+       "  function automatic logic [3:0] f(input logic [3:0] x);\n"
+       "    return ~x;\n"
+       "  endfunction\n"
+       "  for (genvar i = 0; i < 2; i++) begin : g\n"
+       "    assign y[i] = f(a) ^ 4'(i);\n"
+       "  end\n"
+       "  if (1) begin : h\n"
+       "    function automatic logic [7:0] k(input logic [3:0] x);\n"
+       "      return {x, x};\n"
+       "    endfunction\n"
+       "    assign z = k(a);\n"
+       "  end\n"
+       "  logic [f(1)-1:0] n;\n"
+       "  assign n = '1;\n"
+       "  assign w = n[13:0];\n"
+       "  logic [31:0] c = 32'(f(4'd3));\n"
+       "  assign v = c;\n"
+       "endmodule\n"},
+      {"r1",
+       "module r1 #(parameter int P = 3)(output logic [3:0] y);\n"
+       "  if (1) begin : h\n"
+       "    function automatic logic [3:0] k();\n"
+       "      return 4'(P);\n"
+       "    endfunction\n"
+       "    assign y = k();\n"
+       "  end\n"
+       "endmodule\n"},
+      {"r2",
+       "module r2(input logic [3:0] a, output logic [3:0] y [2]);\n"
+       "  for (genvar i = 0; i < 2; i++) begin : g\n"
+       "    function automatic logic [3:0] k(input logic [3:0] x);\n"
+       "      return x;\n"
+       "    endfunction\n"
+       "    assign y[i] = k(a);\n"
+       "  end\n"
+       "endmodule\n"},
+      {"r3",
+       "module r3 #(parameter int P = 3)(output logic [f(0)-1:0] y);\n"
+       "  function automatic logic [3:0] f(input logic [3:0] x);\n"
+       "    return 4'(P);\n"
+       "  endfunction\n"
+       "  assign y = '0;\n"
+       "endmodule\n"},
+  };
+  std::string files;
+  for (const auto& x : src) {
+    std::ofstream f(d / (std::string(x[0]) + ".sv"));
+    f << x[1];
+    files += std::string(" ") + x[0] + ".sv";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out" + files, log);
+  log = generic(log);
+  const std::string no = " Cannot translate into the target language: ";
+  for (const std::string& x : {
+           "r1.sv:3:5:" + no +
+               "function of a generate block that reads a parameter: P",
+           "r2.sv:6:19:" + no + "call of a function of a for generate block: k",
+           "r3.sv:1:58:" + no +
+               "range that calls a function of a module whose functions read "
+               "a parameter: P",
+       })
+    EXPECT_NE(log.find(x), std::string::npos) << x << "\n" << log;
+  for (const char* f : {"r1", "r2", "r3"})
+    EXPECT_FALSE(fs::exists(d / "out" / (std::string(f) + ".vhd"))) << f;
+  const std::string vhd = readFile(d / "out" / "fc.vhd");
+  for (const char* x : {
+           "    w : out std_logic_vector(14 downto 0)",
+           "  signal n : std_logic_vector(13 downto 0)",
+           "  h : if ",
+           "  function k(k_x : k_x_t) return k_res_t is\n",
+           "sv_u(k(",
+           "  signal c : std_logic_vector(31 downto 0) := ",
+       })
+    EXPECT_NE(vhd.find(x), std::string::npos) << x << "\n" << vhd << log;
+  // c is declared after the functions it calls.
+  EXPECT_LT(vhd.find("  end function;\n"), vhd.find("  signal c : "));
+}
+
 // The variables of the blocks of a process: variables of the VHDL process.
 // A static one keeps its value, of its initial value; an automatic one is
 // set at each entry of its block.

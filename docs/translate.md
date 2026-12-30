@@ -347,6 +347,26 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   call in a clocked process, an `inout` or `ref` argument, an argument
   default, a result or variable that is not of bits (`real`, `string`, an
   array, a structure).
+  - **Calls out of a process.** A function of the module is called from a
+    generate block too.
+  - **Functions of a generate block.** A function of an `if` generate
+    block is a function of the VHDL generate statement's declarative part.
+    It is taken from the elaborated scope, since the definition holds none,
+    and only for a module of one instance.
+  - **Calls in ranges.** A range that calls a function (`wire [f(0)-1:0]
+    x`, a port's too) takes the bounds the elaboration computes. A VHDL
+    port cannot call an architecture's function.
+  - **Calls in initializers.** An object whose initializer calls a
+    function is declared after the functions.
+  - **Refused:**
+    - a function of a for generate block, or of a module of more than one
+      instance;
+    - a function of a generate block whose text names a parameter an
+      instance may set, or a local parameter computed from one: its
+      elaborated body holds one instance's value;
+    - a range that calls a function when it reads such a parameter, or
+      when a function of the module names one, or when its value differs
+      between instances.
 - **Functions of packages and of `$unit`.** The functions of a package
   `pk` are those of a VHDL package `pk` (declarations, then a package
   body) in the translation of its file, with the parameters of integer or
