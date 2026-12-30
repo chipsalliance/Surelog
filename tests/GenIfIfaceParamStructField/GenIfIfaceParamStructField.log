@@ -10,8 +10,7 @@
 [INF:CP0303] ${SURELOG_DIR}/tests/GenIfIfaceParamStructField/dut.sv:13:1: Compile module "work@child".
 [INF:CP0303] ${SURELOG_DIR}/tests/GenIfIfaceParamStructField/dut.sv:24:1: Compile module "work@top".
 [INF:EL0526] Design Elaboration...
-[INF:CP0335] ${SURELOG_DIR}/tests/GenIfIfaceParamStructField/dut.sv:17:14: Compile generate block "work@top.c.genblk1".
-[INF:CP0335] ${SURELOG_DIR}/tests/GenIfIfaceParamStructField/dut.sv:18:7: Compile generate block "work@top.c.genblk1.genblk1".
+[INF:CP0335] ${SURELOG_DIR}/tests/GenIfIfaceParamStructField/dut.sv:18:7: Compile generate block "work@top.c.genblk1".
 [NTE:EL0503] ${SURELOG_DIR}/tests/GenIfIfaceParamStructField/dut.sv:24:1: Top level module "work@top".
 [NTE:EL0508] Nb Top level modules: 1.
 [NTE:EL0509] Max instance depth: 2.
@@ -35,14 +34,14 @@ hier_path                                             23
 if_else                                                2
 if_stmt                                                2
 import_typespec                                        1
-int_typespec                                          10
+int_typespec                                          12
 interface_inst                                         4
 interface_typespec                                     2
 logic_net                                             17
 logic_typespec                                        26
 logic_var                                             10
 module_inst                                            4
-operation                                             24
+operation                                             23
 package                                                2
 param_assign                                           8
 parameter                                             10
@@ -50,11 +49,11 @@ port                                                  13
 range                                                 12
 ref_module                                             2
 ref_obj                                               70
-ref_typespec                                          74
+ref_typespec                                          77
 string_typespec                                        8
-struct_typespec                                       19
+struct_typespec                                       22
 tagged_pattern                                         8
-typespec_member                                       19
+typespec_member                                       22
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
@@ -74,14 +73,14 @@ hier_path                                             28
 if_else                                                2
 if_stmt                                                2
 import_typespec                                        1
-int_typespec                                          10
+int_typespec                                          12
 interface_inst                                         3
 interface_typespec                                     2
 logic_net                                             17
 logic_typespec                                        26
 logic_var                                             10
 module_inst                                            4
-operation                                             24
+operation                                             23
 package                                                2
 param_assign                                           8
 parameter                                             10
@@ -89,11 +88,11 @@ port                                                  13
 range                                                 12
 ref_module                                             2
 ref_obj                                               85
-ref_typespec                                          74
+ref_typespec                                          77
 string_typespec                                        8
-struct_typespec                                       19
+struct_typespec                                       22
 tagged_pattern                                         8
-typespec_member                                       19
+typespec_member                                       22
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/GenIfIfaceParamStructField/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/GenIfIfaceParamStructField/slpp_all/checker/surelog.chk.html ...
@@ -1717,17 +1716,29 @@ design: (work@top)
       \_param_assign: , line:8:39, endln:8:55
         |vpiParent:
         \_interface_inst: work@bus_if (work@top.c.sub), file:${SURELOG_DIR}/tests/GenIfIfaceParamStructField/dut.sv, line:29:0
+        |vpiOverriden:1
         |vpiRhs:
-        \_operation: , line:8:45, endln:8:48
+        \_operation: , line:26:12, endln:26:19
           |vpiParent:
           \_param_assign: , line:8:39, endln:8:55
+          |vpiTypespec:
+          \_ref_typespec: (work@top.c.sub)
+            |vpiParent:
+            \_operation: , line:26:12, endln:26:19
+            |vpiFullName:work@top.c.sub
+            |vpiActual:
+            \_struct_typespec: (p::cfg_t), line:5:11, endln:5:39
           |vpiOpType:75
           |vpiOperand:
           \_operation: , line:6:37, endln:6:46
             |vpiParent:
-            \_operation: , line:8:45, endln:8:48
+            \_operation: , line:26:12, endln:26:19
+            |vpiSize:32
             |vpiTypespec:
-            \_ref_typespec: 
+            \_ref_typespec: (work@top.c.sub)
+              |vpiParent:
+              \_operation: , line:6:37, endln:6:46
+              |vpiFullName:work@top.c.sub
               |vpiActual:
               \_struct_typespec: (p::hsk_t), line:4:11, endln:4:46
             |vpiOpType:75
@@ -2570,55 +2581,88 @@ design: (work@top)
       |vpiConstType:9
 \_interface_typespec: (bus_if), line:13:15, endln:13:21
   |vpiName:bus_if
-\_logic_typespec: , line:9:3, endln:9:8
+\_struct_typespec: (p::cfg_t), line:5:11, endln:5:39
   |vpiParent:
-  \_logic_var: (work@top.c.sub.trn), line:9:19, endln:9:22
-\_logic_typespec: , line:10:3, endln:10:14
-  |vpiParent:
-  \_logic_var: (work@top.c.sub.sel), line:10:15, endln:10:18
-  |vpiRange:
-  \_range: , line:10:9, endln:10:14
+  \_ref_typespec: (work@top.c.sub)
+  |vpiName:p::cfg_t
+  |vpiInstance:
+  \_package: p (p::), file:${SURELOG_DIR}/tests/GenIfIfaceParamStructField/dut.sv, line:3:1, endln:7:11
+  |vpiPacked:1
+  |vpiTypespecMember:
+  \_typespec_member: (HSK), line:5:33, endln:5:36
     |vpiParent:
-    \_logic_typespec: , line:10:3, endln:10:14
-    |vpiLeftRange:
-    \_constant: , line:10:10, endln:10:11
+    \_struct_typespec: (p::cfg_t), line:5:11, endln:5:39
+    |vpiName:HSK
+    |vpiTypespec:
+    \_ref_typespec: (work@top.c.sub.p::cfg_t.HSK)
       |vpiParent:
-      \_range: , line:10:9, endln:10:14
-      |vpiDecompile:3
-      |vpiSize:64
-      |UINT:3
-      |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:10:12, endln:10:13
-      |vpiParent:
-      \_range: , line:10:9, endln:10:14
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
-\_logic_typespec: , line:11:3, endln:11:14
+      \_typespec_member: (HSK), line:5:33, endln:5:36
+      |vpiFullName:work@top.c.sub.p::cfg_t.HSK
+      |vpiActual:
+      \_struct_typespec: (p::hsk_t), line:4:11, endln:4:46
+    |vpiRefFile:${SURELOG_DIR}/tests/GenIfIfaceParamStructField/dut.sv
+    |vpiRefLineNo:5
+    |vpiRefColumnNo:27
+    |vpiRefEndLineNo:5
+    |vpiRefEndColumnNo:32
+\_struct_typespec: (p::hsk_t), line:4:11, endln:4:46
   |vpiParent:
-  \_logic_var: (work@top.c.sub.rsp_sel), line:11:15, endln:11:22
-  |vpiRange:
-  \_range: , line:11:9, endln:11:14
+  \_ref_typespec: (work@top.c.sub.p::cfg_t.HSK)
+  |vpiName:p::hsk_t
+  |vpiInstance:
+  \_package: p (p::), file:${SURELOG_DIR}/tests/GenIfIfaceParamStructField/dut.sv, line:3:1, endln:7:11
+  |vpiPacked:1
+  |vpiTypespecMember:
+  \_typespec_member: (DLY), line:4:40, endln:4:43
     |vpiParent:
-    \_logic_typespec: , line:11:3, endln:11:14
-    |vpiLeftRange:
-    \_constant: , line:11:10, endln:11:11
+    \_struct_typespec: (p::hsk_t), line:4:11, endln:4:46
+    |vpiName:DLY
+    |vpiTypespec:
+    \_ref_typespec: (work@top.c.sub.p::cfg_t.HSK.p::hsk_t.DLY)
       |vpiParent:
-      \_range: , line:11:9, endln:11:14
-      |vpiDecompile:3
-      |vpiSize:64
-      |UINT:3
-      |vpiConstType:9
-    |vpiRightRange:
-    \_constant: , line:11:12, endln:11:13
+      \_typespec_member: (DLY), line:4:40, endln:4:43
+      |vpiFullName:work@top.c.sub.p::cfg_t.HSK.p::hsk_t.DLY
+      |vpiActual:
+      \_int_typespec: , line:4:27, endln:4:39
+    |vpiRefFile:${SURELOG_DIR}/tests/GenIfIfaceParamStructField/dut.sv
+    |vpiRefLineNo:4
+    |vpiRefColumnNo:27
+    |vpiRefEndLineNo:4
+    |vpiRefEndColumnNo:39
+\_int_typespec: , line:4:27, endln:4:39
+  |vpiParent:
+  \_ref_typespec: (work@top.c.sub.p::cfg_t.HSK.p::hsk_t.DLY)
+  |vpiInstance:
+  \_package: p (p::), file:${SURELOG_DIR}/tests/GenIfIfaceParamStructField/dut.sv, line:3:1, endln:7:11
+\_struct_typespec: (p::hsk_t), line:4:11, endln:4:46
+  |vpiParent:
+  \_ref_typespec: (work@top.c.sub)
+  |vpiName:p::hsk_t
+  |vpiInstance:
+  \_package: p (p::), file:${SURELOG_DIR}/tests/GenIfIfaceParamStructField/dut.sv, line:3:1, endln:7:11
+  |vpiPacked:1
+  |vpiTypespecMember:
+  \_typespec_member: (DLY), line:4:40, endln:4:43
+    |vpiParent:
+    \_struct_typespec: (p::hsk_t), line:4:11, endln:4:46
+    |vpiName:DLY
+    |vpiTypespec:
+    \_ref_typespec: (work@top.c.sub.p::hsk_t.DLY)
       |vpiParent:
-      \_range: , line:11:9, endln:11:14
-      |vpiDecompile:0
-      |vpiSize:64
-      |UINT:0
-      |vpiConstType:9
+      \_typespec_member: (DLY), line:4:40, endln:4:43
+      |vpiFullName:work@top.c.sub.p::hsk_t.DLY
+      |vpiActual:
+      \_int_typespec: , line:4:27, endln:4:39
+    |vpiRefFile:${SURELOG_DIR}/tests/GenIfIfaceParamStructField/dut.sv
+    |vpiRefLineNo:4
+    |vpiRefColumnNo:27
+    |vpiRefEndLineNo:4
+    |vpiRefEndColumnNo:39
+\_int_typespec: , line:4:27, endln:4:39
+  |vpiParent:
+  \_ref_typespec: (work@top.c.sub.p::hsk_t.DLY)
+  |vpiInstance:
+  \_package: p (p::), file:${SURELOG_DIR}/tests/GenIfIfaceParamStructField/dut.sv, line:3:1, endln:7:11
 \_struct_typespec: (p::cfg_t), line:5:11, endln:5:39
   |vpiParent:
   \_ref_typespec: (work@top.c.sub.CFG)
@@ -2672,16 +2716,55 @@ design: (work@top)
   \_ref_typespec: (work@top.c.sub.CFG.p::cfg_t.HSK.p::hsk_t.DLY)
   |vpiInstance:
   \_package: p (p::), file:${SURELOG_DIR}/tests/GenIfIfaceParamStructField/dut.sv, line:3:1, endln:7:11
-\_operation: , line:8:45, endln:8:48
+\_logic_typespec: , line:9:3, endln:9:8
   |vpiParent:
-  \_param_assign: , line:8:39, endln:8:55
-  |vpiTypespec:
-  \_ref_typespec: 
-    |vpiActual:
-    \_struct_typespec: (p::cfg_t), line:5:11, endln:5:39
-  |vpiOpType:75
-  |vpiOperand:
-  \_operation: , line:6:37, endln:6:46
+  \_logic_var: (work@top.c.sub.trn), line:9:19, endln:9:22
+\_logic_typespec: , line:10:3, endln:10:14
+  |vpiParent:
+  \_logic_var: (work@top.c.sub.sel), line:10:15, endln:10:18
+  |vpiRange:
+  \_range: , line:10:9, endln:10:14
+    |vpiParent:
+    \_logic_typespec: , line:10:3, endln:10:14
+    |vpiLeftRange:
+    \_constant: , line:10:10, endln:10:11
+      |vpiParent:
+      \_range: , line:10:9, endln:10:14
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:10:12, endln:10:13
+      |vpiParent:
+      \_range: , line:10:9, endln:10:14
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:11:3, endln:11:14
+  |vpiParent:
+  \_logic_var: (work@top.c.sub.rsp_sel), line:11:15, endln:11:22
+  |vpiRange:
+  \_range: , line:11:9, endln:11:14
+    |vpiParent:
+    \_logic_typespec: , line:11:3, endln:11:14
+    |vpiLeftRange:
+    \_constant: , line:11:10, endln:11:11
+      |vpiParent:
+      \_range: , line:11:9, endln:11:14
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:11:12, endln:11:13
+      |vpiParent:
+      \_range: , line:11:9, endln:11:14
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
 \_logic_typespec: , line:9:3, endln:9:8
 \_logic_typespec: , line:9:3, endln:9:8
 \_logic_typespec: , line:9:3, endln:9:8
