@@ -1592,6 +1592,189 @@ TEST(Translator, Casts) {
             std::string::npos);
 }
 
+// The functions of a package: a VHDL package of its name, in its file,
+// with the parameters they read as constants; of `$unit`, a package
+// `<file>_unit`.  A call is qualified (`work.pa.mix`), an imported one too;
+// a file calling another's `$unit` function is analysed after it.
+TEST(Translator, PackageFunctions) {
+  const fs::path d = scratch();
+  const char* src[][2] = {
+      {"pa",
+       "package pa;\n"
+       "  localparam int K = 3;\n"
+       "  localparam logic [3:0] M = 4'hA;\n"
+       "  parameter int W = K + 1;\n"
+       "  function automatic logic [W-1:0] addk(input logic [W-1:0] x);\n"
+       "    return x + K;\n"
+       "  endfunction\n"
+       "  function logic [3:0] mix(input logic [3:0] x);\n"
+       "    logic [3:0] t;\n"
+       "    t = x ^ M;\n"
+       "    return t;\n"
+       "  endfunction\n"
+       "  function automatic logic [7:0] unused(input logic [7:0] x);\n"
+       "    return {x[3:0], x[7:4]};\n"
+       "  endfunction\n"
+       "endpackage\n"},
+      {"pb",
+       "package pb;\n"
+       "  function automatic logic [3:0] twice(input logic [3:0] x);\n"
+       "    return pa::addk(pa::addk(x));\n"
+       "  endfunction\n"
+       "endpackage\n"},
+      {"ua",
+       "function automatic logic [3:0] negu(input logic [3:0] x);\n"
+       "  return ~x;\n"
+       "endfunction\n"},
+      {"top",
+       "module top(input logic [3:0] a, output logic [3:0] y, output logic "
+       "[3:0] z,\n"
+       "           output logic [3:0] q);\n"
+       "  import pa::*;\n"
+       "  assign y = mix(a);\n"
+       "  assign z = pb::twice(a);\n"
+       "  assign q = negu(a);\n"
+       "endmodule\n"},
+      {"cy1",
+       "function automatic logic f1(input logic x);\n"
+       "  return ~x;\n"
+       "endfunction\n"
+       "module c1(input logic a, output logic y);\n"
+       "  assign y = f2(a);\n"
+       "endmodule\n"},
+      {"cy2",
+       "function automatic logic f2(input logic x);\n"
+       "  return x;\n"
+       "endfunction\n"
+       "module c2(input logic a, output logic y);\n"
+       "  assign y = f1(a);\n"
+       "endmodule\n"},
+      {"cl",
+       "package clm;\n"
+       "  function automatic logic g(input logic x);\n"
+       "    return x;\n"
+       "  endfunction\n"
+       "endpackage\n"
+       "module clm(input logic a, output logic y);\n"
+       "  assign y = a;\n"
+       "endmodule\n"
+       "module cluse(input logic a, output logic y);\n"
+       "  assign y = clm::g(a);\n"
+       "endmodule\n"},
+  };
+  for (const auto& x : src) {
+    std::ofstream f(d / (std::string(x[0]) + ".sv"));
+    f << x[1];
+  }
+  std::string log;
+  // top.sv first: ua.vhd, of the `$unit` function it calls, is listed
+  // before it.
+  run(d, "-parse -sv2vhd -o out top.sv pa.sv pb.sv ua.sv", log);
+  log = generic(log);
+  EXPECT_EQ(log.find("Cannot translate"), std::string::npos) << log;
+  EXPECT_EQ(readFile(d / "out" / "translated.f"),
+            "sv2vhd_pkg.vhd\npa.vhd\npb.vhd\nua.vhd\ntop.vhd\n");
+  const std::string pa = readFile(d / "out" / "pa.vhd");
+  // Its parameters, constants in source order.
+  const std::string consts =
+      "package pa is\n  constant K : integer := 3;\n"
+      "  constant M : std_logic_vector(3 downto 0) := \"1010\";\n"
+      "  constant W : integer := (K + 1);\n";
+  EXPECT_NE(pa.find(consts), std::string::npos) << pa;
+  for (const char* x : {
+           "  subtype addk_x_t is std_logic_vector((W - 1) downto 0);\n",
+           "  function mix(mix_x : mix_x_t) return mix_res_t;\n",
+           // Called by no module: translated all the same.
+           "  function unused(unused_x : unused_x_t) return unused_res_t;\n",
+           "end package pa;\n\npackage body pa is\n",
+           "sv_intu(K, ",
+           "resize(sv_u(M), ",
+       })
+    EXPECT_NE(pa.find(x), std::string::npos) << x << "\n" << pa;
+  // Of another package: qualified, its subtypes too.
+  EXPECT_NE(readFile(d / "out" / "pb.vhd")
+                .find("work.pa.addk(std_logic_vector(resize(resize(sv_u("
+                      "work.pa.addk(std_logic_vector(resize(resize(sv_u("
+                      "twice_x), maximum(work.pa.addk_x_t'length, 4)), "
+                      "work.pa.addk_x_t'length)))), "),
+            std::string::npos);
+  EXPECT_NE(readFile(d / "out" / "ua.vhd")
+                .find("package ua_unit is\n  subtype negu_res_t"),
+            std::string::npos);
+  const std::string top = readFile(d / "out" / "top.vhd");
+  for (const char* x :
+       {"sv_u(work.pa.mix(", "sv_u(work.pb.twice(", "sv_u(work.ua_unit.negu("})
+    EXPECT_NE(top.find(x), std::string::npos) << x << "\n" << top;
+  // Two files that call each other's `$unit` functions; a package of the
+  // name of a module.
+  run(d, "-parse -sv2vhd -o out2 cy1.sv cy2.sv", log);
+  log = generic(log);
+  EXPECT_NE(log.find("cy1.sv Cannot translate into the target language: "
+                     "files that call each other's functions declared "
+                     "outside a module: no order of analysis"),
+            std::string::npos)
+      << log;
+  run(d, "-parse -sv2vhd -o out3 cl.sv", log);
+  log = generic(log);
+  EXPECT_NE(log.find("cl.sv:1:1: Cannot translate into the target language: "
+                     "package of the name of a module: clm"),
+            std::string::npos)
+      << log;
+  EXPECT_FALSE(fs::exists(d / "out3" / "cl.vhd"));
+  // A function that cannot be translated: left out, a comment where it
+  // was; of a package of no other function, the comment alone.  A
+  // function writing its input argument (a VHDL constant): refused.
+  {
+    std::ofstream f(d / "pd.sv");
+    f << "package pd;\n"
+         "  function automatic string nm(input logic x);\n"
+         "    return \"x\";\n"
+         "  endfunction\n"
+         "  function automatic logic inv(input logic x);\n"
+         "    return ~x;\n"
+         "  endfunction\n"
+         "endpackage\n"
+         "package pe;\n"
+         "  function automatic string nm2(input logic x);\n"
+         "    return \"y\";\n"
+         "  endfunction\n"
+         "endpackage\n"
+         "module mpd(input logic a, output logic y);\n"
+         "  assign y = pd::inv(a);\n"
+         "endmodule\n";
+    std::ofstream g(d / "wa.sv");
+    g << "module wa(input logic [1:0] a, output logic [1:0] y);\n"
+         "  function logic [1:0] f(logic [1:0] c, n);\n"
+         "    c = n;\n"
+         "    return c;\n"
+         "  endfunction\n"
+         "  assign y = f(a, a);\n"
+         "endmodule\n";
+  }
+  run(d, "-parse -sv2vhd -o out4 pd.sv wa.sv", log);
+  log = generic(log);
+  EXPECT_NE(log.find("pd.sv:2:3: Left out of the translation: function nm "
+                     "not translated (function result that is not of "
+                     "bits): a call of it is refused"),
+            std::string::npos)
+      << log;
+  EXPECT_NE(log.find("wa.sv:2:38: Cannot translate into the target "
+                     "language: assignment to an input argument of a "
+                     "function: c"),
+            std::string::npos)
+      << log;
+  const std::string pd = readFile(d / "out4" / "pd.vhd");
+  EXPECT_NE(pd.find("package body pd is\n  -- sv2vhd: function nm not "
+                    "translated (function result that is not of bits) at "
+                    "pd.sv:2\n  function inv("),
+            std::string::npos)
+      << pd;
+  EXPECT_NE(pd.find("\n-- sv2vhd: function nm2 not translated (function "
+                    "result that is not of bits) at pd.sv:10\n"),
+            std::string::npos)
+      << pd;
+}
+
 // The definition of an interface leaves out the initial values of its
 // members; its elaborated instances hold them.  A member of one is
 // refused, not translated without it.

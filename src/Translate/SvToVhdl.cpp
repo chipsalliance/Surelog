@@ -199,6 +199,18 @@ class SvToVhdl::Impl {
       return a->VpiLineNo() < b->VpiLineNo();
     });
     ordered.insert(ordered.begin(), ifcs.begin(), ifcs.end());
+    // The packages and the `$unit` functions of the file: before the
+    // modules that call them.
+    std::vector<const any*> pkgs;
+    if (m_design->AllPackages())
+      for (const package* p : *m_design->AllPackages())
+        if (svPackage(p) && same(p->VpiFile())) pkgs.push_back(p);
+    std::stable_sort(pkgs.begin(), pkgs.end(), [](const any* a, const any* b) {
+      return a->VpiLineNo() < b->VpiLineNo();
+    });
+    for (const auto& [f, fs] : unitFns())
+      if (f == file) pkgs.insert(pkgs.begin(), fs.front());
+    ordered.insert(ordered.begin(), pkgs.begin(), pkgs.end());
     return ordered;
   }
 
@@ -212,6 +224,10 @@ class SvToVhdl::Impl {
   // description (a concurrent assertion, of no logic).
   using Note = SvToVhdl::Note;
   const std::vector<Note>& notes() const { return m_notes; }
+  const std::map<std::filesystem::path, std::set<std::filesystem::path>>&
+  unitUses() const {
+    return m_unitUses;
+  }
 
   std::string translate(const any* unit) {
     // An interface is flattened into the modules that use it.
@@ -219,9 +235,16 @@ class SvToVhdl::Impl {
       return "-- interface " + plainDef(i->VpiDefName()) +
              ": flattened into the modules that use it, its members their\n"
              "-- signals and ports (<instance>_<member>, <port>_<member>).\n";
+    m_notes.clear();
+    preparePackages();
+    // A package, or the `$unit` functions of a file.
+    if (const auto it = m_pkgOut.find(unit); it != m_pkgOut.end()) {
+      if (it->second.refused) throw it->second.r;
+      m_notes = it->second.notes;
+      return it->second.text;
+    }
     const module_inst* m = any_cast<const module_inst*>(unit);
     if (m == nullptr) refuse(unit, "design unit that is not a module");
-    m_notes.clear();
     try {
       return module_(m);
     } catch (const std::exception& e) {
@@ -1586,6 +1609,7 @@ class SvToVhdl::Impl {
   // the elaborated instances, reduced.
   bool elabParamBits(const std::string& raw, const typespec* ts, int64_t n,
                      std::string& bits) {
+    if (m_module == nullptr) return false;
     const auto it = m_elabByDef.find(std::string(m_module->VpiDefName()));
     if (it == m_elabByDef.end() || it->second.empty()) return false;
     std::set<std::string> vs;
@@ -1688,8 +1712,11 @@ class SvToVhdl::Impl {
       if (e->UhdmType() == uhdmref_obj) {
         if (const parameter* p = any_cast<const parameter*>(r->Actual_group()))
           return p;
-        if (r->Actual_group() == nullptr) {
-          // The definition's reference may be unbound: by name.
+        // The definition's reference may be unbound: by name.  Of a
+        // package, a reference to its parameter is bound to its value.
+        if (r->Actual_group() == nullptr ||
+            (m_module == nullptr && any_cast<const expr*>(r->Actual_group()) &&
+             objOf(r->Actual_group()) == nullptr)) {
           auto it = m_paramByName.find(std::string(r->VpiName()));
           if (it != m_paramByName.end()) return it->second;
         }
@@ -2090,8 +2117,10 @@ class SvToVhdl::Impl {
       if (const auto it = m_fnCur->byName.find(std::string(e->VpiName()));
           it != m_fnCur->byName.end())
         o = &it->second;
-    if (o == nullptr && a == nullptr) {
-      // The definition's reference may be unbound: by name.
+    // The definition's reference may be unbound: by name.  Of a package, a
+    // reference to its parameter is bound to its value.
+    if (o == nullptr &&
+        (a == nullptr || (m_module == nullptr && any_cast<const expr*>(a)))) {
       auto it = m_objByName.find(std::string(e->VpiName()));
       if (it != m_objByName.end()) o = &it->second;
     }
@@ -2109,7 +2138,7 @@ class SvToVhdl::Impl {
                        : std::string(" (unbound)")));
     // A VHDL pure function reads no signal (and a concurrent statement is
     // sensitive only to the signals of its own expression).
-    if (m_fnCur && !m_fnNames.count(o->name))
+    if (m_fnCur && !m_fnNames.count(o->name) && !m_pkgConsts.count(o->name))
       refuse(e, std::string(m_fnCur->task ? "task" : "function") +
                     " that reads or writes a signal of its module: " +
                     std::string(e->VpiName()));
@@ -3772,7 +3801,16 @@ class SvToVhdl::Impl {
   // The int / integer variables of a module or of its functions declared
   // out of their loops that are read and written only by the loops over
   // them (initialization, condition, step and body).
-  std::set<const any*> loopOnlyVars(const module_inst* m) {
+  std::set<const any*> loopOnlyVars(
+      const module_inst* m,
+      const std::vector<const task_func*>* pkgFs = nullptr) {
+    // Of a package (no module): its functions.
+    std::vector<const task_func*> tfs;
+    if (pkgFs) {
+      tfs = *pkgFs;
+    } else if (m->Task_funcs()) {
+      tfs.assign(m->Task_funcs()->begin(), m->Task_funcs()->end());
+    }
     std::set<const any*> cand, outside;
     auto addVars = [&](const VectorOfvariables* vs) {
       if (vs)
@@ -3782,11 +3820,10 @@ class SvToVhdl::Impl {
               v->Expr() == nullptr)
             cand.insert(v);
     };
-    addVars(m->Variables());
-    if (m->Task_funcs())
-      for (const task_func* tf : *m->Task_funcs()) addVars(tf->Variables());
+    if (m) addVars(m->Variables());
+    for (const task_func* tf : tfs) addVars(tf->Variables());
     // A module's `integer i;` is a net of an integer type.
-    if (m->Nets())
+    if (m && m->Nets())
       for (const nets* n : *m->Nets())
         if (intTs(n)) cand.insert(n);
     if (cand.empty()) return cand;
@@ -3914,26 +3951,25 @@ class SvToVhdl::Impl {
         if (c->Tf_call_args())
           for (const any* y : *c->Tf_call_args()) scan(y);
     };
-    if (m->Cont_assigns())
+    if (m && m->Cont_assigns())
       for (const cont_assign* ca : *m->Cont_assigns()) {
         scan(ca->Lhs());
         scan(ca->Rhs());
       }
-    if (m->Process())
+    if (m && m->Process())
       for (const process_stmt* p : *m->Process())
         if (const always* al = any_cast<const always*>(p))
           scan(al->Stmt());
         else if (const initial* in = any_cast<const initial*>(p))
           scan(in->Stmt());
-    if (m->Gen_stmts())
+    if (m && m->Gen_stmts())
       for (const any* g : *m->Gen_stmts()) scan(g);
-    if (m->Task_funcs())
-      for (const task_func* tf : *m->Task_funcs()) {
-        scope = tf;
-        scan(tf->Stmt());
-        scope = nullptr;
-      }
-    if (m->Ref_modules())
+    for (const task_func* tf : tfs) {
+      scope = tf;
+      scan(tf->Stmt());
+      scope = nullptr;
+    }
+    if (m && m->Ref_modules())
       for (const ref_module* rm : *m->Ref_modules())
         if (rm->Ports())
           for (const port* pt : *rm->Ports()) scan(pt->High_conn());
@@ -3984,6 +4020,7 @@ class SvToVhdl::Impl {
         for (const io_decl* d : *tf->Io_decls())
           if (d->VpiName() == n) return d;
     }
+    if (m == nullptr) return nullptr;
     if (m->Variables())
       for (const variables* v : *m->Variables())
         if (v->VpiName() == n) return v;
@@ -4279,6 +4316,7 @@ class SvToVhdl::Impl {
   // their values here: the values of its initial processes are its
   // instances' too.
   bool paramsAtDefaults() {
+    if (m_module == nullptr) return false;
     const auto it = m_elabByDef.find(std::string(m_module->VpiDefName()));
     if (it == m_elabByDef.end()) return false;
     for (const module_inst* e : it->second)
@@ -5922,15 +5960,275 @@ class SvToVhdl::Impl {
     }
   }
 
-  // The function a call calls: one of the module's.
+  // The function a call calls: one of the module's, or of a package or of
+  // `$unit` (its translation's, by its qualified name).
   const Fn& fnOf(const func_call* fc) {
-    const auto it = m_fns.find(fc->Function());
-    if (it == m_fns.end() || it->second.task)
+    const Fn* f = nullptr;
+    if (const auto it = m_fns.find(fc->Function()); it != m_fns.end())
+      f = &it->second;
+    else
+      f = extFn(fc);
+    if (f == nullptr || f->task)
       refuse(fc, "call of a function that is not of the module");
     const size_t n = fc->Tf_call_args() ? fc->Tf_call_args()->size() : 0;
-    if (n != it->second.args.size())
+    if (n != f->args.size())
       refuse(fc, "call with arguments left to their defaults");
-    return it->second;
+    return *f;
+  }
+
+  // ------------------------------------- packages and `$unit` functions
+
+  // A package's translation, or its refusal.
+  struct PkgOut {
+    std::string text;
+    bool refused = false;
+    Refusal r;
+    std::vector<Note> notes;  // its functions left out
+  };
+
+  // Of a function of a package, `<package>::<name>`; of `$unit`,
+  // `$unit::<name>`; else empty (of a module).
+  static std::string extKey(const task_func* f) {
+    if (f == nullptr) return "";
+    const any* p = f->VpiParent();
+    const std::string n(f->VpiName());
+    if (const package* pk = any_cast<const package*>(p))
+      return std::string(pk->VpiName()) + "::" + n;
+    if (p && p->UhdmType() == uhdmdesign) return "$unit::" + n;
+    return "";
+  }
+
+  // The translation of the function a call calls of a package or of
+  // `$unit`; null if it is of neither.
+  const Fn* extFn(const func_call* fc) {
+    const task_func* f = any_cast<const task_func*>(fc->Function());
+    const std::string key = extKey(f);
+    if (key.empty()) return nullptr;
+    if (const auto r = m_extRefused.find(key); r != m_extRefused.end())
+      refuse(fc, "call of a function of a package that is not translated (" +
+                     r->second + ")");
+    const auto it = m_extFns.find(key);
+    if (it == m_extFns.end()) return nullptr;
+    if (const auto u = m_unitFileOf.find(key); u != m_unitFileOf.end()) {
+      // Of `$unit`: its file is analysed before the caller's.
+      if (m_module == nullptr)
+        refuse(fc, "call from a package of a function outside a module");
+      m_unitUses[canonical(m_module->VpiFile())].insert(u->second);
+    }
+    return &it->second;
+  }
+
+  static std::filesystem::path canonical(std::string_view f) {
+    std::error_code ec;
+    return std::filesystem::weakly_canonical(std::filesystem::path(f), ec);
+  }
+
+  // The functions declared outside any module, by file.
+  std::map<std::filesystem::path, std::vector<const task_func*>> unitFns()
+      const {
+    std::map<std::filesystem::path, std::vector<const task_func*>> r;
+    if (m_design->Task_funcs())
+      for (const task_func* f : *m_design->Task_funcs())
+        r[canonical(f->VpiFile())].push_back(f);
+    return r;
+  }
+
+  // The packages of SystemVerilog, of a file.
+  bool svPackage(const package* p) const {
+    return p->VpiName() != "builtin" && !p->VpiFile().empty() &&
+           p->VpiLanguage() != vpiVhdlLanguage;
+  }
+
+  // Translates every package and the `$unit` functions of each file, once:
+  // a call is translated by the names of its function's translation.
+  void preparePackages() {
+    if (m_pkgsDone) return;
+    m_pkgsDone = true;
+    std::set<std::string> defs;  // the entities, lower case
+    if (m_design->AllModules())
+      for (const module_inst* m : *m_design->AllModules())
+        defs.insert(lower(vname(unitName(m->VpiDefName()))));
+    if (m_design->AllPackages())
+      for (const package* p : *m_design->AllPackages()) {
+        if (!svPackage(p)) continue;
+        std::vector<const task_func*> fs;
+        if (p->Task_funcs())
+          for (const task_func* f : *p->Task_funcs())
+            if (f->VpiParent() == p) fs.push_back(f);
+        scopePackage(p, std::string(p->VpiName()), p->Param_assigns(), fs,
+                     defs);
+      }
+    for (const auto& [file, fs] : unitFns()) {
+      for (const task_func* f : fs) m_unitFileOf[extKey(f)] = file;
+      scopePackage(fs.front(), file.stem().string() + "_unit", nullptr, fs,
+                   defs);
+    }
+  }
+
+  // A package of VHDL `name` of the functions `fs` and the parameters
+  // `pas` of a package: its text, or its refusal, kept for its unit; its
+  // functions' translations kept for their calls.
+  //
+  // A function that is not translated is left out, noted; a call of it is
+  // refused.  A refusal of no function of the package is the package's.
+  void scopePackage(const any* unit, const std::string& name,
+                    const VectorOfparam_assign* pas,
+                    std::vector<const task_func*> fs,
+                    const std::set<std::string>& defs) {
+    PkgOut& o = m_pkgOut[unit];
+    std::vector<std::pair<const task_func*, std::string>> left;
+    while (!fs.empty()) {
+      std::map<std::string, Fn> done;
+      try {
+        scopePackageOnce(unit, name, pas, fs, defs, o, done, left);
+        for (auto& [k, fn] : done) m_extFns[k] = fn;
+        break;
+      } catch (const Refusal& r) {
+        const task_func* bad = nullptr;
+        for (const any* x = r.at; x && bad == nullptr; x = x->VpiParent())
+          for (const task_func* f : fs)
+            if (x == f) bad = f;
+        if (bad == nullptr) {
+          o.refused = true;
+          o.r = r;
+          for (const task_func* f : fs) m_extRefused[extKey(f)] = r.what;
+          break;
+        }
+        m_extRefused[extKey(bad)] = r.what;
+        left.emplace_back(bad, r.what);
+        o.notes.push_back(
+            {bad,
+             std::string(any_cast<const function*>(bad) ? "function" : "task") +
+                 " " + std::string(bad->VpiName()) + " not translated (" +
+                 r.what + "): a call of it is refused"});
+        fs.erase(std::find(fs.begin(), fs.end(), bad));
+      }
+    }
+    // Of no function translated: the comments alone.
+    if (fs.empty() && !o.refused)
+      for (const auto& [f, why] : byLine(left)) o.text += leftOut(f, why);
+    resetState();
+  }
+
+  using LeftOut = std::vector<std::pair<const task_func*, std::string>>;
+  static LeftOut byLine(LeftOut v) {
+    std::stable_sort(v.begin(), v.end(), [](const auto& a, const auto& b) {
+      return a.first->VpiLineNo() < b.first->VpiLineNo();
+    });
+    return v;
+  }
+  static std::string leftOut(const task_func* f, const std::string& why) {
+    return "-- sv2vhd: function " + std::string(f->VpiName()) +
+           " not translated (" + why + ") at " +
+           std::filesystem::path(std::string(f->VpiFile()))
+               .filename()
+               .string() +
+           ":" + std::to_string(f->VpiLineNo()) + "\n";
+  }
+
+  void scopePackageOnce(
+      const any* unit, const std::string& name, const VectorOfparam_assign* pas,
+      const std::vector<const task_func*>& fs,
+      const std::set<std::string>& defs, PkgOut& o,
+      std::map<std::string, Fn>& done,
+      const std::vector<std::pair<const task_func*, std::string>>& left) {
+    {
+      try {
+        const std::string pn = vname(name);
+        if (defs.count(lower(pn)))
+          refuse(unit, "package of the name of a module: " + name);
+        for (const task_func* f : fs)
+          if (m_extFns.count(extKey(f)) || m_extRefused.count(extKey(f)))
+            refuse(f, "function declared twice outside a module: " +
+                          std::string(f->VpiName()));
+        resetState();
+        m_loopOnly = loopOnlyVars(nullptr, &fs);
+        std::set<std::string> names;
+        auto declare = [&](const any* at, const std::string& n) {
+          if (!names.insert(lower(n)).second)
+            refuse(at,
+                   "two names that differ only in case, or a name declared "
+                   "twice: " +
+                       n);
+        };
+        // Its parameters: constants (of a value that is not an integer or
+        // of bits: left to the uses, each refused).
+        std::string consts;
+        if (pas)
+          for (const param_assign* pa : *pas) {
+            const parameter* p = any_cast<const parameter*>(pa->Lhs());
+            if (p == nullptr) continue;
+            const typespec* ts = actualTs(p->Typespec());
+            int64_t un = 0;
+            try {
+              if (vecParamType(p, ts) || untypedVec(p, pa->Rhs(), un)) {
+                consts += "  constant " +
+                          vecParam(pa, p, un ? nullptr : ts, un, declare) +
+                          ";\n";
+                m_pkgConsts.insert(vname(p->VpiName()));
+                continue;
+              }
+              if (ts && !any_cast<const int_typespec*>(ts) &&
+                  !any_cast<const integer_typespec*>(ts))
+                continue;
+              if (untypedParam(p) && !intOnly(pa->Rhs())) continue;
+              int64_t v;
+              if (!constEval(pa->Rhs(), v) || v < INT32_MIN || v > INT32_MAX)
+                continue;
+              const std::string text = "  constant " + vname(p->VpiName()) +
+                                       " : integer := " + intex(pa->Rhs()) +
+                                       ";\n";
+              m_paramValues[p] = v;
+              m_paramByName[std::string(p->VpiName())] = p;
+              declare(p, std::string(p->VpiName()));
+              consts += text;
+            } catch (const Refusal&) {
+              m_vecParams.erase(p);
+            }
+          }
+        std::string decls;
+        // A function left out: a comment where it was, before the next
+        // function translated (else at the end of the body).
+        std::map<const task_func*, std::string> before;
+        std::string after;
+        for (const auto& [f, why] : byLine(left)) {
+          const std::string c = "  " + leftOut(f, why);
+          const task_func* next = nullptr;
+          for (const task_func* g : fs)
+            if (g->VpiLineNo() > f->VpiLineNo() &&
+                (next == nullptr || g->VpiLineNo() < next->VpiLineNo()))
+              next = g;
+          (next ? before[next] : after) += c;
+        }
+        const std::string bodies =
+            functions(fs, declare, &decls, &before) + after;
+        std::string helpers;
+        for (const auto& [n, text] : m_helpers) helpers += text;
+        o.text =
+            "library ieee;\nuse ieee.std_logic_1164.all;\n"
+            "use ieee.numeric_std.all;\nuse work.sv2vhd_pkg.all;\n\n"
+            "package " +
+            pn + " is\n" + consts + decls + "end package " + pn +
+            ";\n\npackage body " + pn + " is\n" + helpers + bodies +
+            "end package body " + pn + ";\n";
+        // A call outside the package: its names qualified.
+        const std::string q = "work." + pn + ".";
+        auto qual = [&](std::string& w) {
+          if (!w.empty() && !std::isdigit(static_cast<unsigned char>(w[0])))
+            w = q + w;
+        };
+        for (const task_func* f : fs) {
+          Fn fn = m_fns.at(f);
+          fn.name = q + fn.name;
+          qual(fn.res.sh.width);
+          for (Obj& a : fn.args) qual(a.sh.width);
+          done[extKey(f)] = fn;
+        }
+      } catch (const std::exception& e) {
+        refuse(unit, std::string("construct of an unexpected form (") +
+                         e.what() + ")");
+      }
+    }
   }
 
   // `f(a, b)`: each argument is assigned to its formal (sized by it).
@@ -5956,10 +6254,10 @@ class SvToVhdl::Impl {
   // static function the variables start at X each call, as of an
   // automatic one: refused when they have an initial value.
   template <typename Declare>
-  std::string functions(const module_inst* m, Declare& declare) {
-    std::vector<const task_func*> fs;
-    if (m->Task_funcs())
-      for (const task_func* tf : *m->Task_funcs()) fs.push_back(tf);
+  std::string functions(
+      const std::vector<const task_func*>& fs, Declare& declare,
+      std::string* decls = nullptr,
+      const std::map<const task_func*, std::string>* before = nullptr) {
     if (fs.empty()) return "";
     std::string types, protos, bodies;
     std::map<const task_func*, std::set<std::string>> names;
@@ -6143,6 +6441,30 @@ class SvToVhdl::Impl {
       }
       m_fnCur = nullptr;
       m_fnNames.clear();
+      // An input argument is a constant of the VHDL subprogram: the
+      // SystemVerilog one, a variable, is not written.
+      auto assigns = [&](const std::string& n) {
+        for (size_t p = 0; p < b.size();) {
+          size_t q = b.find_first_not_of(' ', p);
+          if (q != std::string::npos && b.compare(q, n.size(), n) == 0 &&
+              (b.compare(q + n.size(), 1, "(") == 0 ||
+               b.compare(q + n.size(), 3, " :=") == 0))
+            return true;
+          p = b.find('\n', p);
+          if (p == std::string::npos) break;
+          p++;
+        }
+        return false;
+      };
+      for (size_t i = 0; i < fn.args.size(); i++)
+        if (!fn.outs[i] && assigns(fn.args[i].name))
+          refuse(f->Io_decls()->at(i),
+                 std::string("assignment to an input argument of a ") +
+                     (fn.task ? "task" : "function") + ": " +
+                     std::string(f->Io_decls()->at(i)->VpiName()));
+      if (before)
+        if (const auto it = before->find(f); it != before->end())
+          bodies += it->second;
       if (fn.task) {
         if (b.empty()) b = "    null;\n";
         bodies += "  " + heads[f] + " is\n" + vars[f] + "  begin\n" + b +
@@ -6156,10 +6478,14 @@ class SvToVhdl::Impl {
       bodies += "  " + heads[f] + " is\n" + vars[f] + "  begin\n" + b +
                 "  end function;\n";
     }
+    if (decls) {
+      *decls = types + protos;
+      return bodies;
+    }
     return types + protos + bodies;
   }
 
-  std::string module_(const module_inst* m) {
+  void resetState() {
     m_objs.clear();
     m_types.clear();
     m_downto.clear();
@@ -6181,15 +6507,24 @@ class SvToVhdl::Impl {
     m_loopCount = 0;
     m_loopRange.clear();
     m_loopUnsigned.clear();
-    m_module = m;
+    m_module = nullptr;
     m_genCount = 0;
     m_genParams.clear();
     m_genNamed.clear();
     m_genUnnamed.clear();
-    m_loopOnly = loopOnlyVars(m);
+    m_loopOnly.clear();
     m_ifcs.clear();
     m_ifcChildWrites.clear();
     m_ifcFlat.clear();
+    m_elabInits.clear();
+    m_elabSigned.clear();
+    m_pkgConsts.clear();
+  }
+
+  std::string module_(const module_inst* m) {
+    resetState();
+    m_module = m;
+    m_loopOnly = loopOnlyVars(m);
     const std::string ent = vname(unitName(m->VpiDefName()));
     if (m->Gen_scope_arrays() && !m->Gen_scope_arrays()->empty())
       refuse(m, "generate");
@@ -6490,7 +6825,13 @@ class SvToVhdl::Impl {
         sig(v, actualTs(v->Typespec()), v->Expr());
       }
     // Functions: pure functions of the architecture.
-    const std::string fns = functions(m, declare);
+    // A function of a package or of `$unit` (an imported one, too) is of
+    // its package's translation.
+    std::vector<const task_func*> ownFs;
+    if (m->Task_funcs())
+      for (const task_func* tf : *m->Task_funcs())
+        if (extKey(tf).empty()) ownFs.push_back(tf);
+    const std::string fns = functions(ownFs, declare);
     // Statements.
     std::string body;
     std::map<const any*, int> drivers;
@@ -6669,6 +7010,20 @@ class SvToVhdl::Impl {
   std::map<std::string, const any*> m_keyByName;
   std::set<std::string> m_procVars;
   std::map<const any*, Fn> m_fns;
+  // The packages and the `$unit` functions of each file: their texts or
+  // refusals, by unit (a package, the first function of a file).
+  std::map<const any*, PkgOut> m_pkgOut;
+  bool m_pkgsDone = false;
+  // Of the package translated: its constants of bits, which its functions
+  // read.
+  std::set<std::string> m_pkgConsts;
+  // Their functions, by extKey(): translated, or the refusal.
+  std::map<std::string, Fn> m_extFns;
+  std::map<std::string, std::string> m_extRefused;
+  // Of a `$unit` function its file; of a file, the files of the `$unit`
+  // functions it calls.
+  std::map<std::string, std::filesystem::path> m_unitFileOf;
+  std::map<std::filesystem::path, std::set<std::filesystem::path>> m_unitUses;
   // The VHDL names of the objects of the function translated: its body
   // reads and writes only them.
   std::set<std::string> m_fnNames;
@@ -6708,6 +7063,11 @@ std::vector<const BaseClass*> SvToVhdl::unitsOf(
 
 std::string SvToVhdl::translate(const BaseClass* unit) {
   return m_impl->translate(unit);
+}
+
+const std::map<std::filesystem::path, std::set<std::filesystem::path>>&
+SvToVhdl::unitUses() const {
+  return m_impl->unitUses();
 }
 
 const std::vector<SvToVhdl::Note>& SvToVhdl::notes() const {

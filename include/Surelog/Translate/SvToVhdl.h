@@ -28,7 +28,9 @@
 #pragma once
 
 #include <filesystem>
+#include <map>
 #include <memory>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -57,17 +59,23 @@ class SvToVhdl final {
   SvToVhdl(const SvToVhdl&) = delete;
   SvToVhdl& operator=(const SvToVhdl&) = delete;
 
-  // The SystemVerilog modules whose declaration is in `file` (canonical
-  // path), in source order.
+  // The SystemVerilog units whose declaration is in `file` (canonical
+  // path): its packages, its functions outside any module (one unit), then
+  // its modules, in source order.
   std::vector<const UHDM::BaseClass*> unitsOf(
       const std::filesystem::path& file) const;
 
-  // The VHDL text of one module: an entity and its architecture.  Throws a
-  // Refusal.
+  // The VHDL text of one unit: an entity and its architecture, or a
+  // package.  Throws a Refusal.
   std::string translate(const UHDM::BaseClass* unit);
 
   // The notes of the last translate().
   const std::vector<Note>& notes() const;
+
+  // Of each file translated, the files of the functions outside any module
+  // (of `$unit`) it calls: analysed before it.
+  const std::map<std::filesystem::path, std::set<std::filesystem::path>>&
+  unitUses() const;
 
   // The package of the functions the translations call (sv2vhd_pkg.vhd).
   static std::string supportPackage();

@@ -17,7 +17,9 @@ sources are copied, SystemVerilog / Verilog ones translated into VHDL-2008
 - `<dir>/translated.f` lists the outputs in the order of the sources, with
   paths relative to `<dir>`. The one exception: files that hold only
   packages come first, because SystemVerilog compiles a package before its
-  use and the command line need not follow that order.
+  use and the command line need not follow that order. A file that calls a
+  function declared outside any module (`$unit`) of another file comes
+  after it; two files that call each other's are refused.
 - A file is not written when one of its units cannot be translated, or when
   its source has errors. In both cases the error says why (UH0771, UH0772).
 - Surelog's own outputs (`slpp_all/`) are under `<dir>` too, because `-o` is
@@ -298,6 +300,17 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   call in a clocked process, an `inout` or `ref` argument, an argument
   default, a result or variable that is not of bits (`real`, `string`, an
   array, a structure).
+- **Functions of packages and of `$unit`.** The functions of a package
+  `pk` are those of a VHDL package `pk` (declarations, then a package
+  body) in the translation of its file, with the parameters of integer or
+  bit-vector values of `pk` as its constants, in source order. The
+  functions declared outside any module are those of a package
+  `<file stem>_unit` of their file. They are translated as a module's, once,
+  whether a module calls them or not. A call, an imported one too
+  (`import pk::*; f(x)`), is qualified: `work.pk.f(x)`. A function that
+  cannot be translated is left out with a warning (UH0776), and a call of
+  it is refused, naming the reason. Refused: a package named as a module
+  (both would be design units of `work` of one name).
 - **For loops.** `for (int i = A; i < B; i++)` in a process or a function
   is a VHDL `for sv_loopN in A to B - 1 loop`, `downto` for `>` / `>=`;
   the bound may be on either side of the comparison, the step `i++`,
@@ -430,7 +443,9 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   the generate constructs the above does not cover, the loops the above does not cover (`while`, `repeat`,
   `forever`, `foreach`, `break`), the `initial` processes the above does
   not cover, `final`, `casez` / `casex`, `unique` / `priority`,
-  the interfaces the above does not cover, packages, primitives, arrays of instances, supply nets, vector
+  the interfaces the above does not cover, the package contents the above
+  does not cover (their types and parameters are folded into their
+  uses), primitives, arrays of instances, supply nets, vector
   ranges with a negative bound, an `inout` port that is not a net or that
   is connected to anything but a net or an `inout` port, delays, a port
   expression
