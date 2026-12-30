@@ -2678,6 +2678,69 @@ TEST(Translator, RangedUntypedParameter) {
   EXPECT_FALSE(fs::exists(d / "out" / "rw.vhd"));
 }
 
+// A select of a vector parameter of a package (`pk::T[i]`, unbound in the
+// model) or a reference to one (`pk::U`, bound to it) is of a constant of
+// the architecture, `pk_T`, of its value.  A parameter of more than one
+// packed dimension is one vector of all its bits, of a pattern or a
+// concatenation of literals.
+TEST(Translator, PackageParameterSelects) {
+  const fs::path d = scratch();
+  const char* src[][2] = {
+      {"ps",
+       "package pk;\n"
+       "  localparam logic [15:0] T = 16'hA53C;\n"
+       "  localparam logic [1:0][7:0] U = {8'hA5, 8'h3C};\n"
+       "  localparam logic signed [7:0] S = -8'sd3;\n"
+       "endpackage\n"
+       "module ps(input [3:0] i, output [7:0] a, b, c, output [15:0] e);\n"
+       "  localparam bit [1:0][3:0] L = '{4'h1, 4'h2};\n"
+       "  assign a = pk::T[i +: 8];\n"
+       "  assign b = pk::U[1];\n"
+       "  assign c = {pk::U[i[0]][3:0], L[0]};\n"
+       "  assign e = pk::U;\n"
+       "endmodule\n"},
+      {"pg",
+       "module pg(input [2:0] i, output z);\n"
+       "  assign z = pk::S[i];\n"
+       "endmodule\n"},
+      {"pw",
+       "module pw #(parameter W = 4, parameter logic [1:0][W-1:0] V = 0)\n"
+       "  (output [7:0] z);\n"
+       "  assign z = V;\n"
+       "endmodule\n"},
+  };
+  std::string files;
+  for (const auto& x : src) {
+    std::ofstream f(d / (std::string(x[0]) + ".sv"));
+    f << x[1];
+    files += std::string(" ") + x[0] + ".sv";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out" + files, log);
+  log = generic(log);
+  const std::string ps = readFile(d / "out" / "ps.vhd");
+  for (const char* x : {
+           "  constant L : std_logic_vector(7 downto 0) := \"00010010\";\n",
+           "  constant pk_T : std_logic_vector(15 downto 0) := "
+           "\"1010010100111100\";\n",
+           "  constant pk_U : std_logic_vector(15 downto 0) := "
+           "\"1010010100111100\";\n",
+           "sv_u(pk_U(15 downto 8))",
+           "sv_u(L(3 downto 0))",
+           "resize(sv_u(pk_U), maximum(e'length, pk_U'length))",
+       })
+    EXPECT_NE(ps.find(x), std::string::npos) << x << "\n" << ps << log;
+  for (const char* x : {
+           "pg.sv:2:20: Cannot translate into the target language: select of "
+           "a signed package parameter: pk::S",
+           "pw.sv:1:59: Cannot translate into the target language: parameter "
+           "whose width is a parameter",
+       })
+    EXPECT_NE(log.find(x), std::string::npos) << x << "\n" << log;
+  EXPECT_FALSE(fs::exists(d / "out" / "pg.vhd"));
+  EXPECT_FALSE(fs::exists(d / "out" / "pw.vhd"));
+}
+
 // Without the options nothing is translated: the run writes no translated.f.
 TEST(Translator, OffByDefault) {
   const fs::path d = scratch();

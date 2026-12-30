@@ -201,8 +201,16 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   The value is a literal, an expression of integers, or else the one
   value of the elaborated instances (a replication, a pattern, a cast); an override is a literal of the generic
   map. As an integer (a bound, a generate condition) it is
-  `to_integer(sv_u(K))`, up to 31 bits. Refused: a signed one of a type
-  (`logic signed`), more than one dimension, a width that is a parameter,
+  `to_integer(sv_u(K))`, up to 31 bits. Of more than one packed
+  dimension, `parameter logic [7:0][3:0] X`, it is one vector of all its
+  bits, as a signal of them (Packed arrays); its value may be an ordered
+  pattern (`'{4'h1, 4'h2}`, the first element in the highest bits) or a
+  concatenation of sized literals. A vector parameter of a package that a
+  module selects of or reads by name, `pk::T[i]`, `pk::U`, is a constant
+  of the architecture, `pk_T`, of its value; one that is signed, of a
+  structure or an enumeration is refused there, and so is a name `pk_T`
+  that the module declares. Refused: a signed one of a type
+  (`logic signed`), a width that is a parameter,
   a value of X or Z bits, and of no type an override of another width or sign (it would change the
   generic's type).
 - **Structure and enumeration parameters.** A parameter of a packed
