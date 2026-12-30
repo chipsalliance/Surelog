@@ -199,8 +199,9 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   `parameter signed [7:0] P` a signed one, sign-extended where it is
   read (its value of integers, `-8'sd3`, is its two's complement bits).
   The value is a literal, an expression of integers, or else the one
-  value of the elaborated instances (a replication, a pattern, a cast); an override is a literal of the generic
-  map. As an integer (a bound, a generate condition) it is
+  value of the elaborated instances (a replication, a pattern, a cast);
+  an override is a literal of the generic map, or an expression of the
+  generics of its module (Instances). As an integer (a bound, a generate condition) it is
   `to_integer(sv_u(K))`, up to 31 bits. Of more than one packed
   dimension, `parameter logic [7:0][3:0] X`, it is one vector of all its
   bits, as a signal of them (Packed arrays); its value may be an ordered
@@ -211,8 +212,8 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   structure or an enumeration is refused there, and so is a name `pk_T`
   that the module declares. Refused: a signed one of a type
   (`logic signed`), a width that is a parameter,
-  a value of X or Z bits, and of no type an override of another width or sign (it would change the
-  generic's type).
+  a value of X or Z bits, and of no type an override of another width or
+  sign (it would change the generic's type).
 - **Structure and enumeration parameters.** A parameter of a packed
   structure or union, `parameter s_t P = '{a: 4'h3, b: 8'h21}`, is a vector
   parameter of its bits, the first member in the highest ones; a member
@@ -561,10 +562,23 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   are to variables, copied to their signals at its end (a read after a
   write sees the new value). `case` is an `if` chain of `==` at the widest
   of the selector and the items.
-- **Instances** are entity instantiations. The folded model keeps no
-  parameter override of an instance: its values are read from the
-  elaborated instances, and an override inside a module that has
-  parameters itself is refused. The connections are the definition's,
+- **Instances** are entity instantiations. In a module of no parameters,
+  an instance's parameter values are read from the elaborated instances,
+  each a literal of the generic map. In a module that has parameters, an
+  override is the definition's expression of the module's generics, so
+  that the entity stays generic over them: `.D(N + 1)` is `D => (N + 1)`
+  for an integer parameter, and an expression of the generic's width,
+  `std_logic_vector(...)`, for a vector one; an override of only
+  constants is its literal. Its value at each elaborated instance of the
+  module is checked against the elaborated one, and a connection's widths
+  at each of them (a port `[D-1:0]` on a signal `[N:0]`). Refused: a
+  value at an instance that the definition does not hold (a `defparam`,
+  a default of other parameters the translation does not compute), an
+  override of an integer that is not an integer expression of the
+  generics, an override of a parameter of no type by an expression of
+  parameters (its value would give its type), a connection of another
+  width at one instance, and an expression connected to a port whose
+  width an override sets. The connections are the definition's,
   checked against the elaborated instances': one it does not hold is
   refused, as an instance output on an input port of the module, which
   VHDL does not let it drive. An empty positional connection, `(q, ,

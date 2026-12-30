@@ -6777,17 +6777,81 @@ class SvToVhdl::Impl {
     return nullptr;
   }
 
+  // Runs f at the parameter values of each elaborated instance of the
+  // module (of the instances `elab` of a child in it), its parameters'
+  // values set by name; f's results all true.  Of no elaborated
+  // instance, at the defaults.
+  template <class F>
+  bool atEachParent(const std::vector<const module_inst*>* elab, F f) {
+    if (elab == nullptr || elab->empty()) return f(nullptr);
+    std::map<std::string, const any*> byName;
+    for (const auto& [q, v] : m_paramValues)
+      if (q) byName[std::string(q->VpiName())] = q;
+    const auto saved = m_paramValues;
+    bool ok = true;
+    for (const module_inst* ei : *elab) {
+      const any* up = ei->VpiParent();
+      while (up && any_cast<const module_inst*>(up) == nullptr)
+        up = up->VpiParent();
+      const module_inst* pi = any_cast<const module_inst*>(up);
+      if (pi && pi->Param_assigns())
+        for (const param_assign* pa : *pi->Param_assigns())
+          if (pa->Lhs())
+            if (const auto b = byName.find(std::string(pa->Lhs()->VpiName()));
+                b != byName.end()) {
+              int64_t v = 0;
+              if (constEval(pa->Rhs(), v)) m_paramValues[b->second] = v;
+            }
+      ok = f(ei) && ok;
+      m_paramValues = saved;
+      if (!ok) break;
+    }
+    return ok;
+  }
+
+  // The generic of an integer parameter `n` of an instance `rm`, of the
+  // definition's override `x` (`.D(N + 1)`), in the generics of its
+  // module.  Its value at each elaborated instance's parameters of its
+  // module is the elaborated value: else the definition does not hold
+  // the override (a defparam), refused.
+  std::string overrideExpr(const ref_module* rm, const std::string& n,
+                           const any* x,
+                           const std::vector<const module_inst*>& elab) {
+    const std::string e = intex(x);  // refuses what is not an integer
+    if (!atEachParent(&elab, [&](const module_inst* ei) {
+          int64_t want = 0, got = 0;
+          bool found = false;
+          if (ei->Param_assigns())
+            for (const param_assign* pa : *ei->Param_assigns())
+              if (pa->Lhs() && pa->Lhs()->VpiName() == n)
+                found = constEval(pa->Rhs(), want);
+          return found && constEval(x, got) && got == want;
+        }))
+      refuse(rm,
+             "parameter override that the definition does not hold "
+             "(a defparam, or a value the translation does not compute): " +
+                 n);
+    m_genExprs[n] = x;
+    return e;
+  }
+
   std::string instance(const module_inst* parent, const ref_module* rm) {
     const module_inst* def = defOf(rm->VpiDefName());
     if (def == nullptr) refuse(rm, "instance of a module that is not known");
     const bool vhdlChild = def->VpiLanguage() == vpiVhdlLanguage;
     std::string out = "  " + vname(rm->VpiName()) + " : entity work." +
                       vname(unitName(rm->VpiDefName())) + "\n";
+    m_genExprs.clear();
+    // In a module with parameters, a connection's widths are checked at
+    // each of its instances' values.
+    m_atParents = parent->Parameters() && !parent->Parameters()->empty();
     // The parameter values of the instance: the elaborated instances
     // hold them (the definition's reference keeps none).
     std::map<std::string, std::string> generics;
     auto it = m_elabInsts.find(
         {std::string(parent->VpiDefName()), std::string(rm->VpiName())});
+    const std::vector<const module_inst*>* elabOf =
+        it != m_elabInsts.end() ? &it->second : nullptr;
     std::map<std::string, int64_t> defaults;
     std::set<std::string> untyped;
     // The child's vector parameters: their widths, and their default
@@ -6837,6 +6901,12 @@ class SvToVhdl::Impl {
             untyped.insert(std::string(p->VpiName()));
       }
     std::map<std::string, std::set<std::string>> vecSeen;
+    // The definition's overrides, by the child's parameter name.
+    std::map<std::string, const any*> overrides;
+    if (rm->Param_assigns())
+      for (const param_assign* pa : *rm->Param_assigns())
+        if (pa->Lhs() && pa->Rhs())
+          overrides[std::string(pa->Lhs()->VpiName())] = pa->Rhs();
     if (it != m_elabInsts.end()) {
       std::map<std::string, std::set<int64_t>> seen;
       for (const module_inst* ei : it->second)
@@ -6874,25 +6944,56 @@ class SvToVhdl::Impl {
                   refuse(rm, "parameter with no type and a sized value");
             seen[std::string(pa->Lhs()->VpiName())].insert(v);
           }
+      // In a module with parameters, an override is the definition's
+      // expression (`.D(N + 1)`) of its generics, so that the entity stays
+      // generic over them: never one instance's value.
+      const bool parentParams =
+          parent->Parameters() && !parent->Parameters()->empty();
       for (const auto& [n, vs] : seen) {
         auto d = defaults.find(n);
+        if (parentParams) {
+          if (const auto f = overrides.find(n); f != overrides.end()) {
+            generics[n] = overrideExpr(rm, n, f->second, it->second);
+            continue;
+          }
+        }
         if (vs.size() == 1 && d != defaults.end() && *vs.begin() == d->second)
           continue;
-        if (parent->Parameters() && !parent->Parameters()->empty())
+        if (parentParams)
           refuse(rm,
-                 "parameter override in a module with parameters (the "
-                 "model keeps the values, not the expressions)");
+                 "parameter whose value at an instance the definition does "
+                 "not hold (a defparam, a default of other parameters): " +
+                     n);
         if (vs.size() != 1) refuse(rm, "parameter of several values");
         generics[n] = std::to_string(*vs.begin());
       }
       for (const auto& [n, vs] : vecSeen) {
         auto d = vecDefault.find(n);
+        // Of the module's generics: their expression, of the generic's
+        // width as an assignment to it (a type of no type is its value's:
+        // refused).
+        if (parentParams)
+          if (const auto f = overrides.find(n);
+              f != overrides.end() && readsModuleParam(f->second)) {
+            if (untypedW.count(n))
+              refuse(rm,
+                     "override of a parameter of no type by an expression "
+                     "of parameters: " +
+                         n);
+            const auto& [w, scalar] = vecW[n];
+            generics[n] = scalar ? "sv_bit(" + exTo(f->second, "1") + ")"
+                                 : "std_logic_vector(" +
+                                       exTo(f->second, std::to_string(w)) + ")";
+            m_genExprs[n] = f->second;
+            continue;
+          }
         if (vs.size() == 1 && d != vecDefault.end() && *vs.begin() == d->second)
           continue;
-        if (parent->Parameters() && !parent->Parameters()->empty())
+        if (parentParams && overrides.find(n) == overrides.end())
           refuse(rm,
-                 "parameter override in a module with parameters (the "
-                 "model keeps the values, not the expressions)");
+                 "parameter whose value at an instance the definition does "
+                 "not hold (a defparam, a default of other parameters): " +
+                     n);
         if (vs.size() != 1) refuse(rm, "parameter of several values");
         generics[n] = bitsLiteral(*vs.begin(), vecW[n].second);
       }
@@ -7054,19 +7155,31 @@ class SvToVhdl::Impl {
             refuse(p,
                    "connection of a bit to a vector or of a vector to a "
                    "bit");
-          if (!scalar) {
-            int64_t fw = 0, aw = 0;
-            if (packed) fw = pw;
-            if ((!packed && !formalWidth(def, f, generics, fw)) ||
-                !actualWidth(hc, aw) || fw != aw)
-              refuse(p, "connection of another width");
-          }
+          // Of the same width at each instance of the module, when an
+          // override of its generics sets the port's.
+          if (!scalar &&
+              !atEachParent(m_atParents ? elabOf : nullptr, [&](auto) {
+                int64_t fw = 0, aw = 0;
+                if (packed) fw = pw;
+                return (packed || formalWidth(def, f, generics, fw)) &&
+                       actualWidth(hc, aw) && fw == aw;
+              }))
+            refuse(p, "connection of another width");
           actual = t.text;
         } else if (!isOut) {
           int64_t fw = 1;
           if (packed) fw = pw;
           if (!scalar && !packed && !formalWidth(def, f, generics, fw))
             refuse(p, "connection to a port of a width that is not known");
+          // The width is a literal: one at every instance of the module.
+          if (!scalar && !packed &&
+              !atEachParent(m_atParents ? elabOf : nullptr, [&](auto) {
+                int64_t w = 0;
+                return formalWidth(def, f, generics, w) && w == fw;
+              }))
+            refuse(p,
+                   "expression connected to a port whose width an override "
+                   "of the module's parameters sets");
           actual =
               scalar ? "sv_bit(" + exTo(hc, "1") + ")"
                      : "std_logic_vector(" + exTo(hc, std::to_string(fw)) + ")";
@@ -7105,6 +7218,15 @@ class SvToVhdl::Impl {
           const std::string b = g->second.substr(1, g->second.size() - 2);
           if (b.size() <= 62)
             m_paramValues[pa->Lhs()] = std::stoll(b, nullptr, 2);
+        } else if (const auto x = m_genExprs.find(
+                       g == generics.end() ? std::string() : g->first);
+                   x != m_genExprs.end()) {
+          // Of an override of the module's generics: at their values (of
+          // no value, a range that reads it is not known).
+          if (constEval(x->second, v))
+            m_paramValues[pa->Lhs()] = v;
+          else
+            m_paramValues.erase(pa->Lhs());
         } else if (g != generics.end())
           m_paramValues[pa->Lhs()] = std::stoll(g->second);
         else if (constEval(pa->Rhs(), v))
@@ -7143,6 +7265,22 @@ class SvToVhdl::Impl {
       return true;
     }
     const Obj& o = refObj(hc);
+    // Of a range of the module's generics: at their values (in a module
+    // with parameters, the instance's connection is checked at each of
+    // the module's instances).
+    if (o.ts && m_atParents) {
+      std::vector<const range*> rs;
+      if (packedRanges(o.ts, rs) && !rs.empty()) {
+        w = 1;
+        for (const range* rg : rs) {
+          int64_t l = 0, r = 0;
+          if (!constEval(rg->Left_expr(), l) || !constEval(rg->Right_expr(), r))
+            return false;
+          w *= (l > r ? l - r : r - l) + 1;
+        }
+        return true;
+      }
+    }
     auto it = m_widths.find(o.name);
     if (it == m_widths.end()) return false;
     w = it->second;
@@ -8738,6 +8876,10 @@ class SvToVhdl::Impl {
   // Of the package translated: its constants of bits, which its functions
   // read.
   std::set<std::string> m_pkgConsts;
+  // The overrides of an instance of the generics of its module, by the
+  // child's parameter name (instance).
+  std::map<std::string, const any*> m_genExprs;
+  bool m_atParents = false;
   // The constants of the package vector parameters a module selects of.
   std::string m_pkgParamDecls;
   // Their functions, by extKey(): translated, or the refusal.
