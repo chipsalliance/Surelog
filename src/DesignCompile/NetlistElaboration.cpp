@@ -126,6 +126,8 @@ bool NetlistElaboration::elaboratePackages() {
       std::set<Signal*> notSignals;
       TypespecCache tscache;
       for (Signal* sig : pack->getSignals()) {
+        // Another package's, imported (#4996).
+        if (pack->isImportedSignal(sig)) continue;
         if (!elabSignal(sig, nullptr, nullptr, nullptr, netlist, pack, "",
                         false, tscache, reduce)) {
           notSignals.insert(sig);
@@ -3332,6 +3334,9 @@ bool NetlistElaboration::elab_ports_nets_(
     int32_t portIndex = 0;
     int32_t lastPortDirection = vpiInout;
     for (Signal* sig : *signals) {
+      // A package's net or variable an import made visible is not one of
+      // the instance's own (#4996).
+      if (pass != 0 && comp->isImportedSignal(sig)) continue;
       const FileContent* fC = sig->getFileContent();
       NodeId id = sig->getNodeId();
       if (pass == 0) {

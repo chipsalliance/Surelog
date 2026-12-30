@@ -39,6 +39,7 @@
 #include "Surelog/Design/LetStmt.h"
 #include "Surelog/Design/ParamAssign.h"
 #include "Surelog/Design/Parameter.h"
+#include "Surelog/Design/Signal.h"
 #include "Surelog/Design/Task.h"
 #include "Surelog/Design/ValuedComponentI.h"
 #include "Surelog/SourceCompile/VObjectTypes.h"
@@ -195,6 +196,16 @@ Task* DesignComponent::getTask(std::string_view name) const {
 }
 
 void DesignComponent::insertTask(Task* p) { m_tasks.emplace(p->getName(), p); }
+
+bool DesignComponent::isImportedSignalName(std::string_view name) {
+  bool imported = false;
+  for (const Signal* sig : getSignals()) {
+    if (sig->getName() != name) continue;
+    if (!isImportedSignal(sig)) return false;
+    imported = true;
+  }
+  return imported;
+}
 
 void DesignComponent::addVariable(Variable* var) {
   m_variables.emplace(var->getName(), var);

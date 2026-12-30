@@ -1867,6 +1867,9 @@ UHDM::any *CompileHelper::compileSelectExpression(
       elems->push_back(r1);
       r1->VpiParent(path);
       fC->populateCoreMembers(Bit_select, Bit_select, r1);
+      // The package's, for an imported package variable (#4996).
+      if (component && component->isImportedSignalName(name))
+        component->needLateBinding(r1);
       while (Bit_select) {
         if ((fC->Type(Bit_select) ==
              VObjectType::paPs_or_hierarchical_identifier)) {
@@ -7957,6 +7960,11 @@ UHDM::any *CompileHelper::compileComplexFuncCall(
             ref->VpiFullName(tmpName);
             ref->VpiParent(path);
             fC->populateCoreMembers(name, name, ref);
+            // `word.high` of an imported package variable `word`: the
+            // package's, bound once the packages are written (#4996).
+            if (component && elems->size() == 1 &&
+                component->isImportedSignalName(tmpName))
+              component->needLateBinding(ref);
             tmpName.clear();
             is_hierarchical = true;
           }

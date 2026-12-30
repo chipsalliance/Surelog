@@ -199,6 +199,7 @@ bool CompileHelper::importPackage(DesignComponent* scope, Design* design,
         if (net->getName() != object_name) continue;
       }
       scope->getSignals().push_back(net);
+      scope->addImportedSignal(net);
     }
     // Incomplete bindings
     for (auto& var : def->getLateBinding()) {

@@ -227,6 +227,16 @@ class DesignComponent : public ValuedComponentI, public PortNetHolder {
 
   void lateBinding(bool on) { m_lateBinding = on; }
 
+  // A package's signal an import made visible here (LRM 26.3): it is looked
+  // up by name, but it is the package's, not a member of this component.
+  void addImportedSignal(const Signal* sig) { m_importedSignals.insert(sig); }
+  bool isImportedSignal(const Signal* sig) const {
+    return m_importedSignals.find(sig) != m_importedSignals.end();
+  }
+  // Whether `name` is a package's signal an import made visible here, and
+  // not one this component declares.
+  bool isImportedSignalName(std::string_view name);
+
   void setUhdmInstance(UHDM::instance* instance) { m_instance = instance; }
   UHDM::instance* getUhdmInstance() { return m_instance; }
   void scheduleParamExprEval(std::string_view name, ExprEval& expr_eval) {
@@ -273,6 +283,7 @@ class DesignComponent : public ValuedComponentI, public PortNetHolder {
   ParameterVec m_orderedParameters;
   ParamAssignVec m_paramAssigns;
   std::set<std::string, std::less<>> m_explicitImports;
+  std::set<const Signal*> m_importedSignals;
   UHDM::instance* m_instance;
   std::vector<std::pair<std::string, ExprEval>> m_scheduledParamExprEval;
   const DesignElement* m_designElement = nullptr;

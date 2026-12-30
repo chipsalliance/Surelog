@@ -885,5 +885,57 @@ endmodule
     if (fm.kind.rfind("interface ", 0) == 0) interfaceMismatches++;
   EXPECT_EQ(interfaceMismatches, 0);
 }
+TEST(Uhdm, ImportedPackageVariableIsThePackages) {
+  // `import pkg::*;` makes the package's variable visible in a module and an
+  // interface (LRM 26.3); it does not give them a copy of it, and a
+  // reference binds to the package's variable (#4996).
+  ElaboratorHarness eharness;
+  Design* design;
+  FileContent* fC;
+  CompileDesign* compileDesign;
+  std::tie(design, fC, compileDesign) = eharness.elaborate(R"(
+package pkg;
+  int unsigned seed = 5;
+endpackage
+import pkg::*;
+interface ifc;
+  logic a;
+endinterface
+module m (output int unsigned o);
+  ifc u ();
+  assign o = seed;
+endmodule
+)");
+  Compiler* compiler = compileDesign->getCompiler();
+  UHDM::design* udesign = UhdmDesignFromVpiHandle(compiler->getUhdmDesign());
+  auto noSeed = [](const UHDM::instance* inst) {
+    if (inst->Nets())
+      for (const UHDM::nets* n : *inst->Nets())
+        EXPECT_NE(n->VpiName(), "seed") << inst->VpiFullName();
+    if (inst->Variables())
+      for (const UHDM::variables* v : *inst->Variables())
+        EXPECT_NE(v->VpiName(), "seed") << inst->VpiFullName();
+  };
+  ASSERT_NE(udesign->AllModules(), nullptr);
+  ASSERT_NE(udesign->AllInterfaces(), nullptr);
+  ASSERT_NE(udesign->TopModules(), nullptr);
+  for (const UHDM::module_inst* d : *udesign->AllModules()) noSeed(d);
+  for (const UHDM::interface_inst* d : *udesign->AllInterfaces()) noSeed(d);
+  bool bound = false;
+  for (const UHDM::module_inst* top : *udesign->TopModules()) {
+    noSeed(top);
+    if (top->Interfaces())
+      for (const UHDM::interface_inst* i : *top->Interfaces()) noSeed(i);
+  }
+  for (const UHDM::module_inst* d : *udesign->AllModules()) {
+    if (d->Cont_assigns() == nullptr) continue;
+    for (const UHDM::cont_assign* ca : *d->Cont_assigns())
+      if (const UHDM::ref_obj* r = any_cast<const UHDM::ref_obj*>(ca->Rhs()))
+        if (const UHDM::any* a = r->Actual_group())
+          bound = a->VpiName() == "seed" &&
+                  any_cast<const UHDM::package*>(a->VpiParent()) != nullptr;
+  }
+  EXPECT_TRUE(bound);
+}
 }  // namespace
 }  // namespace SURELOG

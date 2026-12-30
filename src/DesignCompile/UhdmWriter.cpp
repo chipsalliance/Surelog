@@ -835,6 +835,9 @@ void UhdmWriter::writeNets(DesignComponent* mod,
                            SignalMap& signalMap, SignalMap& portMap,
                            ModuleInstance* instance /* = nullptr */) {
   for (auto& orig_net : orig_nets) {
+    // A package's net or variable an import made visible is the package's
+    // (#4996).
+    if (mod && mod->isImportedSignal(orig_net)) continue;
     net* dest_net = nullptr;
     if (instance) {
       for (net* net : *instance->getNetlist()->nets()) {
@@ -1490,6 +1493,7 @@ void UhdmWriter::writeNetDeclAssigns(ModuleDefinition* mod,
   if (mi == nullptr && ii == nullptr) return;
   VectorOfcont_assign* assigns = nullptr;
   for (Signal* sig : orig_nets) {
+    if (mod->isImportedSignal(sig)) continue;
     const FileContent* fC = sig->getFileContent();
     const NodeId dflt = netDeclAssignExpr(fC, sig);
     if (!dflt) continue;
@@ -4262,6 +4266,30 @@ void UhdmWriter::lateBinding(Serializer& s, DesignComponent* mod, scope* m) {
             }
           }
         }
+        if (ref->Actual_group()) break;
+      }
+    }
+
+    // A variable or net of an imported package (LRM 26.3): the package's
+    // own, which every importer shares (#4996).
+    if (!ref->Actual_group() && mod) {
+      for (Package* pack : mod->getAccessPackages()) {
+        const auto& itr = m_componentMap.find(pack);
+        if (itr == m_componentMap.end()) continue;
+        const package* p = any_cast<const package*>(itr->second);
+        if (p == nullptr) continue;
+        if (p->Variables())
+          for (variables* v : *p->Variables())
+            if (v->VpiName() == name) {
+              ref->Actual_group(v);
+              break;
+            }
+        if (!ref->Actual_group() && p->Nets())
+          for (net* n : *p->Nets())
+            if (n->VpiName() == name) {
+              ref->Actual_group(n);
+              break;
+            }
         if (ref->Actual_group()) break;
       }
     }
