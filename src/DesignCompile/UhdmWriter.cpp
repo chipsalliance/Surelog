@@ -1470,9 +1470,10 @@ static NodeId netDeclAssignExpr(const FileContent* fC, const Signal* sig) {
   return InvalidNodeId;
 }
 
-// The net declaration assignments of a module definition (`wire t = a;`),
-// as the elaborated instances hold them (NetlistElaboration::elabSignal):
-// otherwise the definition lost them (#4924).  Nets declared with a net type
+// The net declaration assignments of a module or interface definition
+// (`wire t = a;`), as the elaborated instances hold them
+// (NetlistElaboration::elabSignal): otherwise the definition lost them
+// (#4924, #4990).  Nets declared with a net type
 // only; a port's default is not one.  The definition's own vector of
 // continuous assignments is not changed: the elaborated instances clone it.
 // A variable's initializer (`logic u = a;`, `reg r = 0;`) becomes the Expr
@@ -1480,9 +1481,13 @@ static NodeId netDeclAssignExpr(const FileContent* fC, const Signal* sig) {
 // (m_varInits).  The elaborated instances keep theirs as they are.
 void UhdmWriter::writeNetDeclAssigns(ModuleDefinition* mod,
                                      const std::vector<Signal*>& orig_nets,
-                                     module_inst* m, Serializer& s,
+                                     instance* m, Serializer& s,
                                      SignalBaseClassMap& signalBaseMap,
                                      SignalMap& portMap) {
+  // A module and an interface hold their continuous assignments alike.
+  module_inst* const mi = any_cast<module_inst*>(m);
+  interface_inst* const ii = any_cast<interface_inst*>(m);
+  if (mi == nullptr && ii == nullptr) return;
   VectorOfcont_assign* assigns = nullptr;
   for (Signal* sig : orig_nets) {
     const FileContent* fC = sig->getFileContent();
@@ -1542,10 +1547,13 @@ void UhdmWriter::writeNetDeclAssigns(ModuleDefinition* mod,
     assign->VpiParent(m);
     if (assigns == nullptr) {
       assigns = s.MakeCont_assignVec();
-      if (m->Cont_assigns())
-        assigns->insert(assigns->end(), m->Cont_assigns()->begin(),
-                        m->Cont_assigns()->end());
-      m->Cont_assigns(assigns);
+      VectorOfcont_assign* const own =
+          mi ? mi->Cont_assigns() : ii->Cont_assigns();
+      if (own) assigns->insert(assigns->end(), own->begin(), own->end());
+      if (mi)
+        mi->Cont_assigns(assigns);
+      else
+        ii->Cont_assigns(assigns);
     }
     assigns->push_back(assign);
   }
@@ -1896,6 +1904,9 @@ void UhdmWriter::writeInterface(ModuleDefinition* mod, interface_inst* m,
       ps->VpiParent(m);
     }
   }
+  // An interface definition holds its net declaration assignments and its
+  // variables' initializers as a module definition does (#4990).
+  writeNetDeclAssigns(mod, orig_nets, m, s, signalBaseMap, portMap);
 
   // Assertions
   if (mod->getAssertions()) {

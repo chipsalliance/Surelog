@@ -37,9 +37,10 @@ namespace SURELOG {
 class ErrorContainer;
 class SymbolTable;
 
-// One thing a module definition does not hold that its elaborated
-// instances do.  `kind` is one of foldedCheckKinds(); `at` is the object of
-// the definition, or of an instance when the definition has none.
+// One thing a module or interface definition does not hold that its
+// elaborated instances do.  `kind` is one of foldedCheckKinds(), prefixed
+// with "interface " for an interface definition; `at` is the object of the
+// definition, or of an instance when the definition has none.
 struct FoldedMismatch {
   std::string kind;
   const UHDM::any* at = nullptr;

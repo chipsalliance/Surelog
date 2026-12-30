@@ -253,7 +253,7 @@ AST_DEBUG_END
 assignment                                             1
 bit_typespec                                           3
 bit_var                                                2
-constant                                              20
+constant                                              21
 delay_control                                          1
 design                                                 1
 hier_path                                              4
@@ -281,7 +281,7 @@ sys_func_call                                          1
 assignment                                             2
 bit_typespec                                           3
 bit_var                                                2
-constant                                              20
+constant                                              21
 delay_control                                          2
 design                                                 1
 hier_path                                              6
@@ -346,6 +346,14 @@ design: (work@top)
     |vpiName:x
     |vpiFullName:work@I.x
     |vpiSigned:1
+    |vpiExpr:
+    \_constant: , line:3:13, endln:3:14
+      |vpiParent:
+      \_logic_net: (work@I.x), line:3:11, endln:3:12
+      |vpiDecompile:1
+      |vpiSize:64
+      |UINT:1
+      |vpiConstType:9
   |vpiNet:
   \_logic_net: (work@I.R), line:4:5, endln:4:6
     |vpiParent:
