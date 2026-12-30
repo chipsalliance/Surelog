@@ -3596,8 +3596,11 @@ UHDM::any* CompileHelper::bindVariable(DesignComponent* component,
       }
       break;
     }
-    case uhdmmodule_inst: {
-      module_inst* mod = (module_inst*)scope;
+    case uhdmmodule_inst:
+    case uhdminterface_inst: {
+      // A module or an interface: its variables and nets (an interface
+      // definition's member initializer reads its port, #4990).
+      instance* mod = (instance*)scope;
       if (mod->Variables()) {
         for (auto var : *mod->Variables()) {
           if (var->VpiName() == name) return var;

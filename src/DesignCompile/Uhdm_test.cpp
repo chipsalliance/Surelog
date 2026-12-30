@@ -844,10 +844,15 @@ interface ii_if;
   logic [9:0] start_addr = '1;
   wire [3:0] w = 4'h5;
 endinterface
-module ii (output logic [9:0] o, output logic [3:0] o3);
+interface port_if (input int x);
+  int start_addr = x;
+endinterface
+module ii (output logic [9:0] o, output logic [3:0] o3, output int o4);
   ii_if u ();
+  port_if p (10);
   assign o = u.start_addr;
   assign o3 = u.w;
+  assign o4 = p.start_addr;
 endmodule
 )");
   Compiler* compiler = compileDesign->getCompiler();
@@ -855,10 +860,18 @@ endmodule
   ASSERT_NE(udesign->AllInterfaces(), nullptr);
   bool init = false;
   bool netDeclAssign = false;
+  bool portBound = false;
   for (const UHDM::interface_inst* i : *udesign->AllInterfaces()) {
     if (i->Nets())
-      for (const UHDM::nets* n : *i->Nets())
-        if (n->VpiName() == "start_addr") init = n->Expr() != nullptr;
+      for (const UHDM::nets* n : *i->Nets()) {
+        if (n->VpiName() != "start_addr") continue;
+        // `logic [9:0] start_addr = '1;`
+        if (any_cast<const UHDM::constant*>(n->Expr())) init = true;
+        // `int start_addr = x;` reads the port's net.
+        if (const UHDM::ref_obj* r = any_cast<const UHDM::ref_obj*>(n->Expr()))
+          if (const UHDM::any* a = r->Actual_group())
+            portBound = a->VpiName() == "x";
+      }
     if (i->Cont_assigns())
       for (const UHDM::cont_assign* ca : *i->Cont_assigns())
         if (ca->VpiNetDeclAssign() && ca->Lhs() && ca->Lhs()->VpiName() == "w")
@@ -866,6 +879,7 @@ endmodule
   }
   EXPECT_TRUE(init);
   EXPECT_TRUE(netDeclAssign);
+  EXPECT_TRUE(portBound);
   int interfaceMismatches = 0;
   for (const FoldedMismatch& fm : checkFoldedModel(udesign))
     if (fm.kind.rfind("interface ", 0) == 0) interfaceMismatches++;
