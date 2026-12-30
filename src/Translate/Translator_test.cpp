@@ -2741,6 +2741,99 @@ TEST(Translator, PackageParameterSelects) {
   EXPECT_FALSE(fs::exists(d / "out" / "pw.vhd"));
 }
 
+// In a module with parameters, an instance's override is the definition's
+// expression of the module's generics (`.D(N + 1)`), so that the entity
+// stays generic over them: never one instance's value.  A connection's
+// widths are checked at each instance of the module.
+TEST(Translator, ParameterOverrideExpressions) {
+  const fs::path d = scratch();
+  const char* src[][2] = {
+      {"oa",
+       "module oc #(parameter int D = 2, parameter logic [3:0] V = 4'h1)\n"
+       "  (input [D-1:0] i, output [D-1:0] y, output [3:0] q);\n"
+       "  assign y = ~i;\n"
+       "  assign q = V;\n"
+       "endmodule\n"
+       "module ob #(parameter int N = 3, parameter logic [1:0] X = 2'b01)\n"
+       "  (input [N:0] a, output [N:0] b, output [3:0] v, w, output [6:0] z);\n"
+       "  oc #(.D(N + 1), .V({~X, X})) u1(.i(a), .y(b), .q(v));\n"
+       "  oc #(.D(7)) u2(.i(7'h0), .y(z), .q(w));\n"
+       "endmodule\n"
+       "module oa(input [3:0] a, input [9:0] e, output [3:0] b, v, w, v2, w2,\n"
+       "          output [9:0] f, output [6:0] z, z2);\n"
+       "  ob u(.a(a), .b(b), .v(v), .w(w), .z(z));\n"
+       "  ob #(.N(9), .X(2'b10)) x(.a(e), .b(f), .v(v2), .w(w2), .z(z2));\n"
+       "endmodule\n"},
+      {"ow",
+       "module owc #(parameter int D = 2) (output [D-1:0] y);\n"
+       "  assign y = '1;\n"
+       "endmodule\n"
+       "module owp #(parameter int N = 3) (output [3:0] q);\n"
+       "  owc #(.D(N + 1)) u(.y(q));\n"
+       "endmodule\n"
+       "module ow(output [3:0] a, output [3:0] b);\n"
+       "  owp u(.q(a));\n"
+       "  owp #(.N(5)) v(.q(b));\n"
+       "endmodule\n"
+       "module owq #(parameter int N = 3) (output [N:0] q);\n"
+       "  owc #(.D(4)) u(.y(q));\n"
+       "endmodule\n"
+       "module owt(output [3:0] a, output [5:0] b);\n"
+       "  owq u(.q(a));\n"
+       "  owq #(.N(5)) v(.q(b));\n"
+       "endmodule\n"},
+      {"ou",
+       "module ouc #(parameter P = 4'h3) (output [3:0] y);\n"
+       "  assign y = P;\n"
+       "endmodule\n"
+       "module ou #(parameter logic [3:0] K = 4'h1) (output [3:0] y);\n"
+       "  ouc #(.P(K)) u(.y(y));\n"
+       "endmodule\n"},
+      {"od",
+       "module odc #(parameter int D = 2) (output [7:0] y);\n"
+       "  assign y = D;\n"
+       "endmodule\n"
+       "module od #(parameter int N = 3) (output [7:0] y);\n"
+       "  odc u(.y(y));\n"
+       "  defparam u.D = N * 2;\n"
+       "endmodule\n"},
+  };
+  std::string files;
+  for (const auto& x : src) {
+    std::ofstream f(d / (std::string(x[0]) + ".sv"));
+    f << x[1];
+    files += std::string(" ") + x[0] + ".sv";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out" + files, log);
+  log = generic(log);
+  const std::string oa = readFile(d / "out" / "oa.vhd");
+  for (const char* x : {
+           "      D => (N + 1),\n",
+           "      V => std_logic_vector(resize(resize(((not sv_u(X)) & "
+           "sv_u(X)), maximum(4, (X'length + X'length))), 4)))\n",
+           "      D => 7)\n",
+           "      N => 9,\n      X => \"10\")\n",
+       })
+    EXPECT_NE(oa.find(x), std::string::npos) << x << "\n" << oa << log;
+  for (const char* x : {
+           // q is of 4 bits, y of N + 1: 6 at v.
+           "ow.sv:5:22: Cannot translate into the target language: "
+           "connection of another width",
+           // q is of N + 1 bits, y of 4: 6 at v.
+           "ow.sv:12:18: Cannot translate into the target language: "
+           "connection of another width",
+           "ou.sv:5:16: Cannot translate into the target language: override "
+           "of a parameter of no type by an expression of parameters: P",
+           "od.sv:5:7: Cannot translate into the target language: parameter "
+           "whose value at an instance the definition does not hold (a "
+           "defparam, a default of other parameters): D",
+       })
+    EXPECT_NE(log.find(x), std::string::npos) << x << "\n" << log;
+  for (const char* f : {"ow.vhd", "ou.vhd", "od.vhd"})
+    EXPECT_FALSE(fs::exists(d / "out" / f)) << f;
+}
+
 // Without the options nothing is translated: the run writes no translated.f.
 TEST(Translator, OffByDefault) {
   const fs::path d = scratch();
