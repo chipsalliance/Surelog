@@ -38,7 +38,6 @@
 #include <set>
 #include <string>
 #include <string_view>
-#include <type_traits>
 #include <utility>
 #include <vector>
 
@@ -171,6 +170,13 @@ bool isNetType(int t) {
   }
 }
 
+// Whether a definition is a module (an interface has no primitives, no
+// instance arrays and no parameter overrides of its own to check).
+template <typename T>
+constexpr bool kIsModule = false;
+template <>
+constexpr bool kIsModule<module_inst> = true;
+
 template <typename T>
 size_t sizeOf(const T* v) {
   return v ? v->size() : 0;
@@ -238,7 +244,7 @@ Level levelOf(const T* m) {
       if (const any* lhs = ca->Lhs())
         l.inits.insert(std::string(lhs->VpiName()));
     }
-  if constexpr (std::is_same_v<T, module_inst>) {
+  if constexpr (kIsModule<T>) {
     l.primitives = sizeOf(m->Primitives()) + sizeOf(m->Primitive_arrays());
     // A definition holds an array of instances as a module_array, an
     // instance as the modules of its elements, `c[0]`, `c[1]`.
@@ -443,7 +449,7 @@ void checkDefinitions(const std::vector<const T*>& all,
           add(kRangeWidth, at(n, nullptr), n);
       }
       if (e.contAssigns > f.contAssigns) add(kContAssign, def, "");
-      if constexpr (std::is_same_v<T, module_inst>) {
+      if constexpr (kIsModule<T>) {
         if (e.primitives > f.primitives) add(kPrimitive, def, "");
         if (e.moduleArrays > f.moduleArrays) add(kModuleArray, def, "");
         if (m->Modules())
