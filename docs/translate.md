@@ -412,6 +412,19 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   loop over the variable of a loop around it, another condition or step,
   a variable read or written out of its loops, and of an unsigned variable
   a difference that may go below 0 or a division.
+- **Selects of integers.** A bit or part select of a loop variable, a
+  genvar, or a parameter of 32 bits (of the type `int` or `integer`, or
+  of no type and a value of integers), `i[2:0]`, `k[1]`, `P[4:0]`, is a
+  select of its 32-bit two's complement value, `sv_int(i, 32)(2 downto
+  0)`. A bit select at an index that may leave the 32 bits is
+  `sv_bitsel` (X beyond them). A part select is of constant bounds in
+  `[31:0]`; they may be generics (`P[W-1:0]`), and at a value that leaves
+  the 32 bits the VHDL elaboration stops. Refused: a parameter of a
+  range (`parameter [3:0] M`, whose model is an integer of its value), a
+  parameter of no type that an instance sets to a sized value (it takes
+  the value's type, 6.20.2), bounds beyond `[31:0]` or against its
+  direction, bounds that read a loop variable, and an indexed part
+  select.
 - **Variables of blocks.** A variable declared in a block of a process
   (`begin : b logic [3:0] t; ... end`, named or not, at any depth) is a
   variable of the VHDL process, of its SystemVerilog name; it is written
@@ -437,7 +450,21 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   an unnamed one is `sv_genN`; a name it shares with another (VHDL ignores
   case) is refused. A block holds bit and vector declarations of no
   initial value, continuous assignments, processes and nested generate
-  statements. Refused: a combinational process in a for generate (it would
+  statements.
+  - **Nets of a block.** The definition drops a net declaration of a
+    generate block (`wire t;`, `wire [1:0] u;`), so a net is taken from
+    the elaborated scopes of the block, of their type: it must be the same
+    in each scope (each iteration, each instance), a bit or a vector, and
+    of a text that names no parameter, genvar or type (the scopes hold one
+    value of each, not the expression). A name that only the whole left
+    side of a continuous assignment of the block names (`assign v = a;`)
+    is an implicit net (IEEE 1800-2017 6.10), a `std_logic`. Refused: a
+    net of a block of no name (its scopes are found by the names of the
+    blocks), an implicit net under a `` `default_nettype `` other than
+    `wire` (the last directive before the module in its file, else any
+    other source's), a select of an undeclared name (`tmp[i]`), and a
+    net that is not of those types. A refused net is refused at its
+    first use, by its reason. Refused: a combinational process in a for generate (it would
   drive the whole of each signal it writes), an instance in a generate
   block, a declaration of a `generate ... endgenerate` region of the
   module, a condition that reads a signal, a loop over the genvar of a
