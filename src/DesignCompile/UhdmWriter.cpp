@@ -1232,6 +1232,8 @@ void reInstanceTypespec(Serializer& serializer, any* root, package* p) {
   delete listener;
 }
 
+static NodeId netDeclAssignExpr(const FileContent* fC, const Signal* sig);
+
 void UhdmWriter::writePackage(Package* pack, package* p, Serializer& s,
                               bool elaborated) {
   p->VpiEndLabel(pack->getEndLabel());
@@ -1353,6 +1355,21 @@ void UhdmWriter::writePackage(Package* pack, package* p, Serializer& s,
   writeNets(pack, orig_nets, p, dest_nets, s, signalBaseMap, netMap, portMap,
             nullptr);
   p->Nets(dest_nets);
+  // A package variable the package holds as a net (`const ctl_t C = '{...};`
+  // of a packed struct typedef) keeps its initializer as the net's Expr, as
+  // a module's does (writeNetDeclAssigns): a package has no continuous
+  // assignments, so it was lost (#5001).
+  for (Signal* sig : orig_nets) {
+    if (pack->isImportedSignal(sig)) continue;
+    const FileContent* fC = sig->getFileContent();
+    const NodeId dflt = netDeclAssignExpr(fC, sig);
+    if (!dflt) continue;
+    const auto it = signalBaseMap.find(sig);
+    if (it == signalBaseMap.end()) continue;
+    nets* dest = any_cast<nets*>(it->second);
+    if (dest == nullptr || dest->Expr() != nullptr) continue;
+    m_varInits.push_back({pack, fC, dflt, dest});
+  }
   if (elaborated) {
     lateTypedefBinding(s, pack, p);
   }

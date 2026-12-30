@@ -1,0 +1,989 @@
+[INF:CM0023] Creating log file "${SURELOG_DIR}/build/regression/PkgStructVarInit/slpp_all/surelog.log".
+[WRN:PA0205] ${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv:4:1: No timescale set for "p".
+[WRN:PA0205] ${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv:16:1: No timescale set for "top".
+[INF:CP0300] Compilation...
+[INF:CP0301] ${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv:4:1: Compile package "p".
+[INF:CP0303] ${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv:16:1: Compile module "work@top".
+[INF:EL0526] Design Elaboration...
+[NTE:EL0503] ${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv:16:1: Top level module "work@top".
+[NTE:EL0508] Nb Top level modules: 1.
+[NTE:EL0509] Max instance depth: 1.
+[NTE:EL0510] Nb instances: 1.
+[NTE:EL0511] Nb leaf instances: 1.
+[INF:UH0706] Creating UHDM Model...
+=== UHDM Object Stats Begin (Non-Elaborated Model) ===
+constant                                              30
+cont_assign                                            3
+design                                                 1
+hier_path                                              2
+logic_net                                             10
+logic_typespec                                        15
+logic_var                                              2
+module_inst                                            2
+operation                                              4
+package                                                2
+port                                                   6
+range                                                 10
+ref_obj                                               14
+ref_typespec                                          27
+string_typespec                                        8
+struct_typespec                                        2
+tagged_pattern                                         8
+typespec_member                                        4
+=== UHDM Object Stats End ===
+[INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/PkgStructVarInit/slpp_all/surelog.uhdm ...
+[INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/PkgStructVarInit/slpp_all/checker/surelog.chk.html ...
+[INF:UH0710] Loading UHDM DB: ${SURELOG_DIR}/build/regression/PkgStructVarInit/slpp_all/surelog.uhdm ...
+[INF:UH0711] Decompiling UHDM...
+====== UHDM =======
+design: (work@top)
+|vpiName:work@top
+|uhdmallPackages:
+\_package: p (p::), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:4:1, endln:12:11
+  |vpiParent:
+  \_design: (work@top)
+  |vpiName:p
+  |vpiFullName:p::
+  |vpiVariables:
+  \_logic_var: (p::k), line:11:15, endln:11:24
+    |vpiParent:
+    \_package: p (p::), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:4:1, endln:12:11
+    |vpiTypespec:
+    \_ref_typespec: (p::k)
+      |vpiParent:
+      \_logic_var: (p::k), line:11:15, endln:11:24
+      |vpiFullName:p::k
+      |vpiActual:
+      \_logic_typespec: , line:11:3, endln:11:14
+    |vpiName:k
+    |vpiFullName:p::k
+    |vpiAutomatic:1
+    |vpiVisibility:1
+    |vpiExpr:
+    \_constant: , line:11:19, endln:11:24
+      |vpiParent:
+      \_logic_var: (p::k), line:11:15, endln:11:24
+      |vpiDecompile:8'h5a
+      |vpiSize:8
+      |HEX:5a
+      |vpiConstType:5
+  |vpiTypedef:
+  \_struct_typespec: (p::ctl_t), line:5:11, endln:9:46
+    |vpiParent:
+    \_package: p (p::), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:4:1, endln:12:11
+    |vpiName:p::ctl_t
+    |vpiInstance:
+    \_package: p (p::), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:4:1, endln:12:11
+    |vpiPacked:1
+    |vpiTypespecMember:
+    \_typespec_member: (op), line:6:17, endln:6:19
+      |vpiParent:
+      \_struct_typespec: (p::ctl_t), line:5:11, endln:9:46
+      |vpiName:op
+      |vpiTypespec:
+      \_ref_typespec: (p::p::ctl_t::op)
+        |vpiParent:
+        \_typespec_member: (op), line:6:17, endln:6:19
+        |vpiFullName:p::p::ctl_t::op
+        |vpiActual:
+        \_logic_typespec: , line:6:5, endln:6:16
+      |vpiRefFile:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv
+      |vpiRefLineNo:6
+      |vpiRefColumnNo:5
+      |vpiRefEndLineNo:6
+      |vpiRefEndColumnNo:16
+    |vpiTypespecMember:
+    \_typespec_member: (en), line:7:17, endln:7:19
+      |vpiParent:
+      \_struct_typespec: (p::ctl_t), line:5:11, endln:9:46
+      |vpiName:en
+      |vpiTypespec:
+      \_ref_typespec: (p::p::ctl_t::en)
+        |vpiParent:
+        \_typespec_member: (en), line:7:17, endln:7:19
+        |vpiFullName:p::p::ctl_t::en
+        |vpiActual:
+        \_logic_typespec: , line:7:5, endln:7:10
+      |vpiRefFile:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv
+      |vpiRefLineNo:7
+      |vpiRefColumnNo:5
+      |vpiRefEndLineNo:7
+      |vpiRefEndColumnNo:10
+  |vpiDefName:p
+  |vpiNet:
+  \_logic_net: (p::CTL_NOP), line:9:15, endln:9:22
+    |vpiParent:
+    \_package: p (p::), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:4:1, endln:12:11
+    |vpiTypespec:
+    \_ref_typespec: (p::CTL_NOP)
+      |vpiParent:
+      \_logic_net: (p::CTL_NOP), line:9:15, endln:9:22
+      |vpiFullName:p::CTL_NOP
+      |vpiActual:
+      \_struct_typespec: (p::ctl_t), line:5:11, endln:9:46
+    |vpiName:CTL_NOP
+    |vpiFullName:p::CTL_NOP
+    |vpiExpr:
+    \_operation: , line:9:25, endln:9:46
+      |vpiParent:
+      \_logic_net: (p::CTL_NOP), line:9:15, endln:9:22
+      |vpiOpType:75
+      |vpiOperand:
+      \_tagged_pattern: , line:9:31, endln:9:35
+        |vpiParent:
+        \_operation: , line:9:25, endln:9:46
+        |vpiPattern:
+        \_constant: , line:9:31, endln:9:35
+          |vpiDecompile:4'h9
+          |vpiSize:4
+          |HEX:9
+          |vpiConstType:5
+        |vpiTypespec:
+        \_ref_typespec: (p::CTL_NOP)
+          |vpiParent:
+          \_tagged_pattern: , line:9:31, endln:9:35
+          |vpiFullName:p::CTL_NOP
+          |vpiActual:
+          \_string_typespec: (op), line:9:27, endln:9:29
+      |vpiOperand:
+      \_tagged_pattern: , line:9:41, endln:9:45
+        |vpiParent:
+        \_operation: , line:9:25, endln:9:46
+        |vpiPattern:
+        \_constant: , line:9:41, endln:9:45
+          |vpiDecompile:1'b1
+          |vpiSize:1
+          |BIN:1
+          |vpiConstType:3
+        |vpiTypespec:
+        \_ref_typespec: (p::CTL_NOP)
+          |vpiParent:
+          \_tagged_pattern: , line:9:41, endln:9:45
+          |vpiFullName:p::CTL_NOP
+          |vpiActual:
+          \_string_typespec: (en), line:9:37, endln:9:39
+  |vpiNet:
+  \_logic_net: (p::ctl_var), line:10:9, endln:10:16
+    |vpiParent:
+    \_package: p (p::), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:4:1, endln:12:11
+    |vpiTypespec:
+    \_ref_typespec: (p::ctl_var)
+      |vpiParent:
+      \_logic_net: (p::ctl_var), line:10:9, endln:10:16
+      |vpiFullName:p::ctl_var
+      |vpiActual:
+      \_struct_typespec: (p::ctl_t), line:5:11, endln:9:46
+    |vpiName:ctl_var
+    |vpiFullName:p::ctl_var
+    |vpiExpr:
+    \_operation: , line:10:19, endln:10:40
+      |vpiParent:
+      \_logic_net: (p::ctl_var), line:10:9, endln:10:16
+      |vpiOpType:75
+      |vpiOperand:
+      \_tagged_pattern: , line:10:25, endln:10:29
+        |vpiParent:
+        \_operation: , line:10:19, endln:10:40
+        |vpiPattern:
+        \_constant: , line:10:25, endln:10:29
+          |vpiDecompile:4'h3
+          |vpiSize:4
+          |HEX:3
+          |vpiConstType:5
+        |vpiTypespec:
+        \_ref_typespec: (p::ctl_var)
+          |vpiParent:
+          \_tagged_pattern: , line:10:25, endln:10:29
+          |vpiFullName:p::ctl_var
+          |vpiActual:
+          \_string_typespec: (op), line:10:21, endln:10:23
+      |vpiOperand:
+      \_tagged_pattern: , line:10:35, endln:10:39
+        |vpiParent:
+        \_operation: , line:10:19, endln:10:40
+        |vpiPattern:
+        \_constant: , line:10:35, endln:10:39
+          |vpiDecompile:1'b0
+          |vpiSize:1
+          |BIN:0
+          |vpiConstType:3
+        |vpiTypespec:
+        \_ref_typespec: (p::ctl_var)
+          |vpiParent:
+          \_tagged_pattern: , line:10:35, endln:10:39
+          |vpiFullName:p::ctl_var
+          |vpiActual:
+          \_string_typespec: (en), line:10:31, endln:10:33
+|uhdmtopPackages:
+\_package: p (p::), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:4:1, endln:12:11
+  |vpiParent:
+  \_design: (work@top)
+  |vpiName:p
+  |vpiFullName:p::
+  |vpiVariables:
+  \_logic_var: (p::k), line:11:15, endln:11:24
+    |vpiParent:
+    \_package: p (p::), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:4:1, endln:12:11
+    |vpiTypespec:
+    \_ref_typespec: (p::k)
+      |vpiParent:
+      \_logic_var: (p::k), line:11:15, endln:11:24
+      |vpiFullName:p::k
+      |vpiActual:
+      \_logic_typespec: , line:11:3, endln:11:14
+    |vpiName:k
+    |vpiFullName:p::k
+    |vpiAutomatic:1
+    |vpiVisibility:1
+    |vpiExpr:
+    \_constant: , line:11:19, endln:11:24
+      |vpiParent:
+      \_logic_var: (p::k), line:11:15, endln:11:24
+      |vpiDecompile:8'h5a
+      |vpiSize:8
+      |HEX:5a
+      |vpiConstType:5
+  |vpiTypedef:
+  \_struct_typespec: (p::ctl_t), line:5:11, endln:9:46
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:16:1, endln:20:10
+    |vpiName:p::ctl_t
+    |vpiInstance:
+    \_package: p (p::), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:4:1, endln:12:11
+    |vpiPacked:1
+    |vpiTypespecMember:
+    \_typespec_member: (op), line:6:17, endln:6:19
+      |vpiParent:
+      \_struct_typespec: (p::ctl_t), line:5:11, endln:9:46
+      |vpiName:op
+      |vpiTypespec:
+      \_ref_typespec: (work@top.p::ctl_t.op)
+        |vpiParent:
+        \_typespec_member: (op), line:6:17, endln:6:19
+        |vpiFullName:work@top.p::ctl_t.op
+        |vpiActual:
+        \_logic_typespec: , line:6:5, endln:6:16
+      |vpiRefFile:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv
+      |vpiRefLineNo:6
+      |vpiRefColumnNo:5
+      |vpiRefEndLineNo:6
+      |vpiRefEndColumnNo:16
+    |vpiTypespecMember:
+    \_typespec_member: (en), line:7:17, endln:7:19
+      |vpiParent:
+      \_struct_typespec: (p::ctl_t), line:5:11, endln:9:46
+      |vpiName:en
+      |vpiTypespec:
+      \_ref_typespec: (work@top.p::ctl_t.en)
+        |vpiParent:
+        \_typespec_member: (en), line:7:17, endln:7:19
+        |vpiFullName:work@top.p::ctl_t.en
+        |vpiActual:
+        \_logic_typespec: , line:7:5, endln:7:10
+      |vpiRefFile:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv
+      |vpiRefLineNo:7
+      |vpiRefColumnNo:5
+      |vpiRefEndLineNo:7
+      |vpiRefEndColumnNo:10
+  |vpiDefName:p
+  |vpiTop:1
+  |vpiNet:
+  \_logic_net: (p::CTL_NOP), line:9:15, endln:9:22
+    |vpiParent:
+    \_package: p (p::), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:4:1, endln:12:11
+    |vpiTypespec:
+    \_ref_typespec: (p::CTL_NOP)
+      |vpiParent:
+      \_logic_net: (p::CTL_NOP), line:9:15, endln:9:22
+      |vpiFullName:p::CTL_NOP
+      |vpiActual:
+      \_struct_typespec: (p::ctl_t), line:5:11, endln:9:46
+    |vpiName:CTL_NOP
+    |vpiFullName:p::CTL_NOP
+    |vpiExpr:
+    \_operation: , line:9:25, endln:9:46
+      |vpiParent:
+      \_logic_net: (p::CTL_NOP), line:9:15, endln:9:22
+      |vpiOpType:75
+      |vpiOperand:
+      \_tagged_pattern: , line:9:31, endln:9:35
+        |vpiParent:
+        \_operation: , line:9:25, endln:9:46
+        |vpiPattern:
+        \_constant: , line:9:31, endln:9:35
+          |vpiDecompile:4'h9
+          |vpiSize:4
+          |HEX:9
+          |vpiConstType:5
+        |vpiTypespec:
+        \_ref_typespec: (p::CTL_NOP)
+          |vpiParent:
+          \_tagged_pattern: , line:9:31, endln:9:35
+          |vpiFullName:p::CTL_NOP
+          |vpiActual:
+          \_string_typespec: (op), line:9:27, endln:9:29
+      |vpiOperand:
+      \_tagged_pattern: , line:9:41, endln:9:45
+        |vpiParent:
+        \_operation: , line:9:25, endln:9:46
+        |vpiPattern:
+        \_constant: , line:9:41, endln:9:45
+          |vpiDecompile:1'b1
+          |vpiSize:1
+          |BIN:1
+          |vpiConstType:3
+        |vpiTypespec:
+        \_ref_typespec: (p::CTL_NOP)
+          |vpiParent:
+          \_tagged_pattern: , line:9:41, endln:9:45
+          |vpiFullName:p::CTL_NOP
+          |vpiActual:
+          \_string_typespec: (en), line:9:37, endln:9:39
+  |vpiNet:
+  \_logic_net: (p::ctl_var), line:10:9, endln:10:16
+    |vpiParent:
+    \_package: p (p::), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:4:1, endln:12:11
+    |vpiTypespec:
+    \_ref_typespec: (p::ctl_var)
+      |vpiParent:
+      \_logic_net: (p::ctl_var), line:10:9, endln:10:16
+      |vpiFullName:p::ctl_var
+      |vpiActual:
+      \_struct_typespec: (p::ctl_t), line:5:11, endln:9:46
+    |vpiName:ctl_var
+    |vpiFullName:p::ctl_var
+    |vpiExpr:
+    \_operation: , line:10:19, endln:10:40
+      |vpiParent:
+      \_logic_net: (p::ctl_var), line:10:9, endln:10:16
+      |vpiOpType:75
+      |vpiOperand:
+      \_tagged_pattern: , line:10:25, endln:10:29
+        |vpiParent:
+        \_operation: , line:10:19, endln:10:40
+        |vpiPattern:
+        \_constant: , line:10:25, endln:10:29
+          |vpiDecompile:4'h3
+          |vpiSize:4
+          |HEX:3
+          |vpiConstType:5
+        |vpiTypespec:
+        \_ref_typespec: (p::ctl_var)
+          |vpiParent:
+          \_tagged_pattern: , line:10:25, endln:10:29
+          |vpiFullName:p::ctl_var
+          |vpiActual:
+          \_string_typespec: (op), line:10:21, endln:10:23
+      |vpiOperand:
+      \_tagged_pattern: , line:10:35, endln:10:39
+        |vpiParent:
+        \_operation: , line:10:19, endln:10:40
+        |vpiPattern:
+        \_constant: , line:10:35, endln:10:39
+          |vpiDecompile:1'b0
+          |vpiSize:1
+          |BIN:0
+          |vpiConstType:3
+        |vpiTypespec:
+        \_ref_typespec: (p::ctl_var)
+          |vpiParent:
+          \_tagged_pattern: , line:10:35, endln:10:39
+          |vpiFullName:p::ctl_var
+          |vpiActual:
+          \_string_typespec: (en), line:10:31, endln:10:33
+|uhdmallModules:
+\_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:16:1, endln:20:10
+  |vpiParent:
+  \_design: (work@top)
+  |vpiFullName:work@top
+  |vpiTypedef:
+  \_struct_typespec: (p::ctl_t), line:5:11, endln:9:46
+  |vpiDefName:work@top
+  |vpiNet:
+  \_logic_net: (work@top.o), line:16:32, endln:16:33
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:16:1, endln:20:10
+    |vpiName:o
+    |vpiFullName:work@top.o
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.e), line:16:48, endln:16:49
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:16:1, endln:20:10
+    |vpiName:e
+    |vpiFullName:work@top.e
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.q), line:16:70, endln:16:71
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:16:1, endln:20:10
+    |vpiName:q
+    |vpiFullName:work@top.q
+    |vpiNetType:36
+  |vpiPort:
+  \_port: (o), line:16:32, endln:16:33
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:16:1, endln:20:10
+    |vpiName:o
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o.o), line:16:32, endln:16:33
+      |vpiParent:
+      \_port: (o), line:16:32, endln:16:33
+      |vpiName:o
+      |vpiFullName:work@top.o.o
+      |vpiActual:
+      \_logic_net: (work@top.o), line:16:32, endln:16:33
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o)
+      |vpiParent:
+      \_port: (o), line:16:32, endln:16:33
+      |vpiFullName:work@top.o
+      |vpiActual:
+      \_logic_typespec: , line:16:20, endln:16:31
+  |vpiPort:
+  \_port: (e), line:16:48, endln:16:49
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:16:1, endln:20:10
+    |vpiName:e
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.e.e), line:16:48, endln:16:49
+      |vpiParent:
+      \_port: (e), line:16:48, endln:16:49
+      |vpiName:e
+      |vpiFullName:work@top.e.e
+      |vpiActual:
+      \_logic_net: (work@top.e), line:16:48, endln:16:49
+    |vpiTypedef:
+    \_ref_typespec: (work@top.e)
+      |vpiParent:
+      \_port: (e), line:16:48, endln:16:49
+      |vpiFullName:work@top.e
+      |vpiActual:
+      \_logic_typespec: , line:16:42, endln:16:47
+  |vpiPort:
+  \_port: (q), line:16:70, endln:16:71
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:16:1, endln:20:10
+    |vpiName:q
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.q.q), line:16:70, endln:16:71
+      |vpiParent:
+      \_port: (q), line:16:70, endln:16:71
+      |vpiName:q
+      |vpiFullName:work@top.q.q
+      |vpiActual:
+      \_logic_net: (work@top.q), line:16:70, endln:16:71
+    |vpiTypedef:
+    \_ref_typespec: (work@top.q)
+      |vpiParent:
+      \_port: (q), line:16:70, endln:16:71
+      |vpiFullName:work@top.q
+      |vpiActual:
+      \_logic_typespec: , line:16:58, endln:16:69
+  |vpiContAssign:
+  \_cont_assign: , line:17:10, endln:17:24
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:16:1, endln:20:10
+    |vpiRhs:
+    \_hier_path: (CTL_NOP.op), line:17:14, endln:17:24
+      |vpiParent:
+      \_cont_assign: , line:17:10, endln:17:24
+      |vpiActual:
+      \_ref_obj: (CTL_NOP), line:17:14, endln:17:21
+        |vpiParent:
+        \_hier_path: (CTL_NOP.op), line:17:14, endln:17:24
+        |vpiName:CTL_NOP
+        |vpiActual:
+        \_logic_net: (p::CTL_NOP), line:9:15, endln:9:22
+      |vpiActual:
+      \_ref_obj: (work@top.op), line:17:22, endln:17:24
+        |vpiParent:
+        \_hier_path: (CTL_NOP.op), line:17:14, endln:17:24
+        |vpiName:op
+        |vpiFullName:work@top.op
+      |vpiName:CTL_NOP.op
+    |vpiLhs:
+    \_ref_obj: (work@top.o), line:17:10, endln:17:11
+      |vpiParent:
+      \_cont_assign: , line:17:10, endln:17:24
+      |vpiName:o
+      |vpiFullName:work@top.o
+      |vpiActual:
+      \_logic_net: (work@top.o), line:16:32, endln:16:33
+  |vpiContAssign:
+  \_cont_assign: , line:18:10, endln:18:24
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:16:1, endln:20:10
+    |vpiRhs:
+    \_hier_path: (ctl_var.en), line:18:14, endln:18:24
+      |vpiParent:
+      \_cont_assign: , line:18:10, endln:18:24
+      |vpiActual:
+      \_ref_obj: (ctl_var), line:18:14, endln:18:21
+        |vpiParent:
+        \_hier_path: (ctl_var.en), line:18:14, endln:18:24
+        |vpiName:ctl_var
+        |vpiActual:
+        \_logic_net: (p::ctl_var), line:10:9, endln:10:16
+      |vpiActual:
+      \_ref_obj: (work@top.en), line:18:22, endln:18:24
+        |vpiParent:
+        \_hier_path: (ctl_var.en), line:18:14, endln:18:24
+        |vpiName:en
+        |vpiFullName:work@top.en
+      |vpiName:ctl_var.en
+    |vpiLhs:
+    \_ref_obj: (work@top.e), line:18:10, endln:18:11
+      |vpiParent:
+      \_cont_assign: , line:18:10, endln:18:24
+      |vpiName:e
+      |vpiFullName:work@top.e
+      |vpiActual:
+      \_logic_net: (work@top.e), line:16:48, endln:16:49
+  |vpiContAssign:
+  \_cont_assign: , line:19:10, endln:19:15
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:16:1, endln:20:10
+    |vpiRhs:
+    \_ref_obj: (work@top.k), line:19:14, endln:19:15
+      |vpiParent:
+      \_cont_assign: , line:19:10, endln:19:15
+      |vpiName:k
+      |vpiFullName:work@top.k
+      |vpiActual:
+      \_logic_var: (p::k), line:11:15, endln:11:24
+    |vpiLhs:
+    \_ref_obj: (work@top.q), line:19:10, endln:19:11
+      |vpiParent:
+      \_cont_assign: , line:19:10, endln:19:15
+      |vpiName:q
+      |vpiFullName:work@top.q
+      |vpiActual:
+      \_logic_net: (work@top.q), line:16:70, endln:16:71
+|vpiTypedef:
+\_struct_typespec: (p::ctl_t), line:5:11, endln:9:46
+|uhdmtopModules:
+\_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:16:1, endln:20:10
+  |vpiParent:
+  \_design: (work@top)
+  |vpiName:work@top
+  |vpiTypedef:
+  \_struct_typespec: (p::ctl_t), line:5:11, endln:9:46
+  |vpiDefName:work@top
+  |vpiTop:1
+  |vpiNet:
+  \_logic_net: (work@top.o), line:16:32, endln:16:33
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:16:1, endln:20:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.o)
+      |vpiParent:
+      \_logic_net: (work@top.o), line:16:32, endln:16:33
+      |vpiFullName:work@top.o
+      |vpiActual:
+      \_logic_typespec: , line:16:20, endln:16:31
+    |vpiName:o
+    |vpiFullName:work@top.o
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.e), line:16:48, endln:16:49
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:16:1, endln:20:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.e)
+      |vpiParent:
+      \_logic_net: (work@top.e), line:16:48, endln:16:49
+      |vpiFullName:work@top.e
+      |vpiActual:
+      \_logic_typespec: , line:16:42, endln:16:47
+    |vpiName:e
+    |vpiFullName:work@top.e
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@top.q), line:16:70, endln:16:71
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:16:1, endln:20:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.q)
+      |vpiParent:
+      \_logic_net: (work@top.q), line:16:70, endln:16:71
+      |vpiFullName:work@top.q
+      |vpiActual:
+      \_logic_typespec: , line:16:58, endln:16:69
+    |vpiName:q
+    |vpiFullName:work@top.q
+    |vpiNetType:36
+  |vpiTopModule:1
+  |vpiPort:
+  \_port: (o), line:16:32, endln:16:33
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:16:1, endln:20:10
+    |vpiName:o
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.o), line:16:32, endln:16:33
+      |vpiParent:
+      \_port: (o), line:16:32, endln:16:33
+      |vpiName:o
+      |vpiFullName:work@top.o
+      |vpiActual:
+      \_logic_net: (work@top.o), line:16:32, endln:16:33
+    |vpiTypedef:
+    \_ref_typespec: (work@top.o)
+      |vpiParent:
+      \_port: (o), line:16:32, endln:16:33
+      |vpiFullName:work@top.o
+      |vpiActual:
+      \_logic_typespec: , line:16:20, endln:16:31
+  |vpiPort:
+  \_port: (e), line:16:48, endln:16:49
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:16:1, endln:20:10
+    |vpiName:e
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.e), line:16:48, endln:16:49
+      |vpiParent:
+      \_port: (e), line:16:48, endln:16:49
+      |vpiName:e
+      |vpiFullName:work@top.e
+      |vpiActual:
+      \_logic_net: (work@top.e), line:16:48, endln:16:49
+    |vpiTypedef:
+    \_ref_typespec: (work@top.e)
+      |vpiParent:
+      \_port: (e), line:16:48, endln:16:49
+      |vpiFullName:work@top.e
+      |vpiActual:
+      \_logic_typespec: , line:16:42, endln:16:47
+  |vpiPort:
+  \_port: (q), line:16:70, endln:16:71
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:16:1, endln:20:10
+    |vpiName:q
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@top.q), line:16:70, endln:16:71
+      |vpiParent:
+      \_port: (q), line:16:70, endln:16:71
+      |vpiName:q
+      |vpiFullName:work@top.q
+      |vpiActual:
+      \_logic_net: (work@top.q), line:16:70, endln:16:71
+    |vpiTypedef:
+    \_ref_typespec: (work@top.q)
+      |vpiParent:
+      \_port: (q), line:16:70, endln:16:71
+      |vpiFullName:work@top.q
+      |vpiActual:
+      \_logic_typespec: , line:16:58, endln:16:69
+  |vpiContAssign:
+  \_cont_assign: , line:17:10, endln:17:24
+  |vpiContAssign:
+  \_cont_assign: , line:18:10, endln:18:24
+  |vpiContAssign:
+  \_cont_assign: , line:19:10, endln:19:15
+\_weaklyReferenced:
+\_logic_typespec: , line:6:5, endln:6:16
+  |vpiParent:
+  \_typespec_member: (op), line:6:17, endln:6:19
+  |vpiInstance:
+  \_package: p (p::), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:4:1, endln:12:11
+  |vpiRange:
+  \_range: , line:6:11, endln:6:16
+    |vpiParent:
+    \_logic_typespec: , line:6:5, endln:6:16
+    |vpiLeftRange:
+    \_constant: , line:6:12, endln:6:13
+      |vpiParent:
+      \_range: , line:6:11, endln:6:16
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:6:14, endln:6:15
+      |vpiParent:
+      \_range: , line:6:11, endln:6:16
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:7:5, endln:7:10
+  |vpiParent:
+  \_typespec_member: (en), line:7:17, endln:7:19
+  |vpiInstance:
+  \_package: p (p::), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:4:1, endln:12:11
+\_logic_typespec: , line:6:5, endln:6:16
+  |vpiParent:
+  \_typespec_member: (op), line:6:17, endln:6:19
+  |vpiInstance:
+  \_package: p (p::), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:4:1, endln:12:11
+  |vpiRange:
+  \_range: , line:6:11, endln:6:16
+    |vpiParent:
+    \_logic_typespec: , line:6:5, endln:6:16
+    |vpiLeftRange:
+    \_constant: , line:6:12, endln:6:13
+      |vpiParent:
+      \_range: , line:6:11, endln:6:16
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:6:14, endln:6:15
+      |vpiParent:
+      \_range: , line:6:11, endln:6:16
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:7:5, endln:7:10
+  |vpiParent:
+  \_typespec_member: (en), line:7:17, endln:7:19
+  |vpiInstance:
+  \_package: p (p::), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:4:1, endln:12:11
+\_logic_typespec: , line:11:3, endln:11:14
+  |vpiParent:
+  \_logic_var: (p::k), line:11:15, endln:11:24
+  |vpiInstance:
+  \_package: p (p::), file:${SURELOG_DIR}/tests/PkgStructVarInit/dut.sv, line:4:1, endln:12:11
+  |vpiRange:
+  \_range: , line:11:9, endln:11:14
+    |vpiParent:
+    \_logic_typespec: , line:11:3, endln:11:14
+    |vpiLeftRange:
+    \_constant: , line:11:10, endln:11:11
+      |vpiParent:
+      \_range: , line:11:9, endln:11:14
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:11:12, endln:11:13
+      |vpiParent:
+      \_range: , line:11:9, endln:11:14
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:11:3, endln:11:14
+  |vpiParent:
+  \_logic_var: (p::k), line:11:15, endln:11:24
+  |vpiRange:
+  \_range: , line:11:9, endln:11:14
+    |vpiParent:
+    \_logic_typespec: , line:11:3, endln:11:14
+    |vpiLeftRange:
+    \_constant: , line:11:10, endln:11:11
+      |vpiParent:
+      \_range: , line:11:9, endln:11:14
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:11:12, endln:11:13
+      |vpiParent:
+      \_range: , line:11:9, endln:11:14
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:16:20, endln:16:31
+  |vpiRange:
+  \_range: , line:16:26, endln:16:31
+    |vpiParent:
+    \_logic_typespec: , line:16:20, endln:16:31
+    |vpiLeftRange:
+    \_constant: , line:16:27, endln:16:28
+      |vpiParent:
+      \_range: , line:16:26, endln:16:31
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:16:29, endln:16:30
+      |vpiParent:
+      \_range: , line:16:26, endln:16:31
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:16:42, endln:16:47
+\_logic_typespec: , line:16:58, endln:16:69
+  |vpiRange:
+  \_range: , line:16:64, endln:16:69
+    |vpiParent:
+    \_logic_typespec: , line:16:58, endln:16:69
+    |vpiLeftRange:
+    \_constant: , line:16:65, endln:16:66
+      |vpiParent:
+      \_range: , line:16:64, endln:16:69
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:16:67, endln:16:68
+      |vpiParent:
+      \_range: , line:16:64, endln:16:69
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:16:20, endln:16:31
+  |vpiRange:
+  \_range: , line:16:26, endln:16:31
+    |vpiParent:
+    \_logic_typespec: , line:16:20, endln:16:31
+    |vpiLeftRange:
+    \_constant: , line:16:27, endln:16:28
+      |vpiParent:
+      \_range: , line:16:26, endln:16:31
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:16:29, endln:16:30
+      |vpiParent:
+      \_range: , line:16:26, endln:16:31
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:16:42, endln:16:47
+\_logic_typespec: , line:16:58, endln:16:69
+  |vpiRange:
+  \_range: , line:16:64, endln:16:69
+    |vpiParent:
+    \_logic_typespec: , line:16:58, endln:16:69
+    |vpiLeftRange:
+    \_constant: , line:16:65, endln:16:66
+      |vpiParent:
+      \_range: , line:16:64, endln:16:69
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:16:67, endln:16:68
+      |vpiParent:
+      \_range: , line:16:64, endln:16:69
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:16:20, endln:16:31
+  |vpiRange:
+  \_range: , line:16:26, endln:16:31
+    |vpiParent:
+    \_logic_typespec: , line:16:20, endln:16:31
+    |vpiLeftRange:
+    \_constant: , line:16:27, endln:16:28
+      |vpiParent:
+      \_range: , line:16:26, endln:16:31
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:16:29, endln:16:30
+      |vpiParent:
+      \_range: , line:16:26, endln:16:31
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:16:42, endln:16:47
+\_logic_typespec: , line:16:58, endln:16:69
+  |vpiRange:
+  \_range: , line:16:64, endln:16:69
+    |vpiParent:
+    \_logic_typespec: , line:16:58, endln:16:69
+    |vpiLeftRange:
+    \_constant: , line:16:65, endln:16:66
+      |vpiParent:
+      \_range: , line:16:64, endln:16:69
+      |vpiDecompile:7
+      |vpiSize:64
+      |UINT:7
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:16:67, endln:16:68
+      |vpiParent:
+      \_range: , line:16:64, endln:16:69
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_string_typespec: (op), line:9:27, endln:9:29
+  |vpiParent:
+  \_tagged_pattern: , line:9:31, endln:9:35
+  |vpiName:op
+\_string_typespec: (en), line:9:37, endln:9:39
+  |vpiParent:
+  \_tagged_pattern: , line:9:41, endln:9:45
+  |vpiName:en
+\_string_typespec: (op), line:10:21, endln:10:23
+  |vpiParent:
+  \_tagged_pattern: , line:10:25, endln:10:29
+  |vpiName:op
+\_string_typespec: (en), line:10:31, endln:10:33
+  |vpiParent:
+  \_tagged_pattern: , line:10:35, endln:10:39
+  |vpiName:en
+\_string_typespec: (op), line:9:27, endln:9:29
+  |vpiParent:
+  \_tagged_pattern: , line:9:31, endln:9:35
+  |vpiName:op
+\_string_typespec: (en), line:9:37, endln:9:39
+  |vpiParent:
+  \_tagged_pattern: , line:9:41, endln:9:45
+  |vpiName:en
+\_string_typespec: (op), line:10:21, endln:10:23
+  |vpiParent:
+  \_tagged_pattern: , line:10:25, endln:10:29
+  |vpiName:op
+\_string_typespec: (en), line:10:31, endln:10:33
+  |vpiParent:
+  \_tagged_pattern: , line:10:35, endln:10:39
+  |vpiName:en
+===================
+[NTE:UH0775] Folded model check, unpacked dimension: 0.
+[NTE:UH0775] Folded model check, net declaration assignment: 0.
+[NTE:UH0775] Folded model check, variable initializer: 0.
+[NTE:UH0775] Folded model check, port initial value: 0.
+[NTE:UH0775] Folded model check, signedness: 0.
+[NTE:UH0775] Folded model check, continuous assignment: 0.
+[NTE:UH0775] Folded model check, primitive: 0.
+[NTE:UH0775] Folded model check, instance array: 0.
+[NTE:UH0775] Folded model check, parameter override: 0.
+[NTE:UH0775] Folded model check, unbound reference in a generate scope: 0.
+[NTE:UH0775] Folded model check, unbound reference to a parameter: 0.
+[NTE:UH0775] Folded model check, unbound hierarchical reference: 0.
+[NTE:UH0775] Folded model check, unbound reference: 0.
+[NTE:UH0775] Folded model check, range width: 0.
+[NTE:UH0775] Folded model check, interface unpacked dimension: 0.
+[NTE:UH0775] Folded model check, interface net declaration assignment: 0.
+[NTE:UH0775] Folded model check, interface variable initializer: 0.
+[NTE:UH0775] Folded model check, interface port initial value: 0.
+[NTE:UH0775] Folded model check, interface signedness: 0.
+[NTE:UH0775] Folded model check, interface continuous assignment: 0.
+[NTE:UH0775] Folded model check, interface unbound reference in a generate scope: 0.
+[NTE:UH0775] Folded model check, interface unbound reference to a parameter: 0.
+[NTE:UH0775] Folded model check, interface unbound hierarchical reference: 0.
+[NTE:UH0775] Folded model check, interface unbound reference: 0.
+[NTE:UH0775] Folded model check, interface range width: 0.
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 2
+[   NOTE] : 30
