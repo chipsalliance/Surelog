@@ -1,0 +1,1018 @@
+[INF:CM0023] Creating log file "${SURELOG_DIR}/build/regression/FoldedIfaceMemberInit/slpp_all/surelog.log".
+[WRN:PA0205] ${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv:6:1: No timescale set for "ii_if".
+[WRN:PA0205] ${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv:10:1: No timescale set for "sim_sram_if".
+[WRN:PA0205] ${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv:14:1: No timescale set for "ii".
+[INF:CP0300] Compilation...
+[INF:CP0303] ${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv:14:1: Compile module "work@ii".
+[INF:CP0304] ${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv:6:1: Compile interface "work@ii_if".
+[INF:CP0304] ${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv:10:1: Compile interface "work@sim_sram_if".
+[INF:EL0526] Design Elaboration...
+[NTE:EL0503] ${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv:14:1: Top level module "work@ii".
+[NTE:EL0508] Nb Top level modules: 1.
+[NTE:EL0509] Max instance depth: 1.
+[NTE:EL0510] Nb instances: 1.
+[NTE:EL0511] Nb leaf instances: 0.
+[INF:UH0706] Creating UHDM Model...
+=== UHDM Object Stats Begin (Non-Elaborated Model) ===
+constant                                              40
+cont_assign                                            5
+design                                                 1
+hier_path                                              3
+int_typespec                                           2
+interface_inst                                         4
+logic_net                                             11
+logic_typespec                                        16
+logic_var                                              2
+module_inst                                            2
+operation                                              1
+param_assign                                           2
+parameter                                              2
+port                                                   6
+range                                                 16
+ref_module                                             2
+ref_obj                                               17
+ref_typespec                                          20
+=== UHDM Object Stats End ===
+[INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/FoldedIfaceMemberInit/slpp_all/surelog.uhdm ...
+[INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/FoldedIfaceMemberInit/slpp_all/checker/surelog.chk.html ...
+[INF:UH0710] Loading UHDM DB: ${SURELOG_DIR}/build/regression/FoldedIfaceMemberInit/slpp_all/surelog.uhdm ...
+[INF:UH0711] Decompiling UHDM...
+====== UHDM =======
+design: (work@ii)
+|vpiName:work@ii
+|uhdmallInterfaces:
+\_interface_inst: work@ii_if (work@ii_if), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:6:1, endln:9:13
+  |vpiParent:
+  \_design: (work@ii)
+  |vpiFullName:work@ii_if
+  |vpiDefName:work@ii_if
+  |vpiNet:
+  \_logic_net: (work@ii_if.start_addr), line:7:15, endln:7:25
+    |vpiParent:
+    \_interface_inst: work@ii_if (work@ii_if), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:6:1, endln:9:13
+    |vpiTypespec:
+    \_ref_typespec: (work@ii_if.start_addr)
+      |vpiParent:
+      \_logic_net: (work@ii_if.start_addr), line:7:15, endln:7:25
+      |vpiFullName:work@ii_if.start_addr
+      |vpiActual:
+      \_logic_typespec: , line:7:3, endln:7:30
+    |vpiName:start_addr
+    |vpiFullName:work@ii_if.start_addr
+    |vpiNetType:36
+    |vpiExpr:
+    \_constant: , line:7:28, endln:7:30
+      |vpiParent:
+      \_logic_net: (work@ii_if.start_addr), line:7:15, endln:7:25
+      |vpiDecompile:'1
+      |vpiSize:-1
+      |BIN:1
+      |vpiConstType:3
+  |vpiNet:
+  \_logic_net: (work@ii_if.w), line:8:14, endln:8:15
+    |vpiParent:
+    \_interface_inst: work@ii_if (work@ii_if), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:6:1, endln:9:13
+    |vpiTypespec:
+    \_ref_typespec: (work@ii_if.w)
+      |vpiParent:
+      \_logic_net: (work@ii_if.w), line:8:14, endln:8:15
+      |vpiFullName:work@ii_if.w
+      |vpiActual:
+      \_logic_typespec: , line:8:3, endln:8:13
+    |vpiName:w
+    |vpiFullName:work@ii_if.w
+    |vpiNetType:1
+  |vpiContAssign:
+  \_cont_assign: , line:8:14, endln:8:15
+    |vpiParent:
+    \_interface_inst: work@ii_if (work@ii_if), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:6:1, endln:9:13
+    |vpiNetDeclAssign:1
+    |vpiRhs:
+    \_constant: , line:8:18, endln:8:22
+      |vpiParent:
+      \_cont_assign: , line:8:14, endln:8:15
+      |vpiDecompile:4'h5
+      |vpiSize:4
+      |HEX:5
+      |vpiConstType:5
+    |vpiLhs:
+    \_ref_obj: (work@ii_if.w), line:8:14, endln:8:15
+      |vpiParent:
+      \_cont_assign: , line:8:14, endln:8:15
+      |vpiName:w
+      |vpiFullName:work@ii_if.w
+      |vpiActual:
+      \_logic_net: (work@ii_if.w), line:8:14, endln:8:15
+|uhdmallInterfaces:
+\_interface_inst: work@sim_sram_if (work@sim_sram_if), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:10:1, endln:13:13
+  |vpiParent:
+  \_design: (work@ii)
+  |vpiFullName:work@sim_sram_if
+  |vpiParameter:
+  \_parameter: (work@sim_sram_if.W), line:11:17, endln:11:18
+    |vpiParent:
+    \_interface_inst: work@sim_sram_if (work@sim_sram_if), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:10:1, endln:13:13
+    |UINT:10
+    |vpiTypespec:
+    \_ref_typespec: (work@sim_sram_if.W)
+      |vpiParent:
+      \_parameter: (work@sim_sram_if.W), line:11:17, endln:11:18
+      |vpiFullName:work@sim_sram_if.W
+      |vpiActual:
+      \_int_typespec: , line:11:13, endln:11:16
+    |vpiSigned:1
+    |vpiName:W
+    |vpiFullName:work@sim_sram_if.W
+  |vpiParamAssign:
+  \_param_assign: , line:11:17, endln:11:23
+    |vpiParent:
+    \_interface_inst: work@sim_sram_if (work@sim_sram_if), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:10:1, endln:13:13
+    |vpiRhs:
+    \_constant: , line:11:21, endln:11:23
+      |vpiParent:
+      \_param_assign: , line:11:17, endln:11:23
+      |vpiDecompile:10
+      |vpiSize:64
+      |UINT:10
+      |vpiTypespec:
+      \_ref_typespec: (work@sim_sram_if)
+        |vpiParent:
+        \_constant: , line:11:21, endln:11:23
+        |vpiFullName:work@sim_sram_if
+        |vpiActual:
+        \_int_typespec: , line:11:13, endln:11:16
+      |vpiConstType:9
+    |vpiLhs:
+    \_parameter: (work@sim_sram_if.W), line:11:17, endln:11:18
+  |vpiDefName:work@sim_sram_if
+  |vpiNet:
+  \_logic_net: (work@sim_sram_if.start_addr), line:12:17, endln:12:27
+    |vpiParent:
+    \_interface_inst: work@sim_sram_if (work@sim_sram_if), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:10:1, endln:13:13
+    |vpiTypespec:
+    \_ref_typespec: (work@sim_sram_if.start_addr)
+      |vpiParent:
+      \_logic_net: (work@sim_sram_if.start_addr), line:12:17, endln:12:27
+      |vpiFullName:work@sim_sram_if.start_addr
+      |vpiActual:
+      \_logic_typespec: , line:12:3, endln:12:32
+    |vpiName:start_addr
+    |vpiFullName:work@sim_sram_if.start_addr
+    |vpiNetType:36
+    |vpiExpr:
+    \_constant: , line:12:30, endln:12:32
+      |vpiParent:
+      \_logic_net: (work@sim_sram_if.start_addr), line:12:17, endln:12:27
+      |vpiDecompile:'1
+      |vpiSize:-1
+      |BIN:1
+      |vpiConstType:3
+|uhdmallModules:
+\_module_inst: work@ii (work@ii), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:14:1, endln:20:10
+  |vpiParent:
+  \_design: (work@ii)
+  |vpiFullName:work@ii
+  |vpiDefName:work@ii
+  |vpiNet:
+  \_logic_net: (work@ii.o), line:14:31, endln:14:32
+    |vpiParent:
+    \_module_inst: work@ii (work@ii), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:14:1, endln:20:10
+    |vpiName:o
+    |vpiFullName:work@ii.o
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@ii.o2), line:14:53, endln:14:55
+    |vpiParent:
+    \_module_inst: work@ii (work@ii), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:14:1, endln:20:10
+    |vpiName:o2
+    |vpiFullName:work@ii.o2
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@ii.o3), line:14:76, endln:14:78
+    |vpiParent:
+    \_module_inst: work@ii (work@ii), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:14:1, endln:20:10
+    |vpiName:o3
+    |vpiFullName:work@ii.o3
+    |vpiNetType:36
+  |vpiPort:
+  \_port: (o), line:14:31, endln:14:32
+    |vpiParent:
+    \_module_inst: work@ii (work@ii), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:14:1, endln:20:10
+    |vpiName:o
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@ii.o.o), line:14:31, endln:14:32
+      |vpiParent:
+      \_port: (o), line:14:31, endln:14:32
+      |vpiName:o
+      |vpiFullName:work@ii.o.o
+      |vpiActual:
+      \_logic_net: (work@ii.o), line:14:31, endln:14:32
+    |vpiTypedef:
+    \_ref_typespec: (work@ii.o)
+      |vpiParent:
+      \_port: (o), line:14:31, endln:14:32
+      |vpiFullName:work@ii.o
+      |vpiActual:
+      \_logic_typespec: , line:14:19, endln:14:30
+  |vpiPort:
+  \_port: (o2), line:14:53, endln:14:55
+    |vpiParent:
+    \_module_inst: work@ii (work@ii), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:14:1, endln:20:10
+    |vpiName:o2
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@ii.o2.o2), line:14:53, endln:14:55
+      |vpiParent:
+      \_port: (o2), line:14:53, endln:14:55
+      |vpiName:o2
+      |vpiFullName:work@ii.o2.o2
+      |vpiActual:
+      \_logic_net: (work@ii.o2), line:14:53, endln:14:55
+    |vpiTypedef:
+    \_ref_typespec: (work@ii.o2)
+      |vpiParent:
+      \_port: (o2), line:14:53, endln:14:55
+      |vpiFullName:work@ii.o2
+      |vpiActual:
+      \_logic_typespec: , line:14:41, endln:14:52
+  |vpiPort:
+  \_port: (o3), line:14:76, endln:14:78
+    |vpiParent:
+    \_module_inst: work@ii (work@ii), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:14:1, endln:20:10
+    |vpiName:o3
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@ii.o3.o3), line:14:76, endln:14:78
+      |vpiParent:
+      \_port: (o3), line:14:76, endln:14:78
+      |vpiName:o3
+      |vpiFullName:work@ii.o3.o3
+      |vpiActual:
+      \_logic_net: (work@ii.o3), line:14:76, endln:14:78
+    |vpiTypedef:
+    \_ref_typespec: (work@ii.o3)
+      |vpiParent:
+      \_port: (o3), line:14:76, endln:14:78
+      |vpiFullName:work@ii.o3
+      |vpiActual:
+      \_logic_typespec: , line:14:64, endln:14:75
+  |vpiContAssign:
+  \_cont_assign: , line:17:10, endln:17:26
+    |vpiParent:
+    \_module_inst: work@ii (work@ii), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:14:1, endln:20:10
+    |vpiRhs:
+    \_hier_path: (u.start_addr), line:17:14, endln:17:26
+      |vpiParent:
+      \_cont_assign: , line:17:10, endln:17:26
+      |vpiActual:
+      \_ref_obj: (u), line:17:14, endln:17:15
+        |vpiParent:
+        \_hier_path: (u.start_addr), line:17:14, endln:17:26
+        |vpiName:u
+      |vpiActual:
+      \_ref_obj: (work@ii.start_addr), line:17:16, endln:17:26
+        |vpiParent:
+        \_hier_path: (u.start_addr), line:17:14, endln:17:26
+        |vpiName:start_addr
+        |vpiFullName:work@ii.start_addr
+      |vpiName:u.start_addr
+    |vpiLhs:
+    \_ref_obj: (work@ii.o), line:17:10, endln:17:11
+      |vpiParent:
+      \_cont_assign: , line:17:10, endln:17:26
+      |vpiName:o
+      |vpiFullName:work@ii.o
+      |vpiActual:
+      \_logic_net: (work@ii.o), line:14:31, endln:14:32
+  |vpiContAssign:
+  \_cont_assign: , line:18:10, endln:18:27
+    |vpiParent:
+    \_module_inst: work@ii (work@ii), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:14:1, endln:20:10
+    |vpiRhs:
+    \_hier_path: (s.start_addr), line:18:15, endln:18:27
+      |vpiParent:
+      \_cont_assign: , line:18:10, endln:18:27
+      |vpiActual:
+      \_ref_obj: (s), line:18:15, endln:18:16
+        |vpiParent:
+        \_hier_path: (s.start_addr), line:18:15, endln:18:27
+        |vpiName:s
+      |vpiActual:
+      \_ref_obj: (work@ii.start_addr), line:18:17, endln:18:27
+        |vpiParent:
+        \_hier_path: (s.start_addr), line:18:15, endln:18:27
+        |vpiName:start_addr
+        |vpiFullName:work@ii.start_addr
+      |vpiName:s.start_addr
+    |vpiLhs:
+    \_ref_obj: (work@ii.o2), line:18:10, endln:18:12
+      |vpiParent:
+      \_cont_assign: , line:18:10, endln:18:27
+      |vpiName:o2
+      |vpiFullName:work@ii.o2
+      |vpiActual:
+      \_logic_net: (work@ii.o2), line:14:53, endln:14:55
+  |vpiContAssign:
+  \_cont_assign: , line:19:10, endln:19:18
+    |vpiParent:
+    \_module_inst: work@ii (work@ii), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:14:1, endln:20:10
+    |vpiRhs:
+    \_hier_path: (u.w), line:19:15, endln:19:18
+      |vpiParent:
+      \_cont_assign: , line:19:10, endln:19:18
+      |vpiActual:
+      \_ref_obj: (u), line:19:15, endln:19:16
+        |vpiParent:
+        \_hier_path: (u.w), line:19:15, endln:19:18
+        |vpiName:u
+      |vpiActual:
+      \_ref_obj: (work@ii.w), line:19:17, endln:19:18
+        |vpiParent:
+        \_hier_path: (u.w), line:19:15, endln:19:18
+        |vpiName:w
+        |vpiFullName:work@ii.w
+      |vpiName:u.w
+    |vpiLhs:
+    \_ref_obj: (work@ii.o3), line:19:10, endln:19:12
+      |vpiParent:
+      \_cont_assign: , line:19:10, endln:19:18
+      |vpiName:o3
+      |vpiFullName:work@ii.o3
+      |vpiActual:
+      \_logic_net: (work@ii.o3), line:14:76, endln:14:78
+  |vpiRefModule:
+  \_ref_module: work@ii_if (u), line:15:9, endln:15:10
+    |vpiParent:
+    \_module_inst: work@ii (work@ii), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:14:1, endln:20:10
+    |vpiName:u
+    |vpiDefName:work@ii_if
+    |vpiActual:
+    \_interface_inst: work@ii_if (work@ii_if), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:6:1, endln:9:13
+  |vpiRefModule:
+  \_ref_module: work@sim_sram_if (s), line:16:15, endln:16:16
+    |vpiParent:
+    \_module_inst: work@ii (work@ii), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:14:1, endln:20:10
+    |vpiName:s
+    |vpiDefName:work@sim_sram_if
+    |vpiActual:
+    \_interface_inst: work@sim_sram_if (work@sim_sram_if), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:10:1, endln:13:13
+|uhdmtopModules:
+\_module_inst: work@ii (work@ii), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:14:1, endln:20:10
+  |vpiParent:
+  \_design: (work@ii)
+  |vpiName:work@ii
+  |vpiDefName:work@ii
+  |vpiTop:1
+  |vpiNet:
+  \_logic_net: (work@ii.o), line:14:31, endln:14:32
+    |vpiParent:
+    \_module_inst: work@ii (work@ii), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:14:1, endln:20:10
+    |vpiTypespec:
+    \_ref_typespec: (work@ii.o)
+      |vpiParent:
+      \_logic_net: (work@ii.o), line:14:31, endln:14:32
+      |vpiFullName:work@ii.o
+      |vpiActual:
+      \_logic_typespec: , line:14:19, endln:14:30
+    |vpiName:o
+    |vpiFullName:work@ii.o
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@ii.o2), line:14:53, endln:14:55
+    |vpiParent:
+    \_module_inst: work@ii (work@ii), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:14:1, endln:20:10
+    |vpiTypespec:
+    \_ref_typespec: (work@ii.o2)
+      |vpiParent:
+      \_logic_net: (work@ii.o2), line:14:53, endln:14:55
+      |vpiFullName:work@ii.o2
+      |vpiActual:
+      \_logic_typespec: , line:14:41, endln:14:52
+    |vpiName:o2
+    |vpiFullName:work@ii.o2
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@ii.o3), line:14:76, endln:14:78
+    |vpiParent:
+    \_module_inst: work@ii (work@ii), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:14:1, endln:20:10
+    |vpiTypespec:
+    \_ref_typespec: (work@ii.o3)
+      |vpiParent:
+      \_logic_net: (work@ii.o3), line:14:76, endln:14:78
+      |vpiFullName:work@ii.o3
+      |vpiActual:
+      \_logic_typespec: , line:14:64, endln:14:75
+    |vpiName:o3
+    |vpiFullName:work@ii.o3
+    |vpiNetType:36
+  |vpiTopModule:1
+  |vpiPort:
+  \_port: (o), line:14:31, endln:14:32
+    |vpiParent:
+    \_module_inst: work@ii (work@ii), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:14:1, endln:20:10
+    |vpiName:o
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@ii.o), line:14:31, endln:14:32
+      |vpiParent:
+      \_port: (o), line:14:31, endln:14:32
+      |vpiName:o
+      |vpiFullName:work@ii.o
+      |vpiActual:
+      \_logic_net: (work@ii.o), line:14:31, endln:14:32
+    |vpiTypedef:
+    \_ref_typespec: (work@ii.o)
+      |vpiParent:
+      \_port: (o), line:14:31, endln:14:32
+      |vpiFullName:work@ii.o
+      |vpiActual:
+      \_logic_typespec: , line:14:19, endln:14:30
+  |vpiPort:
+  \_port: (o2), line:14:53, endln:14:55
+    |vpiParent:
+    \_module_inst: work@ii (work@ii), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:14:1, endln:20:10
+    |vpiName:o2
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@ii.o2), line:14:53, endln:14:55
+      |vpiParent:
+      \_port: (o2), line:14:53, endln:14:55
+      |vpiName:o2
+      |vpiFullName:work@ii.o2
+      |vpiActual:
+      \_logic_net: (work@ii.o2), line:14:53, endln:14:55
+    |vpiTypedef:
+    \_ref_typespec: (work@ii.o2)
+      |vpiParent:
+      \_port: (o2), line:14:53, endln:14:55
+      |vpiFullName:work@ii.o2
+      |vpiActual:
+      \_logic_typespec: , line:14:41, endln:14:52
+  |vpiPort:
+  \_port: (o3), line:14:76, endln:14:78
+    |vpiParent:
+    \_module_inst: work@ii (work@ii), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:14:1, endln:20:10
+    |vpiName:o3
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@ii.o3), line:14:76, endln:14:78
+      |vpiParent:
+      \_port: (o3), line:14:76, endln:14:78
+      |vpiName:o3
+      |vpiFullName:work@ii.o3
+      |vpiActual:
+      \_logic_net: (work@ii.o3), line:14:76, endln:14:78
+    |vpiTypedef:
+    \_ref_typespec: (work@ii.o3)
+      |vpiParent:
+      \_port: (o3), line:14:76, endln:14:78
+      |vpiFullName:work@ii.o3
+      |vpiActual:
+      \_logic_typespec: , line:14:64, endln:14:75
+  |vpiInterface:
+  \_interface_inst: work@ii_if (work@ii.u), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:15:3, endln:15:14
+    |vpiParent:
+    \_module_inst: work@ii (work@ii), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:14:1, endln:20:10
+    |vpiName:u
+    |vpiFullName:work@ii.u
+    |vpiVariables:
+    \_logic_var: (work@ii.u.start_addr), line:7:15, endln:7:30
+      |vpiParent:
+      \_interface_inst: work@ii_if (work@ii.u), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:15:3, endln:15:14
+      |vpiTypespec:
+      \_ref_typespec: (work@ii.u.start_addr)
+        |vpiParent:
+        \_logic_var: (work@ii.u.start_addr), line:7:15, endln:7:30
+        |vpiFullName:work@ii.u.start_addr
+        |vpiActual:
+        \_logic_typespec: , line:7:3, endln:7:14
+      |vpiName:start_addr
+      |vpiFullName:work@ii.u.start_addr
+      |vpiVisibility:1
+      |vpiExpr:
+      \_constant: , line:7:28, endln:7:30
+        |vpiParent:
+        \_logic_var: (work@ii.u.start_addr), line:7:15, endln:7:30
+        |vpiDecompile:1023
+        |vpiSize:10
+        |UINT:1023
+        |vpiConstType:9
+    |vpiDefName:work@ii_if
+    |vpiDefFile:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv
+    |vpiDefLineNo:6
+    |vpiNet:
+    \_logic_net: (work@ii.u.w), line:8:14, endln:8:15
+      |vpiParent:
+      \_interface_inst: work@ii_if (work@ii.u), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:15:3, endln:15:14
+      |vpiTypespec:
+      \_ref_typespec: (work@ii.u.w)
+        |vpiParent:
+        \_logic_net: (work@ii.u.w), line:8:14, endln:8:15
+        |vpiFullName:work@ii.u.w
+        |vpiActual:
+        \_logic_typespec: , line:8:3, endln:8:13
+      |vpiName:w
+      |vpiFullName:work@ii.u.w
+      |vpiNetType:1
+    |vpiInstance:
+    \_module_inst: work@ii (work@ii), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:14:1, endln:20:10
+    |vpiContAssign:
+    \_cont_assign: , line:8:14, endln:8:15
+      |vpiParent:
+      \_interface_inst: work@ii_if (work@ii.u), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:15:3, endln:15:14
+      |vpiNetDeclAssign:1
+      |vpiRhs:
+      \_constant: , line:8:18, endln:8:22
+        |vpiParent:
+        \_cont_assign: , line:8:14, endln:8:15
+        |vpiDecompile:4'h5
+        |vpiSize:4
+        |HEX:5
+        |vpiConstType:5
+      |vpiLhs:
+      \_logic_net: (work@ii.u.w), line:8:14, endln:8:15
+        |vpiParent:
+        \_cont_assign: , line:8:14, endln:8:15
+        |vpiTypespec:
+        \_ref_typespec: (work@ii.u.w)
+          |vpiParent:
+          \_logic_net: (work@ii.u.w), line:8:14, endln:8:15
+          |vpiFullName:work@ii.u.w
+          |vpiActual:
+          \_logic_typespec: , line:8:3, endln:8:13
+        |vpiName:w
+        |vpiFullName:work@ii.u.w
+        |vpiNetType:1
+  |vpiInterface:
+  \_interface_inst: work@sim_sram_if (work@ii.s), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:16:3, endln:16:20
+    |vpiParent:
+    \_module_inst: work@ii (work@ii), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:14:1, endln:20:10
+    |vpiName:s
+    |vpiFullName:work@ii.s
+    |vpiVariables:
+    \_logic_var: (work@ii.s.start_addr), line:12:17, endln:12:32
+      |vpiParent:
+      \_interface_inst: work@sim_sram_if (work@ii.s), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:16:3, endln:16:20
+      |vpiTypespec:
+      \_ref_typespec: (work@ii.s.start_addr)
+        |vpiParent:
+        \_logic_var: (work@ii.s.start_addr), line:12:17, endln:12:32
+        |vpiFullName:work@ii.s.start_addr
+        |vpiActual:
+        \_logic_typespec: , line:12:3, endln:12:16
+      |vpiName:start_addr
+      |vpiFullName:work@ii.s.start_addr
+      |vpiVisibility:1
+      |vpiExpr:
+      \_constant: , line:12:30, endln:12:32
+        |vpiParent:
+        \_logic_var: (work@ii.s.start_addr), line:12:17, endln:12:32
+        |vpiDecompile:1023
+        |vpiSize:10
+        |UINT:1023
+        |vpiConstType:9
+    |vpiParameter:
+    \_parameter: (work@ii.s.W), line:11:17, endln:11:18
+      |vpiParent:
+      \_interface_inst: work@sim_sram_if (work@ii.s), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:16:3, endln:16:20
+      |UINT:10
+      |vpiTypespec:
+      \_ref_typespec: (work@ii.s.W)
+        |vpiParent:
+        \_parameter: (work@ii.s.W), line:11:17, endln:11:18
+        |vpiFullName:work@ii.s.W
+        |vpiActual:
+        \_int_typespec: , line:11:13, endln:11:16
+      |vpiSigned:1
+      |vpiName:W
+      |vpiFullName:work@ii.s.W
+    |vpiParamAssign:
+    \_param_assign: , line:11:17, endln:11:23
+      |vpiParent:
+      \_interface_inst: work@sim_sram_if (work@ii.s), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:16:3, endln:16:20
+      |vpiRhs:
+      \_constant: , line:11:21, endln:11:23
+        |vpiParent:
+        \_param_assign: , line:11:17, endln:11:23
+        |vpiDecompile:10
+        |vpiSize:32
+        |UINT:10
+        |vpiTypespec:
+        \_ref_typespec: (work@ii.s)
+          |vpiParent:
+          \_constant: , line:11:21, endln:11:23
+          |vpiFullName:work@ii.s
+          |vpiActual:
+          \_int_typespec: , line:11:13, endln:11:16
+        |vpiConstType:9
+      |vpiLhs:
+      \_parameter: (work@ii.s.W), line:11:17, endln:11:18
+    |vpiDefName:work@sim_sram_if
+    |vpiDefFile:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv
+    |vpiDefLineNo:10
+    |vpiInstance:
+    \_module_inst: work@ii (work@ii), file:${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv, line:14:1, endln:20:10
+  |vpiContAssign:
+  \_cont_assign: , line:17:10, endln:17:26
+  |vpiContAssign:
+  \_cont_assign: , line:18:10, endln:18:27
+  |vpiContAssign:
+  \_cont_assign: , line:19:10, endln:19:18
+\_weaklyReferenced:
+\_int_typespec: , line:11:13, endln:11:16
+  |vpiParent:
+  \_parameter: (work@sim_sram_if.W), line:11:17, endln:11:18
+  |vpiSigned:1
+\_logic_typespec: , line:14:19, endln:14:30
+  |vpiRange:
+  \_range: , line:14:25, endln:14:30
+    |vpiParent:
+    \_logic_typespec: , line:14:19, endln:14:30
+    |vpiLeftRange:
+    \_constant: , line:14:26, endln:14:27
+      |vpiParent:
+      \_range: , line:14:25, endln:14:30
+      |vpiDecompile:9
+      |vpiSize:64
+      |UINT:9
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:14:28, endln:14:29
+      |vpiParent:
+      \_range: , line:14:25, endln:14:30
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:14:41, endln:14:52
+  |vpiRange:
+  \_range: , line:14:47, endln:14:52
+    |vpiParent:
+    \_logic_typespec: , line:14:41, endln:14:52
+    |vpiLeftRange:
+    \_constant: , line:14:48, endln:14:49
+      |vpiParent:
+      \_range: , line:14:47, endln:14:52
+      |vpiDecompile:9
+      |vpiSize:64
+      |UINT:9
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:14:50, endln:14:51
+      |vpiParent:
+      \_range: , line:14:47, endln:14:52
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:14:64, endln:14:75
+  |vpiRange:
+  \_range: , line:14:70, endln:14:75
+    |vpiParent:
+    \_logic_typespec: , line:14:64, endln:14:75
+    |vpiLeftRange:
+    \_constant: , line:14:71, endln:14:72
+      |vpiParent:
+      \_range: , line:14:70, endln:14:75
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:14:73, endln:14:74
+      |vpiParent:
+      \_range: , line:14:70, endln:14:75
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:14:19, endln:14:30
+  |vpiRange:
+  \_range: , line:14:25, endln:14:30
+    |vpiParent:
+    \_logic_typespec: , line:14:19, endln:14:30
+    |vpiLeftRange:
+    \_constant: , line:14:26, endln:14:27
+      |vpiParent:
+      \_range: , line:14:25, endln:14:30
+      |vpiDecompile:9
+      |vpiSize:64
+      |UINT:9
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:14:28, endln:14:29
+      |vpiParent:
+      \_range: , line:14:25, endln:14:30
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:14:41, endln:14:52
+  |vpiRange:
+  \_range: , line:14:47, endln:14:52
+    |vpiParent:
+    \_logic_typespec: , line:14:41, endln:14:52
+    |vpiLeftRange:
+    \_constant: , line:14:48, endln:14:49
+      |vpiParent:
+      \_range: , line:14:47, endln:14:52
+      |vpiDecompile:9
+      |vpiSize:64
+      |UINT:9
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:14:50, endln:14:51
+      |vpiParent:
+      \_range: , line:14:47, endln:14:52
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:14:64, endln:14:75
+  |vpiRange:
+  \_range: , line:14:70, endln:14:75
+    |vpiParent:
+    \_logic_typespec: , line:14:64, endln:14:75
+    |vpiLeftRange:
+    \_constant: , line:14:71, endln:14:72
+      |vpiParent:
+      \_range: , line:14:70, endln:14:75
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:14:73, endln:14:74
+      |vpiParent:
+      \_range: , line:14:70, endln:14:75
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:7:3, endln:7:14
+  |vpiParent:
+  \_logic_var: (work@ii.u.start_addr), line:7:15, endln:7:30
+  |vpiRange:
+  \_range: , line:7:9, endln:7:14
+    |vpiParent:
+    \_logic_typespec: , line:7:3, endln:7:14
+    |vpiLeftRange:
+    \_constant: , line:7:10, endln:7:11
+      |vpiParent:
+      \_range: , line:7:9, endln:7:14
+      |vpiDecompile:9
+      |vpiSize:64
+      |UINT:9
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:7:12, endln:7:13
+      |vpiParent:
+      \_range: , line:7:9, endln:7:14
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:8:3, endln:8:13
+  |vpiRange:
+  \_range: , line:8:8, endln:8:13
+    |vpiParent:
+    \_logic_typespec: , line:8:3, endln:8:13
+    |vpiLeftRange:
+    \_constant: , line:8:9, endln:8:10
+      |vpiParent:
+      \_range: , line:8:8, endln:8:13
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:8:11, endln:8:12
+      |vpiParent:
+      \_range: , line:8:8, endln:8:13
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:12:3, endln:12:16
+  |vpiParent:
+  \_logic_var: (work@ii.s.start_addr), line:12:17, endln:12:32
+  |vpiRange:
+  \_range: , line:12:9, endln:12:16
+    |vpiParent:
+    \_logic_typespec: , line:12:3, endln:12:16
+    |vpiLeftRange:
+    \_constant: , line:12:10, endln:12:11
+      |vpiParent:
+      \_range: , line:12:9, endln:12:16
+      |vpiDecompile:9
+      |vpiSize:64
+      |INT:9
+      |vpiConstType:7
+    |vpiRightRange:
+    \_constant: , line:12:14, endln:12:15
+      |vpiParent:
+      \_range: , line:12:9, endln:12:16
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:7:3, endln:7:30
+  |vpiRange:
+  \_range: , line:7:9, endln:7:14
+    |vpiParent:
+    \_logic_typespec: , line:7:3, endln:7:30
+    |vpiLeftRange:
+    \_constant: , line:7:10, endln:7:11
+      |vpiParent:
+      \_range: , line:7:9, endln:7:14
+      |vpiDecompile:9
+      |vpiSize:64
+      |UINT:9
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:7:12, endln:7:13
+      |vpiParent:
+      \_range: , line:7:9, endln:7:14
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:8:3, endln:8:13
+  |vpiRange:
+  \_range: , line:8:8, endln:8:13
+    |vpiParent:
+    \_logic_typespec: , line:8:3, endln:8:13
+    |vpiLeftRange:
+    \_constant: , line:8:9, endln:8:10
+      |vpiParent:
+      \_range: , line:8:8, endln:8:13
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:8:11, endln:8:12
+      |vpiParent:
+      \_range: , line:8:8, endln:8:13
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:12:3, endln:12:32
+  |vpiRange:
+  \_range: , line:12:9, endln:12:16
+    |vpiParent:
+    \_logic_typespec: , line:12:3, endln:12:32
+    |vpiLeftRange:
+    \_operation: , line:12:10, endln:12:13
+      |vpiParent:
+      \_range: , line:12:9, endln:12:16
+      |vpiOpType:11
+      |vpiOperand:
+      \_ref_obj: (W), line:12:10, endln:12:11
+        |vpiParent:
+        \_operation: , line:12:10, endln:12:13
+        |vpiName:W
+        |vpiActual:
+        \_parameter: (work@ii.s.W), line:11:17, endln:11:18
+      |vpiOperand:
+      \_constant: , line:12:12, endln:12:13
+        |vpiParent:
+        \_operation: , line:12:10, endln:12:13
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:12:14, endln:12:15
+      |vpiParent:
+      \_range: , line:12:9, endln:12:16
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:14:19, endln:14:30
+  |vpiRange:
+  \_range: , line:14:25, endln:14:30
+    |vpiParent:
+    \_logic_typespec: , line:14:19, endln:14:30
+    |vpiLeftRange:
+    \_constant: , line:14:26, endln:14:27
+      |vpiParent:
+      \_range: , line:14:25, endln:14:30
+      |vpiDecompile:9
+      |vpiSize:64
+      |UINT:9
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:14:28, endln:14:29
+      |vpiParent:
+      \_range: , line:14:25, endln:14:30
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:14:41, endln:14:52
+  |vpiRange:
+  \_range: , line:14:47, endln:14:52
+    |vpiParent:
+    \_logic_typespec: , line:14:41, endln:14:52
+    |vpiLeftRange:
+    \_constant: , line:14:48, endln:14:49
+      |vpiParent:
+      \_range: , line:14:47, endln:14:52
+      |vpiDecompile:9
+      |vpiSize:64
+      |UINT:9
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:14:50, endln:14:51
+      |vpiParent:
+      \_range: , line:14:47, endln:14:52
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:14:64, endln:14:75
+  |vpiRange:
+  \_range: , line:14:70, endln:14:75
+    |vpiParent:
+    \_logic_typespec: , line:14:64, endln:14:75
+    |vpiLeftRange:
+    \_constant: , line:14:71, endln:14:72
+      |vpiParent:
+      \_range: , line:14:70, endln:14:75
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:14:73, endln:14:74
+      |vpiParent:
+      \_range: , line:14:70, endln:14:75
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:8:3, endln:8:13
+  |vpiParent:
+  \_ref_typespec: (work@ii.u.w)
+  |vpiRange:
+  \_range: , line:8:8, endln:8:13
+    |vpiParent:
+    \_logic_typespec: , line:8:3, endln:8:13
+    |vpiLeftRange:
+    \_constant: , line:8:9, endln:8:10
+      |vpiParent:
+      \_range: , line:8:8, endln:8:13
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:8:11, endln:8:12
+      |vpiParent:
+      \_range: , line:8:8, endln:8:13
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_int_typespec: , line:11:13, endln:11:16
+  |vpiParent:
+  \_ref_typespec: (work@ii.s.W)
+  |vpiSigned:1
+===================
+[NTE:UH0774] ${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv:17:14: The definition does not hold what its instances hold: unbound hierarchical reference of "u.start_addr".
+[NTE:UH0774] ${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv:18:15: The definition does not hold what its instances hold: unbound hierarchical reference of "s.start_addr".
+[NTE:UH0774] ${SURELOG_DIR}/tests/FoldedIfaceMemberInit/dut.sv:19:15: The definition does not hold what its instances hold: unbound hierarchical reference of "u.w".
+[NTE:UH0775] Folded model check, unpacked dimension: 0.
+[NTE:UH0775] Folded model check, net declaration assignment: 0.
+[NTE:UH0775] Folded model check, variable initializer: 0.
+[NTE:UH0775] Folded model check, port initial value: 0.
+[NTE:UH0775] Folded model check, signedness: 0.
+[NTE:UH0775] Folded model check, continuous assignment: 0.
+[NTE:UH0775] Folded model check, primitive: 0.
+[NTE:UH0775] Folded model check, instance array: 0.
+[NTE:UH0775] Folded model check, parameter override: 0.
+[NTE:UH0775] Folded model check, unbound reference in a generate scope: 0.
+[NTE:UH0775] Folded model check, unbound reference to a parameter: 0.
+[NTE:UH0775] Folded model check, unbound hierarchical reference: 3.
+[NTE:UH0775] Folded model check, unbound reference: 0.
+[NTE:UH0775] Folded model check, range width: 0.
+[NTE:UH0775] Folded model check, interface unpacked dimension: 0.
+[NTE:UH0775] Folded model check, interface net declaration assignment: 0.
+[NTE:UH0775] Folded model check, interface variable initializer: 0.
+[NTE:UH0775] Folded model check, interface port initial value: 0.
+[NTE:UH0775] Folded model check, interface signedness: 0.
+[NTE:UH0775] Folded model check, interface continuous assignment: 0.
+[NTE:UH0775] Folded model check, interface unbound reference in a generate scope: 0.
+[NTE:UH0775] Folded model check, interface unbound reference to a parameter: 0.
+[NTE:UH0775] Folded model check, interface unbound hierarchical reference: 0.
+[NTE:UH0775] Folded model check, interface unbound reference: 0.
+[NTE:UH0775] Folded model check, interface range width: 0.
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 3
+[   NOTE] : 33
