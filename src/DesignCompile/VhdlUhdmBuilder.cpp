@@ -21778,6 +21778,13 @@ class VhdlUhdmBuilder::Impl {
         b.bi = sc2->binding_indication();
       }
       if (spec == nullptr) return;
+      // An explicit configuration specification binds to an entity, a
+      // configuration or open (LRM 7.3.2.1): `for a0 : a;` binds nothing
+      // (nvc, GHDL: "binding indication required").
+      if (b.bi == nullptr || b.bi->entity_aspect() == nullptr)
+        report(cf, ErrorDefinition::ELAB_CONFIG_SPEC_WITHOUT_ENTITY_ASPECT,
+               StrCat("\"for ", spec->instantiation_list()->getText(), " : ",
+                      spec->name()->getText(), "\""));
       b.comp = typeMarkName(spec->name());
       // Of the component an alias of it denotes.
       if (const std::vector<Sym>* syms = sc.findAll(b.comp))
@@ -28690,6 +28697,73 @@ class VhdlUhdmBuilder::Impl {
     return true;
   }
 
+  // A block configuration within a component configuration configures
+  // the architecture the component is bound to, so the component must be
+  // fully bound (LRM 3.4.3): by the component configuration's binding
+  // indication, or by a configuration specification of the architecture --
+  // not by its default binding (nvc: "not a block that can be configured",
+  // GHDL: "corresponding component not fully bound").  `bc` configures
+  // the architecture `arch` of `entity`.
+  void checkFullyBound(VP::Block_configurationContext* bc,
+                       const std::string& entity, const std::string& arch) {
+    for (VP::Configuration_itemContext* it : bc->configuration_item()) {
+      if (VP::Block_configurationContext* nb = it->block_configuration()) {
+        checkFullyBound(nb, entity, arch);
+        continue;
+      }
+      VP::Component_configurationContext* cc = it->component_configuration();
+      if (cc == nullptr) continue;
+      VP::Block_configurationContext* nested = cc->block_configuration();
+      if (nested == nullptr) continue;
+      VP::Binding_indicationContext* bi = cc->binding_indication();
+      VP::Entity_aspectContext* ea = bi ? bi->entity_aspect() : nullptr;
+      if (ea == nullptr) {
+        if (!archMayBind(entity, arch)) {
+          VP::Component_specificationContext* spec =
+              cc->component_specification();
+          std::string labels;
+          for (VP::LabelContext* l : spec->instantiation_list()->label())
+            labels += (labels.empty() ? "" : ", ") + l->getText();
+          if (spec->instantiation_list()->KW_ALL()) labels = "all";
+          if (spec->instantiation_list()->KW_OTHERS()) labels = "others";
+          report(nested->block_specification(),
+                 ErrorDefinition::ELAB_COMPONENT_NOT_FULLY_BOUND,
+                 StrCat("\"for ", nested->block_specification()->getText(),
+                        "\" within \"for ", labels, " : ",
+                        spec->name()->getText(), "\""));
+        }
+        continue;
+      }
+      if (ea->KW_ENTITY() && ea->name() &&
+          !nested->block_specification()->generate_specification())
+        checkFullyBound(
+            nested, typeMarkName(ea->name()),
+            lower(nested->block_specification()->label()->getText()));
+    }
+  }
+
+  // Whether the architecture `arch` of `entity` may bind a component by a
+  // configuration specification: it has one, in any of its declarative
+  // parts, or it is not known here.
+  bool archMayBind(const std::string& entity, const std::string& arch) {
+    const EntityInfo* e = findEntity(entity);
+    if (e == nullptr) return true;
+    for (const ArchInfo& a : e->archs) {
+      if (a.name != arch) continue;
+      if (a.ctx == nullptr) return true;
+      std::vector<antlr4::tree::ParseTree*> todo{a.ctx};
+      while (!todo.empty()) {
+        antlr4::tree::ParseTree* p = todo.back();
+        todo.pop_back();
+        if (dynamic_cast<VP::Configuration_specificationContext*>(p))
+          return true;
+        for (antlr4::tree::ParseTree* ch : p->children) todo.push_back(ch);
+      }
+      return false;
+    }
+    return true;
+  }
+
   // The use clauses of a configuration declaration's declarative part.
   static std::vector<VP::Use_clauseContext*> configUses(
       VP::Configuration_declarationContext* cd) {
@@ -29479,6 +29553,12 @@ class VhdlUhdmBuilder::Impl {
       ArchInfo info;
     };
     std::vector<PendingArch> archs;
+    struct PendingConfig {
+      VP::Configuration_declarationContext* cd;
+      std::string file;
+      PathId fileId;
+    };
+    std::vector<PendingConfig> configs;
     std::vector<VunitInfo> unbound;
     for (VhdlParseFile* f : files) {
       auto* df = dynamic_cast<VP::Design_fileContext*>(f->getTree());
@@ -29532,6 +29612,7 @@ class VhdlUhdmBuilder::Impl {
             m_file = file;
             m_fileId = f->getFileId();
             registerConfiguration(cd, library, cc);
+            configs.push_back({cd, file, f->getFileId()});
           } else if (VP::Context_declarationContext* cx =
                          pu->context_declaration()) {
             m_contexts[packageKey(library, idOf(cx->identifier(0)))] =
@@ -29608,6 +29689,14 @@ class VhdlUhdmBuilder::Impl {
                   [&](const ArchInfo& a) { return a.name == pa.info.name; }),
               v.end());
       v.push_back(pa.info);
+    }
+    for (const PendingConfig& pc : configs) {
+      VP::Block_configurationContext* bc = pc.cd->block_configuration();
+      if (bc->block_specification()->generate_specification()) continue;
+      m_file = pc.file;
+      m_fileId = pc.fileId;
+      checkFullyBound(bc, typeMarkName(pc.cd->name()),
+                      lower(bc->block_specification()->label()->getText()));
     }
     // A verification unit bound to nothing and that nothing inherits
     // checks nothing.

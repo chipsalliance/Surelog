@@ -2640,11 +2640,12 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm attr.
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm config.vhd badprimary.vhd -l badprimary.vhd.log
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/badprimary.vhd:17: Unsupported statement "architecturebadofnot_hereisbeginendarchitecture;".
+[ERR:EL0584] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/config.vhd:85:2: A binding indication in an explicit configuration specification must contain an entity aspect: "for ent0 : ent".
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/badprimary.vhd:11:11: Cannot find a module definition for "work.not_here(bad)".
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/config.vhd:68:9: Cannot find a module definition for "pack_comp".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 2
 [WARNING] : 2
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm based.vhd -l based.vhd.log
@@ -2679,10 +2680,11 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm block
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm config.vhd comp.vhd -l comp.vhd.log
+[ERR:EL0584] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/config.vhd:85:2: A binding indication in an explicit configuration specification must contain an entity aspect: "for ent0 : ent".
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/config.vhd:68:9: Cannot find a module definition for "pack_comp".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 1
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm conc.vhd -l conc.vhd.log
@@ -2707,10 +2709,11 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm cond1
 [WARNING] : 1
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm config.vhd -l config.vhd.log
+[ERR:EL0584] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/config.vhd:85:2: A binding indication in an explicit configuration specification must contain an entity aspect: "for ent0 : ent".
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/config.vhd:68:9: Cannot find a module definition for "pack_comp".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 1
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm context.vhd -l context.vhd.log
@@ -5882,6 +5885,6 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm table.
 Processed 910 tests.
 [  FATAL] : 0
 [ SYNTAX] : 130
-[  ERROR] : 166
+[  ERROR] : 169
 [WARNING] : 112
 [   NOTE] : 0
