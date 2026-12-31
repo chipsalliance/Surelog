@@ -356,6 +356,69 @@ def gold_wrapper(ports, sv_ports, rtypes, path):
     return path
 
 
+# An $aldff whose async-load value is its own Q (a VHDL process with an
+# asynchronous reset that some signal of it does not reset: `res(7 downto
+# 0)` holds while nReset is low) is a hold, an enable of the clock.  But
+# async2sync drives Q from ALOAD ? AD : q, and AD reads Q: a loop that
+# leaves those bits free, so even orig against orig fails.  On such a
+# FAIL, each side is read into RTLIL first, each slice of such a cell made
+# a $dffe enabled when ALOAD is not active, and the miter run again.
+def self_loading_aldff(out):
+    """Whether yosys' log has an $aldff: hold_aldff changes only those of
+    AD == Q."""
+    return "$aldff" in out
+
+
+def hold_aldff(il):
+    """In the RTLIL file il, each $aldff slice of AD == Q made a $dffe that
+    loads D at the clock when ALOAD is not active.  The count made."""
+    text = open(il).read()
+    out, n = [], 0
+    for blk in re.split(r"(?m)^(?=  cell )", text):
+        m = re.match(r"  cell \$aldff (\S+)", blk)
+        if not m:
+            out.append(blk)
+            continue
+        body, rest = blk.split("  end\n", 1)
+        # write_rtlil may end a line with a comment of the names.
+        body = re.sub(r"(?m)[ \t]+#.*$", "", body)
+        par = dict(re.findall(r"(?m)^    parameter \\(\w+) (.*)$", body))
+        con = dict(re.findall(r"(?m)^    connect \\(\w+) (.*)$", body))
+        if con.get("AD") is None or con["AD"] != con.get("Q"):
+            out.append(blk)
+            continue
+        pol = par["ALOAD_POLARITY"]
+        en = pol[:-1] + ("0" if pol.endswith("1") else "1")
+        out.append(f"  cell $dffe {m.group(1)}\n"
+                   f"    parameter \\CLK_POLARITY {par['CLK_POLARITY']}\n"
+                   f"    parameter \\EN_POLARITY {en}\n"
+                   f"    parameter \\WIDTH {par['WIDTH']}\n"
+                   f"    connect \\CLK {con['CLK']}\n"
+                   f"    connect \\D {con['D']}\n"
+                   f"    connect \\EN {con['ALOAD']}\n"
+                   f"    connect \\Q {con['Q']}\n"
+                   "  end\n" + rest)
+        n += 1
+    with open(il, "w") as f:
+        f.write("".join(out))
+    return n
+
+
+def held_side(read, top, il):
+    """A side's read, its self-loading $aldff slices held: the lines that
+    read it back, or None."""
+    sp = il + ".ys"
+    with open(sp, "w") as f:
+        f.write("\n".join([read, f"hierarchy -top {top} ",
+                           "proc; flatten; memory; splitcells",
+                           f"write_rtlil {il}"]) + "\n")
+    rc, _ = run([YOSYS, "-m", PLUGIN, "-s", sp], timeout=900)
+    if rc != 0 or not os.path.isfile(il) or hold_aldff(il) == 0:
+        return None
+    return [f"read_rtlil {il}", f"hierarchy -top {top} ",
+            "async2sync; opt_clean"]
+
+
 # The space after a top: a VHDL extended identifier ends with a backslash,
 # which a yosys script reads as the continuation of the line.
 def formal(orig_uhdm, trans_uhdm, top, clocked, log_path, wrapper=None,
@@ -388,18 +451,28 @@ def formal(orig_uhdm, trans_uhdm, top, clocked, log_path, wrapper=None,
         read_gate = "read_verilog -sv -defer " + " ".join(files)
     else:
         read_gate = f"read_uhdm {trans_uhdm}"
-    if xz:
-        return formal_xz(orig_uhdm, read_gate, top, seq, drop, wrap, gwrap,
-                         log_path, gate_top)
-    script = "\n".join([
-        f"read_uhdm {orig_uhdm}",
-        f"hierarchy -top {top} ",
-        "proc; flatten; memory; async2sync; opt_clean"] + drop + [
+    read_gold = f"read_uhdm {orig_uhdm}"
+    gold = [read_gold, f"hierarchy -top {top} ",
+            "proc; flatten; memory; async2sync; opt_clean"]
+    gate = [read_gate, f"hierarchy -top {gate_top} ",
+            "proc; flatten; memory; async2sync; opt_clean"]
+    run_miter = formal_xz if xz else formal_miter
+    res, out = run_miter(gold, gate, seq, drop, wrap, gwrap, log_path)
+    if res == "FAIL" and self_loading_aldff(out):
+        hg = held_side(read_gold, top, log_path + ".gold_held.il")
+        ht = held_side(read_gate, gate_top, log_path + ".gate_held.il")
+        if hg or ht:
+            res, _ = run_miter(hg or gold, ht or gate, seq, drop, wrap, gwrap,
+                               log_path)
+    return res
+
+
+def formal_miter(gold, gate, seq, drop, wrap, gwrap, log_path):
+    """The two-valued miter of the sides gold and gate (their yosys lines):
+    the result and the log."""
+    script = "\n".join(gold + drop + [
         "rename -top gold"] + wrap + [
-        "design -stash gold",
-        read_gate,
-        f"hierarchy -top {gate_top} ",
-        "proc; flatten; memory; async2sync; opt_clean"] + drop + [
+        "design -stash gold"] + gate + drop + [
         "rename -top gate"] + gwrap + [
         "design -stash gate",
         "design -copy-from gold -as gold gold",
@@ -417,12 +490,12 @@ def formal(orig_uhdm, trans_uhdm, top, clocked, log_path, wrapper=None,
     with open(log_path, "w") as f:
         f.write(out)
     if rc == 124 and out == "timeout":
-        return "timeout"
+        return "timeout", out
     if rc == 0 and "SUCCESS!" in out:
-        return "proven"
+        return "proven", out
     if "FAIL!" in out or "failed" in out.lower():
-        return "FAIL"
-    return "error"
+        return "FAIL", out
+    return "error", out
 
 
 def z_to_x(path):
@@ -435,21 +508,14 @@ def z_to_x(path):
         f.write(text)
 
 
-def formal_xz(orig_uhdm, read_gate, top, seq, drop, wrap, gwrap, log_path,
-              gate_top):
+def formal_xz(gold, gate, seq, drop, wrap, gwrap, log_path):
     """formal(..., xz=True): both designs written as RTLIL, their z bits
     made x, then a miter that compares x bits."""
     gil, til = log_path + ".gold.il", log_path + ".gate.il"
-    script = "\n".join([
-        f"read_uhdm {orig_uhdm}",
-        f"hierarchy -top {top} ",
-        "proc; flatten; memory; async2sync; opt_clean"] + drop + [
+    script = "\n".join(gold + drop + [
         "rename -top gold"] + wrap + [
         f"write_rtlil {gil}",
-        "design -reset",
-        read_gate,
-        f"hierarchy -top {gate_top} ",
-        "proc; flatten; memory; async2sync; opt_clean"] + drop + [
+        "design -reset"] + gate + drop + [
         "rename -top gate"] + gwrap + [
         f"write_rtlil {til}",
     ])
@@ -460,7 +526,7 @@ def formal_xz(orig_uhdm, read_gate, top, seq, drop, wrap, gwrap, log_path,
     if rc != 0 or not (os.path.isfile(gil) and os.path.isfile(til)):
         with open(log_path, "w") as f:
             f.write(out)
-        return "timeout" if rc == 124 and out == "timeout" else "error"
+        return ("timeout" if rc == 124 and out == "timeout" else "error"), out
     z_to_x(gil)
     z_to_x(til)
     script2 = "\n".join([
@@ -478,12 +544,12 @@ def formal_xz(orig_uhdm, read_gate, top, seq, drop, wrap, gwrap, log_path,
     with open(log_path, "w") as f:
         f.write(out + "\n" + out2)
     if rc == 124 and out2 == "timeout":
-        return "timeout"
+        return "timeout", out
     if rc == 0 and "SUCCESS!" in out2:
-        return "proven"
+        return "proven", out
     if "FAIL!" in out2 or "failed" in out2.lower():
-        return "FAIL"
-    return "error"
+        return "FAIL", out
+    return "error", out
 
 
 # ----------------------------------------------------------------- cosim
