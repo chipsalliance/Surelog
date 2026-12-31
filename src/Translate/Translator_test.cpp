@@ -3681,6 +3681,31 @@ TEST(Translator, ConfigurationBinding) {
       << same;
 }
 
+// A local parameter of the child is a constant of its architecture, of
+// any type: never in the generic map of an instance (an integer one of a
+// value of its parameters was).
+TEST(Translator, LocalparamNotGeneric) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "dut.sv");
+    f << "module sub #(parameter int x = 4) (output logic [3:0] o);\n"
+         "  localparam int y = x;\n"
+         "  assign o = 4'(y);\n"
+         "endmodule\n"
+         "module dut(output logic [3:0] o, p);\n"
+         "  sub u (.o(o));\n"
+         "  sub #(.x(5)) v (.o(p));\n"
+         "endmodule\n";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -top dut -o out dut.sv", log);
+  EXPECT_EQ(log.find("UH0771"), std::string::npos) << log;
+  const std::string vhd = readFile(d / "out" / "dut.vhd");
+  EXPECT_NE(vhd.find("  constant y : integer := x;"), std::string::npos) << vhd;
+  EXPECT_EQ(vhd.find("y =>"), std::string::npos) << vhd;
+  EXPECT_NE(vhd.find("x => 5"), std::string::npos) << vhd;
+}
+
 // The support package that -sv2vhd writes, read back by -vhd2sv: it
 // translates to nothing, and each of its functions is the SystemVerilog
 // expression of its value, X and Z bits included (each proven against

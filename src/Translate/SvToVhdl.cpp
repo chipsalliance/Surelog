@@ -7858,8 +7858,9 @@ class SvToVhdl::Impl {
         int64_t v;
         if (const parameter* p = any_cast<const parameter*>(pa->Lhs())) {
           const typespec* ts = actualTs(p->Typespec());
-          // A local parameter is a constant of the architecture.
-          if (p->VpiLocalParam() && (vecParamType(p, ts) || untypedParam(p))) {
+          // A local parameter is a constant of the architecture, of any
+          // type: never a generic of the instance.
+          if (p->VpiLocalParam()) {
             localNames.insert(std::string(p->VpiName()));
             continue;
           }

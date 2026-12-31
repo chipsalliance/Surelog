@@ -687,8 +687,9 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   that the entity stays generic over them: `.D(N + 1)` is `D => (N + 1)`
   for an integer parameter, and an expression of the generic's width,
   `std_logic_vector(...)`, for a vector one; an override of only
-  constants is its literal. Its value at each elaborated instance of the
-  module is checked against the elaborated one, and a connection's widths
+  constants is its literal. A local parameter of the child, a constant of
+  its architecture, is never in the generic map. An override's value at
+  each elaborated instance of the module is checked against the elaborated one, and a connection's widths
   at each of them (a port `[D-1:0]` on a signal `[N:0]`). Refused: a
   value at an instance that the definition does not hold (a `defparam`,
   a default of other parameters the translation does not compute), an
