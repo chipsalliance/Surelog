@@ -211,6 +211,16 @@ refusal of that unit ("internal error of the translator"), not a crash.
    literals, a second miter (`formal_xz`) compares those bits too: both
    designs are written as RTLIL, their z constants made x (`sat` reads a
    z as 0), and the miter no longer ignores X.
+   A flip-flop that an asynchronous reset does not reset (`res(7 downto
+   0)` of a process `if nReset = '0' then res(8) <= '0'; elsif
+   rising_edge(Clock) ...`) is, after `proc`, an `$aldff` whose load value
+   is its own output. `async2sync` drives such a cell from its own output
+   while the reset is active, a loop that leaves the bits free, so the
+   miter fails even for the original against itself. On such a failure,
+   each side is read again, its cells split by bit range (`splitcells`),
+   and each slice whose load value is its output made a `$dffe` that loads
+   at the clock only while the reset is not active (it holds during the
+   reset). Then the miter runs again.
 4. A cosimulation of random vectors: nvc runs the original VHDL and
    Verilator the translation, cycle by cycle. The outputs are compared, and
    the toggle coverage of the inputs is recorded. So are the assertion
