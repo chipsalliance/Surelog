@@ -3468,8 +3468,6 @@ TEST(Translator, GenerateInstances) {
            "in a generate block of no elaborated instance: u",
            "gn.sv:6:9: Cannot translate into the target language: instance "
            "in generate blocks of no name that are not told apart: u",
-           "gp.sv:6:14: Cannot translate into the target language: "
-           "positional parameter override of no name in the model",
            "gc.sv:9:9: Cannot translate into the target language: instance "
            "in a generate branch of a condition whose value at an instance "
            "is not known: u",
@@ -3479,9 +3477,16 @@ TEST(Translator, GenerateInstances) {
            "instance in a generate block: bi",
        })
     EXPECT_NE(log.find(x), std::string::npos) << x << "\n" << log;
-  for (const char* f :
-       {"gu.vhd", "gn.vhd", "gp.vhd", "gc.vhd", "gf.vhd", "gj.vhd"})
+  for (const char* f : {"gu.vhd", "gn.vhd", "gc.vhd", "gf.vhd", "gj.vhd"})
     EXPECT_FALSE(fs::exists(d / "out" / f)) << f;
+  // A positional override in a generate block: the folded model names its
+  // parameter.
+  const std::string gp = readFile(d / "out" / "gp.vhd");
+  EXPECT_NE(gp.find("    m : entity work.gpc\n"
+                    "      generic map (\n"
+                    "        N => 8)\n"),
+            std::string::npos)
+      << gp << log;
 }
 
 // An assignment pattern (IEEE 1800-2017 10.9) takes the packed type of

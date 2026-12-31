@@ -274,6 +274,94 @@ endmodule
                        "u1: A=3 T=type", "u2: A=4 T=type B=5", "u3: A=6",
                        "u4: L=7", "u5: B=8", "u6:"));
 }
+// An instance in a generate block (if, else, for, case, a block of no
+// condition) holds its positional overrides by name too.
+TEST(Uhdm, DefinitionParameterOverridesInGenerate) {
+  ElaboratorHarness eharness;
+  Design* design;
+  FileContent* fC;
+  CompileDesign* compileDesign;
+  std::tie(design, fC, compileDesign) = eharness.elaborate(R"(
+module m #(parameter int A = 1, parameter int B = 2) (input a, output b);
+  assign b = a;
+endmodule
+module top #(parameter int S = 0) (input a, output [6:0] b);
+  if (S == 0) begin : g1
+    m #(3) u1(.a(a), .b(b[0]));
+  end else begin : g2
+    m #(4, 5) u2(.a(a), .b(b[0]));
+  end
+  for (genvar i = 0; i < 2; i++) begin : g3
+    m #(6) u3(.a(a), .b(b[1 + i]));
+  end
+  case (S)
+    0: begin : g4
+      m #(7, 8) u4(.a(a), .b(b[3]));
+    end
+    default: begin : g5
+      m #(.B(9)) u5(.a(a), .b(b[3]));
+    end
+  endcase
+  generate
+    begin : g6
+      m #(10) u6(.a(a), .b(b[4]));
+    end
+  endgenerate
+  if (1) begin : g7
+    if (1) begin : g8
+      m #(11) u7(.a(a), .b(b[5]));
+    end
+  end
+endmodule
+)");
+  Compiler* compiler = compileDesign->getCompiler();
+  UHDM::design* udesign = UhdmDesignFromVpiHandle(compiler->getUhdmDesign());
+  ASSERT_NE(udesign->AllModules(), nullptr);
+  std::vector<std::string> got;
+  std::function<void(const UHDM::any*)> walk = [&](const UHDM::any* x) {
+    if (x == nullptr) return;
+    if (const UHDM::ref_module* r = any_cast<const UHDM::ref_module*>(x)) {
+      std::string out = StrCat(r->VpiName(), ":");
+      if (r->Param_assigns())
+        for (const UHDM::param_assign* pa : *r->Param_assigns()) {
+          out += StrCat(" ", pa->Lhs() ? pa->Lhs()->VpiName() : "?", "=");
+          if (const UHDM::constant* c =
+                  any_cast<const UHDM::constant*>(pa->Rhs()))
+            out += c->VpiDecompile();
+        }
+      got.push_back(out);
+    } else if (const UHDM::gen_for* g = any_cast<const UHDM::gen_for*>(x)) {
+      walk(g->VpiStmt());
+    } else if (const UHDM::gen_if_else* ge =
+                   any_cast<const UHDM::gen_if_else*>(x)) {
+      walk(ge->VpiStmt());
+      walk(ge->VpiElseStmt());
+    } else if (const UHDM::gen_if* gi = any_cast<const UHDM::gen_if*>(x)) {
+      walk(gi->VpiStmt());
+    } else if (const UHDM::gen_case* gc = any_cast<const UHDM::gen_case*>(x)) {
+      if (gc->Case_items())
+        for (const UHDM::case_item* ci : *gc->Case_items()) walk(ci->Stmt());
+    } else if (const UHDM::gen_region* gr =
+                   any_cast<const UHDM::gen_region*>(x)) {
+      walk(gr->VpiStmt());
+    } else if (const UHDM::named_begin* nb =
+                   any_cast<const UHDM::named_begin*>(x)) {
+      if (nb->Stmts())
+        for (const UHDM::any* y : *nb->Stmts()) walk(y);
+    } else if (const UHDM::begin* b = any_cast<const UHDM::begin*>(x)) {
+      if (b->Stmts())
+        for (const UHDM::any* y : *b->Stmts()) walk(y);
+    }
+  };
+  for (const UHDM::module_inst* m : *udesign->AllModules()) {
+    if (m->VpiDefName() != "UnitTest@top" || m->Gen_stmts() == nullptr)
+      continue;
+    for (const UHDM::gen_stmt* g : *m->Gen_stmts()) walk(g);
+  }
+  EXPECT_THAT(got, ::testing::UnorderedElementsAre(
+                       "u1: A=3", "u2: A=4 B=5", "u3: A=6", "u4: A=7 B=8",
+                       "u5: B=9", "u6: A=10", "u7: A=11"));
+}
 
 // A definition's reference to its parameter is bound to it, unless an
 // instance holds the same reference; an instance's copy is never bound to
