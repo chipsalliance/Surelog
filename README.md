@@ -1,6 +1,6 @@
 # Surelog
 
-Mixed HDL (SV-2023, VHDL-2019) Pre-processor, Parser, Elaborator, UHDM Compiler. UHDM C++/Python APIs. 
+Mixed HDL (SV-2023, VHDL-2019) Pre-processor, Parser, Elaborator, Translator, UHDM Compiler. UHDM C++/Python APIs. 
 
 ## Goal
 This project aims at providing a complete SystemVerilog/VHDL front-end: a preprocessor, a parser, an elaborator for both design and testbench. We are aiming at supporting all open-source cores.
