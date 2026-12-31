@@ -60,6 +60,8 @@
 #include <utility>
 #include <vector>
 
+#include "Surelog/Translate/SvToVhdl.h"
+
 namespace SURELOG {
 
 using namespace UHDM;  // NOLINT
@@ -1054,18 +1056,26 @@ class VhdlToSv::Impl {
       case vpiConcatOp: {
         t.k = Ty::Vec;
         t.hasWidth = true;
+        // Of unsigned vectors and bits: an unsigned, the type of its
+        // vector operands, as the SystemVerilog concatenation (one of
+        // signed ones stays untyped: it would not be signed here).
+        int numeric = 0, sign = 0, vecs = 0;
         for (const any* a : ops) {
           Ty e = tyOf(a);
           if (e.k == Ty::Bit) {
             t.w = t.w + Lin::of(1);
           } else if (e.k == Ty::Vec && e.hasWidth) {
             t.w = t.w + e.w;
+            vecs++;
+            numeric += e.numeric;
+            sign += e.sign;
           } else {
             refuse(o,
                    "concatenation of an operand that is not a bit or a "
                    "sized vector");
           }
         }
+        if (vecs > 0 && numeric == vecs && sign == 0) t.numeric = true;
         return t;
       }
       case vpiConditionOp:
@@ -1088,6 +1098,315 @@ class VhdlToSv::Impl {
     refuse(o, "operation " + std::to_string(op));
   }
 
+  // ---------------------------------------------- sv2vhd_pkg, read back
+  // The package -sv2vhd writes beside its translations: recognized by its
+  // text, SvToVhdl::supportPackage() exactly, it translates to nothing,
+  // and a call of one of its functions is the SystemVerilog expression of
+  // the same value, X and Z bits included.  A package of that name of
+  // another text is translated as any other (its subprograms refused).
+  bool isSupportFile(std::string_view file) {
+    auto it = m_support.find(std::string(file));
+    if (it != m_support.end()) return it->second;
+    std::ifstream in{std::string(file), std::ios::binary};
+    std::string text((std::istreambuf_iterator<char>(in)),
+                     std::istreambuf_iterator<char>());
+    const bool same =
+        in.good() || in.eof() ? text == SvToVhdl::supportPackage() : false;
+    m_support.emplace(std::string(file), same);
+    return same;
+  }
+
+  bool isSupportPackage(const package* p) {
+    return lower(unitName(p->VpiName())) == "sv2vhd_pkg" &&
+           isSupportFile(p->VpiFile());
+  }
+
+  // The function of the support package a call calls (`sv_u`), or "".
+  std::string supportFunction(const func_call* f) {
+    const function* fn = f->Function();
+    if (fn == nullptr) return "";
+    std::string full = lower(fn->VpiFullName());
+    const size_t at = full.find('@');
+    if (at != std::string::npos) full = full.substr(at + 1);
+    const std::string pre = "sv2vhd_pkg.";
+    if (full.compare(0, pre.size(), pre) != 0) return "";
+    if (!isSupportFile(fn->VpiFile())) return "";
+    return full.substr(pre.size());
+  }
+
+  // The type of the first parameter of the function a call calls: of the
+  // overloads of sv_u (a vector, a std_logic, a boolean) and of the
+  // relations (unsigned, integer).
+  Ty supportParam(const func_call* f) {
+    const function* fn = f->Function();
+    if (fn && fn->Io_decls() && !fn->Io_decls()->empty())
+      return tyOfTs(actualTs(fn->Io_decls()->front()->Typespec()), f);
+    return Ty();
+  }
+
+  static Ty unsignedOf(const Lin& w) {
+    Ty t;
+    t.k = Ty::Vec;
+    t.numeric = true;
+    t.hasWidth = true;
+    t.w = w;
+    return t;
+  }
+
+  std::vector<const any*> supportArgs(const func_call* f, const std::string& fn,
+                                      size_t n) {
+    std::vector<const any*> args;
+    if (f->Tf_call_args())
+      for (const any* a : *f->Tf_call_args()) args.push_back(a);
+    if (args.size() != n)
+      refuse(f, "call of " + fn + " of " + std::to_string(args.size()) +
+                    " arguments");
+    return args;
+  }
+
+  // The width of a vector argument.
+  Lin supportWidth(const func_call* f, const std::string& fn, const any* a) {
+    Ty t = tyOf(a);
+    if (t.k != Ty::Vec || !t.hasWidth)
+      refuse(f, "call of " + fn + " of a value that is not a sized vector");
+    if (t.w.isConst() && t.w.c < 1)
+      refuse(f, "call of " + fn + " of a null vector");
+    return t.w;
+  }
+
+  // A count: of sv_rep a constant, of sv_int / sv_intu a width (of
+  // generics too); at least 1.
+  Lin supportCount(const func_call* f, const std::string& fn, const any* a) {
+    const Lin n = lin(a);
+    if (n.isConst() ? n.c < 1 : fn == "sv_rep")
+      refuse(f, "call of " + fn +
+                    " of a count that is not a constant of "
+                    "at least 1");
+    return n;
+  }
+
+  // The number of arguments of each function, and whether its first is
+  // a vector.
+  static const std::map<std::string, size_t>& supportArity() {
+    static const std::map<std::string, size_t> m = {
+        {"sv_u", 1},      {"sv_int", 2},  {"sv_intu", 2}, {"sv_true", 1},
+        {"sv_bit", 1},    {"sv_2s", 1},   {"sv_sel", 3},  {"sv_truth", 1},
+        {"sv_is1", 1},    {"sv_lnot", 1}, {"sv_land", 2}, {"sv_lor", 2},
+        {"sv_eq", 2},     {"sv_ne", 2},   {"sv_ceq", 2},  {"sv_cne", 2},
+        {"sv_lt", 2},     {"sv_le", 2},   {"sv_gt", 2},   {"sv_ge", 2},
+        {"sv_lts", 2},    {"sv_les", 2},  {"sv_gts", 2},  {"sv_ges", 2},
+        {"sv_and", 1},    {"sv_or", 1},   {"sv_xor", 1},  {"sv_neg", 1},
+        {"sv_div", 2},    {"sv_divs", 2}, {"sv_mod", 2},  {"sv_mods", 2},
+        {"sv_shl", 2},    {"sv_shr", 2},  {"sv_sra", 2},  {"sv_rep", 2},
+        {"sv_bitsel", 2}, {"sv_in", 2},   {"sv_clog2", 1}};
+    return m;
+  }
+
+  // The relations of two vectors: their operators.
+  static const std::map<std::string, std::string>& supportRelations() {
+    static const std::map<std::string, std::string> m = {
+        {"sv_eq", "=="}, {"sv_ne", "!="}, {"sv_lt", "<"},  {"sv_le", "<="},
+        {"sv_gt", ">"},  {"sv_ge", ">="}, {"sv_lts", "<"}, {"sv_les", "<="},
+        {"sv_gts", ">"}, {"sv_ges", ">="}};
+    return m;
+  }
+
+  std::vector<const any*> supportCall(const func_call* f, std::string& fn) {
+    fn = supportFunction(f);
+    size_t n = 0;
+    if (fn == "sv_known") {
+      n = f->Tf_call_args() ? f->Tf_call_args()->size() : 0;
+      if (n != 1 && n != 2) n = 1;
+    } else {
+      auto it = supportArity().find(fn);
+      if (it == supportArity().end())
+        refuse(f, "call of " + fn + " of the support package sv2vhd_pkg");
+      n = it->second;
+    }
+    return supportArgs(f, fn, n);
+  }
+
+  Ty supportTy(const func_call* f) {
+    std::string fn;
+    std::vector<const any*> args = supportCall(f, fn);
+    Ty t;
+    const Ty p = supportParam(f);
+    if (fn == "sv_u") {
+      if (p.k == Ty::Vec) return unsignedOf(supportWidth(f, fn, args[0]));
+      return unsignedOf(Lin::of(1));
+    }
+    if (fn == "sv_int" || fn == "sv_intu")
+      return unsignedOf(supportCount(f, fn, args[1]));
+    if (fn == "sv_2s" || fn == "sv_neg" || fn == "sv_div" || fn == "sv_divs" ||
+        fn == "sv_mod" || fn == "sv_mods" || fn == "sv_shl" || fn == "sv_shr" ||
+        fn == "sv_sra")
+      return unsignedOf(supportWidth(f, fn, args[0]));
+    if (fn == "sv_sel") return unsignedOf(supportWidth(f, fn, args[1]));
+    if (fn == "sv_rep") {
+      const Lin n = supportCount(f, fn, args[1]);
+      return unsignedOf(supportWidth(f, fn, args[0]).scaled(n.c));
+    }
+    if (supportRelations().count(fn) || fn == "sv_ceq" || fn == "sv_cne") {
+      if (p.k == Ty::Int) {
+        t.k = Ty::Bool;
+        return t;
+      }
+      return unsignedOf(Lin::of(1));
+    }
+    if (fn == "sv_truth" || fn == "sv_lnot" || fn == "sv_land" ||
+        fn == "sv_lor" || fn == "sv_and" || fn == "sv_or" || fn == "sv_xor")
+      return unsignedOf(Lin::of(1));
+    if (fn == "sv_true" || fn == "sv_is1" || fn == "sv_in" ||
+        fn == "sv_known") {
+      t.k = Ty::Bool;
+      return t;
+    }
+    if (fn == "sv_bit" || fn == "sv_bitsel") {
+      t.k = Ty::Bit;
+      return t;
+    }
+    // sv_clog2
+    t.k = Ty::Int;
+    t.sign = true;
+    return t;
+  }
+
+  // Of an expression, whether a bit is X or Z: `(^x) === 1'bx`.
+  static std::string anyUnknown(const std::string& x) {
+    return "((^" + x + ") === 1'bx)";
+  }
+
+  std::string supportEx(const func_call* f) {
+    std::string fn;
+    std::vector<const any*> args = supportCall(f, fn);
+    const Ty p = supportParam(f);
+    // A vector argument at its width, unsigned.
+    auto w = [&](size_t i) { return supportWidth(f, fn, args[i]); };
+    auto v = [&](size_t i) {
+      return "$unsigned(" + sizeCast(w(i), ex(args[i])) + ")";
+    };
+    // Its rightmost bit, x(x'right).
+    auto low = [&](size_t i) { return "1'(" + v(i) + ")"; };
+    auto sameWidth = [&]() {
+      const Lin d = w(0) - w(1);
+      if (!d.isConst())
+        refuse(f, "call of " + fn +
+                      " of vectors whose widths cannot be "
+                      "compared");
+      return d.c == 0;
+    };
+    if (fn == "sv_u") {
+      if (p.k == Ty::Vec) return v(0);
+      if (p.k == Ty::Bool) return "((" + ex(args[0]) + ") ? 1'b1 : 1'b0)";
+      return "(" + ex(args[0]) + ")";
+    }
+    // The low n bits of the two's complement, sign extended past 32.
+    if (fn == "sv_int")
+      return "$unsigned(" +
+             sizeCast(supportCount(f, fn, args[1]), intOperand(args[0])) + ")";
+    // Its 32 bits, zero extended.
+    if (fn == "sv_intu")
+      return sizeCast(supportCount(f, fn, args[1]),
+                      "$unsigned(" + intOperand(args[0]) + ")");
+    if (fn == "sv_true") return "((|" + v(0) + ") === 1'b1)";
+    if (fn == "sv_bit") return low(0);
+    if (fn == "sv_2s") {
+      // A cast to a 2-state type: an X or Z bit is 0 (6.24.1).
+      const Lin n = w(0);
+      if (!n.isConst() || n.c > 64)
+        refuse(f, "call of sv_2s of a vector of more than 64 bits");
+      return "$unsigned(" + sizeCast(n, "longint'(" + v(0) + ")") + ")";
+    }
+    if (fn == "sv_sel") {
+      // An X or Z condition merges the two, bit by bit, as ?: does.
+      const Lin d = w(1) - w(2);
+      if (!d.isConst() || d.c != 0)
+        refuse(f, "call of sv_sel of values not of one width");
+      return "(" + low(0) + " ? " + v(1) + " : " + v(2) + ")";
+    }
+    if (fn == "sv_truth") return "(|" + v(0) + ")";
+    if (fn == "sv_is1") return "(" + low(0) + " === 1'b1)";
+    if (fn == "sv_lnot") return "(!" + low(0) + ")";
+    if (fn == "sv_land") return "(" + low(0) + " && " + low(1) + ")";
+    if (fn == "sv_lor") return "(" + low(0) + " || " + low(1) + ")";
+    if (auto it = supportRelations().find(fn); it != supportRelations().end()) {
+      if (p.k == Ty::Int)
+        return "(" + intOperand(args[0]) + " " + it->second + " " +
+               intOperand(args[1]) + ")";
+      // X when a bit of either is X or Z, as the function tests first.
+      const bool sign = fn.size() == 6;  // sv_lts, sv_les, ...
+      const std::string a = sign ? "$signed(" + v(0) + ")" : v(0);
+      const std::string b = sign ? "$signed(" + v(1) + ")" : v(1);
+      return "(" + anyUnknown("{" + v(0) + ", " + v(1) + "}") +
+             " ? 1'bx : " + a + " " + it->second + " " + b + ")";
+    }
+    if (fn == "sv_ceq" || fn == "sv_cne") {
+      const bool eq = fn == "sv_ceq";
+      if (p.k == Ty::Int)
+        return "(" + intOperand(args[0]) + (eq ? " == " : " != ") +
+               intOperand(args[1]) + ")";
+      // Arrays of two lengths are not equal.
+      if (!sameWidth()) return eq ? "1'b0" : "1'b1";
+      return "(" + v(0) + (eq ? " === " : " !== ") + v(1) + ")";
+    }
+    if (fn == "sv_and") return "(&" + v(0) + ")";
+    if (fn == "sv_or") return "(|" + v(0) + ")";
+    if (fn == "sv_xor") return "(^" + v(0) + ")";
+    if (fn == "sv_neg") return sizeCast(w(0), "-" + v(0));
+    if (fn == "sv_div") return sizeCast(w(0), v(0) + " / " + v(1));
+    if (fn == "sv_mod") return sizeCast(w(0), v(0) + " % " + v(1));
+    if (fn == "sv_divs" || fn == "sv_mods")
+      return "$unsigned(" +
+             sizeCast(w(0), "$signed(" + v(0) + ")" +
+                                (fn == "sv_divs" ? " / " : " % ") + "$signed(" +
+                                v(1) + ")") +
+             ")";
+    if (fn == "sv_shl" || fn == "sv_shr") {
+      // A count of an X or Z bit: zeros (`n < x'length` is false).
+      return "(" + anyUnknown(v(1)) + " ? " + sizeCast(w(0), "0") + " : " +
+             sizeCast(w(0), v(0) + (fn == "sv_shl" ? " << " : " >> ") + v(1)) +
+             ")";
+    }
+    if (fn == "sv_sra") {
+      // Of an X or Z count, the sign bit everywhere.
+      const Lin n = w(0);
+      return "(" + anyUnknown(v(1)) + " ? $unsigned(" +
+             sizeCast(n,
+                      "$signed(" + v(0) + ") >>> " + (n - Lin::of(1)).str()) +
+             ") : $unsigned(" +
+             sizeCast(n, "$signed(" + v(0) + ") >>> " + v(1)) + "))";
+    }
+    if (fn == "sv_rep")
+      return "{" + supportCount(f, fn, args[1]).str() + "{" + v(0) + "}}";
+    if (fn == "sv_known") {
+      if (args.size() == 2)
+        return "(!" + anyUnknown("{" + v(0) + ", " + v(1) + "}") + ")";
+      return "(!" + anyUnknown(v(0)) + ")";
+    }
+    if (fn == "sv_bitsel" || fn == "sv_in") {
+      // Of a vector of the design: its index range is the SystemVerilog
+      // one, a bit beyond it reads X.
+      const ref_obj* r = any_cast<const ref_obj*>(args[0]);
+      const Ty t = tyOf(args[0]);
+      const logic_typespec* lt = any_cast<const logic_typespec*>(t.ts);
+      if (r == nullptr || t.k != Ty::Vec || lt == nullptr ||
+          lt->Ranges() == nullptr || lt->Ranges()->size() != 1)
+        refuse(f, "call of " + fn +
+                      " of a value that is not a vector of "
+                      "the design");
+      if (fn == "sv_bitsel") return refName(r) + "[" + v(1) + "]";
+      const range* rg = lt->Ranges()->front();
+      const bool up = rg->VhpiIsUpP();
+      const any* lo = up ? rg->Left_expr() : rg->Right_expr();
+      const any* hi = up ? rg->Right_expr() : rg->Left_expr();
+      return "(!" + anyUnknown(v(1)) + " && " + v(1) + " <= " + intOperand(hi) +
+             " && " + v(1) + " >= " + intOperand(lo) + ")";
+    }
+    // sv_clog2: 0 of a value of at most 1, as the loop of the function.
+    const std::string a = intOperand(args[0]);
+    return "((" + a + ") <= 1 ? 0 : $clog2(" + a + "))";
+  }
+
   // The IEEE function of a call: "numeric_std.resize", or "" for another.
   static std::string ieeeFunction(const func_call* f) {
     const function* fn = f->Function();
@@ -1097,7 +1416,33 @@ class VhdlToSv::Impl {
     return std::string(full.substr(5));
   }
 
+  // maximum / minimum: numeric_std's MAXIMUM / MINIMUM (which -sv2vhd's
+  // widths call), or the predefined one (VHDL-2008 5.2.6, of no body),
+  // or "".
+  static std::string minMaxName(const func_call* f) {
+    const std::string fn = ieeeFunction(f);
+    if (fn == "numeric_std.maximum" || fn == "numeric_std.minimum")
+      return fn.substr(12);
+    if (f->Function() == nullptr) {
+      const std::string n = lower(f->VpiName());
+      if (n == "maximum" || n == "minimum") return n;
+    }
+    return "";
+  }
+
+  // The same, of two integers only: numeric_std's overloads of unsigned or
+  // signed values, and the predefined ones of arrays, are not.
+  std::string minMax(const func_call* f) {
+    std::string n = minMaxName(f);
+    if (n.empty() || !f->Tf_call_args() || f->Tf_call_args()->size() != 2)
+      return "";
+    for (const any* a : *f->Tf_call_args())
+      if (tyOf(a).k != Ty::Int) return "";
+    return n;
+  }
+
   Ty tyOfCall(const func_call* f) {
+    if (!supportFunction(f).empty()) return supportTy(f);
     const std::string fn = ieeeFunction(f);
     std::vector<const any*> args;
     if (f->Tf_call_args())
@@ -1132,6 +1477,14 @@ class VhdlToSv::Impl {
       t.k = Ty::Bool;
       return t;
     }
+    if (!minMax(f).empty()) {
+      t.k = Ty::Int;
+      t.sign = true;
+      return t;
+    }
+    if (!minMaxName(f).empty())
+      refuse(f, "call of " + std::string(f->VpiName()) +
+                    " of values that are not two integers");
     refuse(f, "call of " + std::string(f->VpiName()));
   }
 
@@ -1164,6 +1517,16 @@ class VhdlToSv::Impl {
     if (const ref_obj* r = any_cast<const ref_obj*>(x))
       if (const parameter* p = any_cast<const parameter*>(r->Actual_group()))
         return Lin::atom(declName(p));
+    // maximum / minimum of two widths that differ by a constant.
+    if (const func_call* f = any_cast<const func_call*>(x)) {
+      const std::string fn = minMax(f);
+      if (!fn.empty() && f->Tf_call_args() && f->Tf_call_args()->size() == 2) {
+        const Lin a = lin(f->Tf_call_args()->at(0));
+        const Lin b = lin(f->Tf_call_args()->at(1));
+        const Lin d = a - b;
+        if (d.isConst()) return (d.c >= 0) == (fn == "maximum") ? a : b;
+      }
+    }
     return Lin::atom("(" + ex(x) + ")");
   }
 
@@ -1891,6 +2254,7 @@ class VhdlToSv::Impl {
   }
 
   std::string exCall(const func_call* f) {
+    if (!supportFunction(f).empty()) return supportEx(f);
     const std::string fn = ieeeFunction(f);
     std::vector<const any*> args;
     if (f->Tf_call_args())
@@ -1932,6 +2296,19 @@ class VhdlToSv::Impl {
       std::string e = sizeCast(
           a.w, ex(args.at(0)) + " " + s + " " + intOperand(args.at(1)));
       return a.sign ? "$signed(" + e + ")" : e;
+    }
+    // maximum / minimum of two integers: an int.
+    if (!minMaxName(f).empty() && minMax(f).empty())
+      refuse(f, "call of " + std::string(f->VpiName()) +
+                    " of values that are not two integers");
+    if (const std::string mm = minMax(f); !mm.empty()) {
+      const Lin la = lin(args[0]), lb = lin(args[1]);
+      if (la.isConst() && lb.isConst())
+        return std::to_string((la.c >= lb.c) == (mm == "maximum") ? la.c
+                                                                  : lb.c);
+      const std::string a = intOperand(args[0]), b = intOperand(args[1]);
+      return "((" + a + (mm == "maximum" ? ") > (" : ") < (") + b + ") ? (" +
+             a + ") : (" + b + "))";
     }
     refuse(f, "call of " + std::string(f->VpiName()) +
                   " (only the clock edge and numeric_std conversions, resize "
@@ -3189,6 +3566,8 @@ class VhdlToSv::Impl {
       if (lib == "ieee" || lib == "std") continue;
       const package* p = findPackage(pkg);
       if (p == nullptr) refuse(ts, "use of package " + n + " not found");
+      // Its calls are written out.
+      if (isSupportPackage(p)) continue;
       std::string item(it->Item() ? it->Item()->VpiName() : "all");
       // `use lib.pkg.t` makes t visible, and no other name of the package
       // (a signal may be named as one of its constants): t, and the
@@ -3416,6 +3795,8 @@ class VhdlToSv::Impl {
   }
 
   std::string package_(const package* p) {
+    // The support package: nothing (its calls are written out).
+    if (isSupportPackage(p)) return "";
     m_enumLiterals.clear();
     std::string out = "package " + declName(p) + ";\n";
     out += imports(p);
@@ -3776,6 +4157,7 @@ class VhdlToSv::Impl {
   // when it is a package.
   std::set<std::string> m_imported;
   std::string m_unitPackage;
+  std::map<std::string, bool> m_support;
 };
 
 VhdlToSv::VhdlToSv(const design* d) : m_impl(std::make_unique<Impl>(d)) {}

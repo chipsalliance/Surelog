@@ -256,7 +256,8 @@ bool translateDesign(CommandLineParser* clp, ErrorContainer* errors,
       if (toSv) {
         for (const UHDM::BaseClass* u : vhdl.unitsOf(src)) {
           try {
-            text += "\n" + vhdl.translate(u);
+            // The support package of -sv2vhd translates to nothing.
+            if (std::string t = vhdl.translate(u); !t.empty()) text += "\n" + t;
           } catch (const VhdlToSv::Refusal& r) {
             refusal(r.at ? r.at : u, r.what);
           }
