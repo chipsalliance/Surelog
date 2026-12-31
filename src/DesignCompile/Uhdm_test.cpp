@@ -745,6 +745,54 @@ endmodule
   EXPECT_EQ(low("u", 40), 0x80000000u);
 }
 
+TEST(Uhdm, UnsignedComparisonIsOfTheWiderOperand) {
+  // An unsigned operand makes a comparison unsigned, at the width of the
+  // wider operand (IEEE 1800-2017 11.8.1).  An unsized literal and a
+  // number are of 32 bits (5.7.1); a `longint` parameter is of 64 and a
+  // `shortint` one of 16, zero-extended (11.8.2).  These folded to 0, 0,
+  // 1, 1 and 1 (#5009).
+  ElaboratorHarness eharness;
+  Design* design;
+  FileContent* fC;
+  CompileDesign* compileDesign;
+  std::tie(design, fC, compileDesign) = eharness.elaborate(R"(
+module uc(output logic a, b, c, d, e, f);
+  localparam longint L = -1;
+  localparam shortint S = -1;
+  localparam PA = ('hFFFFFFFF == -1);
+  assign a = PA;
+  assign b = (32'hFFFFFFFF == -1);
+  assign c = (32'hFFFFFFFF == L);
+  assign d = (-1 < 'h0);
+  assign e = (32'hFFFFFFFF == S);
+  assign f = ('hFFFF == S);
+endmodule
+)");
+  Compiler* compiler = compileDesign->getCompiler();
+  UHDM::design* udesign = UhdmDesignFromVpiHandle(compiler->getUhdmDesign());
+  ASSERT_NE(udesign->TopModules(), nullptr);
+  std::map<std::string, uint64_t> bits;
+  for (const UHDM::module_inst* top : *udesign->TopModules()) {
+    if (top->Cont_assigns() == nullptr) continue;
+    for (const UHDM::cont_assign* ca : *top->Cont_assigns()) {
+      const UHDM::constant* c = any_cast<const UHDM::constant*>(ca->Rhs());
+      if (c == nullptr) continue;
+      UHDM::ExprEval eval;
+      bool invalid = false;
+      const int64_t v = eval.get_value(invalid, c);
+      if (!invalid) bits[std::string(ca->Lhs()->VpiName())] = (uint64_t)v & 1;
+    }
+  }
+  for (const char* n : {"a", "b", "c", "d", "e", "f"})
+    EXPECT_EQ(bits.count(n), 1u) << n;
+  EXPECT_EQ(bits["a"], 1u);
+  EXPECT_EQ(bits["b"], 1u);
+  EXPECT_EQ(bits["c"], 0u);
+  EXPECT_EQ(bits["d"], 0u);
+  EXPECT_EQ(bits["e"], 0u);
+  EXPECT_EQ(bits["f"], 1u);
+}
+
 TEST(Uhdm, SignedOverrideKeepsItsSign) {
   // An override by a signed literal is signed: `ext = P` sign-extends,
   // `P < 0` holds and `P + 1'sb1` is signed for `.P(12'shFFE)`, not for

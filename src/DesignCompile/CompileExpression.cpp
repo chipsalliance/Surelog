@@ -1135,6 +1135,31 @@ static enum_typespec *enumOfMember(const DesignComponent *component,
   return nullptr;
 }
 
+// A `longint` parameter folded to its value `c` keeps its type: a number
+// is of 32 bits (LRM 5.7.1) and the value of a `longint` of 64, which an
+// unsigned comparison needs (`32'hFFFFFFFF == L` with `longint L = -1` is
+// a 64-bit comparison, false; #5009).
+static void typeLongintParam(Serializer &s, constant *c,
+                             const DesignComponent *component,
+                             std::string_view name) {
+  if (c->Typespec() != nullptr || component == nullptr) return;
+  const VectorOfany *params =
+      const_cast<DesignComponent *>(component)->getParameters();
+  if (params == nullptr) return;
+  for (const any *a : *params) {
+    const parameter *p = any_cast<const parameter *>(a);
+    if (p == nullptr || p->VpiName() != name) continue;
+    if (p->Typespec() == nullptr) return;
+    const typespec *ts = p->Typespec()->Actual_typespec();
+    if (any_cast<const long_int_typespec *>(ts) == nullptr) return;
+    ref_typespec *rt = s.MakeRef_typespec();
+    rt->VpiParent(c);
+    rt->Actual_typespec(const_cast<typespec *>(ts));
+    c->Typespec(rt);
+    return;
+  }
+}
+
 // A member of an enumeration of `component`, folded to its value `c`, keeps
 // its type (LRM 6.19): it is not a bare literal.
 static void typeEnumMember(Serializer &s, constant *c,
@@ -1221,6 +1246,7 @@ any *CompileHelper::getValue(std::string_view name, DesignComponent *component,
             c->VpiSize(sval->getSize());
             result = c;
             typeEnumMember(s, c, pack, varName, sval);
+            typeLongintParam(s, c, pack, varName);
           }
         }
 
@@ -1326,6 +1352,7 @@ any *CompileHelper::getValue(std::string_view name, DesignComponent *component,
         c->VpiSize(sval->getSize());
         result = c;
         typeEnumMember(s, c, component, name, sval);
+        typeLongintParam(s, c, component, name);
       }
     }
   }
@@ -1455,6 +1482,7 @@ any *CompileHelper::getValue(std::string_view name, DesignComponent *component,
           c->VpiConstType(sval->vpiValType());
           c->VpiSize(sval->getSize());
           result = c;
+          typeLongintParam(s, c, component, name);
         }
       }
     }
@@ -1475,6 +1503,7 @@ any *CompileHelper::getValue(std::string_view name, DesignComponent *component,
         c->VpiSize(sval->getSize());
         result = c;
         typeEnumMember(s, c, component, name, sval);
+        typeLongintParam(s, c, component, name);
       }
     }
   }
@@ -4233,6 +4262,7 @@ UHDM::any *CompileHelper::compileExpression(
             c->VpiConstType(sval->vpiValType());
             c->VpiSize(sval->getSize());
             typeEnumMember(s, c, component, name, sval);
+            typeLongintParam(s, c, component, name);
             if (c->Typespec() == nullptr && sval->isSigned()) {
               int_typespec *ts = s.MakeInt_typespec();
               ts->VpiSigned(true);
