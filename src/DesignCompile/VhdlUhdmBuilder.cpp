@@ -4037,8 +4037,57 @@ class VhdlUhdmBuilder::Impl {
   // X'subtype of an object, whose mark reads as the object's name -- `w`
   // recorded as the family of positive (`K : W'subtype`) made
   // resize(unsigned(a), N) of a positive N bind to the SIGNED resize.
+  // The subtypes of a locally static length (LRM 9.4.2) built so far: of
+  // an index constraint whose bounds are locally static.  A length of a
+  // generic, of a constant of a package, or of an actual, which nvc checks
+  // when elaborating or running only, is not.
+  std::unordered_set<const typespec*> m_staticLength;
+
+  // `e` is locally static: of literals, of enumeration literals and of
+  // constants the design unit declares; not of a generic, nor of anything a
+  // use clause makes visible.
+  bool locallyStatic(antlr4::tree::ParseTree* e, const VScope& sc) {
+    if (e == nullptr) return false;
+    if (auto* id = dynamic_cast<VP::IdentifierContext*>(e)) {
+      const std::string n = idOf(id);
+      for (const VScope* s = &sc; s; s = s->parent) {
+        auto it = s->syms.find(n);
+        if (it == s->syms.end()) continue;
+        for (const Sym& sy : it->second) {
+          if (sy.kind == Sym::EnumLit) continue;
+          const parameter* p = sy.kind == Sym::Object
+                                   ? any_cast<const parameter*>(sy.obj)
+                                   : nullptr;
+          if (p == nullptr || !p->VpiLocalParam()) return false;
+        }
+        return true;
+      }
+      return false;
+    }
+    for (antlr4::tree::ParseTree* ch : e->children)
+      if (!locallyStatic(ch, sc)) return false;
+    return true;
+  }
+
+  // The index constraint of a subtype indication -- bit_vector(7 downto 0)
+  // parses as the slice of a name -- is locally static.
+  bool staticIndexConstraint(VP::Subtype_indicationContext* si,
+                             const VScope& sc) {
+    VP::NameContext* mark = si->type_mark()->name();
+    if (si->constraint() == nullptr) {
+      return mark->name() && mark->name()->name() == nullptr &&
+             mark->name_slice_part() &&
+             locallyStatic(mark->name_slice_part(), sc);
+    }
+    VP::Element_constraintContext* ec = si->constraint()->element_constraint();
+    VP::Array_constraintContext* ac = ec ? ec->array_constraint() : nullptr;
+    return ac && ac->index_constraint() &&
+           locallyStatic(ac->index_constraint(), sc);
+  }
+
   typespec* buildSubtype(VP::Subtype_indicationContext* si, VScope& sc) {
     typespec* ts = buildSubtypeTs(si, sc);
+    if (ts && si && staticIndexConstraint(si, sc)) m_staticLength.insert(ts);
     if (ts && si) {
       const std::string mark = typeMarkName(si->type_mark()->name());
       const Sym* sy = sc.find(mark);
@@ -4919,6 +4968,8 @@ class VhdlUhdmBuilder::Impl {
             rs->push_back(r);
           }
           at->Ranges(rs);
+          if (locallyStatic(ca->index_constraint(), sc))
+            m_staticLength.insert(at);
           // array (character) of t, array (color range red to blue) of t:
           // the index type is the one the range is written with.
           if (const auto drs = ca->index_constraint()->discrete_range();
@@ -12674,6 +12725,137 @@ class VhdlUhdmBuilder::Impl {
     return mc;
   }
 
+  // The static length of a one-dimensional array subtype whose elements
+  // are scalars: of a constrained std_logic_vector, bit_vector or string,
+  // or of an array type of an enumeration.  False when it does not fold.
+  // A scalar: of an enumeration or an integer type, or a single bit (a
+  // std_ulogic, a bit) -- not a vector, constrained or not, nor a string.
+  static bool isScalarElement(const typespec* et) {
+    if (et == nullptr) return false;
+    if (any_cast<const enum_typespec*>(et) || any_cast<const int_typespec*>(et))
+      return true;
+    const VectorOfrange* rs = rangesOf(et);
+    if (rs && !rs->empty()) return false;
+    if (const logic_typespec* lt = any_cast<const logic_typespec*>(et))
+      return !lt->VpiVector();
+    if (const bit_typespec* bt = any_cast<const bit_typespec*>(et))
+      return !bt->VpiVector();
+    return false;
+  }
+
+  static bool scalarVectorLength(const typespec* ts, int64_t& n) {
+    if (ts == nullptr) return false;
+    if (const array_typespec* at = any_cast<const array_typespec*>(ts)) {
+      if (!isScalarElement(at->Elem_typespec()
+                               ? at->Elem_typespec()->Actual_typespec()
+                               : nullptr))
+        return false;
+    } else if (any_cast<const logic_typespec*>(ts) == nullptr &&
+               any_cast<const bit_typespec*>(ts) == nullptr) {
+      return false;
+    }
+    const VectorOfrange* rs = rangesOf(ts);
+    if (rs == nullptr || rs->size() != 1) return false;
+    int64_t l = 0, r = 0;
+    if (!constValue(rs->front()->Left_expr(), l) ||
+        !constValue(rs->front()->Right_expr(), r))
+      return false;
+    n = std::max<int64_t>(0, std::abs(r - l) + 1);
+    return true;
+  }
+
+  // The number of elements of a vector of scalars that the element `e` of
+  // a positional aggregate gives, when it shows from `e` alone: 1 for a
+  // character or an enumeration literal or a scalar object, the length of
+  // a string literal or of a vector object (VHDL-2008: an element of the
+  // aggregate's own type, LRM 9.3.3.3).  False otherwise.
+  bool positionalWidth(VP::ExpressionContext* e, VScope& sc, int64_t& n) {
+    VP::NameContext* nm = bareName(e);
+    if (nm == nullptr || nm->name() || nm->name_literal() == nullptr)
+      return false;
+    VP::Name_literalContext* lit = nm->name_literal();
+    if (lit->CHARACTER_LITERAL()) {
+      n = 1;
+      return true;
+    }
+    if (lit->operator_symbol()) {
+      n = static_cast<int64_t>(
+          stringLiteralValue(lit->operator_symbol()->getText()).size());
+      return true;
+    }
+    if (literalKind(nm, sc) == LitKind::EnumLiteral) {
+      n = 1;
+      return true;
+    }
+    const typespec* ts = bareObjectType(nm, sc);
+    if (ts == nullptr) return false;
+    if (scalarVectorLength(ts, n)) return true;
+    if (any_cast<const int_typespec*>(ts) == nullptr && isScalarElement(ts)) {
+      n = 1;
+      return true;
+    }
+    return false;
+  }
+
+  // A positional aggregate (no choice, no others) of a vector of scalars
+  // of a static length gives each element of the index range exactly once
+  // (LRM 9.3.3.3): `o <= ('1','0')` of a 3-bit o misses element 0, and
+  // nvc rejects it ("missing choice for element 0", "expected at most 3
+  // positional associations").  Reported only when every element's width
+  // shows from the element alone, and the length of the type is locally
+  // static: one that depends on a generic is checked when elaborating.
+  void checkPositionalLength(
+      VP::AggregateContext* a,
+      const std::vector<VP::Element_associationContext*>& els,
+      const typespec* aggTs, VScope& sc) {
+    int64_t want = 0;
+    if (els.size() < 2 || m_staticLength.count(aggTs) == 0 ||
+        !scalarVectorLength(aggTs, want))
+      return;
+    int64_t got = 0;
+    for (VP::Element_associationContext* el : els) {
+      int64_t w = 0;
+      if (el->choices() || !positionalWidth(el->expression(), sc, w)) return;
+      got += w;
+    }
+    if (got == want) return;
+    report(a, ErrorDefinition::ELAB_AGGREGATE_LENGTH_MISMATCH,
+           StrCat(a->getText(), " has ", got, " element", got == 1 ? "" : "s",
+                  ", its type ", want));
+  }
+
+  // The same for an aggregate that is the whole value `e` of an object of
+  // the declared subtype `ts`: assigned to a target that names the object
+  // (`o <= ('1','0')`), or its initial value.  Only the declared subtype
+  // is read: an unconstrained one takes its length from the aggregate.
+  void checkAggregateValue(const typespec* ts, VP::ExpressionContext* e,
+                           VScope& sc) {
+    if (ts == nullptr || e == nullptr) return;
+    VP::Simple_expressionContext* se = e->simple_expression();
+    if (se == nullptr || se->sign() || se->DOUBLESTAR() ||
+        se->primary().size() != 1 || se->primary(0)->aggregate() == nullptr)
+      return;
+    VP::AggregateContext* ag = se->primary(0)->aggregate();
+    checkPositionalLength(ag, ag->element_association(), ts, sc);
+  }
+  void checkAggregateTarget(VP::TargetContext* t, VP::ExpressionContext* e,
+                            VScope& sc) {
+    if (t == nullptr) return;
+    checkAggregateValue(bareObjectType(t->name(), sc), e, sc);
+  }
+  void checkAggregateInit(const typespec* ts,
+                          VP::Conditional_expressionContext* init, VScope& sc) {
+    if (init && init->expression().size() == 1)
+      checkAggregateValue(ts, init->expression(0), sc);
+  }
+  void checkAggregateTarget(VP::TargetContext* t, VP::WaveformContext* w,
+                            VScope& sc) {
+    if (t == nullptr || w == nullptr) return;
+    for (VP::Waveform_elementContext* el : w->waveform_element())
+      if (!el->KW_NULL() && !el->expression().empty())
+        checkAggregateTarget(t, el->expression(0), sc);
+  }
+
   expr* buildAggregate(VP::AggregateContext* a, VScope& sc) {
     const std::vector<VP::Element_associationContext*> els =
         a->element_association();
@@ -17752,6 +17934,7 @@ class VhdlUhdmBuilder::Impl {
                         bool variable, Ctx* c, VScope& sc, scope* target) {
     typespec* ts = buildSubtype(si, sc);
     if (constant || variable) checkInitialValueType(ts, init, ids, sc);
+    checkAggregateInit(ts, init, sc);
     for (VP::IdentifierContext* id : ids->identifier()) {
       const std::string name = idOf(id);
       if (constant) {
@@ -18841,6 +19024,7 @@ class VhdlUhdmBuilder::Impl {
   any* waveformAssign(VP::TargetContext* t, VP::WaveformContext* w,
                       VP::Delay_mechanismContext* dm, Ctx* c, VScope& sc) {
     if (waveformIsNull(w)) return loc(s.MakeNull_stmt(), c);
+    checkAggregateTarget(t, w, sc);
     expr* lhs = buildTarget(t, sc);
     expr* rhs = waveformValue(w, sc, exprFamily(lhs));
     if (rhs == nullptr) return loc(s.MakeNull_stmt(), c);
@@ -19204,6 +19388,7 @@ class VhdlUhdmBuilder::Impl {
     else if (auto sv2 = va->selected_variable_assignment())
       checkVariableTarget(sv2->target(), sc);
     if (auto sv = va->simple_variable_assignment()) {
+      checkAggregateTarget(sv->target(), sv->expression(), sc);
       if (m_synth && foldedMirrorAssign(sv, sc)) return nullptr;
       expr* lhs = buildTarget(sv->target(), sc);
       return assign(lhs,
@@ -21589,6 +21774,7 @@ class VhdlUhdmBuilder::Impl {
     if (t == nullptr) return;
     const typespec* tts = bareObjectType(t->name(), sc);
     auto checkWaveform = [&](VP::WaveformContext* w) {
+      checkAggregateTarget(t, w, sc);
       if (w == nullptr || !isNumericScalar(tts)) return;
       for (VP::Waveform_elementContext* el : w->waveform_element()) {
         if (el->KW_NULL() || el->expression().empty()) continue;
@@ -21680,8 +21866,10 @@ class VhdlUhdmBuilder::Impl {
   // (LRM 6.4.2.3; a package's signals are visible wherever it is used).
   template <class C>
   void buildSignalDecl(VP::Signal_declarationContext* sd, VScope& sc, C* cont) {
-    typespec* ts = constrainedByInit(buildSubtype(sd->subtype_indication(), sc),
-                                     sd->conditional_expression(), sd, sc);
+    typespec* declared = buildSubtype(sd->subtype_indication(), sc);
+    checkAggregateInit(declared, sd->conditional_expression(), sc);
+    typespec* ts =
+        constrainedByInit(declared, sd->conditional_expression(), sd, sc);
     checkSignalType(sd, ts, sc);
     checkInitialValueType(ts, sd->conditional_expression(),
                           sd->identifier_list(), sc);

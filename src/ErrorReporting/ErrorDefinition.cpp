@@ -607,6 +607,8 @@ bool ErrorDefinition::init() {
       "Choice is not locally static: %s");
   rec(ELAB_CHOICE_TYPE_MISMATCH, ERROR, ELAB,
       "Choice is not of the type of the selector: %s");
+  rec(ELAB_AGGREGATE_LENGTH_MISMATCH, ERROR, ELAB,
+      "Positional aggregate does not match the length of its type: %s");
   rec(ELAB_SYSTEM_FATAL, FATAL, ELAB, "Fatal elaboration %s");
   rec(ELAB_SYSTEM_ERROR, ERROR, ELAB, "Elaboration error %s");
   rec(ELAB_SYSTEM_WARNING, WARNING, ELAB, "Elaboration warning %s");

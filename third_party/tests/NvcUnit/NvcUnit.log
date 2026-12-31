@@ -5,10 +5,12 @@ Processing: -cd bounds -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm aggr
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd bounds -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bounds.vhd -l bounds.vhd.log
+[ERR:EL0583] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/bounds.vhd:164:44: Positional aggregate does not match the length of its type: (true,true) has 2 elements, its type 3.
+[ERR:EL0583] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/bounds.vhd:165:44: Positional aggregate does not match the length of its type: (true,true,true,true) has 4 elements, its type 3.
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/bounds.vhd:242:8: Unsupported statement "aliasa:bit_vector(1to4)isv;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 3
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd bounds -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bounds2.vhd -l bounds2.vhd.log
@@ -5882,6 +5884,6 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm table.
 Processed 910 tests.
 [  FATAL] : 0
 [ SYNTAX] : 130
-[  ERROR] : 166
+[  ERROR] : 168
 [WARNING] : 112
 [   NOTE] : 0
