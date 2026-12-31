@@ -671,7 +671,7 @@ bool RdParserBase::memoFindEscaped(const std::pair<uint64_t, uint64_t>& key,
     bool same = true;
     for (uint32_t i = 0; i < range.second && same; ++i) {
       const Escape esc = m_escTable[range.first + i];
-      same = askEscape(esc.pos, esc.horizon) == esc.result;
+      same = askEscape(esc.pos, std::min(esc.horizon, m_horizon)) == esc.result;
       if (m_abort) return false;
     }
     m_horizonHits = savedHits;
@@ -698,13 +698,51 @@ void RdParserBase::memoStoreEscaped(const std::pair<uint64_t, uint64_t>& key,
 }
 
 int RdParserBase::escapeAt(uint32_t site, size_t pos, size_t horizon) {
+  // Asked again for each hit of an entry with escapes, the continuation of
+  // the caller from `site` is, like escape(), a function of the caller's
+  // invocation when it is speculative: kept on it, with the escapes of it
+  // that the continuation asked, recorded again on a hit.  Else the hits
+  // inside nested constructs would each parse again the continuations
+  // around them.
+  RuleFrame* const rf = m_frames.back().owner;
+  const size_t index = m_frames.size() - 1;
+  const bool keep = rf != nullptr && m_escDepth < kMaxEscapeDepth;
+  if (keep) {
+    for (const RuleFrame::SiteEscape& se : rf->m_siteEscapes) {
+      if (se.site != site || se.escape.pos != pos ||
+          se.escape.horizon != horizon)
+        continue;
+      mergeLook(se.escape.look);
+      if (se.escape.hits) ++m_horizonHits;
+      if (se.escape.truncations) ++m_truncations;
+      if (index < m_escLow) m_escLow = index;
+      for (const Escape& e : se.asked) recordEscape(index, e);
+      return se.escape.result;
+    }
+  }
   const size_t savedPos = m_pos;
   const bool savedBuild = m_build;
   const size_t savedHorizon = m_horizon;
+  const uint64_t savedHits = m_horizonHits;
+  const uint64_t savedTruncations = m_truncations;
   m_build = false;
   m_pos = pos;
   m_horizon = horizon;
+  EscapeRecorder rec{index, {}};
+  if (keep) m_recorders.push_back(&rec);
+  const LookMark lm = beginLook();
   const int r = continueCallers(site);
+  const uint64_t look = regionLook(lm);
+  endLook(lm);
+  if (keep) {
+    m_recorders.pop_back();
+    if (!m_abort)
+      rf->m_siteEscapes.push_back(RuleFrame::SiteEscape{
+          site,
+          Escape{pos, horizon, look, static_cast<int8_t>(r),
+                 m_horizonHits != savedHits, m_truncations != savedTruncations},
+          std::move(rec.escapes)});
+  }
   m_pos = savedPos;
   m_build = savedBuild;
   m_horizon = savedHorizon;
@@ -724,7 +762,7 @@ bool RdParserBase::escapesHold(int64_t index, uint32_t site) {
     // parse took.
     const uint64_t savedHits = m_horizonHits;
     const uint64_t savedTruncations = m_truncations;
-    const int r = escapeAt(site, e.pos, e.horizon);
+    const int r = escapeAt(site, e.pos, std::min(e.horizon, m_horizon));
     m_horizonHits = savedHits;
     m_truncations = savedTruncations;
     if (m_abort || r != e.result) return false;

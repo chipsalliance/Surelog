@@ -310,6 +310,14 @@ class RdParserBase {
     // The escapes asked of this invocation, while it runs: all its parse
     // depended on below its own frame, when nothing else went there.
     std::vector<Escape> m_escapes;
+    // The continuations from a call site of this invocation asked through
+    // escapeAt(), with the escapes of it they asked.
+    struct SiteEscape {
+      uint32_t site;
+      Escape escape;
+      std::vector<Escape> asked;
+    };
+    std::vector<SiteEscape> m_siteEscapes;
     size_t m_savedEscLow = 0;
     // The lowest stack size the escapes went down to.
     size_t m_hiddenLow = ~size_t{0};
