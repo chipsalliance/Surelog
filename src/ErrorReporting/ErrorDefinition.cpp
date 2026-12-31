@@ -613,6 +613,11 @@ bool ErrorDefinition::init() {
       "Choice is not locally static: %s");
   rec(ELAB_CHOICE_TYPE_MISMATCH, ERROR, ELAB,
       "Choice is not of the type of the selector: %s");
+  rec(ELAB_CONFIG_SPEC_WITHOUT_ENTITY_ASPECT, ERROR, ELAB,
+      "A binding indication in an explicit configuration specification must "
+      "contain an entity aspect: %s");
+  rec(ELAB_COMPONENT_NOT_FULLY_BOUND, ERROR, ELAB,
+      "Block configuration of a component that is not fully bound: %s");
   rec(ELAB_SYSTEM_FATAL, FATAL, ELAB, "Fatal elaboration %s");
   rec(ELAB_SYSTEM_ERROR, ERROR, ELAB, "Elaboration error %s");
   rec(ELAB_SYSTEM_WARNING, WARNING, ELAB, "Elaboration warning %s");
