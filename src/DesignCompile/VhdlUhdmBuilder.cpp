@@ -5304,7 +5304,7 @@ class VhdlUhdmBuilder::Impl {
         if ((f->VpiFullName().rfind("ieee@", 0) == 0 ||
              f->VpiFullName().rfind("std@", 0) == 0) &&
             !recordFormal(f) && !fixedFloatOperator(f) &&
-            !noPredefined(symbol, types)) {
+            !vendorOperator(f, symbol) && !noPredefined(symbol, types)) {
           if (fits) fitCount++;
           continue;
         }
@@ -5384,6 +5384,39 @@ class VhdlUhdmBuilder::Impl {
         "ieee@fixed_pkg.", "ieee@float_pkg.", "ieee@fixed_generic_pkg.",
         "ieee@float_generic_pkg."};
     const std::string_view n = f->VpiFullName();
+    return std::any_of(
+        packages.begin(), packages.end(),
+        [n](std::string_view p) { return n.substr(0, p.size()) == p; });
+  }
+
+  // Whether `f` is a relational operator of std_logic_unsigned,
+  // std_logic_signed or numeric_bit_unsigned (#5033).  On std_logic_vector /
+  // bit_vector it compares the NUMBERS the bits stand for (`x"07" = "0111"`
+  // holds), where the predefined operator on the same operands compares the
+  // arrays element by element (LRM 9.2.3): the operation would not tell the
+  // two apart.  It is a call of the function, as an operator on a record is.
+  //
+  // Not yet, as uhdm2rtlil does not read the call right where it reads the
+  // operation right:
+  // - std_logic_arith's relational operators: its interpreter does not
+  //   evaluate their bodies (is_equal / is_less over CONV_SIGNED) in a
+  //   process run once (GhdlSynth sns02, chipsalliance/uhdm2rtlil#2576).  Its
+  //   comparison with an INTEGER, which truncates the integer to the vector's
+  //   length + 1, stays the full integer comparison until then.
+  // - numeric_std_unsigned's: their bodies compare std_ulogic values that
+  //   may hold 'H' or 'L', which read_uhdm refuses even after TO_01 (GHDL
+  //   issue3124, chipsalliance/uhdm2rtlil#2577).
+  // - std_logic_signed's arithmetic: its "+" / "-" of two vectors reads as 0
+  //   (chipsalliance/uhdm2rtlil#2568); the signed operations
+  //   (synopsysSigned()) read right.
+  static bool vendorOperator(const function* f, const std::string& symbol) {
+    if (symbol != "=" && symbol != "/=" && symbol != "<" && symbol != "<=" &&
+        symbol != ">" && symbol != ">=")
+      return false;
+    const std::string_view n = f->VpiFullName();
+    const std::initializer_list<std::string_view> packages = {
+        "ieee@std_logic_unsigned.", "ieee@std_logic_signed.",
+        "ieee@numeric_bit_unsigned."};
     return std::any_of(
         packages.begin(), packages.end(),
         [n](std::string_view p) { return n.substr(0, p.size()) == p; });

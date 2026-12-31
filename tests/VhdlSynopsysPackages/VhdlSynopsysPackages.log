@@ -35,7 +35,7 @@ enum_const                                            31
 enum_typespec                                          5
 enum_var                                               1
 for_stmt                                              78
-func_call                                            425
+func_call                                            429
 function                                             328
 if_else                                               93
 if_stmt                                               60
@@ -49,7 +49,7 @@ logic_typespec                                       211
 logic_var                                            381
 module_inst                                            6
 null_stmt                                              2
-operation                                           1355
+operation                                           1347
 package                                                8
 param_assign                                         206
 parameter                                            206
@@ -58,7 +58,7 @@ port                                                  28
 range                                                296
 real_typespec                                          1
 ref_obj                                             2892
-ref_typespec                                        1929
+ref_typespec                                        1925
 return_stmt                                          397
 string_typespec                                       83
 sys_func_call                                         50
@@ -93,7 +93,7 @@ enum_const                                            36
 enum_typespec                                          6
 enum_var                                               1
 for_stmt                                             156
-func_call                                            842
+func_call                                            846
 function                                             655
 if_else                                              186
 if_stmt                                              120
@@ -107,7 +107,7 @@ logic_typespec                                       211
 logic_var                                            555
 module_inst                                            6
 null_stmt                                              4
-operation                                           2570
+operation                                           2562
 package                                                8
 param_assign                                         396
 parameter                                            586
@@ -116,7 +116,7 @@ port                                                  28
 range                                                352
 real_typespec                                          1
 ref_obj                                             5570
-ref_typespec                                        3525
+ref_typespec                                        3521
 return_stmt                                          794
 string_typespec                                       83
 sys_func_call                                        100
@@ -106587,26 +106587,28 @@ design: (arith_u)
     |vpiParent:
     \_module_inst: work@arith_u (work@arith_u), file:${SURELOG_DIR}/tests/VhdlSynopsysPackages/dut.vhd, line:9:1, endln:15:5
     |vpiRhs:
-    \_operation: , line:25:11, endln:25:16
+    \_func_call: (<), line:25:11, endln:25:16
       |vpiParent:
       \_cont_assign: , line:25:3, endln:25:17
-      |vpiOpType:20
-      |vpiOperand:
+      |vpiArgument:
       \_ref_obj: (work@arith_u.a), line:25:11, endln:25:12
         |vpiParent:
-        \_operation: , line:25:11, endln:25:16
+        \_func_call: (<), line:25:11, endln:25:16
         |vpiName:a
         |vpiFullName:work@arith_u.a
         |vpiActual:
         \_logic_net: (work@arith_u.a), line:10:9, endln:10:10
-      |vpiOperand:
+      |vpiArgument:
       \_ref_obj: (work@arith_u.b), line:25:15, endln:25:16
         |vpiParent:
-        \_operation: , line:25:11, endln:25:16
+        \_func_call: (<), line:25:11, endln:25:16
         |vpiName:b
         |vpiFullName:work@arith_u.b
         |vpiActual:
         \_logic_net: (work@arith_u.b), line:10:12, endln:10:13
+      |vpiName:<
+      |vpiFunction:
+      \_function: (ieee@std_logic_unsigned.<), line:197:5, endln:202:9
     |vpiLhs:
     \_ref_obj: (work@arith_u.lt), line:25:3, endln:25:5
       |vpiParent:
@@ -107317,52 +107319,28 @@ design: (arith_u)
     |vpiParent:
     \_module_inst: work@arith_sg (work@arith_sg), file:${SURELOG_DIR}/tests/VhdlSynopsysPackages/dut.vhd, line:53:1, endln:56:5
     |vpiRhs:
-    \_operation: , line:60:9, endln:60:14
+    \_func_call: (<), line:60:9, endln:60:14
       |vpiParent:
       \_cont_assign: , line:60:3, endln:60:15
-      |vpiOpType:20
-      |vpiOperand:
-      \_operation: , line:60:9, endln:60:14
+      |vpiArgument:
+      \_ref_obj: (work@arith_sg.a), line:60:9, endln:60:10
         |vpiParent:
-        \_operation: , line:60:9, endln:60:14
-        |vpiTypespec:
-        \_ref_typespec: (work@arith_sg.signed)
-          |vpiParent:
-          \_operation: , line:60:9, endln:60:14
-          |vpiName:signed
-          |vpiFullName:work@arith_sg.signed
-          |vpiActual:
-          \_logic_typespec: (signed)
-        |vpiOpType:67
-        |vpiOperand:
-        \_ref_obj: (work@arith_sg.a), line:60:9, endln:60:10
-          |vpiParent:
-          \_operation: , line:60:9, endln:60:14
-          |vpiName:a
-          |vpiFullName:work@arith_sg.a
-          |vpiActual:
-          \_logic_net: (work@arith_sg.a), line:54:9, endln:54:10
-      |vpiOperand:
-      \_operation: , line:60:9, endln:60:14
+        \_func_call: (<), line:60:9, endln:60:14
+        |vpiName:a
+        |vpiFullName:work@arith_sg.a
+        |vpiActual:
+        \_logic_net: (work@arith_sg.a), line:54:9, endln:54:10
+      |vpiArgument:
+      \_ref_obj: (work@arith_sg.b), line:60:13, endln:60:14
         |vpiParent:
-        \_operation: , line:60:9, endln:60:14
-        |vpiTypespec:
-        \_ref_typespec: (work@arith_sg.signed)
-          |vpiParent:
-          \_operation: , line:60:9, endln:60:14
-          |vpiName:signed
-          |vpiFullName:work@arith_sg.signed
-          |vpiActual:
-          \_logic_typespec: (signed)
-        |vpiOpType:67
-        |vpiOperand:
-        \_ref_obj: (work@arith_sg.b), line:60:13, endln:60:14
-          |vpiParent:
-          \_operation: , line:60:9, endln:60:14
-          |vpiName:b
-          |vpiFullName:work@arith_sg.b
-          |vpiActual:
-          \_logic_net: (work@arith_sg.b), line:54:12, endln:54:13
+        \_func_call: (<), line:60:9, endln:60:14
+        |vpiName:b
+        |vpiFullName:work@arith_sg.b
+        |vpiActual:
+        \_logic_net: (work@arith_sg.b), line:54:12, endln:54:13
+      |vpiName:<
+      |vpiFunction:
+      \_function: (ieee@std_logic_signed.<), line:218:5, endln:223:9
     |vpiLhs:
     \_ref_obj: (work@arith_sg.lt), line:60:3, endln:60:5
       |vpiParent:
@@ -107959,26 +107937,28 @@ design: (arith_u)
     |vpiParent:
     \_module_inst: work@arith_u (work@arith_u), file:${SURELOG_DIR}/tests/VhdlSynopsysPackages/dut.vhd, line:9:1, endln:15:5
     |vpiRhs:
-    \_operation: , line:25:11, endln:25:16
+    \_func_call: (<), line:25:11, endln:25:16
       |vpiParent:
       \_cont_assign: , line:25:3, endln:25:17
-      |vpiOpType:20
-      |vpiOperand:
+      |vpiArgument:
       \_ref_obj: (work@arith_u.a), line:25:11, endln:25:12
         |vpiParent:
-        \_operation: , line:25:11, endln:25:16
+        \_func_call: (<), line:25:11, endln:25:16
         |vpiName:a
         |vpiFullName:work@arith_u.a
         |vpiActual:
         \_logic_net: (work@arith_u.a), line:10:9, endln:10:10
-      |vpiOperand:
+      |vpiArgument:
       \_ref_obj: (work@arith_u.b), line:25:15, endln:25:16
         |vpiParent:
-        \_operation: , line:25:11, endln:25:16
+        \_func_call: (<), line:25:11, endln:25:16
         |vpiName:b
         |vpiFullName:work@arith_u.b
         |vpiActual:
         \_logic_net: (work@arith_u.b), line:10:12, endln:10:13
+      |vpiName:<
+      |vpiFunction:
+      \_function: (ieee@std_logic_unsigned.<), line:197:5, endln:202:9
     |vpiLhs:
     \_ref_obj: (work@arith_u.lt), line:25:3, endln:25:5
       |vpiParent:
@@ -108693,52 +108673,28 @@ design: (arith_u)
     |vpiParent:
     \_module_inst: work@arith_sg (work@arith_sg), file:${SURELOG_DIR}/tests/VhdlSynopsysPackages/dut.vhd, line:53:1, endln:56:5
     |vpiRhs:
-    \_operation: , line:60:9, endln:60:14
+    \_func_call: (<), line:60:9, endln:60:14
       |vpiParent:
       \_cont_assign: , line:60:3, endln:60:15
-      |vpiOpType:20
-      |vpiOperand:
-      \_operation: , line:60:9, endln:60:14
+      |vpiArgument:
+      \_ref_obj: (work@arith_sg.a), line:60:9, endln:60:10
         |vpiParent:
-        \_operation: , line:60:9, endln:60:14
-        |vpiTypespec:
-        \_ref_typespec: (work@arith_sg.signed)
-          |vpiParent:
-          \_operation: , line:60:9, endln:60:14
-          |vpiName:signed
-          |vpiFullName:work@arith_sg.signed
-          |vpiActual:
-          \_logic_typespec: (signed)
-        |vpiOpType:67
-        |vpiOperand:
-        \_ref_obj: (work@arith_sg.a), line:60:9, endln:60:10
-          |vpiParent:
-          \_operation: , line:60:9, endln:60:14
-          |vpiName:a
-          |vpiFullName:work@arith_sg.a
-          |vpiActual:
-          \_logic_net: (work@arith_sg.a), line:54:9, endln:54:10
-      |vpiOperand:
-      \_operation: , line:60:9, endln:60:14
+        \_func_call: (<), line:60:9, endln:60:14
+        |vpiName:a
+        |vpiFullName:work@arith_sg.a
+        |vpiActual:
+        \_logic_net: (work@arith_sg.a), line:54:9, endln:54:10
+      |vpiArgument:
+      \_ref_obj: (work@arith_sg.b), line:60:13, endln:60:14
         |vpiParent:
-        \_operation: , line:60:9, endln:60:14
-        |vpiTypespec:
-        \_ref_typespec: (work@arith_sg.signed)
-          |vpiParent:
-          \_operation: , line:60:9, endln:60:14
-          |vpiName:signed
-          |vpiFullName:work@arith_sg.signed
-          |vpiActual:
-          \_logic_typespec: (signed)
-        |vpiOpType:67
-        |vpiOperand:
-        \_ref_obj: (work@arith_sg.b), line:60:13, endln:60:14
-          |vpiParent:
-          \_operation: , line:60:9, endln:60:14
-          |vpiName:b
-          |vpiFullName:work@arith_sg.b
-          |vpiActual:
-          \_logic_net: (work@arith_sg.b), line:54:12, endln:54:13
+        \_func_call: (<), line:60:9, endln:60:14
+        |vpiName:b
+        |vpiFullName:work@arith_sg.b
+        |vpiActual:
+        \_logic_net: (work@arith_sg.b), line:54:12, endln:54:13
+      |vpiName:<
+      |vpiFunction:
+      \_function: (ieee@std_logic_signed.<), line:218:5, endln:223:9
     |vpiLhs:
     \_ref_obj: (work@arith_sg.lt), line:60:3, endln:60:5
       |vpiParent:
