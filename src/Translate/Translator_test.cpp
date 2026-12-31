@@ -426,6 +426,39 @@ TEST(Translator, Vhd2SvNamedRefusals) {
        "end architecture;\n",
        "cs.vhd:5:12: Cannot translate into the target language: constant c "
        "whose value reads the signal or variable s"},
+      // A BIT_VECTOR port of no range takes its length from the actual.
+      {"uc.vhd",
+       "entity uc is\n  port (d : in bit_vector; q : out bit_vector);\n"
+       "end entity;\narchitecture rtl of uc is\nbegin\n  q <= d;\n"
+       "end architecture;\n",
+       "uc.vhd:2:9: Cannot translate into the target language: object of "
+       "an unconstrained array type"},
+      // std_logic_arith truncates the integer of a comparison.
+      {"sa.vhd",
+       "library ieee;\nuse ieee.std_logic_1164.all;\n"
+       "use ieee.std_logic_arith.all;\nentity sa is\n"
+       "  port (ri : in integer; l4 : in std_logic_vector(3 downto 0);\n"
+       "        ge : out boolean);\nend entity;\narchitecture rtl of sa is\n"
+       "begin\n  ge <= unsigned(l4) >= ri;\nend architecture;\n",
+       "sa.vhd:10:9: Cannot translate into the target language: comparison "
+       "of a vector with an integer under ieee.std_logic_arith"},
+      // SystemVerilog has no empty vector.
+      {"nr.vhd",
+       "entity nr is\n  port (z : out bit);\nend entity;\n"
+       "architecture rtl of nr is\n  signal s : bit_vector(3 to 2);\n"
+       "begin\n  z <= '1';\nend architecture;\n",
+       "nr.vhd:5:25: Cannot translate into the target language: null range"},
+      {"ng.vhd",
+       "entity ng is\n  generic (W : natural := 0);\n"
+       "  port (d : in bit_vector(W - 1 downto 0); z : out bit);\n"
+       "end entity;\narchitecture rtl of ng is\nbegin\n  z <= '1';\n"
+       "end architecture;\n",
+       "ng.vhd:3:27: Cannot translate into the target language: null range "
+       "with the default values of its generics"},
+      // A deferred constant whose package body is not in the design.
+      {"dc.vhd", "package dc is\n  constant c1 : integer;\nend package;\n",
+       "dc.vhd:2:12: Cannot translate into the target language: deferred "
+       "constant c1 whose value is not known"},
   };
   for (const Case& c : cases) {
     SCOPED_TRACE(c.file);
@@ -4093,4 +4126,130 @@ TEST(Translator, OffByDefault) {
       log);
   EXPECT_FALSE(fs::exists(d / "out" / "translated.f")) << log;
   EXPECT_EQ(log.find("UH077"), std::string::npos) << log;
+}
+
+// A use clause naming a library that is not declared, in a design whose
+// source lines are shorter than the column of a location of another file:
+// refusals, not a crash.
+TEST(Translator, UndeclaredLibraryNoCrash) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "bv_arithmetic.vhd", std::ios::binary);
+    f << "package bv_arithmetic is\n"
+         "  procedure bv_sub ( bv1, bv2 : in bit_vector;\n"
+         "\t\t      div_by_zero : out boolean );\n"
+         "end package bv_arithmetic;";
+  }
+  {
+    std::ofstream f(d / "ch_10_bvat.vhd", std::ios::binary);
+    f << "entity bv_test is\nend entity bv_test;";
+  }
+  std::string sv;
+  std::string log =
+      vhd2sv(d, "bench.vhd",
+             "use std.textio.all, bv_utilities.bv_arithmetic.all;\n"
+             "architecture bench of bv_test is\nbegin\n  process is\n  begin\n"
+             "  end process;\nend architecture bench;",
+             sv,
+             "\"" + (d / "bv_arithmetic.vhd").string() + "\" \"" +
+                 (d / "ch_10_bvat.vhd").string() + "\"");
+  EXPECT_NE(log.find("bench.vhd:4:3: Cannot translate into the target "
+                     "language: process without a sensitivity list"),
+            std::string::npos)
+      << log;
+}
+
+// VHDL extended identifiers are case-sensitive: \foo\ and \Foo\ are two
+// entities.
+TEST(Translator, ExtendedIdentifierCase) {
+  const fs::path d = scratch();
+  std::string sv;
+  std::string log = vhd2sv(
+      d, "xi.vhd",
+      "entity \\foo\\ is\n  port (x : out integer);\nend entity;\n"
+      "architecture a of \\foo\\ is\nbegin\n  x <= 1;\nend architecture;\n"
+      "entity \\Foo\\ is\n  port (x : out integer);\nend entity;\n"
+      "architecture a of \\Foo\\ is\nbegin\n  x <= 2;\nend architecture;\n"
+      "entity xi is\n  port (a, b : out integer);\nend entity;\n"
+      "architecture a of xi is\nbegin\n"
+      "  u1: entity work.\\foo\\ port map (a);\n"
+      "  u2: entity work.\\Foo\\ port map (b);\nend architecture;\n",
+      sv);
+  EXPECT_NE(sv.find("\\\\foo\\  u1 (.x(a));"), std::string::npos) << sv << log;
+  EXPECT_NE(sv.find("\\\\Foo\\  u2 (.x(b));"), std::string::npos) << sv << log;
+}
+
+// Under default binding, the generics of a component instance take the
+// defaults of the component declaration, not those of the entity.
+TEST(Translator, ComponentGenericDefaults) {
+  const fs::path d = scratch();
+  std::string sv;
+  std::string log = vhd2sv(
+      d, "cg.vhd",
+      "entity sub is\n"
+      "  generic (x : integer := 5; y : boolean := true; z : integer := 1);\n"
+      "  port (o : out integer; b : out boolean);\nend entity;\n"
+      "architecture a of sub is\nbegin\n  o <= x + z;\n  b <= y;\n"
+      "end architecture;\n"
+      "entity cg is\n  port (o1, o2 : out integer; b1 : out boolean);\n"
+      "end entity;\narchitecture a of cg is\n  component sub is\n"
+      "    generic (y : boolean := false; x : integer := 7; "
+      "z : integer := 1);\n"
+      "    port (o : out integer; b : out boolean);\n  end component;\n"
+      "begin\n  u1 : component sub port map (o => o1, b => b1);\n"
+      "  u2 : sub generic map (z => 3) port map (o => o2, b => open);\n"
+      "end architecture;\n",
+      sv);
+  EXPECT_NE(sv.find("sub #(.x(7), .y(0), .z(1)) u1 (.o(o1), .b(b1));"),
+            std::string::npos)
+      << sv << log;
+  EXPECT_NE(sv.find("sub #(.z(3), .x(7), .y(0)) u2 (.o(o2), .b());"),
+            std::string::npos)
+      << sv << log;
+}
+
+// `use work.p1;` makes the name p1 visible, none of its items: the items
+// are named p1::t, and two packages of the same item names stay apart.
+TEST(Translator, UsePackageName) {
+  const fs::path d = scratch();
+  std::string sv;
+  std::string log =
+      vhd2sv(d, "up.vhd",
+             "package p1 is\n  type ev is (e1, e2);\nend package;\n"
+             "package p2 is\n  type ev is (e1, e2);\nend package;\n"
+             "use work.p1;\nuse work.p2;\nentity up is\n"
+             "  port (a : out p1.ev; b : out p2.ev);\nend entity;\n"
+             "architecture rtl of up is\nbegin\n  a <= p1.e2;\n  b <= p2.e1;\n"
+             "end architecture;\n",
+             sv);
+  EXPECT_EQ(sv.find("import"), std::string::npos) << sv << log;
+  EXPECT_NE(sv.find("output p1::ev a"), std::string::npos) << sv << log;
+  EXPECT_NE(sv.find("assign b = p2::e1;"), std::string::npos) << sv << log;
+}
+
+// The packages of the nvc library give values of the simulator.
+TEST(Translator, NvcLibraryRefused) {
+  const fs::path d = scratch();
+  fs::create_directories(d / "nvc");
+  {
+    std::ofstream f(d / "nvc" / "sim_pkg.vhd", std::ios::binary);
+    f << "package sim_pkg is\n  constant ieee_warnings : boolean := true;\n"
+         "end package;\n";
+  }
+  {
+    std::ofstream f(d / "libs.map", std::ios::binary);
+    f << "library nvc nvc/sim_pkg.vhd;\n";
+  }
+  std::string sv;
+  std::string log = vhd2sv(d, "nv.vhd",
+                           "library nvc;\nuse nvc.sim_pkg.all;\n"
+                           "entity nv is\n  port (e : out boolean);\n"
+                           "end entity;\narchitecture a of nv is\nbegin\n"
+                           "  e <= ieee_warnings;\nend architecture;\n",
+                           sv, "-map libs.map");
+  EXPECT_NE(log.find("Cannot translate into the target language: use of "
+                     "package nvc.sim_pkg of the nvc simulator"),
+            std::string::npos)
+      << log;
+  EXPECT_EQ(sv, "") << log;
 }

@@ -44,6 +44,8 @@ translator reads a declaration's spelling from the file. A name that is a
 SystemVerilog keyword is written as an escaped identifier (`\begin `). A
 VHDL extended identifier `\Name\` is the escaped identifier `\\Name\ `,
 whose name keeps the backslashes, so it stays apart from the basic `name`.
+Extended identifiers are case-sensitive: `\foo\` and `\Foo\` are two
+units.
 
 ## What maps to what
 
@@ -53,6 +55,7 @@ whose name keeps the backslashes, so it stays apart from the basic `name`.
 | entity + architecture | module; generics are parameters, ports are ports |
 | `use work.p.all` | `import p::*;` in the module header |
 | `use work.p.t` | `import p::t;`, and `import p::l;` of each literal `l` of an enumeration `t` |
+| `use work.p;` (the package name, none of its items) | no import; `p.t` is `p::t` |
 | an expanded name `work.p.t` of a package the unit does not use | `p::t` |
 | `std_logic`, `std_logic_vector`, `unsigned`, `signed` | `logic`, `logic [h:l]`, `logic signed [h:l]` |
 | `boolean`, `bit` | `logic`; a generic of type `boolean` is a `bit` parameter |
@@ -67,6 +70,7 @@ whose name keeps the backslashes, so it stays apart from the basic `name`.
 | a process with the clocked template (`if rst ... elsif rising_edge(clk)`) | `always_ff @(posedge clk or posedge rst)` with `<=` |
 | a combinational process | `always_comb` with `=` |
 | component or entity instance | instance, `#(...)` from the generic map, an open output left empty |
+| a component instance under default binding | the generics it does not map take the defaults of the component declaration, not of the entity (as the elaboration gives them) |
 | `numeric_std` `+ - *`, `resize`, `to_unsigned`, `to_signed`, `to_integer`, `shift_left/right` | the operation in a size cast to the VHDL result width |
 | `'length 'high 'low 'left 'right` | `$size $high $low $left $right` |
 | `maximum`, `minimum` of two integers | the constant, or `((a) > (b) ? (a) : (b))`, an `int` |
@@ -77,7 +81,8 @@ whose name keeps the backslashes, so it stays apart from the basic `name`.
 The translation is meant to give the same values, cycle for cycle, for every
 input that has no metavalue. Where SystemVerilog cannot say the same thing,
 the construct is refused by name (UH0771, at its position) rather than
-translated approximately.
+translated approximately. A defect of the translator met in a unit is a
+refusal of that unit ("internal error of the translator"), not a crash.
 
 - **Nine-valued logic.** `'0' '1' 'X' 'Z'` map to `0 1 x z`. A literal
   `'U' 'W' 'L' 'H' '-'` is refused. VHDL resolution has no SystemVerilog
@@ -166,6 +171,18 @@ translated approximately.
     lexicographic in VHDL;
   - a record of no element;
   - a positional aggregate of more or fewer elements than its type has;
+  - null ranges (`unsigned(0 downto 1)`, `bit_vector(W - 1 downto 0)`
+    with a default `W` of 0): SystemVerilog has no empty vector;
+  - an object of an unconstrained array type, a `bit_vector` port of no
+    range among them (it takes its length from the actual);
+  - under `ieee.std_logic_arith` (or `std_logic_unsigned`,
+    `std_logic_signed`), a comparison of a vector with an integer, unless
+    the integer is a constant that fits: the package converts the integer
+    to the vector's length (+ 1 for an unsigned one), truncating it;
+  - a deferred constant whose package body is not in the design;
+  - the packages of the `nvc` library, which give values of the simulator;
+  - a component instance whose elaborated instances take different
+    generic values from the component declaration;
   - a constant whose value reads a signal or a variable;
   - a package instance declared in an entity (its generic map may read
     the entity's generics), and its entity;
