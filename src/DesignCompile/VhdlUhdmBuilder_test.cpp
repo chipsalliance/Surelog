@@ -3929,6 +3929,138 @@ end architecture;
   EXPECT_EQ(ops["+unsigned"], "vpiAddOp");
 }
 
+// With `use ieee.std_logic_unsigned.all`, `a = b` on std_logic_vector is a
+// call of the package's "=", which compares the numbers the bits stand for
+// (x"07" = "0111" holds): the predefined "=" on the same operands compares
+// the arrays, so the operation would not tell them apart.  So are the other
+// relational operators, and those of std_logic_signed and
+// numeric_bit_unsigned; without them the predefined "=" stays an operation
+// (#5033).  Not yet those of std_logic_arith and numeric_std_unsigned, nor
+// std_logic_signed's arithmetic, which uhdm2rtlil does not read right as
+// calls: they stay the operations.
+TEST(VhdlUhdmBuilder, PrecompiledIeeeVendorOperators) {
+  const fs::path ieee =
+      FileSystem::getProgramPath().parent_path() / "pkg" / "ieee" / "ieee.uhdm";
+  if (!fs::exists(ieee)) GTEST_SKIP() << "no " << ieee << " (PrecompileIEEE)";
+  VhdlDesign::Options options;
+  options.precompiledLibrary = "ieee";
+  options.precompiledUhdm = ieee;
+  options.args = {"--std=08"};
+  VhdlDesign d({{"top.vhd", R"(
+library ieee; use ieee.std_logic_1164.all; use ieee.std_logic_unsigned.all;
+entity rel_u is
+  port (a : in std_logic_vector(7 downto 0); b : in std_logic_vector(3 downto 0);
+        y0, y1, y2, y3, y4, y5, y6 : out std_logic);
+end;
+architecture r of rel_u is begin
+  y0 <= '1' when a = b else '0';
+  y1 <= '1' when a /= b else '0';
+  y2 <= '1' when a < b else '0';
+  y3 <= '1' when a <= b else '0';
+  y4 <= '1' when a > b else '0';
+  y5 <= '1' when a >= b else '0';
+  y6 <= '1' when a = 7 else '0';
+end;
+library ieee; use ieee.std_logic_1164.all; use ieee.std_logic_signed.all;
+entity rel_s is
+  port (a : in std_logic_vector(7 downto 0); b : in std_logic_vector(3 downto 0); y : out std_logic);
+end;
+architecture r of rel_s is begin y <= '1' when a < b else '0'; end;
+library ieee; use ieee.std_logic_1164.all; use ieee.numeric_std_unsigned.all;
+entity rel_nsu is
+  port (a : in std_logic_vector(7 downto 0); b : in std_logic_vector(3 downto 0); y : out std_logic);
+end;
+architecture r of rel_nsu is begin y <= '1' when a = b else '0'; end;
+library ieee; use ieee.numeric_bit_unsigned.all;
+entity rel_nbu is
+  port (a : in bit_vector(7 downto 0); b : in bit_vector(3 downto 0); y : out bit);
+end;
+architecture r of rel_nbu is begin y <= '1' when a >= b else '0'; end;
+library ieee; use ieee.std_logic_1164.all; use ieee.std_logic_arith.all;
+entity rel_a is
+  port (ri : in integer; l4 : in std_logic_vector(3 downto 0); ge, lt : out boolean);
+end;
+architecture r of rel_a is begin
+  ge <= unsigned(l4) >= ri;
+  lt <= unsigned(l4) < ri;
+end;
+library ieee; use ieee.std_logic_1164.all; use ieee.std_logic_signed.all;
+entity arith_s is
+  port (a : in std_logic_vector(7 downto 0); b : in std_logic_vector(3 downto 0);
+        s, d, n, ab, si : out std_logic_vector(7 downto 0); m : out std_logic_vector(11 downto 0));
+end;
+architecture r of arith_s is begin
+  s <= a + b;
+  d <= a - b;
+  m <= a * b;
+  n <= - a;
+  ab <= abs a;
+  si <= a + 3;
+end;
+library ieee; use ieee.std_logic_1164.all; use ieee.std_logic_unsigned.all;
+entity arith_u is
+  port (a : in std_logic_vector(7 downto 0); b : in std_logic_vector(3 downto 0);
+        s : out std_logic_vector(7 downto 0));
+end;
+architecture r of arith_u is begin
+  s <= a + b;
+end;
+library ieee; use ieee.std_logic_1164.all;
+entity rel_p is
+  port (a : in std_logic_vector(7 downto 0); b : in std_logic_vector(3 downto 0); y : out std_logic);
+end;
+architecture r of rel_p is begin y <= '1' when a = b else '0'; end;
+)"}},
+               {}, options);
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  // Per assigned output: the function the comparison calls, else the
+  // operation's type.
+  auto comparisons = [&](std::string_view module) {
+    std::map<std::string, std::string> out;
+    const module_inst* m =
+        findNamed<module_inst>(d.get()->AllModules(), module);
+    if (m == nullptr || m->Cont_assigns() == nullptr) return out;
+    for (const cont_assign* ca : *m->Cont_assigns()) {
+      std::string found = "none";
+      std::function<void(const any*)> visit = [&](const any* x) {
+        if (x == nullptr || found != "none") return;
+        if (const func_call* fc = any_cast<const func_call*>(x)) {
+          const function* f = fc->Function();
+          found = f ? std::string(f->VpiFullName()) : "unbound";
+        } else if (const operation* op = any_cast<const operation*>(x)) {
+          if (op->VpiOpType() == vpiEqOp) found = "vpiEqOp";
+          if (op->Operands())
+            for (const any* o : *op->Operands()) visit(o);
+        }
+      };
+      visit(ca->Rhs());
+      if (ca->Lhs()) out[std::string(ca->Lhs()->VpiName())] = found;
+    }
+    return out;
+  };
+  std::map<std::string, std::string> u = comparisons("work@rel_u");
+  const std::vector<std::pair<std::string, std::string>> expectU = {
+      {"y0", "ieee@std_logic_unsigned.="}, {"y1", "ieee@std_logic_unsigned./="},
+      {"y2", "ieee@std_logic_unsigned.<"}, {"y3", "ieee@std_logic_unsigned.<="},
+      {"y4", "ieee@std_logic_unsigned.>"}, {"y5", "ieee@std_logic_unsigned.>="},
+      {"y6", "ieee@std_logic_unsigned.="}};
+  for (const auto& [lhs, fn] : expectU) EXPECT_EQ(u[lhs], fn) << lhs;
+  EXPECT_EQ(comparisons("work@rel_s")["y"], "ieee@std_logic_signed.<");
+  EXPECT_EQ(comparisons("work@rel_nsu")["y"], "vpiEqOp");
+  EXPECT_EQ(comparisons("work@rel_nbu")["y"], "ieee@numeric_bit_unsigned.>=");
+  // Still the operations: std_logic_arith's comparisons and
+  // std_logic_signed's arithmetic.
+  std::map<std::string, std::string> ar = comparisons("work@rel_a");
+  EXPECT_EQ(ar["ge"], "none");
+  EXPECT_EQ(ar["lt"], "none");
+  std::map<std::string, std::string> sa = comparisons("work@arith_s");
+  for (const char* lhs : {"s", "d", "m", "n", "ab", "si"})
+    EXPECT_EQ(sa[lhs], "none") << lhs;
+  EXPECT_EQ(comparisons("work@arith_u")["s"], "none");
+  EXPECT_EQ(comparisons("work@rel_p")["y"], "vpiEqOp");
+}
+
 // A generate the definition cannot decide -- its condition, choice or range
 // reads a generic with no default -- is decided by each instance, and is not
 // an error of the definition (Neorv32's `if (AWIDTH > 0) generate`).  An

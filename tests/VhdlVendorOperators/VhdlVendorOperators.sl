@@ -1,0 +1,1 @@
+-parse -nobuiltin -elabuhdm -synth --std=08 -top dut dut.vhd
