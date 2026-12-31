@@ -20427,6 +20427,7 @@ class VhdlUhdmBuilder::Impl {
         VectorOfexpr* xs = s.MakeExprVec();
         for (VP::NameContext* n :
              ws->sensitivity_clause()->sensitivity_list()->name()) {
+          checkSensitivityName(n, sc);
           expr* x = buildName(n, sc);
           x->VpiParent(w);
           xs->push_back(x);
@@ -20912,6 +20913,7 @@ class VhdlUhdmBuilder::Impl {
     }
     event_control* ec = loc(s.MakeEvent_control(), sl);
     std::vector<VP::NameContext*> names = sl->sensitivity_list()->name();
+    for (VP::NameContext* n : names) checkSensitivityName(n, sc);
     if (names.size() == 1) {
       expr* x = buildName(names[0], sc);
       if (x) x->VpiParent(ec);
@@ -20927,6 +20929,26 @@ class VhdlUhdmBuilder::Impl {
     ec->VpiParent(a);
     a->Stmt(ec);
     return a;
+  }
+
+  // Each name of a sensitivity list denotes a signal (LRM 10.2, 11.3):
+  // `process (c)` of a constant c is illegal (nvc: "name C in sensitivity
+  // list is not a signal").  Reported for a simple name that only
+  // constants, generics or variables declare.
+  void checkSensitivityName(VP::NameContext* n, VScope& sc) {
+    if (n == nullptr || n->name() || n->name_literal() == nullptr ||
+        n->name_literal()->identifier() == nullptr)
+      return;
+    const std::vector<Sym>* syms =
+        sc.findAll(idOf(n->name_literal()->identifier()));
+    if (syms == nullptr || syms->empty()) return;
+    for (const Sym& sy : *syms) {
+      if (sy.kind != Sym::Object || sy.obj == nullptr) return;
+      if (any_cast<const parameter*>(sy.obj) == nullptr &&
+          any_cast<const variables*>(sy.obj) == nullptr)
+        return;
+    }
+    report(n, ErrorDefinition::ELAB_SENSITIVITY_NOT_SIGNAL, n->getText());
   }
 
   process_stmt* combProcess(any* stmt, Ctx* c) {

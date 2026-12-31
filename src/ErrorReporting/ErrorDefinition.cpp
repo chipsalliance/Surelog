@@ -618,6 +618,8 @@ bool ErrorDefinition::init() {
       "contain an entity aspect: %s");
   rec(ELAB_COMPONENT_NOT_FULLY_BOUND, ERROR, ELAB,
       "Block configuration of a component that is not fully bound: %s");
+  rec(ELAB_SENSITIVITY_NOT_SIGNAL, ERROR, ELAB,
+      "Name in a sensitivity list is not a signal: \"%s\"");
   rec(ELAB_SYSTEM_FATAL, FATAL, ELAB, "Fatal elaboration %s");
   rec(ELAB_SYSTEM_ERROR, ERROR, ELAB, "Elaboration error %s");
   rec(ELAB_SYSTEM_WARNING, WARNING, ELAB, "Elaboration warning %s");
