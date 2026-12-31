@@ -117,11 +117,6 @@ constexpr int64_t kEscapesBit = int64_t{1} << 62;
 constexpr uint64_t kVariants = 64;
 // Escapes evaluated inside escapes, at most.
 constexpr int kMaxEscapeDepth = 32;
-// The escapes of an entry are asked again for a hit only this deep in
-// escape evaluations; deeper, the entry is computed again.  Asking them
-// parses the continuation in this context, and inside it the hits ask
-// theirs: on a long statement list each would nest the next ones.
-constexpr int kMaxReaskDepth = 2;
 std::pair<uint64_t, uint64_t> companionKey(
     const std::pair<uint64_t, uint64_t>& key) {
   return {key.first ^ 0x6A09E667F3BCC909ULL, key.second | kCompanionBit};
@@ -655,7 +650,7 @@ int64_t RdParserBase::storeEscapes(const std::vector<Escape>& escapes) {
 
 bool RdParserBase::memoFindEscaped(const std::pair<uint64_t, uint64_t>& key,
                                    int64_t* value) {
-  if (m_frames.back().owner == nullptr || m_escDepth >= kMaxReaskDepth)
+  if (m_frames.back().owner == nullptr || m_escDepth >= kMaxEscapeDepth)
     return false;
   for (uint64_t v = 0; v < kVariants; ++v) {
     const std::pair<uint64_t, uint64_t> vkey{key.first, key.second | (v << 41)};
@@ -756,7 +751,7 @@ int RdParserBase::escapeAt(uint32_t site, size_t pos, size_t horizon) {
 
 bool RdParserBase::escapesHold(int64_t index, uint32_t site,
                                std::vector<Answer>* answers) {
-  if (m_escDepth >= kMaxReaskDepth) return false;
+  if (m_escDepth >= kMaxEscapeDepth) return false;
   // Copied: asking them parses, which may grow the table.
   const std::pair<uint32_t, uint32_t> range =
       m_escRanges[static_cast<size_t>(index)];
