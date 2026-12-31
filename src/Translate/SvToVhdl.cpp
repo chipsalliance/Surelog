@@ -1186,7 +1186,7 @@ class SvToVhdl::Impl {
     if (const operation* o = any_cast<const operation*>(e))
       if (o->Operands())
         for (const any* a : *o->Operands())
-          if (readsLocalParam(a)) return true;
+          if (readsLocalParam(unTag(a))) return true;
     return false;
   }
 
@@ -1196,7 +1196,7 @@ class SvToVhdl::Impl {
     if (const operation* o = any_cast<const operation*>(e))
       if (o->Operands())
         for (const any* a : *o->Operands())
-          if (readsModuleParam(a)) return true;
+          if (readsModuleParam(unTag(a))) return true;
     // $clog2(P) and the like.
     if (const tf_call* f = any_cast<const tf_call*>(e))
       if (f->Tf_call_args())
@@ -1318,13 +1318,21 @@ class SvToVhdl::Impl {
   }
 
   // Whether an expression calls a function.
+  // Of a tagged pattern (`b: x` of `'{b: x}`), its value, which a walk
+  // of an expression reads.
+  static const any* unTag(const any* a) {
+    if (const tagged_pattern* t = any_cast<const tagged_pattern*>(a))
+      return t->Pattern();
+    return a;
+  }
+
   static bool hasCall(const any* e) {
     if (e == nullptr) return false;
     if (any_cast<const func_call*>(e)) return true;
     if (const operation* o = any_cast<const operation*>(e))
       if (o->Operands())
         for (const any* a : *o->Operands())
-          if (hasCall(a)) return true;
+          if (hasCall(unTag(a))) return true;
     return false;
   }
 
@@ -2011,7 +2019,7 @@ class SvToVhdl::Impl {
       std::set<std::string> in;
       bool ok = true;
       if (o->Operands())
-        for (const any* a : *o->Operands()) ok = loopParams(a, in) && ok;
+        for (const any* a : *o->Operands()) ok = loopParams(unTag(a), in) && ok;
       if (!in.empty()) {
         switch (o->VpiOpType()) {
           case vpiAddOp:
@@ -2586,9 +2594,10 @@ class SvToVhdl::Impl {
     const Obj* base = nullptr;
     int64_t hi = 0, lo = 0;
     bool bit = false;  // a member of one bit that is not a vector: std_logic
-    const any* idx = nullptr;  // the index of the element
-    const any* at = nullptr;   // its select
-    bool whole = false;        // a flattened interface member, all of it
+    const any* idx = nullptr;      // the index of the element
+    const any* at = nullptr;       // its select
+    bool whole = false;            // a flattened interface member, all of it
+    const typespec* ts = nullptr;  // its type, of a whole member
   };
 
   // A select `[i]`, `[l:r]` of the member [m.hi:m.lo] of type `mts`.
@@ -2671,6 +2680,7 @@ class SvToVhdl::Impl {
       m.bit = scalar && any_cast<const struct_typespec*>(mts) == nullptr &&
               any_cast<const union_typespec*>(mts) == nullptr;
       ts = mts;
+      m.ts = sel ? nullptr : mts;
       if (!sel) continue;
       memberSelect(m, mts, x, e);
     }
@@ -2712,6 +2722,7 @@ class SvToVhdl::Impl {
       const any* x = el.at(1);
       if (x->UhdmType() == uhdmref_obj && el.size() == 2) {
         m.whole = true;
+        m.ts = m.base->ts;
         return m;
       }
       // `b.m.f...`: of the member's vector, the bits of its field.
@@ -3162,6 +3173,8 @@ class SvToVhdl::Impl {
           refuse(e, "replication of a negative count");
         return "(" + intex(ops.at(0)) + " * " + width(ops.at(1)) + ")";
       }
+      case vpiAssignmentPatternOp:
+        refuse(e, "assignment pattern whose type its context does not give");
       default:
         refuse(e, "operator " + std::to_string(o->VpiOpType()));
     }
@@ -3648,6 +3661,8 @@ class SvToVhdl::Impl {
         return resized("sv_rep(" + x + ", " + intex(ops.at(0)) + ")", width(e),
                        w);
       }
+      case vpiAssignmentPatternOp:
+        refuse(e, "assignment pattern whose type its context does not give");
       default:
         refuse(e, "operator " + std::to_string(o->VpiOpType()));
     }
@@ -3823,6 +3838,9 @@ class SvToVhdl::Impl {
     // Of a packed array at a signal index: the loops over its indices
     // (`k in 0 to 3`) the assignment is in; the guard picks the index.
     std::vector<std::string> loops;
+    // Its packed type, of a whole object, a member or an element: an
+    // assignment pattern takes it (IEEE 1800-2017 10.9).
+    const typespec* ts = nullptr;
   };
 
   Target target(const any* lhs, bool inProcess) {
@@ -3833,6 +3851,7 @@ class SvToVhdl::Impl {
         t.text = o->name;
         t.width = o->sh.width;
         t.bit = o->sh.k == Shape::Bit;
+        t.ts = o->ts;
         return t;
       }
     if (PSel ps; psel(lhs, ps)) {
@@ -3884,6 +3903,7 @@ class SvToVhdl::Impl {
             memberText(m, inProcess ? nameOf(*m.base) : m.base->name, &t.guard);
         t.width = memberWidth(m);
         t.bit = m.bit;
+        t.ts = m.ts;
         return t;
       }
       case uhdmref_obj: {
@@ -3892,6 +3912,7 @@ class SvToVhdl::Impl {
         t.text = inProcess ? nameOf(o) : o.name;
         t.width = o.sh.width;
         t.bit = o.sh.k == Shape::Bit;
+        t.ts = o.ts;
         return t;
       }
       case uhdmbit_select: {
@@ -3905,6 +3926,7 @@ class SvToVhdl::Impl {
           t.text = element(o, n, b->VpiIndex(), lhs, &t.guard);
           t.width = elemWidth(o);
           t.bit = o.sh.k == Shape::Bit;
+          t.ts = o.elemTs;
           return t;
         }
         if (o.sh.k != Shape::Vec) refuse(lhs, "bit select of a scalar");
@@ -3963,7 +3985,272 @@ class SvToVhdl::Impl {
     return resized(ex(e, ctx), ctx, w);
   }
 
+  // ------------------------------------------------ assignment patterns
+
+  static const operation* patternOp(const any* e) {
+    const operation* o = any_cast<const operation*>(e);
+    return o && o->VpiOpType() == vpiAssignmentPatternOp ? o : nullptr;
+  }
+
+  // Whether an expression is an assignment pattern or a conditional of
+  // one in a branch.
+  static bool hasPattern(const any* e) {
+    if (patternOp(e)) return true;
+    const operation* o = any_cast<const operation*>(e);
+    if (o == nullptr || o->VpiOpType() != vpiConditionOp || !o->Operands())
+      return false;
+    return std::any_of(o->Operands()->begin(), o->Operands()->end(),
+                       [](const any* a) { return hasPattern(a); });
+  }
+
+  // The elements of an assignment pattern: in order, or by member name
+  // or index (`'{b: x}`, `'{3: x}`) and a default.
+  struct PatElems {
+    std::vector<const any*> pos;
+    std::map<std::string, const any*, std::less<>> key;
+    const any* dflt = nullptr;
+    bool keyed = false;
+  };
+
+  PatElems patElems(const operation* o, bool byIndex) {
+    PatElems p;
+    if (o->Operands() == nullptr) refuse(o, "assignment pattern of no element");
+    for (const any* x : *o->Operands()) {
+      const tagged_pattern* t = any_cast<const tagged_pattern*>(x);
+      if ((t != nullptr) != p.keyed && (!p.pos.empty() || p.keyed))
+        refuse(o, "assignment pattern of elements in order and by key");
+      if (t == nullptr) {
+        p.pos.push_back(x);
+        continue;
+      }
+      p.keyed = true;
+      const typespec* k = actualTs(t->Typespec());
+      std::string name;
+      if (any_cast<const string_typespec*>(k)) {
+        name = k->VpiName();
+        if (name == "default") {
+          if (p.dflt) refuse(o, "assignment pattern of two defaults");
+          p.dflt = t->Pattern();
+          continue;
+        }
+        if (byIndex)
+          refuse(t, "assignment pattern of a packed array keyed by a name: " +
+                        name);
+      } else {
+        // An index: a decimal literal; a type key (`int: 0`) and an
+        // index of another expression are refused.
+        name = t->VpiName();
+        if (!byIndex || any_cast<const integer_typespec*>(k) == nullptr ||
+            name.empty() || !std::all_of(name.begin(), name.end(), ::isdigit) ||
+            name.size() > 9)
+          refuse(t, byIndex ? "assignment pattern of an index key that is "
+                              "not a decimal literal"
+                            : "assignment pattern of a key that is not a "
+                              "member name");
+        name = std::to_string(std::stoll(name));
+      }
+      if (!p.key.emplace(name, t->Pattern()).second)
+        refuse(t, "assignment pattern of a key given twice: " + name);
+    }
+    return p;
+  }
+
+  // Whether a value has the same bits at any width: 0, '0, '1.  Of a
+  // default of a pattern, a member of a structure type is then the same
+  // set as a whole or member by member.
+  bool sameAtAnyWidth(const any* v) const {
+    const constant* k = any_cast<const constant*>(v);
+    if (k == nullptr) return false;
+    if (char c; fill(k, c)) return c == '0' || c == '1';
+    int64_t n = 0;
+    std::string bits;
+    return constEval(v, n) && n == 0 && constBits(k, constSize(k), bits) &&
+           bits.find_first_not_of('0') == std::string::npos;
+  }
+
+  // The value of a member or element of the type `ts` from its packed
+  // dimension `dim` (of a structure, 0), `w` bits, of a pattern: a
+  // pattern of that type, else assigned to it.  A default sets a vector
+  // of one dimension or a bit as a whole, and each element of an array
+  // of more (IEEE 1800-2017 10.9.1, 10.9.2); of a member of a structure
+  // or a packed array type, the tools differ (Verilator sets it as a
+  // whole), refused but of a value of the same bits both ways.
+  std::string patElem(const any* v, const typespec* ts, size_t dim, int64_t w,
+                      bool fromDefault, bool member) {
+    if (const operation* p = patternOp(v)) return pattern(p, ts, dim);
+    if (hasPattern(v)) refuse(v, "assignment pattern in a conditional element");
+    if (!fromDefault) return exTo(v, std::to_string(w));
+    std::vector<const range*> rs;
+    const bool vec = packedRanges(ts, rs);
+    if (vec && rs.size() <= dim + 1) return exTo(v, std::to_string(w));
+    if (!member && vec) {
+      // Of an array of more dimensions: each element.
+      int64_t l = 0, r = 0;
+      if (!constEval(rs[dim]->Left_expr(), l) ||
+          !constEval(rs[dim]->Right_expr(), r))
+        refuse(v,
+               "assignment pattern of a type of bounds that are not constant");
+      const int64_t n = (l > r ? l - r : r - l) + 1;
+      const std::string x = patElem(v, ts, dim + 1, w / n, true, false);
+      return n == 1 ? x : "sv_rep(" + x + ", " + std::to_string(n) + ")";
+    }
+    if (!sameAtAnyWidth(v))
+      refuse(v,
+             "default of an assignment pattern for a member of a structure "
+             "or a packed array type, of a value other than 0, '0 or '1");
+    return exTo(v, std::to_string(w));
+  }
+
+  // An assignment pattern of the packed type `ts` (IEEE 1800-2017 10.9),
+  // which its context gives it, from its dimension `dim` of a packed
+  // array: its bits, unsigned, of its type's width.  A structure's first
+  // member and an array's element at the left bound are the highest.
+  std::string pattern(const operation* o, const typespec* ts, size_t dim = 0) {
+    if (ts == nullptr) refuse(o, "assignment pattern of a scalar");
+    if (any_cast<const union_typespec*>(ts))
+      refuse(o, "assignment pattern of a union");
+    if (any_cast<const enum_typespec*>(ts))
+      refuse(o, "assignment pattern of an enumeration");
+    packedWidth(ts, o);
+    std::vector<std::string> parts;
+    if (const struct_typespec* st = any_cast<const struct_typespec*>(ts)) {
+      if (dim != 0)
+        refuse(o, "assignment pattern of a packed array of structures");
+      if (st->Members() == nullptr)
+        refuse(o, "assignment pattern of a structure of no member");
+      const VectorOftypespec_member& ms = *st->Members();
+      const PatElems pe = patElems(o, false);
+      if (!pe.keyed && pe.pos.size() != ms.size())
+        refuse(o,
+               "assignment pattern of a number of elements other than its "
+               "type's");
+      for (const auto& kv : pe.key) {
+        bool has = false;
+        for (const typespec_member* m : ms)
+          has = has || m->VpiName() == kv.first;
+        if (!has)
+          refuse(o, "assignment pattern of a member the type does not have: " +
+                        kv.first);
+      }
+      for (size_t i = 0; i < ms.size(); i++) {
+        const typespec* mt = actualTs(ms[i]->Typespec());
+        const any* v = pe.keyed ? nullptr : pe.pos[i];
+        bool fromDefault = false;
+        if (pe.keyed) {
+          if (auto it = pe.key.find(ms[i]->VpiName()); it != pe.key.end())
+            v = it->second;
+          else
+            v = pe.dflt, fromDefault = true;
+        }
+        if (v == nullptr)
+          refuse(o, "assignment pattern that gives no value to a member: " +
+                        std::string(ms[i]->VpiName()));
+        parts.push_back(
+            patElem(v, mt, 0, packedWidth(mt, o), fromDefault, true));
+      }
+    } else {
+      std::vector<const range*> rs;
+      if (!packedRanges(ts, rs) || rs.empty())
+        refuse(o,
+               "assignment pattern of a type that is not a structure or a "
+               "packed array of bits");
+      if (dim >= rs.size()) refuse(o, "assignment pattern of a bit");
+      std::vector<int64_t> ls, rv;
+      for (const range* rg : rs) {
+        int64_t l = 0, r = 0;
+        if (!constEval(rg->Left_expr(), l) || !constEval(rg->Right_expr(), r))
+          refuse(
+              o,
+              "assignment pattern of a type of bounds that are not constant");
+        ls.push_back(l);
+        rv.push_back(r);
+      }
+      const int64_t l = ls[dim], r = rv[dim];
+      const int64_t n = (l > r ? l - r : r - l) + 1;
+      int64_t ew = 1;
+      for (size_t j = dim + 1; j < rs.size(); j++)
+        ew *= (ls[j] > rv[j] ? ls[j] - rv[j] : rv[j] - ls[j]) + 1;
+      const PatElems pe = patElems(o, true);
+      if (!pe.keyed && static_cast<int64_t>(pe.pos.size()) != n)
+        refuse(o,
+               "assignment pattern of a number of elements other than its "
+               "type's");
+      for (const auto& kv : pe.key)
+        if (const int64_t k = std::stoll(kv.first);
+            k < std::min(l, r) || k > std::max(l, r))
+          refuse(o, "assignment pattern of an index the type does not have: " +
+                        kv.first);
+      for (int64_t i = 0; i < n; i++) {
+        const any* v = pe.keyed ? nullptr : pe.pos[i];
+        bool fromDefault = false;
+        if (pe.keyed) {
+          const int64_t k = l > r ? l - i : l + i;
+          if (auto it = pe.key.find(std::to_string(k)); it != pe.key.end())
+            v = it->second;
+          else
+            v = pe.dflt, fromDefault = true;
+          if (v == nullptr)
+            refuse(o, "assignment pattern that gives no value to an element: " +
+                          std::to_string(k));
+        }
+        parts.push_back(patElem(v, ts, dim + 1, ew, fromDefault, false));
+      }
+    }
+    // A run of the same element: one replication.
+    std::vector<std::string> runs;
+    for (size_t i = 0; i < parts.size();) {
+      size_t j = i;
+      while (j < parts.size() && parts[j] == parts[i]) j++;
+      runs.push_back(j - i == 1 ? parts[i]
+                                : "sv_rep(" + parts[i] + ", " +
+                                      std::to_string(j - i) + ")");
+      i = j;
+    }
+    std::string cat;
+    for (const std::string& x : runs) cat += (cat.empty() ? "" : " & ") + x;
+    return runs.size() == 1 ? cat : "(" + cat + ")";
+  }
+
+  // An expression of the packed type `ts`, of `w` bits: an assignment
+  // pattern, or a conditional of one in a branch, takes the type; a
+  // branch of another value is of the context's width, unsigned, as the
+  // pattern (IEEE 1800-2017 11.4.11, 11.8.2).
+  std::string typedEx(const any* e, const typespec* ts, const std::string& w) {
+    if (const operation* p = patternOp(e)) return pattern(p, ts);
+    const operation* o = any_cast<const operation*>(e);
+    std::vector<const any*> ops(o->Operands()->begin(), o->Operands()->end());
+    std::string ctx = w;
+    for (size_t i = 1; i < 3; i++) {
+      if (patternOp(ops.at(i))) continue;
+      if (hasPattern(ops[i]))
+        refuse(e, "assignment pattern in a conditional of a conditional");
+      ctx = maxw(ctx, width(ops[i]));
+    }
+    auto br = [&](const any* b) {
+      if (const operation* p = patternOp(b))
+        return resized(pattern(p, ts), w, ctx);
+      return exs(b, ctx, false);
+    };
+    return resized(
+        "sv_sel(" + bit3(ops[0]) + ", " + br(ops[1]) + ", " + br(ops[2]) + ")",
+        ctx, w);
+  }
+
   std::string value(const Target& t, const any* rhs) {
+    if (hasPattern(rhs)) {
+      if (t.ts == nullptr)
+        refuse(rhs, "assignment pattern to a target of a type not known");
+      // Of a type of constant bounds (packedWidth): the target's width,
+      // which may be its attribute (`d'length`).
+      const std::string w = std::to_string(packedWidth(t.ts, rhs));
+      if (std::all_of(t.width.begin(), t.width.end(), ::isdigit) &&
+          t.width != w)
+        refuse(rhs,
+               "assignment pattern of a type of another width than its "
+               "target");
+      const std::string v = typedEx(rhs, t.ts, w);
+      return t.bit ? "sv_bit(" + v + ")" : "std_logic_vector(" + v + ")";
+    }
     if (t.bit) return "sv_bit(" + exTo(rhs, "1") + ")";
     return "std_logic_vector(" + exTo(rhs, t.width) + ")";
   }
@@ -4101,7 +4388,7 @@ class SvToVhdl::Impl {
     }
     if (const operation* o = any_cast<const operation*>(e))
       if (o->Operands())
-        for (const any* a : *o->Operands()) reads(a, r);
+        for (const any* a : *o->Operands()) reads(unTag(a), r);
     if (const any* a = castArg(e)) reads(a, r);
     if (const func_call* fc = any_cast<const func_call*>(e))
       if (fc->Tf_call_args())
@@ -4320,7 +4607,7 @@ class SvToVhdl::Impl {
     if (const operation* o = any_cast<const operation*>(e))
       if (o->Operands())
         for (const any* a : *o->Operands())
-          if (std::string x = notSignal(a); !x.empty()) return x;
+          if (std::string x = notSignal(unTag(a)); !x.empty()) return x;
     if (const any* a = castArg(e)) return notSignal(a);
     if (const tf_call* fc = any_cast<const tf_call*>(e))
       if (fc->Tf_call_args())
@@ -4422,6 +4709,7 @@ class SvToVhdl::Impl {
           t.text = res.name;
           t.width = res.sh.width;
           t.bit = res.sh.k != Shape::Vec;
+          t.ts = res.ts;
           out += ind(d) + res.name + " := " + value(t, v) + ";\n";
         }
         out += ind(d) + "return " + res.name + ";\n";
@@ -4493,6 +4781,7 @@ class SvToVhdl::Impl {
           t.width =
               o.sh.k == Shape::Vec ? std::to_string(m_widths.at(o.name)) : "1";
           t.bit = o.sh.k != Shape::Vec;
+          t.ts = o.ts;
           out += ind(d) + o.name + " := " + value(t, a->Rhs()) + ";\n";
           return;
         }
@@ -4787,7 +5076,7 @@ class SvToVhdl::Impl {
         if (cand.count(a) && !ctl.count(a)) outside.insert(a);
       if (const operation* o = any_cast<const operation*>(x))
         if (o->Operands())
-          for (const any* y : *o->Operands()) scan(y);
+          for (const any* y : *o->Operands()) scan(unTag(y));
       if (const tf_call* c = any_cast<const tf_call*>(x))
         if (c->Tf_call_args())
           for (const any* y : *c->Tf_call_args()) scan(y);
@@ -4797,12 +5086,15 @@ class SvToVhdl::Impl {
         scan(ca->Lhs());
         scan(ca->Rhs());
       }
-    if (m && m->Process())
-      for (const process_stmt* p : *m->Process())
-        if (const always* al = any_cast<const always*>(p))
+    if (m && m->Process()) {
+      for (const process_stmt* p : *m->Process()) {
+        if (const always* al = any_cast<const always*>(p)) {
           scan(al->Stmt());
-        else if (const initial* in = any_cast<const initial*>(p))
+        } else if (const initial* in = any_cast<const initial*>(p)) {
           scan(in->Stmt());
+        }
+      }
+    }
     if (m && m->Gen_stmts())
       for (const any* g : *m->Gen_stmts()) scan(g);
     for (const task_func* tf : tfs) {
@@ -6597,12 +6889,15 @@ class SvToVhdl::Impl {
         v.push_back(x);
         return;
       }
-      if (st)
-        for (const any* y : *st)
-          if (y->UhdmType() == uhdmgen_region)
+      if (st) {
+        for (const any* y : *st) {
+          if (y->UhdmType() == uhdmgen_region) {
             items_of(y);
-          else
+          } else {
             v.push_back(y);
+          }
+        }
+      }
     };
     items_of(blk);
     // The block's functions: of the elaborated scopes, the definition holds
@@ -6944,6 +7239,7 @@ class SvToVhdl::Impl {
         tg.text = n;
         tg.width = sh.k == Shape::Bit ? "1" : std::to_string(widthOf(ts));
         tg.bit = sh.k == Shape::Bit;
+        tg.ts = ts;
         const std::string unset =
             twoState(ts) ? (sh.k == Shape::Bit ? "'0'" : "(others => '0')")
                          : (sh.k == Shape::Bit ? "'X'" : "(others => 'X')");
@@ -7286,12 +7582,15 @@ class SvToVhdl::Impl {
       if (m->Array_nets())
         for (const array_net* a : *m->Array_nets())
           r.insert(std::string(a->VpiName()));
-      if (m->Variables())
-        for (const variables* v : *m->Variables())
-          if (v->UhdmType() == uhdmarray_var)
+      if (m->Variables()) {
+        for (const variables* v : *m->Variables()) {
+          if (v->UhdmType() == uhdmarray_var) {
             r.insert(std::string(v->VpiName()));
-          else if (v->Expr())
+          } else if (v->Expr()) {
             m_elabInits.insert(std::string(v->VpiName()));
+          }
+        }
+      }
       if (m->Nets())
         for (const nets* n : *m->Nets())
           if (const logic_net* ln = any_cast<const logic_net*>(n)) {
@@ -8628,6 +8927,7 @@ class SvToVhdl::Impl {
               tg.text = n;
               tg.width = sh.k == Shape::Bit ? "1" : std::to_string(widthOf(ts));
               tg.bit = sh.k == Shape::Bit;
+              tg.ts = ts;
               const auto ini = m_pkgInitText.find(v);
               if (vinit && ini != m_pkgInitText.end())
                 refuse(v,
@@ -8895,6 +9195,7 @@ class SvToVhdl::Impl {
           t.text = o.name;
           t.width = o.sh.width;
           t.bit = o.sh.k != Shape::Vec;
+          t.ts = o.ts;
           b += "    " + o.name + " := " + value(t, e) + ";\n";
         }
         // A static variable read before a whole assignment writes it would
@@ -9290,6 +9591,7 @@ class SvToVhdl::Impl {
         tg.text = n;
         tg.width = sh.k == Shape::Bit ? "1" : std::to_string(widthOf(ts));
         tg.bit = sh.k == Shape::Bit;
+        tg.ts = ts;
         // A declaration's initializer is a value at time 0: of a signal,
         // the simulations and the synthesis read it apart.
         std::set<std::string> rd;
