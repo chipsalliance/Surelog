@@ -150,6 +150,7 @@ class RdParserBase {
   static std::string syntaxErrorMessage(antlr4::Token* t);
 
  protected:
+  bool stackExhausted() const;
   RdParserBase(antlr4::TokenStream* tokens,
                const std::vector<std::vector<size_t>>& sets,
                const std::vector<RdSite>& sites, size_t tokenCapacity);
@@ -277,6 +278,18 @@ class RdParserBase {
     size_t look;
     uint64_t textPreds;
   };
+  // What the continuation of the callers of a speculative rule invocation
+  // said (see escape()): from `pos`, under `horizon`, 0 fails, 1 parses,
+  // 2 reaches the horizon; what it read, and whether a check inside reached
+  // its horizon or was cut short by an enclosing one.
+  struct Escape {
+    size_t pos;
+    size_t horizon;
+    uint64_t look;
+    int8_t result;
+    bool hits;
+    bool truncations;
+  };
   class RuleFrame {
    public:
     RuleFrame(RdParserBase* parser, size_t rule, int prec, uint32_t site);
@@ -286,6 +299,20 @@ class RdParserBase {
     bool finish(bool ok);
 
    private:
+    friend class RdParserBase;
+    // The key of the entry of a parse cut short by the horizon of an
+    // enclosing check, when nothing below its frame went into it but
+    // through its escapes.
+    std::pair<uint64_t, uint64_t> truncatedKey() const {
+      return {m_key ^ (m_parser->m_horizon * 0xD6E8FEB86659FD93ULL),
+              m_key2 | (uint64_t{1} << 55)};
+    }
+    // The escapes asked of this invocation, while it runs: all its parse
+    // depended on below its own frame, when nothing else went there.
+    std::vector<Escape> m_escapes;
+    size_t m_savedEscLow = 0;
+    // The lowest stack size the escapes went down to.
+    size_t m_hiddenLow = ~size_t{0};
     RdParserBase* const m_parser;
     uint64_t m_key = 0;
     uint64_t m_key2 = 0;
@@ -332,6 +359,9 @@ class RdParserBase {
     uint32_t follow;
     int prec;
     uint64_t ctx;  // hash of the sites and precedences of the stack
+    // The speculative invocation of the frame (nullptr in build mode):
+    // a continuation check goes past it through escape().
+    RuleFrame* owner = nullptr;
   };
   std::vector<Frame> m_frames;
   // The context of a computation that went down to (and continued past)
@@ -364,6 +394,65 @@ class RdParserBase {
   // innermost rule invocation started.
   size_t m_lowWater = ~size_t{0};
   Frame popFrameForContinuation();
+
+  // ---- escapes.  A continuation check (or a probe or a rule, through the
+  // checks inside) that goes on past the end of a speculative invocation
+  // depends on the callers below it.  Keyed by the frames it went down to,
+  // the rule invocations inside nested parentheses are keyed by the whole
+  // stack, and each is parsed again for every combination of the
+  // alternatives around it: exponential in the depth (`f(f(f(a)))`).
+  // Instead the continuation past the top frame, when it is speculative,
+  // is asked of the invocation through escape(): one question, (position,
+  // horizon), answered once per invocation.  The invocation is then
+  // memoised by its own key (rule, position, precedence, follow set) with
+  // the escapes it was asked, which are asked again of the context of a
+  // later hit: the same answers make the same parse.
+  // Parses what follows the call at `site` in its rule.
+  virtual bool runSiteCont(uint32_t site, int prec) = 0;
+  // The continuation of the callers from the current position: the rest of
+  // the caller at `site` (the frame of the rule just ended popped), or with
+  // a negative `site` from the top frame; then of each caller below, an
+  // escape of each speculative one.  0 fails, 1 parses, 2 reaches the
+  // horizon.
+  int continueCallers(int64_t site);
+  // The continuation past the top frame, speculative, asked of its
+  // invocation.
+  int escape();
+  // continueCallers(site) from `pos` under `horizon`.
+  int escapeAt(uint32_t site, size_t pos, size_t horizon);
+  // Adds `e`, an escape of the frame at `index`, to the recorders of it.
+  void recordEscape(size_t index, const Escape& e);
+  // Whether the escapes stored at `index` say what they said, asked again
+  // for an invocation at `site` of the current context.
+  bool escapesHold(int64_t index, uint32_t site);
+  // The lowest stack size a computation reached through escape() since it
+  // started: below the stack it started on, it depends on the escapes of
+  // the top frame of that stack (see EscapeRecorder).
+  size_t m_escLow = ~size_t{0};
+  // The escapes of the frame at `index` a continuation check or a probe
+  // asked, while it runs: what it depended on below the stack it started
+  // on.  Its memo entry is keyed by what the frame gives it (follow set,
+  // precedence) with those escapes, asked again of the frame on a hit.
+  struct EscapeRecorder {
+    size_t index;
+    std::vector<Escape> escapes;
+  };
+  std::vector<EscapeRecorder*> m_recorders;
+  int m_escDepth = 0;  // continueCallers() in progress
+  // escape() at `pos` under `horizon`.
+  int askEscape(size_t pos, size_t horizon);
+  // A memo entry of a check or a probe that escaped: in one of kVariants
+  // entries, each with its escapes, the first whose escapes say here what
+  // they said there.
+  bool memoFindEscaped(const std::pair<uint64_t, uint64_t>& key,
+                       int64_t* value);
+  void memoStoreEscaped(const std::pair<uint64_t, uint64_t>& key, int64_t value,
+                        uint64_t look, const std::vector<Escape>& escapes);
+  // Escapes of the memoised invocations, by range.
+  std::vector<Escape> m_escTable;
+  std::vector<std::pair<uint32_t, uint32_t>> m_escRanges;
+  // Stores `escapes` in the table: the value of a companion entry.
+  int64_t storeEscapes(const std::vector<Escape>& escapes);
   // SURELOG_RDPARSER_TRACE: logs the continuation checks to stderr.
   bool m_trace = false;
   void trace(size_t pos, int nv, const int* viable, const size_t* ends, int k,
@@ -474,7 +563,6 @@ class RdParserBase {
   void own(antlr4::tree::ParseTree* node);
   void replaceLastChild(antlr4::ParserRuleContext* parent,
                         antlr4::ParserRuleContext* ctx);
-  bool stackExhausted() const;
   // The follow set of an invocation at `site` from a caller whose follow
   // set is `callerFollow`.
   uint32_t followOfCall(uint32_t site, uint32_t callerFollow);
@@ -512,6 +600,13 @@ class RdParserBase {
       }
     }
     size_t size() const { return m_size; }
+    // Replaces every value v by f(key, v).
+    template <class F>
+    void transform(F f) {
+      for (Slot& s : m_slots) {
+        if (s.k2 != kEmpty) s.v = f(Key{s.k1, s.k2}, s.v);
+      }
+    }
     void clear() {
       m_slots.clear();
       m_mask = 0;
