@@ -1,10 +1,12 @@
 Processing: -cd bounds -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bounds.cob.vhd -l bounds.cob.vhd.log
+[ERR:EL0587] ${SURELOG_DIR}/third_party/tests/NvcUnitCob/bounds/bounds.cob.vhd:64:9: Value is not of the length of its target: s(1 to 9) is of length 9, s of length 10.
+[ERR:EL0587] ${SURELOG_DIR}/third_party/tests/NvcUnitCob/bounds/bounds.cob.vhd:71:13: Value is not of the length of its target: s is of length 10, v of length 3.
 [ERR:EL0583] ${SURELOG_DIR}/third_party/tests/NvcUnitCob/bounds/bounds.cob.vhd:175:44: Positional aggregate does not match the length of its type: (true,true) has 2 elements, its type 3.
 [ERR:EL0583] ${SURELOG_DIR}/third_party/tests/NvcUnitCob/bounds/bounds.cob.vhd:176:44: Positional aggregate does not match the length of its type: (true,true,true,true) has 4 elements, its type 3.
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnitCob/bounds/bounds.cob.vhd:253:8: Unsupported statement "aliasa:bit_vector(1to4)isv;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 5
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd bounds -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm case3.cob.vhd -l case3.cob.vhd.log
@@ -20,9 +22,10 @@ Processing: -cd bounds -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm driv
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd bounds -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1040.cob.vhd -l issue1040.cob.vhd.log
+[ERR:EL0587] ${SURELOG_DIR}/third_party/tests/NvcUnitCob/bounds/issue1040.cob.vhd:12:33: Value is not of the length of its target: crash_signal is of length 32, crash_signal(11 downto 0) of length 12.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd bounds -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue200.cob.vhd -l issue200.cob.vhd.log
@@ -2139,6 +2142,6 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../
 Processed 336 tests.
 [  FATAL] : 0
 [ SYNTAX] : 36
-[  ERROR] : 42
+[  ERROR] : 45
 [WARNING] : 40
 [   NOTE] : 0

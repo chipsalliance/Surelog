@@ -12871,22 +12871,105 @@ class VhdlUhdmBuilder::Impl {
     VP::AggregateContext* ag = se->primary(0)->aggregate();
     checkPositionalLength(ag, ag->element_association(), ts, sc);
   }
-  void checkAggregateTarget(VP::TargetContext* t, VP::ExpressionContext* e,
-                            VScope& sc) {
+  // The length of the vector of scalars a name denotes, when locally static
+  // (LRM 9.4.2): of an object of such a subtype (m_staticLength), or of a
+  // slice of one with locally static bounds.  False otherwise, and for a
+  // null range.
+  bool vectorNameLength(VP::NameContext* nm, VScope& sc, int64_t& n) {
+    if (nm == nullptr) return false;
+    if (nm->name() == nullptr) {
+      if (nm->name_literal() == nullptr ||
+          nm->name_literal()->identifier() == nullptr)
+        return false;
+      const typespec* ts = bareObjectType(nm, sc);
+      return m_staticLength.count(ts) && scalarVectorLength(ts, n) && n > 0 &&
+             directionAsWritten(ts);
+    }
+    VP::Name_slice_partContext* sp = nm->name_slice_part();
+    VP::NameContext* prefix = nm->name();
+    int64_t whole = 0, l = 0, r = 0;
+    if (sp == nullptr || sp->explicit_range() == nullptr ||
+        prefix->name() != nullptr ||
+        !scalarVectorLength(bareObjectType(prefix, sc), whole))
+      return false;
+    VP::Explicit_rangeContext* er = sp->explicit_range();
+    if (er->simple_expression().size() != 2 || !locallyStatic(er, sc) ||
+        namesEnumLiteral(er, sc) ||
+        !evalSimple(er->simple_expression(0), sc, l) ||
+        !evalSimple(er->simple_expression(1), sc, r))
+      return false;
+    n = er->direction()->KW_TO() ? r - l + 1 : l - r + 1;
+    return n > 0;
+  }
+
+  // `e` names an enumeration literal: a slice of bounds of an enumeration,
+  // whose index type the length check does not read.
+  bool namesEnumLiteral(antlr4::tree::ParseTree* e, const VScope& sc) {
+    if (auto* id = dynamic_cast<VP::IdentifierContext*>(e)) {
+      const Sym* sy = sc.find(idOf(id));
+      return sy && sy->kind == Sym::EnumLit;
+    }
+    return std::any_of(
+        e->children.begin(), e->children.end(),
+        [&](antlr4::tree::ParseTree* ch) { return namesEnumLiteral(ch, sc); });
+  }
+
+  // The range of a one-dimensional vector is not null: its bounds are in
+  // the order of its direction.
+  static bool directionAsWritten(const typespec* ts) {
+    const VectorOfrange* rs = rangesOf(ts);
+    int64_t l = 0, r = 0;
+    if (rs == nullptr || rs->size() != 1 ||
+        !constValue(rs->front()->Left_expr(), l) ||
+        !constValue(rs->front()->Right_expr(), r))
+      return false;
+    return rs->front()->VhpiIsUpP() ? l <= r : l >= r;
+  }
+
+  // A name vectorNameLength reads, as written: getText() drops the
+  // spaces of `s(11 downto 0)`.
+  static std::string vectorNameText(VP::NameContext* nm) {
+    VP::Name_slice_partContext* sp =
+        nm->name() ? nm->name_slice_part() : nullptr;
+    if (sp == nullptr) return nm->getText();
+    VP::Explicit_rangeContext* er = sp->explicit_range();
+    return StrCat(nm->name()->getText(), "(",
+                  er->simple_expression(0)->getText(), " ",
+                  er->direction()->KW_TO() ? "to" : "downto", " ",
+                  er->simple_expression(1)->getText(), ")");
+  }
+
+  // The value assigned to a target: a positional aggregate gives each of
+  // its elements (checkAggregateValue), and a vector is of the length of
+  // the vector it is assigned to (LRM 10.5.2.2, 10.6.2.1): nvc rejects
+  // `s(11 downto 0) <= s` of a 32-bit s ("length of value 32 does not
+  // match length of target 12").  Checked when the value and the target
+  // each name an object, or a slice of one, of a locally static length:
+  // nvc checks any other when the assignment runs, if it runs.
+  void checkAssignedValue(VP::TargetContext* t, VP::ExpressionContext* e,
+                          VScope& sc) {
     if (t == nullptr) return;
     checkAggregateValue(bareObjectType(t->name(), sc), e, sc);
+    int64_t want = 0, got = 0;
+    VP::NameContext* v = bareName(e);
+    if (v == nullptr || !vectorNameLength(t->name(), sc, want) ||
+        !vectorNameLength(v, sc, got) || got == want)
+      return;
+    report(e, ErrorDefinition::ELAB_ASSIGN_LENGTH_MISMATCH,
+           StrCat(vectorNameText(v), " is of length ", got, ", ",
+                  vectorNameText(t->name()), " of length ", want));
   }
   void checkAggregateInit(const typespec* ts,
                           VP::Conditional_expressionContext* init, VScope& sc) {
     if (init && init->expression().size() == 1)
       checkAggregateValue(ts, init->expression(0), sc);
   }
-  void checkAggregateTarget(VP::TargetContext* t, VP::WaveformContext* w,
-                            VScope& sc) {
+  void checkAssignedValue(VP::TargetContext* t, VP::WaveformContext* w,
+                          VScope& sc) {
     if (t == nullptr || w == nullptr) return;
     for (VP::Waveform_elementContext* el : w->waveform_element())
       if (!el->KW_NULL() && !el->expression().empty())
-        checkAggregateTarget(t, el->expression(0), sc);
+        checkAssignedValue(t, el->expression(0), sc);
   }
 
   expr* buildAggregate(VP::AggregateContext* a, VScope& sc) {
@@ -19057,7 +19140,7 @@ class VhdlUhdmBuilder::Impl {
   any* waveformAssign(VP::TargetContext* t, VP::WaveformContext* w,
                       VP::Delay_mechanismContext* dm, Ctx* c, VScope& sc) {
     if (waveformIsNull(w)) return loc(s.MakeNull_stmt(), c);
-    checkAggregateTarget(t, w, sc);
+    checkAssignedValue(t, w, sc);
     expr* lhs = buildTarget(t, sc);
     expr* rhs = waveformValue(w, sc, exprFamily(lhs));
     if (rhs == nullptr) return loc(s.MakeNull_stmt(), c);
@@ -19421,7 +19504,7 @@ class VhdlUhdmBuilder::Impl {
     else if (auto sv2 = va->selected_variable_assignment())
       checkVariableTarget(sv2->target(), sc);
     if (auto sv = va->simple_variable_assignment()) {
-      checkAggregateTarget(sv->target(), sv->expression(), sc);
+      checkAssignedValue(sv->target(), sv->expression(), sc);
       if (m_synth && foldedMirrorAssign(sv, sc)) return nullptr;
       expr* lhs = buildTarget(sv->target(), sc);
       return assign(lhs,
@@ -21829,7 +21912,7 @@ class VhdlUhdmBuilder::Impl {
     if (t == nullptr) return;
     const typespec* tts = bareObjectType(t->name(), sc);
     auto checkWaveform = [&](VP::WaveformContext* w) {
-      checkAggregateTarget(t, w, sc);
+      checkAssignedValue(t, w, sc);
       if (w == nullptr || !isNumericScalar(tts)) return;
       for (VP::Waveform_elementContext* el : w->waveform_element()) {
         if (el->KW_NULL() || el->expression().empty()) continue;
