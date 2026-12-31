@@ -1,0 +1,1 @@
+-parse -d uhdm -nobuiltin -nocache dut.sv

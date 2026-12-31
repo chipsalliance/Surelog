@@ -1806,6 +1806,8 @@ Processing: -cd frontends/read_verilog_ff_edge testbench.v -writepp -parse -noca
 [WARNING] : 8
 [   NOTE] : 0
 Processing: -cd frontends/read_liberty_arith testbench.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l testbench.v.log
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/frontends/read_liberty_arith/testbench.v:40:40: Binary "~&" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/frontends/read_liberty_arith/testbench.v:44:53: Binary "~|" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/YosysTests/frontends/read_liberty_arith/testbench.v:23:5: Cannot find a module definition for "work@testbench::top".
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/YosysTests/frontends/read_liberty_arith/testbench.v:46:2: Cannot find a module definition for "work@testbench::assert_Z".
 [WRN:EL0512] Nb undefined modules: 2.
@@ -1813,7 +1815,7 @@ Processing: -cd frontends/read_liberty_arith testbench.v -writepp -parse -nocach
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 4
+[WARNING] : 6
 [   NOTE] : 0
 Processing: -cd frontends/read_ilang_mem top.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l top.v.log
 [  FATAL] : 0
@@ -2226,6 +2228,8 @@ Processing: -cd frontends/read_blif top.v -writepp -parse -nocache -nobuiltin -n
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd frontends/read_blif testbench.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l testbench.v.log
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/frontends/read_blif/testbench.v:40:40: Binary "~&" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/frontends/read_blif/testbench.v:44:53: Binary "~|" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/YosysTests/frontends/read_blif/testbench.v:23:5: Cannot find a module definition for "work@testbench::top".
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/YosysTests/frontends/read_blif/testbench.v:46:2: Cannot find a module definition for "work@testbench::assert_Z".
 [WRN:EL0512] Nb undefined modules: 2.
@@ -2233,7 +2237,7 @@ Processing: -cd frontends/read_blif testbench.v -writepp -parse -nocache -nobuil
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 4
+[WARNING] : 6
 [   NOTE] : 0
 Processing: -cd frontends/verilog_lexer_always_ff_latch top.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l top.v.log
 [  FATAL] : 0
@@ -2516,12 +2520,16 @@ Processing: -cd frontends/read_aiger_mult testbench.v -writepp -parse -nocache -
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd frontends/read_blif_logic top.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l top.v.log
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/frontends/read_blif_logic/top.v:27:19: Binary "~&" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/frontends/read_blif_logic/top.v:30:27: Binary "~|" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 2
 [   NOTE] : 0
 Processing: -cd frontends/read_blif_logic testbench.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l testbench.v.log
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/frontends/read_blif_logic/testbench.v:40:40: Binary "~&" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/frontends/read_blif_logic/testbench.v:44:53: Binary "~|" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/YosysTests/frontends/read_blif_logic/testbench.v:23:5: Cannot find a module definition for "work@testbench::top".
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/YosysTests/frontends/read_blif_logic/testbench.v:46:2: Cannot find a module definition for "work@testbench::assert_Z".
 [WRN:EL0512] Nb undefined modules: 2.
@@ -2529,7 +2537,7 @@ Processing: -cd frontends/read_blif_logic testbench.v -writepp -parse -nocache -
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 4
+[WARNING] : 6
 [   NOTE] : 0
 Processing: -cd frontends/read_blif_logic top_clean.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l top_clean.v.log
 [  FATAL] : 0
@@ -2714,12 +2722,16 @@ Processing: -cd frontends/read_blif_mem testbench.v -writepp -parse -nocache -no
 [WARNING] : 3
 [   NOTE] : 0
 Processing: -cd frontends/read_verilog_logic top.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l top.v.log
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/frontends/read_verilog_logic/top.v:34:19: Binary "~&" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/frontends/read_verilog_logic/top.v:37:27: Binary "~|" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 2
 [   NOTE] : 0
 Processing: -cd frontends/read_verilog_logic testbench.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l testbench.v.log
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/frontends/read_verilog_logic/testbench.v:40:40: Binary "~&" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/frontends/read_verilog_logic/testbench.v:44:53: Binary "~|" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/YosysTests/frontends/read_verilog_logic/testbench.v:23:5: Cannot find a module definition for "work@testbench::top".
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/YosysTests/frontends/read_verilog_logic/testbench.v:46:2: Cannot find a module definition for "work@testbench::assert_Z".
 [WRN:EL0512] Nb undefined modules: 2.
@@ -2727,7 +2739,7 @@ Processing: -cd frontends/read_verilog_logic testbench.v -writepp -parse -nocach
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 4
+[WARNING] : 6
 [   NOTE] : 0
 Processing: -cd frontends/read_verilog_logic top_clean.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l top_clean.v.log
 [  FATAL] : 0
@@ -3017,12 +3029,16 @@ Processing: -cd backends/write_smv_init_assert top_clean.v -writepp -parse -noca
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd backends/write_smt2_reduce top.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l top.v.log
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_smt2_reduce/top.v:27:19: Binary "~&" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_smt2_reduce/top.v:30:27: Binary "~|" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 2
 [   NOTE] : 0
 Processing: -cd backends/write_smt2_reduce testbench.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l testbench.v.log
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_smt2_reduce/testbench.v:40:40: Binary "~&" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_smt2_reduce/testbench.v:44:53: Binary "~|" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_smt2_reduce/testbench.v:23:5: Cannot find a module definition for "work@testbench::top".
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_smt2_reduce/testbench.v:46:2: Cannot find a module definition for "work@testbench::assert_Z".
 [WRN:EL0512] Nb undefined modules: 2.
@@ -3030,7 +3046,7 @@ Processing: -cd backends/write_smt2_reduce testbench.v -writepp -parse -nocache 
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 4
+[WARNING] : 6
 [   NOTE] : 0
 Processing: -cd backends/write_smv_shift top.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l top.v.log
 [  FATAL] : 0
@@ -3163,12 +3179,16 @@ Processing: -cd backends/write_intersynth testbench.v -writepp -parse -nocache -
 [WARNING] : 5
 [   NOTE] : 0
 Processing: -cd backends/write_firrtl_reduce top.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l top.v.log
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_firrtl_reduce/top.v:22:17: Binary "~&" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_firrtl_reduce/top.v:23:25: Binary "~|" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 2
 [   NOTE] : 0
 Processing: -cd backends/write_firrtl_reduce testbench.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l testbench.v.log
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_firrtl_reduce/testbench.v:40:40: Binary "~&" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_firrtl_reduce/testbench.v:44:53: Binary "~|" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_firrtl_reduce/testbench.v:23:5: Cannot find a module definition for "work@testbench::top".
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_firrtl_reduce/testbench.v:46:2: Cannot find a module definition for "work@testbench::assert_Z".
 [WRN:EL0512] Nb undefined modules: 2.
@@ -3176,7 +3196,7 @@ Processing: -cd backends/write_firrtl_reduce testbench.v -writepp -parse -nocach
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 4
+[WARNING] : 6
 [   NOTE] : 0
 Processing: -cd backends/write_btor top.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l top.v.log
 [SNT:PA0207] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_btor/top.v:32:12: Syntax error: unexpected 's_eventually',
@@ -3244,10 +3264,12 @@ Processing: -cd backends/write_verilog_ffs testbench.v -writepp -parse -nocache 
 [WARNING] : 8
 [   NOTE] : 0
 Processing: -cd backends/write_blif_error top.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l top.v.log
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_blif_error/top.v:28:19: Binary "~&" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_blif_error/top.v:32:27: Binary "~|" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 2
 [   NOTE] : 0
 Processing: -cd backends/write_blif_error top2.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l top2.v.log
 [  FATAL] : 0
@@ -3256,6 +3278,8 @@ Processing: -cd backends/write_blif_error top2.v -writepp -parse -nocache -nobui
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd backends/write_blif_error testbench.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l testbench.v.log
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_blif_error/testbench.v:40:40: Binary "~&" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_blif_error/testbench.v:44:53: Binary "~|" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_blif_error/testbench.v:23:5: Cannot find a module definition for "work@testbench::top".
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_blif_error/testbench.v:46:2: Cannot find a module definition for "work@testbench::assert_Z".
 [WRN:EL0512] Nb undefined modules: 2.
@@ -3263,7 +3287,7 @@ Processing: -cd backends/write_blif_error testbench.v -writepp -parse -nocache -
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 4
+[WARNING] : 6
 [   NOTE] : 0
 Processing: -cd backends/write_firrtl_paramod top.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l top.v.log
 [  FATAL] : 0
@@ -3520,12 +3544,16 @@ Processing: -cd backends/write_firrtl_error top1.v -writepp -parse -nocache -nob
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd backends/write_firrtl_logic top.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l top.v.log
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_firrtl_logic/top.v:28:19: Binary "~&" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_firrtl_logic/top.v:31:27: Binary "~|" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 2
 [   NOTE] : 0
 Processing: -cd backends/write_firrtl_logic testbench.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l testbench.v.log
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_firrtl_logic/testbench.v:40:40: Binary "~&" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_firrtl_logic/testbench.v:44:53: Binary "~|" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_firrtl_logic/testbench.v:23:5: Cannot find a module definition for "work@testbench::top".
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_firrtl_logic/testbench.v:46:2: Cannot find a module definition for "work@testbench::assert_Z".
 [WRN:EL0512] Nb undefined modules: 2.
@@ -3533,7 +3561,7 @@ Processing: -cd backends/write_firrtl_logic testbench.v -writepp -parse -nocache
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 4
+[WARNING] : 6
 [   NOTE] : 0
 Processing: -cd backends/write_firrtl_logic top_clean.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l top_clean.v.log
 [  FATAL] : 0
@@ -3787,12 +3815,16 @@ Processing: -cd backends/write_firrtl_mem testbench.v -writepp -parse -nocache -
 [WARNING] : 3
 [   NOTE] : 0
 Processing: -cd backends/write_btor_logic top.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l top.v.log
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_btor_logic/top.v:27:19: Binary "~&" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_btor_logic/top.v:30:27: Binary "~|" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 2
 [   NOTE] : 0
 Processing: -cd backends/write_btor_logic testbench.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l testbench.v.log
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_btor_logic/testbench.v:40:40: Binary "~&" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_btor_logic/testbench.v:44:53: Binary "~|" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_btor_logic/testbench.v:23:5: Cannot find a module definition for "work@testbench::top".
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_btor_logic/testbench.v:46:2: Cannot find a module definition for "work@testbench::assert_Z".
 [WRN:EL0512] Nb undefined modules: 2.
@@ -3800,7 +3832,7 @@ Processing: -cd backends/write_btor_logic testbench.v -writepp -parse -nocache -
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 4
+[WARNING] : 6
 [   NOTE] : 0
 Processing: -cd backends/write_btor_logic top_clean.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l top_clean.v.log
 [  FATAL] : 0
@@ -3809,12 +3841,16 @@ Processing: -cd backends/write_btor_logic top_clean.v -writepp -parse -nocache -
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd backends/write_blif top.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l top.v.log
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_blif/top.v:28:19: Binary "~&" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_blif/top.v:32:27: Binary "~|" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 2
 [   NOTE] : 0
 Processing: -cd backends/write_blif testbench.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l testbench.v.log
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_blif/testbench.v:40:40: Binary "~&" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_blif/testbench.v:44:53: Binary "~|" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_blif/testbench.v:23:5: Cannot find a module definition for "work@testbench::top".
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_blif/testbench.v:46:2: Cannot find a module definition for "work@testbench::assert_Z".
 [WRN:EL0512] Nb undefined modules: 2.
@@ -3822,15 +3858,19 @@ Processing: -cd backends/write_blif testbench.v -writepp -parse -nocache -nobuil
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 4
+[WARNING] : 6
 [   NOTE] : 0
 Processing: -cd backends/write_smv_reduce top.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l top.v.log
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_smv_reduce/top.v:22:17: Binary "~&" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_smv_reduce/top.v:23:25: Binary "~|" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 2
 [   NOTE] : 0
 Processing: -cd backends/write_smv_reduce testbench.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l testbench.v.log
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_smv_reduce/testbench.v:40:40: Binary "~&" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_smv_reduce/testbench.v:44:53: Binary "~|" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_smv_reduce/testbench.v:23:5: Cannot find a module definition for "work@testbench::top".
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/YosysTests/backends/write_smv_reduce/testbench.v:46:2: Cannot find a module definition for "work@testbench::assert_Z".
 [WRN:EL0512] Nb undefined modules: 2.
@@ -3838,7 +3878,7 @@ Processing: -cd backends/write_smv_reduce testbench.v -writepp -parse -nocache -
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 4
+[WARNING] : 6
 [   NOTE] : 0
 Processing: -cd backends/write_verilog top.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l top.v.log
 [  FATAL] : 0
@@ -6727,12 +6767,14 @@ Processing: -cd regression/issue_00089 testbench.v -writepp -parse -nocache -nob
 [WARNING] : 3
 [   NOTE] : 0
 Processing: -cd regression/issue_00349 top.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l top.v.log
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/regression/issue_00349/top.v:3:13: Binary "~&" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 1
 [   NOTE] : 0
 Processing: -cd regression/issue_00349 testbench.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l testbench.v.log
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/regression/issue_00349/testbench.v:29:19: Binary "~&" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/YosysTests/regression/issue_00349/testbench.v:31:6: Cannot find a module definition for "work@testbench::top".
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/YosysTests/regression/issue_00349/testbench.v:34:2: Cannot find a module definition for "work@testbench::assert_dff".
 [WRN:EL0512] Nb undefined modules: 2.
@@ -6740,7 +6782,7 @@ Processing: -cd regression/issue_00349 testbench.v -writepp -parse -nocache -nob
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 4
+[WARNING] : 5
 [   NOTE] : 0
 Processing: -cd regression/issue_00317 top.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l top.v.log
 [  FATAL] : 0
@@ -9789,10 +9831,12 @@ Processing: -cd simple/expose testbench.v -writepp -parse -nocache -nobuiltin -n
 [WARNING] : 4
 [   NOTE] : 0
 Processing: -cd simple/opt_demorgan_reduce top.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l top.v.log
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/simple/opt_demorgan_reduce/top.v:34:17: Binary "~&" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/simple/opt_demorgan_reduce/top.v:35:25: Binary "~|" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 2
 [   NOTE] : 0
 Processing: -cd simple/opt_demorgan_reduce testbench.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l testbench.v.log
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/YosysTests/simple/opt_demorgan_reduce/testbench.v:29:5: Cannot find a module definition for "work@testbench::top".
@@ -10305,10 +10349,12 @@ Processing: -cd simple/fsm_recode testbench.v -writepp -parse -nocache -nobuilti
 [WARNING] : 5
 [   NOTE] : 0
 Processing: -cd simple/opt_merge_reduce top.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l top.v.log
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/simple/opt_merge_reduce/top.v:34:17: Binary "~&" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTests/simple/opt_merge_reduce/top.v:35:25: Binary "~|" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 2
 [   NOTE] : 0
 Processing: -cd simple/opt_merge_reduce testbench.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l testbench.v.log
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/YosysTests/simple/opt_merge_reduce/testbench.v:29:5: Cannot find a module definition for "work@testbench::top".
@@ -10712,5 +10758,5 @@ Processed 1309 tests.
 [  FATAL] : 0
 [ SYNTAX] : 143
 [  ERROR] : 50
-[WARNING] : 2372
+[WARNING] : 2418
 [   NOTE] : 0

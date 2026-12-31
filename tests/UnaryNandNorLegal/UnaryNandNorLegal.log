@@ -1,0 +1,1215 @@
+[INF:CM0023] Creating log file "${SURELOG_DIR}/build/regression/UnaryNandNorLegal/slpp_all/surelog.log".
+[WRN:PA0205] ${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv:3:1: No timescale set for "dut".
+[INF:CP0300] Compilation...
+[INF:CP0303] ${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv:3:1: Compile module "work@dut".
+[INF:EL0526] Design Elaboration...
+[NTE:EL0503] ${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv:3:1: Top level module "work@dut".
+[NTE:EL0508] Nb Top level modules: 1.
+[NTE:EL0509] Max instance depth: 1.
+[NTE:EL0510] Nb instances: 1.
+[NTE:EL0511] Nb leaf instances: 1.
+[INF:UH0706] Creating UHDM Model...
+=== UHDM Object Stats Begin (Non-Elaborated Model) ===
+bit_select                                             4
+constant                                              22
+cont_assign                                           12
+design                                                 1
+logic_net                                             16
+logic_typespec                                        16
+module_inst                                            2
+operation                                             17
+param_assign                                           2
+parameter                                              2
+port                                                  16
+range                                                  8
+ref_obj                                               44
+ref_typespec                                          27
+=== UHDM Object Stats End ===
+[INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/UnaryNandNorLegal/slpp_all/surelog.uhdm ...
+[INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/UnaryNandNorLegal/slpp_all/checker/surelog.chk.html ...
+[INF:UH0710] Loading UHDM DB: ${SURELOG_DIR}/build/regression/UnaryNandNorLegal/slpp_all/surelog.uhdm ...
+[INF:UH0711] Decompiling UHDM...
+====== UHDM =======
+design: (work@dut)
+|vpiName:work@dut
+|uhdmallModules:
+\_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+  |vpiParent:
+  \_design: (work@dut)
+  |vpiFullName:work@dut
+  |vpiParameter:
+  \_parameter: (work@dut.P), line:5:20, endln:5:21
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.P)
+      |vpiParent:
+      \_parameter: (work@dut.P), line:5:20, endln:5:21
+      |vpiFullName:work@dut.P
+      |vpiActual:
+      \_logic_typespec: , line:5:14, endln:5:19
+    |vpiLocalParam:1
+    |vpiName:P
+    |vpiFullName:work@dut.P
+  |vpiParamAssign:
+  \_param_assign: , line:5:20, endln:5:33
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiRhs:
+    \_operation: , line:5:24, endln:5:33
+      |vpiParent:
+      \_param_assign: , line:5:20, endln:5:33
+      |vpiOpType:6
+      |vpiOperand:
+      \_constant: , line:5:26, endln:5:33
+        |vpiDecompile:4'b1111
+        |vpiSize:4
+        |BIN:1111
+        |vpiConstType:3
+    |vpiLhs:
+    \_parameter: (work@dut.P), line:5:20, endln:5:21
+  |vpiDefName:work@dut
+  |vpiNet:
+  \_logic_net: (work@dut.a), line:3:30, endln:3:31
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiName:a
+    |vpiFullName:work@dut.a
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.b), line:3:33, endln:3:34
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiName:b
+    |vpiFullName:work@dut.b
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.y1), line:3:49, endln:3:51
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiName:y1
+    |vpiFullName:work@dut.y1
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.y2), line:3:53, endln:3:55
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiName:y2
+    |vpiFullName:work@dut.y2
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.y5), line:3:57, endln:3:59
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiName:y5
+    |vpiFullName:work@dut.y5
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.y6), line:3:61, endln:3:63
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiName:y6
+    |vpiFullName:work@dut.y6
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.y3), line:4:32, endln:4:34
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiName:y3
+    |vpiFullName:work@dut.y3
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.y4), line:4:36, endln:4:38
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiName:y4
+    |vpiFullName:work@dut.y4
+    |vpiNetType:36
+  |vpiPort:
+  \_port: (a), line:3:30, endln:3:31
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiName:a
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@dut.a.a), line:3:30, endln:3:31
+      |vpiParent:
+      \_port: (a), line:3:30, endln:3:31
+      |vpiName:a
+      |vpiFullName:work@dut.a.a
+      |vpiActual:
+      \_logic_net: (work@dut.a), line:3:30, endln:3:31
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.a)
+      |vpiParent:
+      \_port: (a), line:3:30, endln:3:31
+      |vpiFullName:work@dut.a
+      |vpiActual:
+      \_logic_typespec: , line:3:18, endln:3:29
+  |vpiPort:
+  \_port: (b), line:3:33, endln:3:34
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiName:b
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@dut.b.b), line:3:33, endln:3:34
+      |vpiParent:
+      \_port: (b), line:3:33, endln:3:34
+      |vpiName:b
+      |vpiFullName:work@dut.b.b
+      |vpiActual:
+      \_logic_net: (work@dut.b), line:3:33, endln:3:34
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.b)
+      |vpiParent:
+      \_port: (b), line:3:33, endln:3:34
+      |vpiFullName:work@dut.b
+      |vpiActual:
+      \_logic_typespec: , line:3:18, endln:3:29
+  |vpiPort:
+  \_port: (y1), line:3:49, endln:3:51
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiName:y1
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.y1.y1), line:3:49, endln:3:51
+      |vpiParent:
+      \_port: (y1), line:3:49, endln:3:51
+      |vpiName:y1
+      |vpiFullName:work@dut.y1.y1
+      |vpiActual:
+      \_logic_net: (work@dut.y1), line:3:49, endln:3:51
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.y1)
+      |vpiParent:
+      \_port: (y1), line:3:49, endln:3:51
+      |vpiFullName:work@dut.y1
+      |vpiActual:
+      \_logic_typespec: , line:3:43, endln:3:48
+  |vpiPort:
+  \_port: (y2), line:3:53, endln:3:55
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiName:y2
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.y2.y2), line:3:53, endln:3:55
+      |vpiParent:
+      \_port: (y2), line:3:53, endln:3:55
+      |vpiName:y2
+      |vpiFullName:work@dut.y2.y2
+      |vpiActual:
+      \_logic_net: (work@dut.y2), line:3:53, endln:3:55
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.y2)
+      |vpiParent:
+      \_port: (y2), line:3:53, endln:3:55
+      |vpiFullName:work@dut.y2
+      |vpiActual:
+      \_logic_typespec: , line:3:43, endln:3:48
+  |vpiPort:
+  \_port: (y5), line:3:57, endln:3:59
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiName:y5
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.y5.y5), line:3:57, endln:3:59
+      |vpiParent:
+      \_port: (y5), line:3:57, endln:3:59
+      |vpiName:y5
+      |vpiFullName:work@dut.y5.y5
+      |vpiActual:
+      \_logic_net: (work@dut.y5), line:3:57, endln:3:59
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.y5)
+      |vpiParent:
+      \_port: (y5), line:3:57, endln:3:59
+      |vpiFullName:work@dut.y5
+      |vpiActual:
+      \_logic_typespec: , line:3:43, endln:3:48
+  |vpiPort:
+  \_port: (y6), line:3:61, endln:3:63
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiName:y6
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.y6.y6), line:3:61, endln:3:63
+      |vpiParent:
+      \_port: (y6), line:3:61, endln:3:63
+      |vpiName:y6
+      |vpiFullName:work@dut.y6.y6
+      |vpiActual:
+      \_logic_net: (work@dut.y6), line:3:61, endln:3:63
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.y6)
+      |vpiParent:
+      \_port: (y6), line:3:61, endln:3:63
+      |vpiFullName:work@dut.y6
+      |vpiActual:
+      \_logic_typespec: , line:3:43, endln:3:48
+  |vpiPort:
+  \_port: (y3), line:4:32, endln:4:34
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiName:y3
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.y3.y3), line:4:32, endln:4:34
+      |vpiParent:
+      \_port: (y3), line:4:32, endln:4:34
+      |vpiName:y3
+      |vpiFullName:work@dut.y3.y3
+      |vpiActual:
+      \_logic_net: (work@dut.y3), line:4:32, endln:4:34
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.y3)
+      |vpiParent:
+      \_port: (y3), line:4:32, endln:4:34
+      |vpiFullName:work@dut.y3
+      |vpiActual:
+      \_logic_typespec: , line:4:20, endln:4:31
+  |vpiPort:
+  \_port: (y4), line:4:36, endln:4:38
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiName:y4
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.y4.y4), line:4:36, endln:4:38
+      |vpiParent:
+      \_port: (y4), line:4:36, endln:4:38
+      |vpiName:y4
+      |vpiFullName:work@dut.y4.y4
+      |vpiActual:
+      \_logic_net: (work@dut.y4), line:4:36, endln:4:38
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.y4)
+      |vpiParent:
+      \_port: (y4), line:4:36, endln:4:38
+      |vpiFullName:work@dut.y4
+      |vpiActual:
+      \_logic_typespec: , line:4:20, endln:4:31
+  |vpiContAssign:
+  \_cont_assign: , line:6:10, endln:6:18
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiRhs:
+    \_operation: , line:6:15, endln:6:18
+      |vpiParent:
+      \_cont_assign: , line:6:10, endln:6:18
+      |vpiOpType:6
+      |vpiOperand:
+      \_ref_obj: (work@dut.a), line:6:17, endln:6:18
+        |vpiParent:
+        \_operation: , line:6:15, endln:6:18
+        |vpiName:a
+        |vpiFullName:work@dut.a
+        |vpiActual:
+        \_logic_net: (work@dut.a), line:3:30, endln:3:31
+    |vpiLhs:
+    \_ref_obj: (work@dut.y1), line:6:10, endln:6:12
+      |vpiParent:
+      \_cont_assign: , line:6:10, endln:6:18
+      |vpiName:y1
+      |vpiFullName:work@dut.y1
+      |vpiActual:
+      \_logic_net: (work@dut.y1), line:3:49, endln:3:51
+  |vpiContAssign:
+  \_cont_assign: , line:7:10, endln:7:18
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiRhs:
+    \_operation: , line:7:15, endln:7:18
+      |vpiParent:
+      \_cont_assign: , line:7:10, endln:7:18
+      |vpiOpType:8
+      |vpiOperand:
+      \_ref_obj: (work@dut.a), line:7:17, endln:7:18
+        |vpiParent:
+        \_operation: , line:7:15, endln:7:18
+        |vpiName:a
+        |vpiFullName:work@dut.a
+        |vpiActual:
+        \_logic_net: (work@dut.a), line:3:30, endln:3:31
+    |vpiLhs:
+    \_ref_obj: (work@dut.y2), line:7:10, endln:7:12
+      |vpiParent:
+      \_cont_assign: , line:7:10, endln:7:18
+      |vpiName:y2
+      |vpiFullName:work@dut.y2
+      |vpiActual:
+      \_logic_net: (work@dut.y2), line:3:53, endln:3:55
+  |vpiContAssign:
+  \_cont_assign: , line:8:10, endln:8:21
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiRhs:
+    \_operation: , line:8:15, endln:8:21
+      |vpiParent:
+      \_cont_assign: , line:8:10, endln:8:21
+      |vpiOpType:31
+      |vpiOperand:
+      \_ref_obj: (work@dut.a), line:8:15, endln:8:16
+        |vpiParent:
+        \_operation: , line:8:15, endln:8:21
+        |vpiName:a
+        |vpiFullName:work@dut.a
+        |vpiActual:
+        \_logic_net: (work@dut.a), line:3:30, endln:3:31
+      |vpiOperand:
+      \_ref_obj: (work@dut.b), line:8:20, endln:8:21
+        |vpiParent:
+        \_operation: , line:8:15, endln:8:21
+        |vpiName:b
+        |vpiFullName:work@dut.b
+        |vpiActual:
+        \_logic_net: (work@dut.b), line:3:33, endln:3:34
+    |vpiLhs:
+    \_ref_obj: (work@dut.y3), line:8:10, endln:8:12
+      |vpiParent:
+      \_cont_assign: , line:8:10, endln:8:21
+      |vpiName:y3
+      |vpiFullName:work@dut.y3
+      |vpiActual:
+      \_logic_net: (work@dut.y3), line:4:32, endln:4:34
+  |vpiContAssign:
+  \_cont_assign: , line:9:10, endln:9:21
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiRhs:
+    \_operation: , line:9:15, endln:9:21
+      |vpiParent:
+      \_cont_assign: , line:9:10, endln:9:21
+      |vpiOpType:31
+      |vpiOperand:
+      \_ref_obj: (work@dut.a), line:9:15, endln:9:16
+        |vpiParent:
+        \_operation: , line:9:15, endln:9:21
+        |vpiName:a
+        |vpiFullName:work@dut.a
+        |vpiActual:
+        \_logic_net: (work@dut.a), line:3:30, endln:3:31
+      |vpiOperand:
+      \_ref_obj: (work@dut.b), line:9:20, endln:9:21
+        |vpiParent:
+        \_operation: , line:9:15, endln:9:21
+        |vpiName:b
+        |vpiFullName:work@dut.b
+        |vpiActual:
+        \_logic_net: (work@dut.b), line:3:33, endln:3:34
+    |vpiLhs:
+    \_ref_obj: (work@dut.y4), line:9:10, endln:9:12
+      |vpiParent:
+      \_cont_assign: , line:9:10, endln:9:21
+      |vpiName:y4
+      |vpiFullName:work@dut.y4
+      |vpiActual:
+      \_logic_net: (work@dut.y4), line:4:36, endln:4:38
+  |vpiContAssign:
+  \_cont_assign: , line:10:10, endln:10:25
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiRhs:
+    \_operation: , line:10:15, endln:10:25
+      |vpiParent:
+      \_cont_assign: , line:10:10, endln:10:25
+      |vpiOpType:28
+      |vpiOperand:
+      \_bit_select: (work@dut.a), line:10:17, endln:10:18
+        |vpiParent:
+        \_operation: , line:10:15, endln:10:25
+        |vpiName:a
+        |vpiFullName:work@dut.a
+        |vpiIndex:
+        \_constant: , line:10:17, endln:10:18
+          |vpiParent:
+          \_bit_select: (work@dut.a), line:10:17, endln:10:18
+          |vpiDecompile:0
+          |vpiSize:64
+          |UINT:0
+          |vpiConstType:9
+      |vpiOperand:
+      \_operation: , line:10:22, endln:10:25
+        |vpiParent:
+        \_operation: , line:10:15, endln:10:25
+        |vpiOpType:6
+        |vpiOperand:
+        \_ref_obj: (work@dut.b), line:10:24, endln:10:25
+          |vpiParent:
+          \_operation: , line:10:22, endln:10:25
+          |vpiName:b
+          |vpiFullName:work@dut.b
+          |vpiActual:
+          \_logic_net: (work@dut.b), line:3:33, endln:3:34
+    |vpiLhs:
+    \_ref_obj: (work@dut.y5), line:10:10, endln:10:12
+      |vpiParent:
+      \_cont_assign: , line:10:10, endln:10:25
+      |vpiName:y5
+      |vpiFullName:work@dut.y5
+      |vpiActual:
+      \_logic_net: (work@dut.y5), line:3:57, endln:3:59
+  |vpiContAssign:
+  \_cont_assign: , line:11:10, endln:11:25
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiRhs:
+    \_operation: , line:11:15, endln:11:25
+      |vpiParent:
+      \_cont_assign: , line:11:10, endln:11:25
+      |vpiOpType:29
+      |vpiOperand:
+      \_bit_select: (work@dut.a), line:11:17, endln:11:18
+        |vpiParent:
+        \_operation: , line:11:15, endln:11:25
+        |vpiName:a
+        |vpiFullName:work@dut.a
+        |vpiIndex:
+        \_constant: , line:11:17, endln:11:18
+          |vpiParent:
+          \_bit_select: (work@dut.a), line:11:17, endln:11:18
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vpiOperand:
+      \_operation: , line:11:22, endln:11:25
+        |vpiParent:
+        \_operation: , line:11:15, endln:11:25
+        |vpiOpType:8
+        |vpiOperand:
+        \_ref_obj: (work@dut.b), line:11:24, endln:11:25
+          |vpiParent:
+          \_operation: , line:11:22, endln:11:25
+          |vpiName:b
+          |vpiFullName:work@dut.b
+          |vpiActual:
+          \_logic_net: (work@dut.b), line:3:33, endln:3:34
+    |vpiLhs:
+    \_ref_obj: (work@dut.y6), line:11:10, endln:11:12
+      |vpiParent:
+      \_cont_assign: , line:11:10, endln:11:25
+      |vpiName:y6
+      |vpiFullName:work@dut.y6
+      |vpiActual:
+      \_logic_net: (work@dut.y6), line:3:61, endln:3:63
+|uhdmtopModules:
+\_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+  |vpiParent:
+  \_design: (work@dut)
+  |vpiName:work@dut
+  |vpiParameter:
+  \_parameter: (work@dut.P), line:5:20, endln:5:21
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.P)
+      |vpiParent:
+      \_parameter: (work@dut.P), line:5:20, endln:5:21
+      |vpiFullName:work@dut.P
+      |vpiActual:
+      \_logic_typespec: , line:5:14, endln:5:19
+    |vpiLocalParam:1
+    |vpiName:P
+    |vpiFullName:work@dut.P
+  |vpiParamAssign:
+  \_param_assign: , line:5:20, endln:5:33
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiRhs:
+    \_constant: , line:5:24, endln:5:33
+      |vpiParent:
+      \_param_assign: , line:5:20, endln:5:33
+      |vpiDecompile:0
+      |vpiSize:1
+      |UINT:0
+      |vpiTypespec:
+      \_ref_typespec: (work@dut)
+        |vpiParent:
+        \_constant: , line:5:24, endln:5:33
+        |vpiFullName:work@dut
+        |vpiActual:
+        \_logic_typespec: , line:5:14, endln:5:19
+      |vpiConstType:9
+    |vpiLhs:
+    \_parameter: (work@dut.P), line:5:20, endln:5:21
+  |vpiDefName:work@dut
+  |vpiTop:1
+  |vpiNet:
+  \_logic_net: (work@dut.a), line:3:30, endln:3:31
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.a)
+      |vpiParent:
+      \_logic_net: (work@dut.a), line:3:30, endln:3:31
+      |vpiFullName:work@dut.a
+      |vpiActual:
+      \_logic_typespec: , line:3:18, endln:3:29
+    |vpiName:a
+    |vpiFullName:work@dut.a
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.b), line:3:33, endln:3:34
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.b)
+      |vpiParent:
+      \_logic_net: (work@dut.b), line:3:33, endln:3:34
+      |vpiFullName:work@dut.b
+      |vpiActual:
+      \_logic_typespec: , line:3:18, endln:3:29
+    |vpiName:b
+    |vpiFullName:work@dut.b
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.y1), line:3:49, endln:3:51
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.y1)
+      |vpiParent:
+      \_logic_net: (work@dut.y1), line:3:49, endln:3:51
+      |vpiFullName:work@dut.y1
+      |vpiActual:
+      \_logic_typespec: , line:3:43, endln:3:48
+    |vpiName:y1
+    |vpiFullName:work@dut.y1
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.y2), line:3:53, endln:3:55
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.y2)
+      |vpiParent:
+      \_logic_net: (work@dut.y2), line:3:53, endln:3:55
+      |vpiFullName:work@dut.y2
+      |vpiActual:
+      \_logic_typespec: , line:3:43, endln:3:48
+    |vpiName:y2
+    |vpiFullName:work@dut.y2
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.y5), line:3:57, endln:3:59
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.y5)
+      |vpiParent:
+      \_logic_net: (work@dut.y5), line:3:57, endln:3:59
+      |vpiFullName:work@dut.y5
+      |vpiActual:
+      \_logic_typespec: , line:3:43, endln:3:48
+    |vpiName:y5
+    |vpiFullName:work@dut.y5
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.y6), line:3:61, endln:3:63
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.y6)
+      |vpiParent:
+      \_logic_net: (work@dut.y6), line:3:61, endln:3:63
+      |vpiFullName:work@dut.y6
+      |vpiActual:
+      \_logic_typespec: , line:3:43, endln:3:48
+    |vpiName:y6
+    |vpiFullName:work@dut.y6
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.y3), line:4:32, endln:4:34
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.y3)
+      |vpiParent:
+      \_logic_net: (work@dut.y3), line:4:32, endln:4:34
+      |vpiFullName:work@dut.y3
+      |vpiActual:
+      \_logic_typespec: , line:4:20, endln:4:31
+    |vpiName:y3
+    |vpiFullName:work@dut.y3
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.y4), line:4:36, endln:4:38
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.y4)
+      |vpiParent:
+      \_logic_net: (work@dut.y4), line:4:36, endln:4:38
+      |vpiFullName:work@dut.y4
+      |vpiActual:
+      \_logic_typespec: , line:4:20, endln:4:31
+    |vpiName:y4
+    |vpiFullName:work@dut.y4
+    |vpiNetType:36
+  |vpiTopModule:1
+  |vpiPort:
+  \_port: (a), line:3:30, endln:3:31
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiName:a
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@dut.a), line:3:30, endln:3:31
+      |vpiParent:
+      \_port: (a), line:3:30, endln:3:31
+      |vpiName:a
+      |vpiFullName:work@dut.a
+      |vpiActual:
+      \_logic_net: (work@dut.a), line:3:30, endln:3:31
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.a)
+      |vpiParent:
+      \_port: (a), line:3:30, endln:3:31
+      |vpiFullName:work@dut.a
+      |vpiActual:
+      \_logic_typespec: , line:3:18, endln:3:29
+  |vpiPort:
+  \_port: (b), line:3:33, endln:3:34
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiName:b
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@dut.b), line:3:33, endln:3:34
+      |vpiParent:
+      \_port: (b), line:3:33, endln:3:34
+      |vpiName:b
+      |vpiFullName:work@dut.b
+      |vpiActual:
+      \_logic_net: (work@dut.b), line:3:33, endln:3:34
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.b)
+      |vpiParent:
+      \_port: (b), line:3:33, endln:3:34
+      |vpiFullName:work@dut.b
+      |vpiActual:
+      \_logic_typespec: , line:3:18, endln:3:29
+  |vpiPort:
+  \_port: (y1), line:3:49, endln:3:51
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiName:y1
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.y1), line:3:49, endln:3:51
+      |vpiParent:
+      \_port: (y1), line:3:49, endln:3:51
+      |vpiName:y1
+      |vpiFullName:work@dut.y1
+      |vpiActual:
+      \_logic_net: (work@dut.y1), line:3:49, endln:3:51
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.y1)
+      |vpiParent:
+      \_port: (y1), line:3:49, endln:3:51
+      |vpiFullName:work@dut.y1
+      |vpiActual:
+      \_logic_typespec: , line:3:43, endln:3:48
+  |vpiPort:
+  \_port: (y2), line:3:53, endln:3:55
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiName:y2
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.y2), line:3:53, endln:3:55
+      |vpiParent:
+      \_port: (y2), line:3:53, endln:3:55
+      |vpiName:y2
+      |vpiFullName:work@dut.y2
+      |vpiActual:
+      \_logic_net: (work@dut.y2), line:3:53, endln:3:55
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.y2)
+      |vpiParent:
+      \_port: (y2), line:3:53, endln:3:55
+      |vpiFullName:work@dut.y2
+      |vpiActual:
+      \_logic_typespec: , line:3:43, endln:3:48
+  |vpiPort:
+  \_port: (y5), line:3:57, endln:3:59
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiName:y5
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.y5), line:3:57, endln:3:59
+      |vpiParent:
+      \_port: (y5), line:3:57, endln:3:59
+      |vpiName:y5
+      |vpiFullName:work@dut.y5
+      |vpiActual:
+      \_logic_net: (work@dut.y5), line:3:57, endln:3:59
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.y5)
+      |vpiParent:
+      \_port: (y5), line:3:57, endln:3:59
+      |vpiFullName:work@dut.y5
+      |vpiActual:
+      \_logic_typespec: , line:3:43, endln:3:48
+  |vpiPort:
+  \_port: (y6), line:3:61, endln:3:63
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiName:y6
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.y6), line:3:61, endln:3:63
+      |vpiParent:
+      \_port: (y6), line:3:61, endln:3:63
+      |vpiName:y6
+      |vpiFullName:work@dut.y6
+      |vpiActual:
+      \_logic_net: (work@dut.y6), line:3:61, endln:3:63
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.y6)
+      |vpiParent:
+      \_port: (y6), line:3:61, endln:3:63
+      |vpiFullName:work@dut.y6
+      |vpiActual:
+      \_logic_typespec: , line:3:43, endln:3:48
+  |vpiPort:
+  \_port: (y3), line:4:32, endln:4:34
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiName:y3
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.y3), line:4:32, endln:4:34
+      |vpiParent:
+      \_port: (y3), line:4:32, endln:4:34
+      |vpiName:y3
+      |vpiFullName:work@dut.y3
+      |vpiActual:
+      \_logic_net: (work@dut.y3), line:4:32, endln:4:34
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.y3)
+      |vpiParent:
+      \_port: (y3), line:4:32, endln:4:34
+      |vpiFullName:work@dut.y3
+      |vpiActual:
+      \_logic_typespec: , line:4:20, endln:4:31
+  |vpiPort:
+  \_port: (y4), line:4:36, endln:4:38
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiName:y4
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.y4), line:4:36, endln:4:38
+      |vpiParent:
+      \_port: (y4), line:4:36, endln:4:38
+      |vpiName:y4
+      |vpiFullName:work@dut.y4
+      |vpiActual:
+      \_logic_net: (work@dut.y4), line:4:36, endln:4:38
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.y4)
+      |vpiParent:
+      \_port: (y4), line:4:36, endln:4:38
+      |vpiFullName:work@dut.y4
+      |vpiActual:
+      \_logic_typespec: , line:4:20, endln:4:31
+  |vpiContAssign:
+  \_cont_assign: , line:6:10, endln:6:18
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiRhs:
+    \_operation: , line:6:15, endln:6:18
+      |vpiParent:
+      \_cont_assign: , line:6:10, endln:6:18
+      |vpiOpType:6
+      |vpiOperand:
+      \_ref_obj: (work@dut.a), line:6:17, endln:6:18
+        |vpiParent:
+        \_operation: , line:6:15, endln:6:18
+        |vpiName:a
+        |vpiFullName:work@dut.a
+        |vpiActual:
+        \_logic_net: (work@dut.a), line:3:30, endln:3:31
+    |vpiLhs:
+    \_ref_obj: (work@dut.y1), line:6:10, endln:6:12
+      |vpiParent:
+      \_cont_assign: , line:6:10, endln:6:18
+      |vpiName:y1
+      |vpiFullName:work@dut.y1
+      |vpiActual:
+      \_logic_net: (work@dut.y1), line:3:49, endln:3:51
+  |vpiContAssign:
+  \_cont_assign: , line:7:10, endln:7:18
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiRhs:
+    \_operation: , line:7:15, endln:7:18
+      |vpiParent:
+      \_cont_assign: , line:7:10, endln:7:18
+      |vpiOpType:8
+      |vpiOperand:
+      \_ref_obj: (work@dut.a), line:7:17, endln:7:18
+        |vpiParent:
+        \_operation: , line:7:15, endln:7:18
+        |vpiName:a
+        |vpiFullName:work@dut.a
+        |vpiActual:
+        \_logic_net: (work@dut.a), line:3:30, endln:3:31
+    |vpiLhs:
+    \_ref_obj: (work@dut.y2), line:7:10, endln:7:12
+      |vpiParent:
+      \_cont_assign: , line:7:10, endln:7:18
+      |vpiName:y2
+      |vpiFullName:work@dut.y2
+      |vpiActual:
+      \_logic_net: (work@dut.y2), line:3:53, endln:3:55
+  |vpiContAssign:
+  \_cont_assign: , line:8:10, endln:8:21
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiRhs:
+    \_operation: , line:8:15, endln:8:21
+      |vpiParent:
+      \_cont_assign: , line:8:10, endln:8:21
+      |vpiOpType:31
+      |vpiOperand:
+      \_ref_obj: (work@dut.a), line:8:15, endln:8:16
+        |vpiParent:
+        \_operation: , line:8:15, endln:8:21
+        |vpiName:a
+        |vpiFullName:work@dut.a
+        |vpiActual:
+        \_logic_net: (work@dut.a), line:3:30, endln:3:31
+      |vpiOperand:
+      \_ref_obj: (work@dut.b), line:8:20, endln:8:21
+        |vpiParent:
+        \_operation: , line:8:15, endln:8:21
+        |vpiName:b
+        |vpiFullName:work@dut.b
+        |vpiActual:
+        \_logic_net: (work@dut.b), line:3:33, endln:3:34
+    |vpiLhs:
+    \_ref_obj: (work@dut.y3), line:8:10, endln:8:12
+      |vpiParent:
+      \_cont_assign: , line:8:10, endln:8:21
+      |vpiName:y3
+      |vpiFullName:work@dut.y3
+      |vpiActual:
+      \_logic_net: (work@dut.y3), line:4:32, endln:4:34
+  |vpiContAssign:
+  \_cont_assign: , line:9:10, endln:9:21
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiRhs:
+    \_operation: , line:9:15, endln:9:21
+      |vpiParent:
+      \_cont_assign: , line:9:10, endln:9:21
+      |vpiOpType:31
+      |vpiOperand:
+      \_ref_obj: (work@dut.a), line:9:15, endln:9:16
+        |vpiParent:
+        \_operation: , line:9:15, endln:9:21
+        |vpiName:a
+        |vpiFullName:work@dut.a
+        |vpiActual:
+        \_logic_net: (work@dut.a), line:3:30, endln:3:31
+      |vpiOperand:
+      \_ref_obj: (work@dut.b), line:9:20, endln:9:21
+        |vpiParent:
+        \_operation: , line:9:15, endln:9:21
+        |vpiName:b
+        |vpiFullName:work@dut.b
+        |vpiActual:
+        \_logic_net: (work@dut.b), line:3:33, endln:3:34
+    |vpiLhs:
+    \_ref_obj: (work@dut.y4), line:9:10, endln:9:12
+      |vpiParent:
+      \_cont_assign: , line:9:10, endln:9:21
+      |vpiName:y4
+      |vpiFullName:work@dut.y4
+      |vpiActual:
+      \_logic_net: (work@dut.y4), line:4:36, endln:4:38
+  |vpiContAssign:
+  \_cont_assign: , line:10:10, endln:10:25
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiRhs:
+    \_operation: , line:10:15, endln:10:25
+      |vpiParent:
+      \_cont_assign: , line:10:10, endln:10:25
+      |vpiOpType:28
+      |vpiOperand:
+      \_bit_select: (work@dut.a), line:10:17, endln:10:18
+        |vpiParent:
+        \_operation: , line:10:15, endln:10:25
+        |vpiName:a
+        |vpiFullName:work@dut.a
+        |vpiIndex:
+        \_constant: , line:10:17, endln:10:18
+          |vpiParent:
+          \_bit_select: (work@dut.a), line:10:17, endln:10:18
+          |vpiDecompile:0
+          |vpiSize:64
+          |UINT:0
+          |vpiConstType:9
+      |vpiOperand:
+      \_operation: , line:10:22, endln:10:25
+        |vpiParent:
+        \_operation: , line:10:15, endln:10:25
+        |vpiOpType:6
+        |vpiOperand:
+        \_ref_obj: (work@dut.b), line:10:24, endln:10:25
+          |vpiParent:
+          \_operation: , line:10:22, endln:10:25
+          |vpiName:b
+          |vpiFullName:work@dut.b
+          |vpiActual:
+          \_logic_net: (work@dut.b), line:3:33, endln:3:34
+    |vpiLhs:
+    \_ref_obj: (work@dut.y5), line:10:10, endln:10:12
+      |vpiParent:
+      \_cont_assign: , line:10:10, endln:10:25
+      |vpiName:y5
+      |vpiFullName:work@dut.y5
+      |vpiActual:
+      \_logic_net: (work@dut.y5), line:3:57, endln:3:59
+  |vpiContAssign:
+  \_cont_assign: , line:11:10, endln:11:25
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnaryNandNorLegal/dut.sv, line:3:1, endln:12:10
+    |vpiRhs:
+    \_operation: , line:11:15, endln:11:25
+      |vpiParent:
+      \_cont_assign: , line:11:10, endln:11:25
+      |vpiOpType:29
+      |vpiOperand:
+      \_bit_select: (work@dut.a), line:11:17, endln:11:18
+        |vpiParent:
+        \_operation: , line:11:15, endln:11:25
+        |vpiName:a
+        |vpiFullName:work@dut.a
+        |vpiIndex:
+        \_constant: , line:11:17, endln:11:18
+          |vpiParent:
+          \_bit_select: (work@dut.a), line:11:17, endln:11:18
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vpiOperand:
+      \_operation: , line:11:22, endln:11:25
+        |vpiParent:
+        \_operation: , line:11:15, endln:11:25
+        |vpiOpType:8
+        |vpiOperand:
+        \_ref_obj: (work@dut.b), line:11:24, endln:11:25
+          |vpiParent:
+          \_operation: , line:11:22, endln:11:25
+          |vpiName:b
+          |vpiFullName:work@dut.b
+          |vpiActual:
+          \_logic_net: (work@dut.b), line:3:33, endln:3:34
+    |vpiLhs:
+    \_ref_obj: (work@dut.y6), line:11:10, endln:11:12
+      |vpiParent:
+      \_cont_assign: , line:11:10, endln:11:25
+      |vpiName:y6
+      |vpiFullName:work@dut.y6
+      |vpiActual:
+      \_logic_net: (work@dut.y6), line:3:61, endln:3:63
+\_weaklyReferenced:
+\_logic_typespec: , line:5:14, endln:5:19
+  |vpiParent:
+  \_parameter: (work@dut.P), line:5:20, endln:5:21
+\_logic_typespec: , line:3:18, endln:3:29
+  |vpiRange:
+  \_range: , line:3:24, endln:3:29
+    |vpiParent:
+    \_logic_typespec: , line:3:18, endln:3:29
+    |vpiLeftRange:
+    \_constant: , line:3:25, endln:3:26
+      |vpiParent:
+      \_range: , line:3:24, endln:3:29
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:3:27, endln:3:28
+      |vpiParent:
+      \_range: , line:3:24, endln:3:29
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:3:43, endln:3:48
+\_logic_typespec: , line:4:20, endln:4:31
+  |vpiRange:
+  \_range: , line:4:26, endln:4:31
+    |vpiParent:
+    \_logic_typespec: , line:4:20, endln:4:31
+    |vpiLeftRange:
+    \_constant: , line:4:27, endln:4:28
+      |vpiParent:
+      \_range: , line:4:26, endln:4:31
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:4:29, endln:4:30
+      |vpiParent:
+      \_range: , line:4:26, endln:4:31
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:3:18, endln:3:29
+  |vpiParent:
+  \_logic_net: (work@dut.b), line:3:33, endln:3:34
+  |vpiRange:
+  \_range: , line:3:24, endln:3:29
+    |vpiParent:
+    \_logic_typespec: , line:3:18, endln:3:29
+    |vpiLeftRange:
+    \_constant: , line:3:25, endln:3:26
+      |vpiParent:
+      \_range: , line:3:24, endln:3:29
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:3:27, endln:3:28
+      |vpiParent:
+      \_range: , line:3:24, endln:3:29
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:3:43, endln:3:48
+\_logic_typespec: , line:4:20, endln:4:31
+  |vpiRange:
+  \_range: , line:4:26, endln:4:31
+    |vpiParent:
+    \_logic_typespec: , line:4:20, endln:4:31
+    |vpiLeftRange:
+    \_constant: , line:4:27, endln:4:28
+      |vpiParent:
+      \_range: , line:4:26, endln:4:31
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:4:29, endln:4:30
+      |vpiParent:
+      \_range: , line:4:26, endln:4:31
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:3:18, endln:3:29
+  |vpiRange:
+  \_range: , line:3:24, endln:3:29
+    |vpiParent:
+    \_logic_typespec: , line:3:18, endln:3:29
+    |vpiLeftRange:
+    \_constant: , line:3:25, endln:3:26
+      |vpiParent:
+      \_range: , line:3:24, endln:3:29
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:3:27, endln:3:28
+      |vpiParent:
+      \_range: , line:3:24, endln:3:29
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:3:18, endln:3:29
+  |vpiRange:
+  \_range: , line:3:24, endln:3:29
+    |vpiParent:
+    \_logic_typespec: , line:3:18, endln:3:29
+    |vpiLeftRange:
+    \_constant: , line:3:25, endln:3:26
+      |vpiParent:
+      \_range: , line:3:24, endln:3:29
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:3:27, endln:3:28
+      |vpiParent:
+      \_range: , line:3:24, endln:3:29
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:3:43, endln:3:48
+\_logic_typespec: , line:3:43, endln:3:48
+\_logic_typespec: , line:3:43, endln:3:48
+\_logic_typespec: , line:3:43, endln:3:48
+\_logic_typespec: , line:4:20, endln:4:31
+  |vpiRange:
+  \_range: , line:4:26, endln:4:31
+    |vpiParent:
+    \_logic_typespec: , line:4:20, endln:4:31
+    |vpiLeftRange:
+    \_constant: , line:4:27, endln:4:28
+      |vpiParent:
+      \_range: , line:4:26, endln:4:31
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:4:29, endln:4:30
+      |vpiParent:
+      \_range: , line:4:26, endln:4:31
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:4:20, endln:4:31
+  |vpiRange:
+  \_range: , line:4:26, endln:4:31
+    |vpiParent:
+    \_logic_typespec: , line:4:20, endln:4:31
+    |vpiLeftRange:
+    \_constant: , line:4:27, endln:4:28
+      |vpiParent:
+      \_range: , line:4:26, endln:4:31
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:4:29, endln:4:30
+      |vpiParent:
+      \_range: , line:4:26, endln:4:31
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:5:14, endln:5:19
+  |vpiParent:
+  \_ref_typespec: (work@dut.P)
+===================
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 1
+[   NOTE] : 5

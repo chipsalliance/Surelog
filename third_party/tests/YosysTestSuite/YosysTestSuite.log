@@ -1142,10 +1142,12 @@ Processing: -cd arch/common fsm.v -writepp -parse -nocache -nobuiltin -nonote -n
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd arch/common logic.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l logic.v.log
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTestSuite/arch/common/logic.v:8:24: Binary "~&" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/YosysTestSuite/arch/common/logic.v:9:24: Binary "~|" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 0
+[WARNING] : 2
 [   NOTE] : 0
 Processing: -cd arch/common shifter.v -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l shifter.v.log
 [  FATAL] : 0
@@ -2044,7 +2046,7 @@ Processing: -cd various reg_wire_error.sv -writepp -parse -nocache -nobuiltin -n
 [   NOTE] : 0
 Processing: -cd various elab_sys_tasks.sv -writepp -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -l elab_sys_tasks.sv.log
 [WRN:EL0548] ${SURELOG_DIR}/third_party/tests/YosysTestSuite/various/elab_sys_tasks.sv:8:3: Elaboration warning "X is 1".
-[WRN:EL0548] ${SURELOG_DIR}/third_party/tests/YosysTestSuite/various/elab_sys_tasks.sv:22:8: Elaboration warning %s.
+[WRN:EL0548] ${SURELOG_DIR}/third_party/tests/YosysTestSuite/various/elab_sys_tasks.sv:22:8: Elaboration warning "".
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
@@ -2072,5 +2074,5 @@ Processed 281 tests.
 [  FATAL] : 0
 [ SYNTAX] : 51
 [  ERROR] : 12
-[WARNING] : 217
+[WARNING] : 219
 [   NOTE] : 0

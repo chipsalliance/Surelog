@@ -1,0 +1,1259 @@
+[INF:CM0023] Creating log file "${SURELOG_DIR}/build/regression/BinaryNandNorExtension/slpp_all/surelog.log".
+[WRN:PA0205] ${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv:6:1: No timescale set for "dut".
+[INF:CP0300] Compilation...
+[INF:CP0303] ${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv:6:1: Compile module "work@dut".
+[WRN:CP0390] ${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv:7:38: Binary "~&" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
+[WRN:CP0390] ${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv:8:38: Binary "~|" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
+[WRN:CP0390] ${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv:9:17: Binary "~&" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
+[WRN:CP0390] ${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv:10:17: Binary "~|" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
+[INF:EL0526] Design Elaboration...
+[NTE:EL0503] ${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv:6:1: Top level module "work@dut".
+[NTE:EL0508] Nb Top level modules: 1.
+[NTE:EL0509] Max instance depth: 1.
+[NTE:EL0510] Nb instances: 1.
+[NTE:EL0511] Nb leaf instances: 1.
+[INF:UH0706] Creating UHDM Model...
+=== UHDM Object Stats Begin (Non-Elaborated Model) ===
+constant                                              44
+cont_assign                                            8
+design                                                 1
+logic_net                                             12
+logic_typespec                                        18
+module_inst                                            2
+operation                                             12
+param_assign                                           4
+parameter                                              4
+port                                                  12
+range                                                 18
+ref_obj                                               30
+ref_typespec                                          26
+=== UHDM Object Stats End ===
+[INF:UH0707] Elaborating UHDM...
+=== UHDM Object Stats Begin (Elaborated Model) ===
+constant                                              44
+cont_assign                                           10
+design                                                 1
+logic_net                                             12
+logic_typespec                                        18
+module_inst                                            2
+operation                                             12
+param_assign                                           4
+parameter                                              4
+port                                                  12
+range                                                 18
+ref_obj                                               32
+ref_typespec                                          26
+=== UHDM Object Stats End ===
+[INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/BinaryNandNorExtension/slpp_all/surelog.uhdm ...
+[INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/BinaryNandNorExtension/slpp_all/checker/surelog.chk.html ...
+[INF:UH0710] Loading UHDM DB: ${SURELOG_DIR}/build/regression/BinaryNandNorExtension/slpp_all/surelog.uhdm ...
+[INF:UH0711] Decompiling UHDM...
+====== UHDM =======
+design: (work@dut)
+|vpiElaborated:1
+|vpiName:work@dut
+|uhdmallModules:
+\_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+  |vpiParent:
+  \_design: (work@dut)
+  |vpiFullName:work@dut
+  |vpiParameter:
+  \_parameter: (work@dut.P), line:7:26, endln:7:27
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.P)
+      |vpiParent:
+      \_parameter: (work@dut.P), line:7:26, endln:7:27
+      |vpiFullName:work@dut.P
+      |vpiActual:
+      \_logic_typespec: , line:7:14, endln:7:25
+    |vpiLocalParam:1
+    |vpiName:P
+    |vpiFullName:work@dut.P
+  |vpiParameter:
+  \_parameter: (work@dut.Q), line:8:26, endln:8:27
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.Q)
+      |vpiParent:
+      \_parameter: (work@dut.Q), line:8:26, endln:8:27
+      |vpiFullName:work@dut.Q
+      |vpiActual:
+      \_logic_typespec: , line:8:14, endln:8:25
+    |vpiLocalParam:1
+    |vpiName:Q
+    |vpiFullName:work@dut.Q
+  |vpiParamAssign:
+  \_param_assign: , line:7:26, endln:7:48
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiRhs:
+    \_operation: , line:7:30, endln:7:48
+      |vpiParent:
+      \_param_assign: , line:7:26, endln:7:48
+      |vpiOpType:4
+      |vpiOperand:
+      \_operation: , line:7:30, endln:7:48
+        |vpiParent:
+        \_operation: , line:7:30, endln:7:48
+        |vpiOpType:28
+        |vpiOperand:
+        \_constant: , line:7:30, endln:7:37
+          |vpiParent:
+          \_operation: , line:7:30, endln:7:48
+          |vpiDecompile:4'b1100
+          |vpiSize:4
+          |BIN:1100
+          |vpiConstType:3
+        |vpiOperand:
+        \_constant: , line:7:41, endln:7:48
+          |vpiParent:
+          \_operation: , line:7:30, endln:7:48
+          |vpiDecompile:4'b1010
+          |vpiSize:4
+          |BIN:1010
+          |vpiConstType:3
+    |vpiLhs:
+    \_parameter: (work@dut.P), line:7:26, endln:7:27
+  |vpiParamAssign:
+  \_param_assign: , line:8:26, endln:8:48
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiRhs:
+    \_operation: , line:8:30, endln:8:48
+      |vpiParent:
+      \_param_assign: , line:8:26, endln:8:48
+      |vpiOpType:4
+      |vpiOperand:
+      \_operation: , line:8:30, endln:8:48
+        |vpiParent:
+        \_operation: , line:8:30, endln:8:48
+        |vpiOpType:29
+        |vpiOperand:
+        \_constant: , line:8:30, endln:8:37
+          |vpiParent:
+          \_operation: , line:8:30, endln:8:48
+          |vpiDecompile:4'b1100
+          |vpiSize:4
+          |BIN:1100
+          |vpiConstType:3
+        |vpiOperand:
+        \_constant: , line:8:41, endln:8:48
+          |vpiParent:
+          \_operation: , line:8:30, endln:8:48
+          |vpiDecompile:4'b1010
+          |vpiSize:4
+          |BIN:1010
+          |vpiConstType:3
+    |vpiLhs:
+    \_parameter: (work@dut.Q), line:8:26, endln:8:27
+  |vpiDefName:work@dut
+  |vpiNet:
+  \_logic_net: (work@dut.a), line:6:30, endln:6:31
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiName:a
+    |vpiFullName:work@dut.a
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.b), line:6:33, endln:6:34
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiName:b
+    |vpiFullName:work@dut.b
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.y3), line:6:55, endln:6:57
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiName:y3
+    |vpiFullName:work@dut.y3
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.y4), line:6:59, endln:6:61
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiName:y4
+    |vpiFullName:work@dut.y4
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.p), line:6:63, endln:6:64
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiName:p
+    |vpiFullName:work@dut.p
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.q), line:6:66, endln:6:67
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiName:q
+    |vpiFullName:work@dut.q
+    |vpiNetType:36
+  |vpiPort:
+  \_port: (a), line:6:30, endln:6:31
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiName:a
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@dut.a.a), line:6:30, endln:6:31
+      |vpiParent:
+      \_port: (a), line:6:30, endln:6:31
+      |vpiName:a
+      |vpiFullName:work@dut.a.a
+      |vpiActual:
+      \_logic_net: (work@dut.a), line:6:30, endln:6:31
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.a)
+      |vpiParent:
+      \_port: (a), line:6:30, endln:6:31
+      |vpiFullName:work@dut.a
+      |vpiActual:
+      \_logic_typespec: , line:6:18, endln:6:29
+  |vpiPort:
+  \_port: (b), line:6:33, endln:6:34
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiName:b
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@dut.b.b), line:6:33, endln:6:34
+      |vpiParent:
+      \_port: (b), line:6:33, endln:6:34
+      |vpiName:b
+      |vpiFullName:work@dut.b.b
+      |vpiActual:
+      \_logic_net: (work@dut.b), line:6:33, endln:6:34
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.b)
+      |vpiParent:
+      \_port: (b), line:6:33, endln:6:34
+      |vpiFullName:work@dut.b
+      |vpiActual:
+      \_logic_typespec: , line:6:18, endln:6:29
+  |vpiPort:
+  \_port: (y3), line:6:55, endln:6:57
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiName:y3
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.y3.y3), line:6:55, endln:6:57
+      |vpiParent:
+      \_port: (y3), line:6:55, endln:6:57
+      |vpiName:y3
+      |vpiFullName:work@dut.y3.y3
+      |vpiActual:
+      \_logic_net: (work@dut.y3), line:6:55, endln:6:57
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.y3)
+      |vpiParent:
+      \_port: (y3), line:6:55, endln:6:57
+      |vpiFullName:work@dut.y3
+      |vpiActual:
+      \_logic_typespec: , line:6:43, endln:6:54
+  |vpiPort:
+  \_port: (y4), line:6:59, endln:6:61
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiName:y4
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.y4.y4), line:6:59, endln:6:61
+      |vpiParent:
+      \_port: (y4), line:6:59, endln:6:61
+      |vpiName:y4
+      |vpiFullName:work@dut.y4.y4
+      |vpiActual:
+      \_logic_net: (work@dut.y4), line:6:59, endln:6:61
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.y4)
+      |vpiParent:
+      \_port: (y4), line:6:59, endln:6:61
+      |vpiFullName:work@dut.y4
+      |vpiActual:
+      \_logic_typespec: , line:6:43, endln:6:54
+  |vpiPort:
+  \_port: (p), line:6:63, endln:6:64
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiName:p
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.p.p), line:6:63, endln:6:64
+      |vpiParent:
+      \_port: (p), line:6:63, endln:6:64
+      |vpiName:p
+      |vpiFullName:work@dut.p.p
+      |vpiActual:
+      \_logic_net: (work@dut.p), line:6:63, endln:6:64
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.p)
+      |vpiParent:
+      \_port: (p), line:6:63, endln:6:64
+      |vpiFullName:work@dut.p
+      |vpiActual:
+      \_logic_typespec: , line:6:43, endln:6:54
+  |vpiPort:
+  \_port: (q), line:6:66, endln:6:67
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiName:q
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.q.q), line:6:66, endln:6:67
+      |vpiParent:
+      \_port: (q), line:6:66, endln:6:67
+      |vpiName:q
+      |vpiFullName:work@dut.q.q
+      |vpiActual:
+      \_logic_net: (work@dut.q), line:6:66, endln:6:67
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.q)
+      |vpiParent:
+      \_port: (q), line:6:66, endln:6:67
+      |vpiFullName:work@dut.q
+      |vpiActual:
+      \_logic_typespec: , line:6:43, endln:6:54
+  |vpiContAssign:
+  \_cont_assign: , line:9:10, endln:9:21
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiRhs:
+    \_operation: , line:9:15, endln:9:21
+      |vpiParent:
+      \_cont_assign: , line:9:10, endln:9:21
+      |vpiOpType:4
+      |vpiOperand:
+      \_operation: , line:9:15, endln:9:21
+        |vpiParent:
+        \_operation: , line:9:15, endln:9:21
+        |vpiOpType:28
+        |vpiOperand:
+        \_ref_obj: (work@dut.a), line:9:15, endln:9:16
+          |vpiParent:
+          \_operation: , line:9:15, endln:9:21
+          |vpiName:a
+          |vpiFullName:work@dut.a
+          |vpiActual:
+          \_logic_net: (work@dut.a), line:6:30, endln:6:31
+        |vpiOperand:
+        \_ref_obj: (work@dut.b), line:9:20, endln:9:21
+          |vpiParent:
+          \_operation: , line:9:15, endln:9:21
+          |vpiName:b
+          |vpiFullName:work@dut.b
+          |vpiActual:
+          \_logic_net: (work@dut.b), line:6:33, endln:6:34
+    |vpiLhs:
+    \_ref_obj: (work@dut.y3), line:9:10, endln:9:12
+      |vpiParent:
+      \_cont_assign: , line:9:10, endln:9:21
+      |vpiName:y3
+      |vpiFullName:work@dut.y3
+      |vpiActual:
+      \_logic_net: (work@dut.y3), line:6:55, endln:6:57
+  |vpiContAssign:
+  \_cont_assign: , line:10:10, endln:10:21
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiRhs:
+    \_operation: , line:10:15, endln:10:21
+      |vpiParent:
+      \_cont_assign: , line:10:10, endln:10:21
+      |vpiOpType:4
+      |vpiOperand:
+      \_operation: , line:10:15, endln:10:21
+        |vpiParent:
+        \_operation: , line:10:15, endln:10:21
+        |vpiOpType:29
+        |vpiOperand:
+        \_ref_obj: (work@dut.a), line:10:15, endln:10:16
+          |vpiParent:
+          \_operation: , line:10:15, endln:10:21
+          |vpiName:a
+          |vpiFullName:work@dut.a
+          |vpiActual:
+          \_logic_net: (work@dut.a), line:6:30, endln:6:31
+        |vpiOperand:
+        \_ref_obj: (work@dut.b), line:10:20, endln:10:21
+          |vpiParent:
+          \_operation: , line:10:15, endln:10:21
+          |vpiName:b
+          |vpiFullName:work@dut.b
+          |vpiActual:
+          \_logic_net: (work@dut.b), line:6:33, endln:6:34
+    |vpiLhs:
+    \_ref_obj: (work@dut.y4), line:10:10, endln:10:12
+      |vpiParent:
+      \_cont_assign: , line:10:10, endln:10:21
+      |vpiName:y4
+      |vpiFullName:work@dut.y4
+      |vpiActual:
+      \_logic_net: (work@dut.y4), line:6:59, endln:6:61
+  |vpiContAssign:
+  \_cont_assign: , line:11:10, endln:11:15
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiRhs:
+    \_ref_obj: (work@dut.P), line:11:14, endln:11:15
+      |vpiParent:
+      \_cont_assign: , line:11:10, endln:11:15
+      |vpiName:P
+      |vpiFullName:work@dut.P
+      |vpiActual:
+      \_parameter: (work@dut.P), line:7:26, endln:7:27
+    |vpiLhs:
+    \_ref_obj: (work@dut.p), line:11:10, endln:11:11
+      |vpiParent:
+      \_cont_assign: , line:11:10, endln:11:15
+      |vpiName:p
+      |vpiFullName:work@dut.p
+      |vpiActual:
+      \_logic_net: (work@dut.p), line:6:63, endln:6:64
+  |vpiContAssign:
+  \_cont_assign: , line:12:10, endln:12:15
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiRhs:
+    \_ref_obj: (work@dut.Q), line:12:14, endln:12:15
+      |vpiParent:
+      \_cont_assign: , line:12:10, endln:12:15
+      |vpiName:Q
+      |vpiFullName:work@dut.Q
+      |vpiActual:
+      \_parameter: (work@dut.Q), line:8:26, endln:8:27
+    |vpiLhs:
+    \_ref_obj: (work@dut.q), line:12:10, endln:12:11
+      |vpiParent:
+      \_cont_assign: , line:12:10, endln:12:15
+      |vpiName:q
+      |vpiFullName:work@dut.q
+      |vpiActual:
+      \_logic_net: (work@dut.q), line:6:66, endln:6:67
+|uhdmtopModules:
+\_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+  |vpiParent:
+  \_design: (work@dut)
+  |vpiName:work@dut
+  |vpiParameter:
+  \_parameter: (work@dut.P), line:7:26, endln:7:27
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.P)
+      |vpiParent:
+      \_parameter: (work@dut.P), line:7:26, endln:7:27
+      |vpiFullName:work@dut.P
+      |vpiActual:
+      \_logic_typespec: , line:7:14, endln:7:25
+    |vpiLocalParam:1
+    |vpiName:P
+    |vpiFullName:work@dut.P
+  |vpiParameter:
+  \_parameter: (work@dut.Q), line:8:26, endln:8:27
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.Q)
+      |vpiParent:
+      \_parameter: (work@dut.Q), line:8:26, endln:8:27
+      |vpiFullName:work@dut.Q
+      |vpiActual:
+      \_logic_typespec: , line:8:14, endln:8:25
+    |vpiLocalParam:1
+    |vpiName:Q
+    |vpiFullName:work@dut.Q
+  |vpiParamAssign:
+  \_param_assign: , line:7:26, endln:7:48
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiRhs:
+    \_constant: , line:7:30, endln:7:48
+      |vpiParent:
+      \_param_assign: , line:7:26, endln:7:48
+      |vpiDecompile:7
+      |vpiSize:4
+      |UINT:7
+      |vpiTypespec:
+      \_ref_typespec: (work@dut)
+        |vpiParent:
+        \_constant: , line:7:30, endln:7:48
+        |vpiFullName:work@dut
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:9
+    |vpiLhs:
+    \_parameter: (work@dut.P), line:7:26, endln:7:27
+  |vpiParamAssign:
+  \_param_assign: , line:8:26, endln:8:48
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiRhs:
+    \_constant: , line:8:30, endln:8:48
+      |vpiParent:
+      \_param_assign: , line:8:26, endln:8:48
+      |vpiDecompile:1
+      |vpiSize:4
+      |UINT:1
+      |vpiTypespec:
+      \_ref_typespec: (work@dut)
+        |vpiParent:
+        \_constant: , line:8:30, endln:8:48
+        |vpiFullName:work@dut
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:9
+    |vpiLhs:
+    \_parameter: (work@dut.Q), line:8:26, endln:8:27
+  |vpiDefName:work@dut
+  |vpiTop:1
+  |vpiNet:
+  \_logic_net: (work@dut.a), line:6:30, endln:6:31
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.a)
+      |vpiParent:
+      \_logic_net: (work@dut.a), line:6:30, endln:6:31
+      |vpiFullName:work@dut.a
+      |vpiActual:
+      \_logic_typespec: , line:6:18, endln:6:29
+    |vpiName:a
+    |vpiFullName:work@dut.a
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.b), line:6:33, endln:6:34
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.b)
+      |vpiParent:
+      \_logic_net: (work@dut.b), line:6:33, endln:6:34
+      |vpiFullName:work@dut.b
+      |vpiActual:
+      \_logic_typespec: , line:6:18, endln:6:29
+    |vpiName:b
+    |vpiFullName:work@dut.b
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.y3), line:6:55, endln:6:57
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.y3)
+      |vpiParent:
+      \_logic_net: (work@dut.y3), line:6:55, endln:6:57
+      |vpiFullName:work@dut.y3
+      |vpiActual:
+      \_logic_typespec: , line:6:43, endln:6:54
+    |vpiName:y3
+    |vpiFullName:work@dut.y3
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.y4), line:6:59, endln:6:61
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.y4)
+      |vpiParent:
+      \_logic_net: (work@dut.y4), line:6:59, endln:6:61
+      |vpiFullName:work@dut.y4
+      |vpiActual:
+      \_logic_typespec: , line:6:43, endln:6:54
+    |vpiName:y4
+    |vpiFullName:work@dut.y4
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.p), line:6:63, endln:6:64
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.p)
+      |vpiParent:
+      \_logic_net: (work@dut.p), line:6:63, endln:6:64
+      |vpiFullName:work@dut.p
+      |vpiActual:
+      \_logic_typespec: , line:6:43, endln:6:54
+    |vpiName:p
+    |vpiFullName:work@dut.p
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut.q), line:6:66, endln:6:67
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.q)
+      |vpiParent:
+      \_logic_net: (work@dut.q), line:6:66, endln:6:67
+      |vpiFullName:work@dut.q
+      |vpiActual:
+      \_logic_typespec: , line:6:43, endln:6:54
+    |vpiName:q
+    |vpiFullName:work@dut.q
+    |vpiNetType:36
+  |vpiTopModule:1
+  |vpiPort:
+  \_port: (a), line:6:30, endln:6:31
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiName:a
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@dut.a), line:6:30, endln:6:31
+      |vpiParent:
+      \_port: (a), line:6:30, endln:6:31
+      |vpiName:a
+      |vpiFullName:work@dut.a
+      |vpiActual:
+      \_logic_net: (work@dut.a), line:6:30, endln:6:31
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.a)
+      |vpiParent:
+      \_port: (a), line:6:30, endln:6:31
+      |vpiFullName:work@dut.a
+      |vpiActual:
+      \_logic_typespec: , line:6:18, endln:6:29
+    |vpiInstance:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+  |vpiPort:
+  \_port: (b), line:6:33, endln:6:34
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiName:b
+    |vpiDirection:1
+    |vpiLowConn:
+    \_ref_obj: (work@dut.b), line:6:33, endln:6:34
+      |vpiParent:
+      \_port: (b), line:6:33, endln:6:34
+      |vpiName:b
+      |vpiFullName:work@dut.b
+      |vpiActual:
+      \_logic_net: (work@dut.b), line:6:33, endln:6:34
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.b)
+      |vpiParent:
+      \_port: (b), line:6:33, endln:6:34
+      |vpiFullName:work@dut.b
+      |vpiActual:
+      \_logic_typespec: , line:6:18, endln:6:29
+    |vpiInstance:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+  |vpiPort:
+  \_port: (y3), line:6:55, endln:6:57
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiName:y3
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.y3), line:6:55, endln:6:57
+      |vpiParent:
+      \_port: (y3), line:6:55, endln:6:57
+      |vpiName:y3
+      |vpiFullName:work@dut.y3
+      |vpiActual:
+      \_logic_net: (work@dut.y3), line:6:55, endln:6:57
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.y3)
+      |vpiParent:
+      \_port: (y3), line:6:55, endln:6:57
+      |vpiFullName:work@dut.y3
+      |vpiActual:
+      \_logic_typespec: , line:6:43, endln:6:54
+    |vpiInstance:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+  |vpiPort:
+  \_port: (y4), line:6:59, endln:6:61
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiName:y4
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.y4), line:6:59, endln:6:61
+      |vpiParent:
+      \_port: (y4), line:6:59, endln:6:61
+      |vpiName:y4
+      |vpiFullName:work@dut.y4
+      |vpiActual:
+      \_logic_net: (work@dut.y4), line:6:59, endln:6:61
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.y4)
+      |vpiParent:
+      \_port: (y4), line:6:59, endln:6:61
+      |vpiFullName:work@dut.y4
+      |vpiActual:
+      \_logic_typespec: , line:6:43, endln:6:54
+    |vpiInstance:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+  |vpiPort:
+  \_port: (p), line:6:63, endln:6:64
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiName:p
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.p), line:6:63, endln:6:64
+      |vpiParent:
+      \_port: (p), line:6:63, endln:6:64
+      |vpiName:p
+      |vpiFullName:work@dut.p
+      |vpiActual:
+      \_logic_net: (work@dut.p), line:6:63, endln:6:64
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.p)
+      |vpiParent:
+      \_port: (p), line:6:63, endln:6:64
+      |vpiFullName:work@dut.p
+      |vpiActual:
+      \_logic_typespec: , line:6:43, endln:6:54
+    |vpiInstance:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+  |vpiPort:
+  \_port: (q), line:6:66, endln:6:67
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiName:q
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.q), line:6:66, endln:6:67
+      |vpiParent:
+      \_port: (q), line:6:66, endln:6:67
+      |vpiName:q
+      |vpiFullName:work@dut.q
+      |vpiActual:
+      \_logic_net: (work@dut.q), line:6:66, endln:6:67
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.q)
+      |vpiParent:
+      \_port: (q), line:6:66, endln:6:67
+      |vpiFullName:work@dut.q
+      |vpiActual:
+      \_logic_typespec: , line:6:43, endln:6:54
+    |vpiInstance:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+  |vpiContAssign:
+  \_cont_assign: , line:9:10, endln:9:21
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiRhs:
+    \_operation: , line:9:15, endln:9:21
+      |vpiParent:
+      \_cont_assign: , line:9:10, endln:9:21
+      |vpiOpType:4
+      |vpiOperand:
+      \_operation: , line:9:15, endln:9:21
+        |vpiParent:
+        \_operation: , line:9:15, endln:9:21
+        |vpiOpType:28
+        |vpiOperand:
+        \_ref_obj: (work@dut.a), line:9:15, endln:9:16
+          |vpiParent:
+          \_operation: , line:9:15, endln:9:21
+          |vpiName:a
+          |vpiFullName:work@dut.a
+          |vpiActual:
+          \_logic_net: (work@dut.a), line:6:30, endln:6:31
+        |vpiOperand:
+        \_ref_obj: (work@dut.b), line:9:20, endln:9:21
+          |vpiParent:
+          \_operation: , line:9:15, endln:9:21
+          |vpiName:b
+          |vpiFullName:work@dut.b
+          |vpiActual:
+          \_logic_net: (work@dut.b), line:6:33, endln:6:34
+    |vpiLhs:
+    \_ref_obj: (work@dut.y3), line:9:10, endln:9:12
+      |vpiParent:
+      \_cont_assign: , line:9:10, endln:9:21
+      |vpiName:y3
+      |vpiFullName:work@dut.y3
+      |vpiActual:
+      \_logic_net: (work@dut.y3), line:6:55, endln:6:57
+  |vpiContAssign:
+  \_cont_assign: , line:10:10, endln:10:21
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiRhs:
+    \_operation: , line:10:15, endln:10:21
+      |vpiParent:
+      \_cont_assign: , line:10:10, endln:10:21
+      |vpiOpType:4
+      |vpiOperand:
+      \_operation: , line:10:15, endln:10:21
+        |vpiParent:
+        \_operation: , line:10:15, endln:10:21
+        |vpiOpType:29
+        |vpiOperand:
+        \_ref_obj: (work@dut.a), line:10:15, endln:10:16
+          |vpiParent:
+          \_operation: , line:10:15, endln:10:21
+          |vpiName:a
+          |vpiFullName:work@dut.a
+          |vpiActual:
+          \_logic_net: (work@dut.a), line:6:30, endln:6:31
+        |vpiOperand:
+        \_ref_obj: (work@dut.b), line:10:20, endln:10:21
+          |vpiParent:
+          \_operation: , line:10:15, endln:10:21
+          |vpiName:b
+          |vpiFullName:work@dut.b
+          |vpiActual:
+          \_logic_net: (work@dut.b), line:6:33, endln:6:34
+    |vpiLhs:
+    \_ref_obj: (work@dut.y4), line:10:10, endln:10:12
+      |vpiParent:
+      \_cont_assign: , line:10:10, endln:10:21
+      |vpiName:y4
+      |vpiFullName:work@dut.y4
+      |vpiActual:
+      \_logic_net: (work@dut.y4), line:6:59, endln:6:61
+  |vpiContAssign:
+  \_cont_assign: , line:11:10, endln:11:15
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiRhs:
+    \_constant: , line:7:30, endln:7:48
+      |vpiParent:
+      \_cont_assign: , line:11:10, endln:11:15
+      |vpiDecompile:7
+      |vpiSize:4
+      |UINT:7
+      |vpiTypespec:
+      \_ref_typespec: (work@dut)
+        |vpiParent:
+        \_constant: , line:7:30, endln:7:48
+        |vpiFullName:work@dut
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@dut.p), line:11:10, endln:11:11
+      |vpiParent:
+      \_cont_assign: , line:11:10, endln:11:15
+      |vpiName:p
+      |vpiFullName:work@dut.p
+      |vpiActual:
+      \_logic_net: (work@dut.p), line:6:63, endln:6:64
+  |vpiContAssign:
+  \_cont_assign: , line:12:10, endln:12:15
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+    |vpiRhs:
+    \_constant: , line:8:30, endln:8:48
+      |vpiParent:
+      \_cont_assign: , line:12:10, endln:12:15
+      |vpiDecompile:1
+      |vpiSize:4
+      |UINT:1
+      |vpiTypespec:
+      \_ref_typespec: (work@dut)
+        |vpiParent:
+        \_constant: , line:8:30, endln:8:48
+        |vpiFullName:work@dut
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@dut.q), line:12:10, endln:12:11
+      |vpiParent:
+      \_cont_assign: , line:12:10, endln:12:15
+      |vpiName:q
+      |vpiFullName:work@dut.q
+      |vpiActual:
+      \_logic_net: (work@dut.q), line:6:66, endln:6:67
+\_weaklyReferenced:
+\_logic_typespec: , line:7:14, endln:7:25
+  |vpiParent:
+  \_parameter: (work@dut.P), line:7:26, endln:7:27
+  |vpiRange:
+  \_range: , line:7:20, endln:7:25
+    |vpiParent:
+    \_logic_typespec: , line:7:14, endln:7:25
+    |vpiLeftRange:
+    \_constant: , line:7:21, endln:7:22
+      |vpiParent:
+      \_range: , line:7:20, endln:7:25
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:7:23, endln:7:24
+      |vpiParent:
+      \_range: , line:7:20, endln:7:25
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:8:14, endln:8:25
+  |vpiParent:
+  \_parameter: (work@dut.Q), line:8:26, endln:8:27
+  |vpiRange:
+  \_range: , line:8:20, endln:8:25
+    |vpiParent:
+    \_logic_typespec: , line:8:14, endln:8:25
+    |vpiLeftRange:
+    \_constant: , line:8:21, endln:8:22
+      |vpiParent:
+      \_range: , line:8:20, endln:8:25
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:8:23, endln:8:24
+      |vpiParent:
+      \_range: , line:8:20, endln:8:25
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:6:18, endln:6:29
+  |vpiRange:
+  \_range: , line:6:24, endln:6:29
+    |vpiParent:
+    \_logic_typespec: , line:6:18, endln:6:29
+    |vpiLeftRange:
+    \_constant: , line:6:25, endln:6:26
+      |vpiParent:
+      \_range: , line:6:24, endln:6:29
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:6:27, endln:6:28
+      |vpiParent:
+      \_range: , line:6:24, endln:6:29
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:6:43, endln:6:54
+  |vpiRange:
+  \_range: , line:6:49, endln:6:54
+    |vpiParent:
+    \_logic_typespec: , line:6:43, endln:6:54
+    |vpiLeftRange:
+    \_constant: , line:6:50, endln:6:51
+      |vpiParent:
+      \_range: , line:6:49, endln:6:54
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:6:52, endln:6:53
+      |vpiParent:
+      \_range: , line:6:49, endln:6:54
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:6:18, endln:6:29
+  |vpiParent:
+  \_logic_net: (work@dut.b), line:6:33, endln:6:34
+  |vpiRange:
+  \_range: , line:6:24, endln:6:29
+    |vpiParent:
+    \_logic_typespec: , line:6:18, endln:6:29
+    |vpiLeftRange:
+    \_constant: , line:6:25, endln:6:26
+      |vpiParent:
+      \_range: , line:6:24, endln:6:29
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:6:27, endln:6:28
+      |vpiParent:
+      \_range: , line:6:24, endln:6:29
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:6:43, endln:6:54
+  |vpiRange:
+  \_range: , line:6:49, endln:6:54
+    |vpiParent:
+    \_logic_typespec: , line:6:43, endln:6:54
+    |vpiLeftRange:
+    \_constant: , line:6:50, endln:6:51
+      |vpiParent:
+      \_range: , line:6:49, endln:6:54
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:6:52, endln:6:53
+      |vpiParent:
+      \_range: , line:6:49, endln:6:54
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:6:18, endln:6:29
+  |vpiRange:
+  \_range: , line:6:24, endln:6:29
+    |vpiParent:
+    \_logic_typespec: , line:6:18, endln:6:29
+    |vpiLeftRange:
+    \_constant: , line:6:25, endln:6:26
+      |vpiParent:
+      \_range: , line:6:24, endln:6:29
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:6:27, endln:6:28
+      |vpiParent:
+      \_range: , line:6:24, endln:6:29
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:6:18, endln:6:29
+  |vpiRange:
+  \_range: , line:6:24, endln:6:29
+    |vpiParent:
+    \_logic_typespec: , line:6:18, endln:6:29
+    |vpiLeftRange:
+    \_constant: , line:6:25, endln:6:26
+      |vpiParent:
+      \_range: , line:6:24, endln:6:29
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:6:27, endln:6:28
+      |vpiParent:
+      \_range: , line:6:24, endln:6:29
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:6:43, endln:6:54
+  |vpiRange:
+  \_range: , line:6:49, endln:6:54
+    |vpiParent:
+    \_logic_typespec: , line:6:43, endln:6:54
+    |vpiLeftRange:
+    \_constant: , line:6:50, endln:6:51
+      |vpiParent:
+      \_range: , line:6:49, endln:6:54
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:6:52, endln:6:53
+      |vpiParent:
+      \_range: , line:6:49, endln:6:54
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:6:43, endln:6:54
+  |vpiRange:
+  \_range: , line:6:49, endln:6:54
+    |vpiParent:
+    \_logic_typespec: , line:6:43, endln:6:54
+    |vpiLeftRange:
+    \_constant: , line:6:50, endln:6:51
+      |vpiParent:
+      \_range: , line:6:49, endln:6:54
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:6:52, endln:6:53
+      |vpiParent:
+      \_range: , line:6:49, endln:6:54
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:6:43, endln:6:54
+  |vpiRange:
+  \_range: , line:6:49, endln:6:54
+    |vpiParent:
+    \_logic_typespec: , line:6:43, endln:6:54
+    |vpiLeftRange:
+    \_constant: , line:6:50, endln:6:51
+      |vpiParent:
+      \_range: , line:6:49, endln:6:54
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:6:52, endln:6:53
+      |vpiParent:
+      \_range: , line:6:49, endln:6:54
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:6:43, endln:6:54
+  |vpiRange:
+  \_range: , line:6:49, endln:6:54
+    |vpiParent:
+    \_logic_typespec: , line:6:43, endln:6:54
+    |vpiLeftRange:
+    \_constant: , line:6:50, endln:6:51
+      |vpiParent:
+      \_range: , line:6:49, endln:6:54
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:6:52, endln:6:53
+      |vpiParent:
+      \_range: , line:6:49, endln:6:54
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:7:14, endln:7:25
+  |vpiParent:
+  \_ref_typespec: (work@dut.P)
+  |vpiRange:
+  \_range: , line:7:20, endln:7:25
+    |vpiParent:
+    \_logic_typespec: , line:7:14, endln:7:25
+    |vpiLeftRange:
+    \_constant: , line:7:21, endln:7:22
+      |vpiParent:
+      \_range: , line:7:20, endln:7:25
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:7:23, endln:7:24
+      |vpiParent:
+      \_range: , line:7:20, endln:7:25
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:8:14, endln:8:25
+  |vpiParent:
+  \_ref_typespec: (work@dut.Q)
+  |vpiRange:
+  \_range: , line:8:20, endln:8:25
+    |vpiParent:
+    \_logic_typespec: , line:8:14, endln:8:25
+    |vpiLeftRange:
+    \_constant: , line:8:21, endln:8:22
+      |vpiParent:
+      \_range: , line:8:20, endln:8:25
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:8:23, endln:8:24
+      |vpiParent:
+      \_range: , line:8:20, endln:8:25
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: 
+  |vpiRange:
+  \_range: 
+    |vpiParent:
+    \_logic_typespec: 
+    |vpiLeftRange:
+    \_constant: 
+      |UINT:3
+    |vpiRightRange:
+    \_constant: 
+      |UINT:0
+\_cont_assign: , line:11:10, endln:11:15
+  |vpiParent:
+  \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+  |vpiRhs:
+  \_constant: , line:7:30, endln:7:48
+  |vpiLhs:
+  \_ref_obj: (work@dut.p), line:11:10, endln:11:11
+    |vpiParent:
+    \_cont_assign: , line:11:10, endln:11:15
+    |vpiName:p
+    |vpiFullName:work@dut.p
+    |vpiActual:
+    \_logic_net: (work@dut.p), line:6:63, endln:6:64
+\_logic_typespec: 
+  |vpiParent:
+  \_ref_typespec: (work@dut)
+  |vpiRange:
+  \_range: 
+    |vpiParent:
+    \_logic_typespec: 
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: 
+      |UINT:3
+    |vpiRightRange:
+    \_constant: 
+      |vpiParent:
+      \_range: 
+      |UINT:0
+\_logic_typespec: 
+  |vpiRange:
+  \_range: 
+    |vpiParent:
+    \_logic_typespec: 
+    |vpiLeftRange:
+    \_constant: 
+      |UINT:3
+    |vpiRightRange:
+    \_constant: 
+      |UINT:0
+\_cont_assign: , line:12:10, endln:12:15
+  |vpiParent:
+  \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/BinaryNandNorExtension/dut.sv, line:6:1, endln:13:10
+  |vpiRhs:
+  \_constant: , line:8:30, endln:8:48
+  |vpiLhs:
+  \_ref_obj: (work@dut.q), line:12:10, endln:12:11
+    |vpiParent:
+    \_cont_assign: , line:12:10, endln:12:15
+    |vpiName:q
+    |vpiFullName:work@dut.q
+    |vpiActual:
+    \_logic_net: (work@dut.q), line:6:66, endln:6:67
+\_logic_typespec: 
+  |vpiParent:
+  \_ref_typespec: (work@dut)
+  |vpiRange:
+  \_range: 
+    |vpiParent:
+    \_logic_typespec: 
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: 
+      |UINT:3
+    |vpiRightRange:
+    \_constant: 
+      |vpiParent:
+      \_range: 
+      |UINT:0
+===================
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 5
+[   NOTE] : 5
