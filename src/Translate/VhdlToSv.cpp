@@ -47,6 +47,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdint>
+#include <exception>
 #include <fstream>
 #include <functional>
 #include <iterator>
@@ -666,6 +667,7 @@ class VhdlToSv::Impl {
     if (o->VpiLineNo() > ls.size()) return "";
     const std::string& l = ls[o->VpiLineNo() - 1];
     size_t i = o->VpiColumnNo() ? o->VpiColumnNo() - 1 : 0;
+    if (i >= l.size()) return "";  // a location of another file
     size_t j = i;
     while (j < l.size() && idChar(l[j])) j++;
     return lower(l.substr(i, j - i));
@@ -1743,9 +1745,30 @@ class VhdlToSv::Impl {
   // signed value (a signed vector, an integer), the unsigned one is
   // extended by a zero bit and compared signed (SystemVerilog would compare
   // both unsigned).
+  // Under std_logic_arith, a comparison of a vector with an integer
+  // truncates the integer to the vector's length (+ 1 when unsigned): one
+  // of a constant that fits is exact, any other is refused.
+  void arithCompare(const operation* o, const Ty& vt, const any* i) {
+    const bool sign = vt.numeric ? vt.sign : m_arith == Arith::Signed;
+    int64_t n;
+    if (vt.hasWidth && vt.w.isConst() && vt.w.c > 0 && vt.w.c < 62 &&
+        constEval(i, n)) {
+      const int64_t bits = sign ? vt.w.c : vt.w.c + 1;
+      const int64_t lim = int64_t{1} << (bits - 1);
+      if (n >= -lim && n < lim) return;
+    }
+    refuse(o,
+           "comparison of a vector with an integer under ieee.std_logic_arith "
+           "(the integer is truncated to the length of the vector)");
+  }
+
   std::string compare(const operation* o, std::string_view svOp) {
     std::vector<const any*> ops = operands(o);
     Ty a = tyOf(ops.at(0)), b = tyOf(ops.at(1));
+    if (m_arith != Arith::None) {
+      if (a.k == Ty::Vec && b.k == Ty::Int) arithCompare(o, a, ops.at(1));
+      if (b.k == Ty::Vec && a.k == Ty::Int) arithCompare(o, b, ops.at(0));
+    }
     auto isSigned = [](const Ty& t) {
       return (t.k == Ty::Vec && t.numeric && t.sign) || t.k == Ty::Int;
     };
@@ -2447,6 +2470,23 @@ class VhdlToSv::Impl {
 
   // --------------------------------------------------------- type printing
   std::string rangeDim(const range* r) {
+    // A null range (0 downto 1): SystemVerilog has no empty vector, and
+    // [0:1] would be one of two bits.  Of generics: with their defaults.
+    Lin n = linOfRange(r);
+    int64_t len = n.c;
+    bool known = true;
+    for (const auto& [a, k] : n.t) {
+      auto it = m_genericDefaults.find(a);
+      if (it == m_genericDefaults.end()) {
+        known = false;
+        break;
+      }
+      len += k * it->second;
+    }
+    if (known && len <= 0)
+      refuse(r, n.isConst() ? std::string("null range")
+                            : "null range with the default values of its "
+                              "generics");
     return "[" + ex(r->Left_expr()) + ":" + ex(r->Right_expr()) + "]";
   }
 
@@ -2511,6 +2551,10 @@ class VhdlToSv::Impl {
           for (const range* r : *bt->Ranges()) s += rangeDim(r);
           return s;
         }
+        // A bit_vector of no range (a port taking its length from the
+        // actual) is no one-bit object.
+        if (bt->VpiVector() || named(ts, {"bit_vector"}))
+          refuse(at, "object of an unconstrained array type");
         return "logic";
       }
       case uhdmint_typespec:
@@ -3505,6 +3549,8 @@ class VhdlToSv::Impl {
     if (i == std::string::npos) return "all";
     i += name.size();
     while (i < l.size() && l[i] == ' ') i++;
+    // `use lib.pkg;`: the name of the package, none of its items.
+    if (i < l.size() && (l[i] == ';' || l[i] == ',')) return "";
     if (i >= l.size() || l[i] != '.') return "all";
     for (i++; i < l.size() && l[i] == ' ';) i++;
     size_t j = i;
@@ -3552,6 +3598,7 @@ class VhdlToSv::Impl {
   std::string imports(const scope* sc) {
     std::string s;
     m_imported.clear();
+    m_arith = Arith::None;
     m_unitPackage = any_cast<const package*>(sc)
                         ? lower(unitName(sc->VpiName()))
                         : std::string();
@@ -3563,7 +3610,15 @@ class VhdlToSv::Impl {
       size_t dot = n.find('.');
       std::string lib = dot == std::string::npos ? "work" : n.substr(0, dot);
       std::string pkg = dot == std::string::npos ? n : n.substr(dot + 1);
+      if (lib == "ieee" && (lower(pkg) == "std_logic_arith" ||
+                            lower(pkg) == "std_logic_unsigned"))
+        m_arith = m_arith == Arith::Signed ? Arith::Signed : Arith::Unsigned;
+      if (lib == "ieee" && lower(pkg) == "std_logic_signed")
+        m_arith = Arith::Signed;
       if (lib == "ieee" || lib == "std") continue;
+      // nvc's own packages give values of the simulator.
+      if (lower(lib) == "nvc")
+        refuse(ts, "use of package " + n + " of the nvc simulator");
       const package* p = findPackage(pkg);
       if (p == nullptr) refuse(ts, "use of package " + n + " not found");
       // Its calls are written out.
@@ -3573,8 +3628,12 @@ class VhdlToSv::Impl {
       // (a signal may be named as one of its constants): t, and the
       // literals of an enumeration t, which the translation names bare.
       std::vector<std::string> items;
-      if (item.empty() || item == "all")
-        items = packageItems(p, useItem(it, sc, n));
+      if (item.empty() || item == "all") {
+        const std::string u = useItem(it, sc, n);
+        // The package's items are named by expanded names (p.t): pkg::t.
+        if (u.empty()) continue;
+        items = packageItems(p, u);
+      }
       if (!items.empty()) {
         for (const std::string& i : items) {
           s += "  import " + declName(p) + "::" + i + ";\n";
@@ -3600,14 +3659,22 @@ class VhdlToSv::Impl {
     return nullptr;
   }
 
+  // Whether two unit names are one: a basic identifier of any case, an
+  // extended one (\foo\, \Foo\: two units) of the same spelling.
+  static bool sameName(std::string_view a, std::string_view b) {
+    if (a.find('\\') != std::string_view::npos ||
+        b.find('\\') != std::string_view::npos)
+      return a == b;
+    return lower(a) == lower(b);
+  }
+
   const module_inst* findModule(std::string_view defName) {
     if (m_design->AllModules()) {
       // Of its library (lib@name), else by its name.
       for (const module_inst* m : *m_design->AllModules())
-        if (lower(m->VpiDefName()) == lower(defName)) return m;
+        if (sameName(m->VpiDefName(), defName)) return m;
       for (const module_inst* m : *m_design->AllModules())
-        if (lower(unitName(m->VpiDefName())) == lower(unitName(defName)))
-          return m;
+        if (sameName(unitName(m->VpiDefName()), unitName(defName))) return m;
     }
     return nullptr;
   }
@@ -3616,11 +3683,11 @@ class VhdlToSv::Impl {
   // one name space of modules, where VHDL has one per library.
   void refuseHomonym(const module_inst* m, const any* at) {
     if (m_design->AllModules() == nullptr) return;
-    const std::string def = lower(m->VpiDefName());
-    const std::string name = lower(unitName(def));
+    const std::string def(m->VpiDefName());
+    const std::string name(unitName(def));
     for (const module_inst* o : *m_design->AllModules()) {
-      const std::string od = lower(o->VpiDefName());
-      if (od != def && lower(unitName(od)) == name)
+      const std::string od(o->VpiDefName());
+      if (!sameName(od, def) && sameName(unitName(od), name))
         refuse(at, std::string("entity ")
                        .append(name)
                        .append(" of two libraries (")
@@ -3651,6 +3718,61 @@ class VhdlToSv::Impl {
                    " not found in " + std::string(unitName(m->VpiDefName())));
   }
 
+  // The elaborated instances of `rm`: those of its name and unit in an
+  // instance of the unit that holds it.
+  void elabInstances(const module_inst* e, std::string_view parentDef,
+                     const ref_module* rm, std::vector<const module_inst*>& r) {
+    if (e == nullptr || e->Modules() == nullptr) return;
+    for (const module_inst* c : *e->Modules()) {
+      if (e->VpiDefName() == parentDef && c->VpiName() == rm->VpiName() &&
+          c->VpiDefName() == rm->VpiDefName())
+        r.push_back(c);
+      elabInstances(c, parentDef, rm, r);
+    }
+  }
+
+  // The generics an instance gives a value that its generic map does not:
+  // the defaults of the component declaration (default binding takes
+  // them, not those of the entity), as the elaboration gives them.
+  std::vector<std::pair<std::string, const any*>> componentGenerics(
+      const ref_module* rm) {
+    std::vector<std::pair<std::string, const any*>> r;
+    const module_inst* parent = any_cast<const module_inst*>(rm->VpiParent());
+    if (parent == nullptr || m_design->TopModules() == nullptr) return r;
+    std::vector<const module_inst*> elab;
+    for (const module_inst* t : *m_design->TopModules())
+      elabInstances(t, parent->VpiDefName(), rm, elab);
+    std::set<std::string> mapped;
+    if (rm->Param_assigns())
+      for (const param_assign* pa : *rm->Param_assigns())
+        if (pa->Lhs()) mapped.insert(lower(pa->Lhs()->VpiName()));
+    std::map<std::string, std::string> first;
+    bool firstInst = true;
+    for (const module_inst* e : elab) {
+      std::map<std::string, std::string> vals;
+      if (e->Param_assigns())
+        for (const param_assign* pa : *e->Param_assigns()) {
+          if (!pa->VpiOverriden() || pa->Lhs() == nullptr) continue;
+          const std::string n = lower(pa->Lhs()->VpiName());
+          if (mapped.count(n)) continue;
+          const constant* c = any_cast<const constant*>(pa->Rhs());
+          if (c == nullptr)
+            refuse(rm, "generic " + n +
+                           " of a component declaration default that is "
+                           "not a constant");
+          vals[n] = std::string(c->VpiValue());
+          if (firstInst) r.emplace_back(std::string(pa->Lhs()->VpiName()), c);
+        }
+      if (!firstInst && vals != first)
+        refuse(rm, "instance " + std::string(rm->VpiName()) +
+                       " whose generics differ between its elaborated "
+                       "instances");
+      if (firstInst) first = vals;
+      firstInst = false;
+    }
+    return r;
+  }
+
   std::string instance(const ref_module* rm) {
     const module_inst* def = findModule(rm->VpiDefName());
     if (def == nullptr)
@@ -3661,18 +3783,30 @@ class VhdlToSv::Impl {
     s += def->VpiLanguage() == vpiVhdlLanguage
              ? declName(def)
              : escaped(std::string(unitName(def->VpiDefName())));
-    if (rm->Param_assigns() && !rm->Param_assigns()->empty()) {
+    auto formalTy = [&](std::string_view name) {
+      Ty ft;
+      if (def->Parameters())
+        for (const any* fp : *def->Parameters())
+          if (lower(fp->VpiName()) == lower(name)) ft = tyOfTs(objTs(fp), fp);
+      return ft;
+    };
+    const auto defaults = componentGenerics(rm);
+    if ((rm->Param_assigns() && !rm->Param_assigns()->empty()) ||
+        !defaults.empty()) {
       s += " #(";
       std::string sep;
-      for (const param_assign* pa : *rm->Param_assigns()) {
-        const any* lhs = pa->Lhs();
-        Ty ft;
-        if (def->Parameters())
-          for (const any* fp : *def->Parameters())
-            if (lower(fp->VpiName()) == lower(lhs->VpiName()))
-              ft = tyOfTs(objTs(fp), fp);
-        s += sep + "." + formalName(def, lhs->VpiName(), true, pa) + "(" +
-             ex(pa->Rhs(), &ft) + ")";
+      if (rm->Param_assigns())
+        for (const param_assign* pa : *rm->Param_assigns()) {
+          const any* lhs = pa->Lhs();
+          Ty ft = formalTy(lhs->VpiName());
+          s += sep + "." + formalName(def, lhs->VpiName(), true, pa) + "(" +
+               ex(pa->Rhs(), &ft) + ")";
+          sep = ", ";
+        }
+      for (const auto& [name, value] : defaults) {
+        Ty ft = formalTy(name);
+        s += sep + "." + formalName(def, name, true, rm) + "(" +
+             ex(value, &ft) + ")";
         sep = ", ";
       }
       s += ")";
@@ -3798,6 +3932,7 @@ class VhdlToSv::Impl {
     // The support package: nothing (its calls are written out).
     if (isSupportPackage(p)) return "";
     m_enumLiterals.clear();
+    m_genericDefaults.clear();
     std::string out = "package " + declName(p) + ";\n";
     out += imports(p);
     std::vector<Item> items;
@@ -3806,6 +3941,9 @@ class VhdlToSv::Impl {
       for (const any* a : *p->Parameters()) {
         const parameter* prm = any_cast<const parameter*>(a);
         if (prm == nullptr) refuse(a, "package generic");
+        if (pas[prm] == nullptr || pas[prm]->Rhs() == nullptr)
+          refuse(prm, "deferred constant " + std::string(prm->VpiName()) +
+                          " whose value is not known (no package body)");
         Item i = at(prm);
         i.text = "  " + paramDecl(prm, pas[prm], true) + ";\n";
         items.push_back(i);
@@ -3858,6 +3996,12 @@ class VhdlToSv::Impl {
       }
     if (m->Generic_subprograms() && !m->Generic_subprograms()->empty())
       refuse(m, "generic subprogram");
+    m_genericDefaults.clear();
+    for (const parameter* g : generics) {
+      int64_t v;
+      if (pas[g] && constEval(pas[g]->Rhs(), v))
+        m_genericDefaults[declName(g)] = v;
+    }
     if (!generics.empty()) {
       out += " #(\n";
       for (size_t i = 0; i < generics.size(); i++) {
@@ -4158,6 +4302,14 @@ class VhdlToSv::Impl {
   std::set<std::string> m_imported;
   std::string m_unitPackage;
   std::map<std::string, bool> m_support;
+  // The Synopsys packages the unit uses: their comparisons of a vector
+  // with an integer convert the integer to the vector's length (+ 1 for
+  // an unsigned one), truncating it; a std_logic_vector is signed under
+  // std_logic_signed, else unsigned.
+  enum class Arith { None, Unsigned, Signed };
+  // The default values of the generics of the unit, by name.
+  std::map<std::string, int64_t> m_genericDefaults;
+  Arith m_arith = Arith::None;
 };
 
 VhdlToSv::VhdlToSv(const design* d) : m_impl(std::make_unique<Impl>(d)) {}
@@ -4169,7 +4321,15 @@ std::vector<const BaseClass*> VhdlToSv::unitsOf(
 }
 
 std::string VhdlToSv::translate(const BaseClass* unit) {
-  return m_impl->translate(unit);
+  // A defect of the translator is a refusal of the unit, never a crash.
+  try {
+    return m_impl->translate(unit);
+  } catch (const Refusal&) {
+    throw;
+  } catch (const std::exception& e) {
+    throw Refusal{unit, std::string("internal error of the translator (") +
+                            e.what() + ")"};
+  }
 }
 
 }  // namespace SURELOG
