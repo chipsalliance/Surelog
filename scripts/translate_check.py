@@ -71,6 +71,73 @@ def surelog_errors(log):
     return n
 
 
+# ------------------------------------------------------------------- tops
+class Top:
+    """A top as its files declare it: `name` as spelled there (a VHDL
+    extended identifier `\\x\\`, an SV escaped identifier `\\x`), and
+    its spelling for each tool."""
+
+    def __init__(self, name, vhdl):
+        self.name, self.vhdl = name, vhdl
+
+    @property
+    def sl(self):
+        """For Surelog's -top and Verilator's --top-module: an escaped SV
+        name without its backslash."""
+        if not self.vhdl and self.name.startswith("\\"):
+            return self.name[1:]
+        return self.name
+
+    @property
+    def ys(self):
+        """For yosys' hierarchy -top: a basic VHDL name in lower case, as
+        read_uhdm names the module."""
+        if self.vhdl and not self.name.startswith("\\"):
+            return self.name.lower()
+        return self.name
+
+
+def _canon(n):
+    """A name as compared across languages: without its backslashes, a
+    basic identifier in lower case."""
+    n = n.strip()
+    if n.startswith("\\"):
+        return n[1:].rstrip("\\").replace("\\\\", "\\")
+    return n.lower()
+
+
+def case_dir(name):
+    """The work directory of a case: a top's backslash (`\\1dff`) would
+    break the make of Verilator's build in it."""
+    return name.replace("\\", "_")
+
+
+def find_top(files, top):
+    """The declaration of top in files (the original's or the
+    translation's, which may spell it otherwise: `entity TESTCASE` read
+    back as `work@testcase`, `module \\1dff` as `entity \\1dff\\`)."""
+    found = None
+    for path in files:
+        vhdl = path.lower().endswith((".vhd", ".vhdl"))
+        try:
+            text = open(path, errors="replace").read()
+        except OSError:
+            continue
+        text = re.sub(r"--[^\n]*" if vhdl else r"//[^\n]*", "", text)
+        pat = (r"\bentity\s+(\\(?:[^\\\n]|\\\\)+\\|[A-Za-z]\w*)\s+is\b"
+               if vhdl else r"\bmodule\s+(\\\S+|[A-Za-z_]\w*)")
+        for m in re.finditer(pat, text, re.I if vhdl else 0):
+            if m.group(1) == top:
+                return Top(m.group(1), vhdl)
+            if found is None and _canon(m.group(1)) == _canon(top):
+                found = Top(m.group(1), vhdl)
+    if found:
+        return found
+    vhdl = top.endswith("\\") or not top.startswith("\\") and any(
+        f.lower().endswith((".vhd", ".vhdl")) for f in files)
+    return Top(top, vhdl)
+
+
 # ------------------------------------------------------------------ ports
 def yosys_ports(uhdm, top, log_path):
     """The top's ports from yosys + uhdm2rtlil: [(name, dir, width)]."""
@@ -286,8 +353,10 @@ def gold_wrapper(ports, sv_ports, rtypes, path):
     return path
 
 
+# The space after a top: a VHDL extended identifier ends with a backslash,
+# which a yosys script reads as the continuation of the line.
 def formal(orig_uhdm, trans_uhdm, top, clocked, log_path, wrapper=None,
-           gate_wrapper=None, noinit=False, xz=False):
+           gate_wrapper=None, noinit=False, xz=False, gate_top=None):
     """The miter of orig (gold) and trans (gate).  With gate_wrapper (a
     control: orig against a second read of orig), the gate is wrapped as
     the gold is.  With noinit, both start from zero, their initial values
@@ -296,7 +365,9 @@ def formal(orig_uhdm, trans_uhdm, top, clocked, log_path, wrapper=None,
     the X and Z bits are compared too: sat reads a z constant as 0, so the
     z bits of both designs are made x, and a gold x is no longer ignored.
     It checks where the metavalues are, which neither the default miter
-    (-ignore_gold_x) nor cosim (two-state Verilator) sees."""
+    (-ignore_gold_x) nor cosim (two-state Verilator) sees.  gate_top is the
+    gate's top, when spelled otherwise."""
+    gate_top = gate_top or top
     # The designs' own assertions are not proved: they hold for some inputs
     # only.  Whether both fire the same is cosim's to check.
     drop = ["chformal -remove"] + (["setattr -unset init w:*"] if noinit
@@ -316,15 +387,15 @@ def formal(orig_uhdm, trans_uhdm, top, clocked, log_path, wrapper=None,
         read_gate = f"read_uhdm {trans_uhdm}"
     if xz:
         return formal_xz(orig_uhdm, read_gate, top, seq, drop, wrap, gwrap,
-                         log_path)
+                         log_path, gate_top)
     script = "\n".join([
         f"read_uhdm {orig_uhdm}",
-        f"hierarchy -top {top}",
+        f"hierarchy -top {top} ",
         "proc; flatten; memory; async2sync; opt_clean"] + drop + [
         "rename -top gold"] + wrap + [
         "design -stash gold",
         read_gate,
-        f"hierarchy -top {top}",
+        f"hierarchy -top {gate_top} ",
         "proc; flatten; memory; async2sync; opt_clean"] + drop + [
         "rename -top gate"] + gwrap + [
         "design -stash gate",
@@ -361,19 +432,20 @@ def z_to_x(path):
         f.write(text)
 
 
-def formal_xz(orig_uhdm, read_gate, top, seq, drop, wrap, gwrap, log_path):
+def formal_xz(orig_uhdm, read_gate, top, seq, drop, wrap, gwrap, log_path,
+              gate_top):
     """formal(..., xz=True): both designs written as RTLIL, their z bits
     made x, then a miter that compares x bits."""
     gil, til = log_path + ".gold.il", log_path + ".gate.il"
     script = "\n".join([
         f"read_uhdm {orig_uhdm}",
-        f"hierarchy -top {top}",
+        f"hierarchy -top {top} ",
         "proc; flatten; memory; async2sync; opt_clean"] + drop + [
         "rename -top gold"] + wrap + [
         f"write_rtlil {gil}",
         "design -reset",
         read_gate,
-        f"hierarchy -top {top}",
+        f"hierarchy -top {gate_top} ",
         "proc; flatten; memory; async2sync; opt_clean"] + drop + [
         "rename -top gate"] + gwrap + [
         f"write_rtlil {til}",
@@ -693,8 +765,8 @@ architecture t of tc_tb is
 begin
   dut : entity work.{ref_top} port map ({assoc});
   process
-    file tc_f : text open read_mode is "{vf}";
-    variable tc_l, tc_o : line;
+    file tc_f : std.textio.text open read_mode is "{vf}";
+    variable tc_l, tc_o : std.textio.line;
     variable tc_s : string(1 to {tcw});
     variable tc_v : std_logic_vector({tcw - 1} downto 0);
     variable tc_n : natural;
@@ -705,7 +777,9 @@ begin
 {chr(10).join(_read_each(drive))}
       wait for 1 ns;
 {chr(10).join(show)}
-      writeline(output, tc_o);
+      -- Of std.textio by its selected names: a port of the design named
+      -- output (or line, text) would hide them.
+      std.textio.writeline(std.textio.output, tc_o);
 {clk_hi}      wait for 1 ns;
 {clk_lo}      wait for 1 ns;
     end loop;
@@ -1070,7 +1144,7 @@ def mixed_case(d):
 
 
 def check(case, surelog, work):
-    cd = os.path.join(work, case.name)
+    cd = os.path.join(work, case_dir(case.name))
     shutil.rmtree(cd, ignore_errors=True)
     os.makedirs(cd)
     res = {"case": case.name}
@@ -1098,16 +1172,20 @@ def check(case, surelog, work):
         return res
     res["translate"] = "ok"
     files = [os.path.join(out, l.strip()) for l in open(flist) if l.strip()]
+    # The top as each side spells it (`entity TESTCASE` is the translation's
+    # `module TESTCASE`, given as testcase).
+    ot = find_top(case.files, case.top)
+    tt = find_top(files, case.top)
     # reparse
     rc, log = run([surelog, "-parse", "-nocache", "-nobuiltin", "-nonote",
-                   "-noinfo", "-elabuhdm", "-synth", "-top", case.top,
+                   "-noinfo", "-elabuhdm", "-synth", "-top", tt.sl,
                    "-o", os.path.join(cd, "sl_trans")] + files, cwd=cd)
     with open(os.path.join(cd, "reparse.log"), "w") as f:
         f.write(log)
     res["reparse"] = "ok" if surelog_errors(log) == 0 else "FAIL"
     # lint
     rc, log = run([VERILATOR, "--lint-only", "-Wno-fatal", "--top-module",
-                   case.top] + files, cwd=cd)
+                   tt.sl] + files, cwd=cd)
     with open(os.path.join(cd, "lint.log"), "w") as f:
         f.write(log)
     # Errors in the translated files fail; errors only in the SystemVerilog
@@ -1126,13 +1204,13 @@ def check(case, surelog, work):
     res["lint_warnings"] = len(re.findall(r"%Warning", log))
     # original UHDM
     rc, log = run([surelog, "-parse", "-nocache", "-nobuiltin", "-nonote",
-                   "-noinfo", "-elabuhdm", "-synth", "-top", case.top,
+                   "-noinfo", "-elabuhdm", "-synth", "-top", ot.sl,
                    "-o", os.path.join(cd, "sl_orig")] + case.opts +
                   case.files, cwd=cd)
     orig_uhdm = os.path.join(cd, "sl_orig", "slpp_all", "surelog.uhdm")
     trans_uhdm = os.path.join(cd, "sl_trans", "slpp_all", "surelog.uhdm")
-    ports = yosys_ports(orig_uhdm, case.top, os.path.join(cd, "ports_orig"))
-    sv_ports = yosys_ports(trans_uhdm, case.top,
+    ports = yosys_ports(orig_uhdm, ot.ys, os.path.join(cd, "ports_orig"))
+    sv_ports = yosys_ports(trans_uhdm, tt.ys,
                            os.path.join(cd, "ports_trans"))
     if ports is None or sv_ports is None:
         res["formal"] = "error"
@@ -1140,11 +1218,12 @@ def check(case, surelog, work):
         res["detail"] = "yosys could not read a design"
         return res
     clocked = any(is_clock(n) for (n, d, w) in ports)
-    otypes = vhdl_port_types(case.files, case.top)[0] or {}
+    otypes = vhdl_port_types(case.files, ot.name)[0] or {}
     wrapper = gold_wrapper(ports, sv_ports, otypes,
                            os.path.join(cd, "gold_w.il"))
-    res["formal"] = formal(orig_uhdm, trans_uhdm, case.top, clocked,
-                           os.path.join(cd, "formal.log"), wrapper)
+    res["formal"] = formal(orig_uhdm, trans_uhdm, ot.ys, clocked,
+                           os.path.join(cd, "formal.log"), wrapper,
+                           gate_top=tt.ys)
     if res["formal"] != "proven":
         # The control: the original against a second read of itself, by
         # the same script.  When it fails too, the miter cannot decide.
@@ -1156,7 +1235,7 @@ def check(case, surelog, work):
             with open(gw, "w") as f:
                 f.write(text.replace("module \\gold_w", "module \\gate_w")
                         .replace("cell \\gold \\u", "cell \\gate \\u"))
-        res["control"] = formal(orig_uhdm, orig_uhdm, case.top, clocked,
+        res["control"] = formal(orig_uhdm, orig_uhdm, ot.ys, clocked,
                                 os.path.join(cd, "control.log"), wrapper,
                                 gw)
         # The translation read by another front end (yosys read_verilog):
@@ -1164,8 +1243,9 @@ def check(case, surelog, work):
         # translation.
         res["formal_rv"] = formal(orig_uhdm,
                                   os.path.join(cd, "sv", "translated.f"),
-                                  case.top, clocked,
-                                  os.path.join(cd, "formal_rv.log"), wrapper)
+                                  ot.ys, clocked,
+                                  os.path.join(cd, "formal_rv.log"), wrapper,
+                                  gate_top=tt.ys)
     # cosim
     rtypes, rfile, prefix = vhdl_port_types(case.ref_files, case.ref_top)
     if rtypes is None:
@@ -1187,7 +1267,7 @@ def check(case, surelog, work):
             res["detail"] = "golden not read"
             return res
     st, det = cosim(cd, case.ref_files, case.ref_top, rtypes,
-                    context_clause(prefix), flist, case.top, ref_ports,
+                    context_clause(prefix), flist, tt.name, ref_ports,
                     sv_ports)
     res["cosim"] = st
     res["detail"] = det
@@ -1196,7 +1276,7 @@ def check(case, surelog, work):
 
 def check_sv(case, surelog, work):
     """-sv2vhd: the SystemVerilog original against its VHDL translation."""
-    cd = os.path.join(work, case.name)
+    cd = os.path.join(work, case_dir(case.name))
     shutil.rmtree(cd, ignore_errors=True)
     os.makedirs(cd)
     res = {"case": case.name}
@@ -1223,30 +1303,37 @@ def check_sv(case, surelog, work):
         return res
     res["translate"] = "ok"
     files = [os.path.join(out, l.strip()) for l in open(flist) if l.strip()]
+    # The top as each side spells it (`module \\1dff` is the translation's
+    # `entity \\1dff\\`, `module ADD_SUB` its add_sub).
+    ot = find_top(case.files, case.top)
+    tt = find_top(files, case.top)
     # reparse
     rc, log = run([surelog, "-parse", "-nocache", "-nobuiltin", "-nonote",
-                   "-noinfo", "-elabuhdm", "-synth", "-top", case.top,
+                   "-noinfo", "-elabuhdm", "-synth", "-top", tt.sl,
                    "-o", os.path.join(cd, "sl_trans")] + files, cwd=cd)
     with open(os.path.join(cd, "reparse.log"), "w") as f:
         f.write(log)
     res["reparse"] = "ok" if surelog_errors(log) == 0 else "FAIL"
     # lint: nvc analyses and elaborates the translation.
+    # nvc's -e takes no extended identifier (`\\1dff\\`): such a top is
+    # analysed here, and elaborated by the test bench of cosim.
     lib = os.path.join(cd, "nvc_lint")
     rc, log = run([NVC, "--std=2008", f"--work=work:{lib}", "-a"] +
                   [f for f in files if f.endswith((".vhd", ".vhdl"))] +
-                  ["-e", case.top], cwd=cd)
+                  ([] if tt.name.startswith("\\") else ["-e", tt.name]),
+                  cwd=cd)
     with open(os.path.join(cd, "lint.log"), "w") as f:
         f.write(log)
     res["lint"] = "ok" if rc == 0 else "FAIL"
     # formal: the original (gold) against the translation (gate)
     rc, log = run([surelog, "-parse", "-nocache", "-nobuiltin", "-nonote",
-                   "-noinfo", "-elabuhdm", "-synth", "-top", case.top,
+                   "-noinfo", "-elabuhdm", "-synth", "-top", ot.sl,
                    "-o", os.path.join(cd, "sl_orig")] + case.opts +
                   case.files, cwd=cd)
     orig_uhdm = os.path.join(cd, "sl_orig", "slpp_all", "surelog.uhdm")
     trans_uhdm = os.path.join(cd, "sl_trans", "slpp_all", "surelog.uhdm")
-    ports = yosys_ports(orig_uhdm, case.top, os.path.join(cd, "ports_orig"))
-    vports = yosys_ports(trans_uhdm, case.top,
+    ports = yosys_ports(orig_uhdm, ot.ys, os.path.join(cd, "ports_orig"))
+    vports = yosys_ports(trans_uhdm, tt.ys,
                          os.path.join(cd, "ports_trans"))
     if ports is None or vports is None:
         res["formal"] = "error"
@@ -1255,8 +1342,9 @@ def check_sv(case, surelog, work):
         return res
     clocked = any(is_clock(n) for (n, d, w) in ports)
     wrapper = gold_wrapper(ports, vports, {}, os.path.join(cd, "gold_w.il"))
-    res["formal"] = formal(orig_uhdm, trans_uhdm, case.top, clocked,
-                           os.path.join(cd, "formal.log"), wrapper)
+    res["formal"] = formal(orig_uhdm, trans_uhdm, ot.ys, clocked,
+                           os.path.join(cd, "formal.log"), wrapper,
+                           gate_top=tt.ys)
     if res["formal"] != "proven":
         gw = None
         if wrapper:
@@ -1266,26 +1354,27 @@ def check_sv(case, surelog, work):
             with open(gw, "w") as f:
                 f.write(text.replace("module \\gold_w", "module \\gate_w")
                         .replace("cell \\gold \\u", "cell \\gate \\u"))
-        res["control"] = formal(orig_uhdm, orig_uhdm, case.top, clocked,
+        res["control"] = formal(orig_uhdm, orig_uhdm, ot.ys, clocked,
                                 os.path.join(cd, "control.log"), wrapper, gw)
         # Of initial values (`signal x : t := ...`), the logic from zero.
         if clocked and res["formal"] == "FAIL" and any(
                 re.search(r"^\s*signal\s.*:=", open(f).read(), re.M)
                 for f in files if f.endswith(".vhd")):
             res["formal_noinit"] = formal(
-                orig_uhdm, trans_uhdm, case.top, clocked,
-                os.path.join(cd, "formal_noinit.log"), wrapper, noinit=True)
+                orig_uhdm, trans_uhdm, ot.ys, clocked,
+                os.path.join(cd, "formal_noinit.log"), wrapper, noinit=True,
+                gate_top=tt.ys)
     # Of X or Z literals in the translation (or of --xz): their bits
     # compared too.
     if res["formal"] == "proven" and (FORCE_XZ or any(
             re.search(r"'[XZ]'|\"[01XZ]*[XZ][01XZ]*\"", open(f).read())
             for f in files if f.endswith(".vhd")
             and not f.endswith("sv2vhd_pkg.vhd"))):
-        res["formal_xz"] = formal(orig_uhdm, trans_uhdm, case.top, clocked,
+        res["formal_xz"] = formal(orig_uhdm, trans_uhdm, ot.ys, clocked,
                                   os.path.join(cd, "formal_xz.log"), wrapper,
-                                  xz=True)
+                                  xz=True, gate_top=tt.ys)
     # cosim: the translation under nvc, the original under Verilator.
-    rtypes, rfile, prefix = vhdl_port_types(files, case.top)
+    rtypes, rfile, prefix = vhdl_port_types(files, tt.name)
     if rtypes is None:
         res["cosim"] = "n/a"
         res["detail"] = "no VHDL top in the translation"
@@ -1293,8 +1382,8 @@ def check_sv(case, surelog, work):
     of = os.path.join(cd, "orig.f")
     with open(of, "w") as f:
         f.write("\n".join(os.path.abspath(x) for x in case.files) + "\n")
-    st, det = cosim(cd, files, case.top, rtypes, context_clause(prefix), of,
-                    case.top, vports, ports)
+    st, det = cosim(cd, files, tt.name, rtypes, context_clause(prefix), of,
+                    ot.name, vports, ports)
     res["cosim"] = st
     res["detail"] = det
     return res
