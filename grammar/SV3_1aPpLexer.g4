@@ -16,16 +16,17 @@
 
 lexer grammar SV3_1aPpLexer;
 
-// An escaped identifier ends at ANY white space (LRM 5.6.1), a newline
-// included: `\6Y_E` at the end of a line did not lex (ivtest escape2a).  The
+// An escaped identifier (LRM 5.6.1): a backslash, a run of characters that
+// are not white space, and the ONE white space character that ends it (a
+// newline included: `\6Y_E` at the end of a line, ivtest escape2a).  The
 // terminator is part of the token; the listener re-emits a newline one.
-// A backslash DIRECTLY before the newline is a line continuation
-// (ESCAPED_CR), so a newline-terminated identifier needs at least one
-// character.
-ESCAPED_IDENTIFIER: '\\' ~[WS\r\t\n]*? WS |
-                    '\\' ~[WS\r\t\n]+? [\r\n] |
-                    '\\' ( OPEN_BRACKET? [A-Za-z0-9_$+-.]+ CLOSE_BRACKET?)* WS |
-                    '\\' ( OPEN_BRACKET? [A-Za-z0-9_$+-.]+ CLOSE_BRACKET?)+ [\r\n];
+// The blanks after it are not: `\foo  (` is the name foo.  The end of the
+// text ends one too (a macro argument `\x ` that a body ends with).  A
+// backslash DIRECTLY before the newline is a line continuation
+// (ESCAPED_CR), so the name has at least one character there; a backslash
+// and a blank is an empty name, as before.
+ESCAPED_IDENTIFIER: '\\' ~[ \t\r\n]* [ \t] |
+                    '\\' ~[ \t\r\n]+ ([\r\n] | EOF);
 
 ESCAPED_LINE_COMMENT: '//' ~[\\\r\n]* ESCAPED_CR;
 
@@ -174,7 +175,9 @@ Macro_identifier: '`' [a-zA-Z_] [a-zA-Z0-9_$]*;
 
 // Not `\`" (an escaped quote inside a `" string, IEEE 1800-2017 22.5.1;
 // ivtest attrib_expr), which the longest match would otherwise take here.
-Macro_Escaped_identifier: '`\\' ~[`WS\r\t\n] ~[WS\r\t\n]*? WS;
+// A macro usage of an escaped name, `\name, ended by one blank (a space or
+// a tab; the blanks after it are not part of it).
+Macro_Escaped_identifier: '`\\' ~[` \t\r\n] ~[ \t\r\n]* [ \t];
 
 STRING
   : '"' // a opening quote

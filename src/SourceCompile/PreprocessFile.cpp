@@ -1235,7 +1235,10 @@ std::pair<bool, std::string> PreprocessFile::evaluateMacro_(
     body_short = pasted;
   }
 
-  if (body_short.find('`') != std::string::npos) {
+  // A body of macro instantiations, or of escaped identifiers (which the
+  // preprocessing of its text escapes for the parser): preprocessed.
+  if (body_short.find('`') != std::string::npos ||
+      body_short.find('\\') != std::string::npos) {
     // Recursively resolve macro instantiation within the macro
     if (m_debugMacro) {
       std::cout << "PP BODY EXPANSION FOR " << name

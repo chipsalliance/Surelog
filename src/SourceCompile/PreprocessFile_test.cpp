@@ -43,6 +43,45 @@ TEST(PreprocessTest, PreprocessWithoutPPTokens) {
   EXPECT_EQ(res, "module top(); endmodule");
 }
 
+// An escaped identifier is a backslash, a run of characters that are not
+// white space, and the one white space character that ends it: the blanks
+// after it are not part of the name (`\foo  (` is foo, not "foo "), and
+// any character but white space is in it (W and S were not, in `\q~S`).
+TEST(PreprocessTest, EscapedIdentifierEnd) {
+  PreprocessHarness harness;
+  EXPECT_EQ(harness.preprocess("module \\foo  (a);\n"),
+            "module #~@foo#~@ (a);\n");
+  EXPECT_EQ(harness.preprocess("logic \\q~S , \\reset*S ;\n"),
+            "logic #~@q~S#~@, #~@reset*S#~@;\n");
+  EXPECT_EQ(harness.preprocess("logic \\W*\tx;\n"), "logic #~@W*#~@x;\n");
+  EXPECT_EQ(harness.preprocess("logic \\W*\nx;\n"), "logic #~@W*#~@\nx;\n");
+}
+
+// An escaped identifier in a macro body, and in a macro argument (which
+// the body may end with), is escaped as one in the text; a macro named by
+// one is used by name.
+TEST(PreprocessTest, EscapedIdentifierInMacro) {
+  PreprocessHarness harness;
+  EXPECT_EQ(harness.preprocess("`define DRV assign \\q~S = a;\n`DRV\n"),
+            "assign #~@q~S#~@= a;\n");
+  EXPECT_EQ(
+      harness.preprocess("`define ID(x) x\nassign `ID(\\reset*S ) = a;\n"),
+      "assign #~@reset*S#~@ = a;\n");
+  EXPECT_EQ(harness.preprocess("`define \\W* a\nassign y = `\\W* ;\n"),
+            "assign y = a;\n");
+}
+
+// The text of a string that holds a macro call is preprocessed to expand
+// it; a backslash there is a character of the string, not an escaped
+// identifier.
+TEST(PreprocessTest, BackslashInStringWithMacro) {
+  PreprocessHarness harness;
+  EXPECT_EQ(harness.preprocess("$display(\"a [\\\\]^_`abc{|}~ b\");\n"),
+            "$display(\"a [\\\\]^_`abc{|}~ b\");\n");
+  EXPECT_EQ(harness.preprocess("`define M m\n$display(\"\\\\q~S `M\");\n"),
+            "$display(\"\\\\q~S m\");\n");
+}
+
 TEST(PreprocessTest, PreprocessSingleParameterExpansion) {
   PreprocessHarness harness;
   const std::string res = harness.preprocess(R"(
