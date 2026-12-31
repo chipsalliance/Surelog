@@ -7834,6 +7834,16 @@ class SvToVhdl::Impl {
                                                     : it != m_elabInsts.end()
                                                         ? &it->second
                                                         : nullptr;
+    // A configuration binds an instance to another module (IEEE 1800-2023
+    // 33.4): the elaborated instance is of it, the definition's reference
+    // still names the module the source instantiates.
+    if (elabOf)
+      for (const module_inst* ei : *elabOf)
+        if (ei->VpiDefName() != rm->VpiDefName())
+          refuse(rm, "instance bound by a configuration to " +
+                         std::string(ei->VpiDefName()) + " in place of " +
+                         std::string(rm->VpiDefName()) +
+                         " (the binding is not translated)");
     std::map<std::string, int64_t> defaults;
     std::set<std::string> untyped;
     // The child's vector parameters: their widths, and their default

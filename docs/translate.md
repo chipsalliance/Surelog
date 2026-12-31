@@ -652,6 +652,12 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   operation by its operators and the objects it reads, since the
   definition cuts one in some positional connections (Surelog #4972:
   `sub u (c, a & b, b, y)` holds `a`).
+  An instance that a configuration binds to another module (IEEE
+  1800-2023 33.4: `instance dut.u use work.alt`, a cell rule, a liblist)
+  is refused: the elaborated instance is of that module, but the entity
+  of its parent, shared by all of the parent's instances, cannot hold the
+  binding of one instance path. A configuration that keeps the module
+  the source names is translated.
 - **Refused for now:** 4-state literals, the arrays the above does not
   cover, the structures, unions and enumerations the above does not cover
   (a signed one among them), a signed cast `signed'(x)`, the functions and

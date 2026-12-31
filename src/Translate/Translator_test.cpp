@@ -3314,6 +3314,59 @@ TEST(Translator, AssignmentPatterns) {
     EXPECT_FALSE(fs::exists(d / "out" / f)) << f;
 }
 
+// A configuration that binds an instance to another module (IEEE
+// 1800-2023 33.4): the definition's reference names the module of the
+// source, so the translation would bind it.  Refused; a configuration of
+// the same binding is translated.
+TEST(Translator, ConfigurationBinding) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "dut.sv");
+    f << "module op_add(input logic [7:0] a, b, output logic [7:0] y);\n"
+         "  assign y = a + b;\n"
+         "endmodule\n"
+         "module dut(input logic [7:0] a, b, output logic [7:0] y, r);\n"
+         "  op_add u_op (.a(a), .b(b), .y(y));\n"
+         "  op_add u_ref(.a(a), .b(b), .y(r));\n"
+         "endmodule\n";
+  }
+  {
+    std::ofstream f(d / "xor.sv");
+    f << "module op_xor(input logic [7:0] a, b, output logic [7:0] y);\n"
+         "  assign y = a ^ b;\n"
+         "endmodule\n"
+         "config cfg;\n"
+         "  design work.dut;\n"
+         "  default liblist work;\n"
+         "  instance dut.u_op use work.op_xor;\n"
+         "endconfig\n";
+  }
+  {
+    std::ofstream f(d / "same.sv");
+    f << "config same;\n"
+         "  design work.dut;\n"
+         "  default liblist work;\n"
+         "  instance dut.u_op use work.op_add;\n"
+         "endconfig\n";
+  }
+  std::string log;
+  run(d, "-parse -cfg cfg -sv2vhd -o out dut.sv xor.sv", log);
+  log = generic(log);
+  EXPECT_NE(log.find("dut.sv:5:10: Cannot translate into the target "
+                     "language: instance bound by a configuration to "
+                     "work@op_xor in place of work@op_add (the binding is "
+                     "not translated)"),
+            std::string::npos)
+      << log;
+  EXPECT_FALSE(fs::exists(d / "out" / "dut.vhd"));
+  std::string same;
+  run(d, "-parse -cfg same -sv2vhd -o out2 dut.sv same.sv", same);
+  EXPECT_EQ(same.find("UH0771"), std::string::npos) << same;
+  EXPECT_NE(readFile(d / "out2" / "dut.vhd").find("u_op : entity work.op_add"),
+            std::string::npos)
+      << same;
+}
+
 // Without the options nothing is translated: the run writes no translated.f.
 TEST(Translator, OffByDefault) {
   const fs::path d = scratch();
