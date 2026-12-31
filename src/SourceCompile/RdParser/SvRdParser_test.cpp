@@ -253,6 +253,24 @@ TEST(SvRdParserTest, LongConditionalChainIsLinear) {
   EXPECT_LT(seconds, 2.0);
 }
 
+TEST(SvRdParserTest, LongSumOfParenthesizedTermsIsLinear) {
+  // `(((r[0][i])>>(0))&1'b1)+(((r[0][i])>>(1))&1'b1)+...` (tests/
+  // BlackParrotComplex): with the escapes of the VHDL parser, the entries
+  // inside asked theirs again at each nesting, one term further each time,
+  // and the parse did not finish.  The SystemVerilog parser does not use
+  // them (see RdParserBase::m_escapesOn); this keeps the shape linear.
+  std::string e;
+  for (int i = 0; i < 64; ++i) {
+    if (i > 0) e += '+';
+    e.append("(((r[0][i])>>(").append(std::to_string(i)).append("))&1'b1)");
+  }
+  const std::string text = "module m; localparam x = (" + e + "); endmodule";
+  bool parsed = false;
+  const double seconds = secondsToParse(text, &parsed);
+  EXPECT_TRUE(parsed);
+  EXPECT_LT(seconds, 2.0);
+}
+
 TEST(SvRdParserTest, NestedParenthesesAreLinear) {
   // `(((w0[2:0] | w1[2:0]) | w2[2:0]) ...)`: each '(' may open a cast, and
   // each `[2:0]` is one more bit select or a part select.  Memo entries

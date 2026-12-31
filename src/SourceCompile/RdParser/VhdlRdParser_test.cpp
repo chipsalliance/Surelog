@@ -156,6 +156,32 @@ TEST(VhdlRdParserTest, DeepNestingIsAnErrorNotACrash) {
       10.0);
 }
 
+// Nested calls in association lists, `f(f(...f(a)...))`: each level's
+// alternatives (name loop, actual_part, actual_designator) speculate the
+// levels inside, whose continuation checks go on into the callers.  Memoised
+// by the whole stack, that was exponential in the depth (about a million
+// speculations at depth 10, issue #4995); with the continuations past a
+// speculative invocation asked of it (escapes), a few thousand.
+TEST(VhdlRdParserTest, NestedCallsAreNotExponential) {
+  const int depth = 12;
+  std::string single = "a";
+  std::string pair = "a";
+  for (int i = 0; i < depth; ++i) {
+    single.insert(0, "f(").append(")");
+    pair.insert(0, "r(").append(", 2)");
+  }
+  for (const std::string& e : {single, pair}) {
+    const std::string text =
+        "architecture rtl of dut is begin y <= " + e + "; end architecture;\n";
+    EXPECT_EQ(compareWithAntlr(text), "") << e;
+    Lexed lexed(text);
+    rd::VhdlRdParser rdParser(&lexed.tokens);
+    ASSERT_NE(rdParser.parse(), nullptr) << e;
+    EXPECT_LT(rdParser.speculations(), 20000U) << e;
+    EXPECT_LT(rdParser.probes(), 100000U) << e;
+  }
+}
+
 TEST(VhdlRdParserTest, Probe) {
   // SURELOG_RDPROBE=<text>, or SURELOG_RDPROBE_FILE=<path>; with
   // SURELOG_RDPROBE_STATS, the parse time (SURELOG_RDPROBE_REPEAT times)

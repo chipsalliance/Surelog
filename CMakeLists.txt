@@ -424,7 +424,7 @@ add_custom_command(
   COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/scripts/generate_rd_parser.py
           --grammar ${PROJECT_SOURCE_DIR}/grammar/VhdlParser.g4
           --parser VhdlParser --class VhdlRdParser --start design_file
-          --token-capacity 256
+          --token-capacity 256 --escapes
           --out-cpp ${RD_PARSER_GENDIR}/VhdlRdParser.cpp
           --out-h ${RD_PARSER_GENDIR}/VhdlRdParser.h --header-include VhdlRdParser.h
   DEPENDS ${PROJECT_SOURCE_DIR}/grammar/VhdlParser.g4

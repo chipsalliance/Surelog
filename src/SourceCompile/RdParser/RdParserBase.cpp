@@ -108,6 +108,21 @@ uintptr_t threadStackLow() {
   return low;
 }
 
+// A rule entry with escapes (bit 62 of its value) has a companion entry,
+// the index of its range of escapes in m_escRanges; so has every entry of
+// a check or probe that escaped.
+constexpr uint64_t kCompanionBit = uint64_t{1} << 47;
+constexpr int64_t kEscapesBit = int64_t{1} << 62;
+// Entries of a rule under one key, in bits 41-46 of its second half.
+constexpr uint64_t kVariants = 64;
+// Escapes evaluated inside escapes, at most.
+constexpr int kMaxEscapeDepth = 32;
+std::pair<uint64_t, uint64_t> companionKey(
+    const std::pair<uint64_t, uint64_t>& key) {
+  return {key.first ^ 0x6A09E667F3BCC909ULL, key.second | kCompanionBit};
+}
+bool isCompanion(uint64_t k2) { return (k2 & kCompanionBit) != 0; }
+
 uintptr_t stackLowLimit(size_t overrideBudget) {
   char probe = 0;
   const uintptr_t here = reinterpret_cast<uintptr_t>(&probe);
@@ -195,7 +210,11 @@ bool RdParserBase::beginParse(bool retry) {
     });
   } else {
     m_memo.clear();
+    m_escTable.clear();
+    m_escRanges.clear();
   }
+  m_escLow = ~size_t{0};
+  m_escDepth = 0;
   m_memoLimit = size_t{1} << 15;
   // The cache keeps what earlier files taught it, up to a bound.
   if (m_sh->predTypes.size() > (size_t{1} << 22)) {
@@ -515,6 +534,252 @@ bool RdParserBase::stackExhausted() const {
   return reinterpret_cast<uintptr_t>(&probe) < m_stackLow;
 }
 
+void RdParserBase::recordEscape(size_t index, const Escape& e) {
+  for (EscapeRecorder* r : m_recorders) {
+    if (r->index != index) continue;
+    bool known = false;
+    for (const Escape& k : r->escapes)
+      known = known || (k.pos == e.pos && k.horizon == e.horizon);
+    if (!known) r->escapes.push_back(e);
+  }
+}
+
+int RdParserBase::continueCallers(int64_t site) {
+  // An escape of each speculative frame on the way, from where it was
+  // reached (what escape() of it answers): the same result, what it read
+  // from there.  Not one call per frame: the frames that end together (the
+  // closing of nested constructs) would nest as deep as the stack.
+  struct Step {
+    RuleFrame* rf;
+    size_t index;
+    size_t pos;
+    size_t savedLow;
+    size_t savedLook;
+    uint64_t textPreds;
+    uint64_t hits;
+    uint64_t truncations;
+  };
+  std::vector<Frame> popped;
+  std::vector<Step> steps;
+  // Each escape evaluated runs decisions whose checks escape the frames
+  // below: past a depth, the frames are popped as build-mode ones are,
+  // which the stack would not hold for closing constructs nested as deep
+  // as the input.
+  const bool escapes = m_escDepth < kMaxEscapeDepth;
+  ++m_escDepth;
+  bool ok = site < 0 ||
+            runSiteCont(static_cast<uint32_t>(site), m_frames.back().prec);
+  int r = -1;
+  while (ok && m_frames.back().site != kNoSite) {
+    const Frame top = m_frames.back();
+    if (top.owner != nullptr && escapes) {
+      const size_t index = m_frames.size() - 1;
+      if (index < m_escLow) m_escLow = index;
+      bool known = false;
+      for (const Escape& e : top.owner->m_escapes) {
+        if (e.pos != m_pos || e.horizon != m_horizon) continue;
+        mergeLook(e.look);
+        if (e.hits) ++m_horizonHits;
+        if (e.truncations) ++m_truncations;
+        recordEscape(index, e);
+        r = e.result;
+        known = true;
+        break;
+      }
+      if (known) break;
+      steps.push_back(Step{top.owner, index, m_pos, m_lowWater, m_look,
+                           m_textPreds, m_horizonHits, m_truncations});
+      m_lowWater = ~size_t{0};
+      m_look = m_pos;
+      m_frames.pop_back();
+      popped.push_back(top);
+    } else {
+      popped.push_back(popFrameForContinuation());
+    }
+    ok = runSiteCont(top.site, m_frames.back().prec);
+  }
+  --m_escDepth;
+  if (r < 0) r = m_stop ? 2 : ok ? 1 : 0;
+  m_stop = false;
+  while (!popped.empty()) {
+    m_frames.push_back(popped.back());
+    popped.pop_back();
+  }
+  for (size_t i = steps.size(); i-- > 0;) {
+    const Step& st = steps[i];
+    const uint64_t look = uint64_t{m_look} |
+                          (m_textPreds != st.textPreds ? uint64_t{1} << 63 : 0);
+    if (st.savedLook > m_look) m_look = st.savedLook;
+    // What it went down to is the invocation's escapes, asked again on a
+    // hit: not a dependency of its own parse, but of its caller's.
+    if (m_lowWater < st.rf->m_hiddenLow) st.rf->m_hiddenLow = m_lowWater;
+    m_lowWater = st.savedLow;
+    if (m_abort) continue;
+    st.rf->m_escapes.push_back(
+        Escape{st.pos, m_horizon, look, static_cast<int8_t>(r),
+               m_horizonHits != st.hits, m_truncations != st.truncations});
+    recordEscape(st.index, st.rf->m_escapes.back());
+  }
+  return m_abort ? 0 : r;
+}
+
+int RdParserBase::escape() {
+  const size_t pos = m_pos;
+  const int r = continueCallers(-1);
+  m_pos = pos;
+  return r;
+}
+
+int RdParserBase::askEscape(size_t pos, size_t horizon) {
+  const size_t savedPos = m_pos;
+  const size_t savedHorizon = m_horizon;
+  m_pos = pos;
+  m_horizon = horizon;
+  const int r = escape();
+  m_pos = savedPos;
+  m_horizon = savedHorizon;
+  return r;
+}
+
+int64_t RdParserBase::storeEscapes(const std::vector<Escape>& escapes) {
+  m_escRanges.emplace_back(static_cast<uint32_t>(m_escTable.size()),
+                           static_cast<uint32_t>(escapes.size()));
+  m_escTable.insert(m_escTable.end(), escapes.begin(), escapes.end());
+  return static_cast<int64_t>(m_escRanges.size() - 1);
+}
+
+bool RdParserBase::memoFindEscaped(const std::pair<uint64_t, uint64_t>& key,
+                                   int64_t* value) {
+  if (m_frames.back().owner == nullptr || m_escDepth >= kMaxEscapeDepth)
+    return false;
+  for (uint64_t v = 0; v < kVariants; ++v) {
+    const std::pair<uint64_t, uint64_t> vkey{key.first, key.second | (v << 41)};
+    uint64_t look = 0;
+    const int64_t* e = m_memo.find(vkey, &look);
+    if (e == nullptr) return false;
+    const int64_t found = *e;
+    uint64_t clook = 0;
+    const int64_t* c = m_memo.find(companionKey(vkey), &clook);
+    if (c == nullptr) continue;
+    // Copied: asking them parses, which may grow the table.
+    const std::pair<uint32_t, uint32_t> range =
+        m_escRanges[static_cast<size_t>(*c)];
+    // What reached a horizon was the asking check's to take: the entry
+    // says what the computation took.
+    const uint64_t savedHits = m_horizonHits;
+    const uint64_t savedTruncations = m_truncations;
+    bool same = true;
+    for (uint32_t i = 0; i < range.second && same; ++i) {
+      const Escape esc = m_escTable[range.first + i];
+      same = askEscape(esc.pos, std::min(esc.horizon, m_horizon)) == esc.result;
+      if (m_abort) return false;
+    }
+    m_horizonHits = savedHits;
+    m_truncations = savedTruncations;
+    if (!same) continue;
+    mergeLook(look);
+    *value = found;
+    return true;
+  }
+  return false;
+}
+
+void RdParserBase::memoStoreEscaped(const std::pair<uint64_t, uint64_t>& key,
+                                    int64_t value, uint64_t look,
+                                    const std::vector<Escape>& escapes) {
+  for (uint64_t v = 0; v < kVariants; ++v) {
+    const std::pair<uint64_t, uint64_t> vkey{key.first, key.second | (v << 41)};
+    uint64_t vlook = 0;
+    if (m_memo.find(vkey, &vlook) != nullptr) continue;
+    m_memo.emplace(vkey, value, look);
+    m_memo.emplace(companionKey(vkey), storeEscapes(escapes), 0);
+    return;
+  }
+}
+
+int RdParserBase::escapeAt(uint32_t site, size_t pos, size_t horizon) {
+  // Asked again for each hit of an entry with escapes, the continuation of
+  // the caller from `site` is, like escape(), a function of the caller's
+  // invocation when it is speculative: kept on it, with the escapes of it
+  // that the continuation asked, recorded again on a hit.  Else the hits
+  // inside nested constructs would each parse again the continuations
+  // around them.
+  RuleFrame* const rf = m_frames.back().owner;
+  const size_t index = m_frames.size() - 1;
+  const bool keep = rf != nullptr && m_escDepth < kMaxEscapeDepth;
+  if (keep) {
+    for (const RuleFrame::SiteEscape& se : rf->m_siteEscapes) {
+      if (se.site != site || se.escape.pos != pos ||
+          se.escape.horizon != horizon)
+        continue;
+      mergeLook(se.escape.look);
+      if (se.escape.hits) ++m_horizonHits;
+      if (se.escape.truncations) ++m_truncations;
+      if (index < m_escLow) m_escLow = index;
+      for (const Escape& e : se.asked) recordEscape(index, e);
+      return se.escape.result;
+    }
+  }
+  const size_t savedPos = m_pos;
+  const bool savedBuild = m_build;
+  const size_t savedHorizon = m_horizon;
+  const uint64_t savedHits = m_horizonHits;
+  const uint64_t savedTruncations = m_truncations;
+  m_build = false;
+  m_pos = pos;
+  m_horizon = horizon;
+  EscapeRecorder rec{index, {}};
+  if (keep) m_recorders.push_back(&rec);
+  const LookMark lm = beginLook();
+  const int r = continueCallers(site);
+  const uint64_t look = regionLook(lm);
+  endLook(lm);
+  if (keep) {
+    m_recorders.pop_back();
+    if (!m_abort)
+      rf->m_siteEscapes.push_back(RuleFrame::SiteEscape{
+          site,
+          Escape{pos, horizon, look, static_cast<int8_t>(r),
+                 m_horizonHits != savedHits, m_truncations != savedTruncations},
+          std::move(rec.escapes)});
+  }
+  m_pos = savedPos;
+  m_build = savedBuild;
+  m_horizon = savedHorizon;
+  return r;
+}
+
+bool RdParserBase::escapesHold(int64_t index, uint32_t site,
+                               std::vector<Answer>* answers) {
+  if (m_escDepth >= kMaxEscapeDepth) return false;
+  // Copied: asking them parses, which may grow the table.
+  const std::pair<uint32_t, uint32_t> range =
+      m_escRanges[static_cast<size_t>(index)];
+  for (uint32_t i = 0; i < range.second; ++i) {
+    const Escape e = m_escTable[range.first + i];
+    // Under the horizon of the check that asked, as a hit of an entry
+    // without escapes takes what it said under the horizon it had.  What
+    // reached a horizon was that check's to take: the entry says what its
+    // parse took.
+    const size_t horizon = std::min(e.horizon, m_horizon);
+    int r = -1;
+    for (const Answer& a : *answers) {
+      if (a.pos == e.pos && a.horizon == horizon) r = a.result;
+    }
+    if (r < 0) {
+      const uint64_t savedHits = m_horizonHits;
+      const uint64_t savedTruncations = m_truncations;
+      r = escapeAt(site, e.pos, horizon);
+      m_horizonHits = savedHits;
+      m_truncations = savedTruncations;
+      if (m_abort) return false;
+      answers->push_back(Answer{e.pos, horizon, r});
+    }
+    if (r != e.result) return false;
+  }
+  return true;
+}
+
 uint64_t RdParserBase::localContext(size_t k, uint32_t site, int prec,
                                     bool pending) const {
   // Frames top - k + 1 .. top; with `pending`, top is the frame about to be
@@ -550,6 +815,19 @@ void RdParserBase::trimMemo() {
   m_memo.filter([pos](const FlatMemo::Key& key, int64_t) {
     return (key.second & ((uint64_t{1} << 40) - 1)) >= pos;
   });
+  // The escapes of the entries kept, in a new table.
+  std::vector<Escape> table;
+  std::vector<std::pair<uint32_t, uint32_t>> ranges;
+  m_memo.transform([&](const FlatMemo::Key& key, int64_t v) {
+    if (!isCompanion(key.second)) return v;
+    const std::pair<uint32_t, uint32_t> r = m_escRanges[static_cast<size_t>(v)];
+    ranges.emplace_back(static_cast<uint32_t>(table.size()), r.second);
+    table.insert(table.end(), m_escTable.begin() + r.first,
+                 m_escTable.begin() + r.first + r.second);
+    return static_cast<int64_t>(ranges.size() - 1);
+  });
+  m_escTable.swap(table);
+  m_escRanges.swap(ranges);
   if (m_memo.size() * 2 > m_memoLimit) m_memoLimit = m_memo.size() * 2;
 }
 
@@ -589,7 +867,40 @@ RdParserBase::RuleFrame::RuleFrame(RdParserBase* parser, size_t rule, int prec,
     bool byContext = false;
     size_t localLow = ~size_t{0};  // the low water of a local-context hit
     uint64_t look = 0;
-    const int64_t* it = parser->m_memo.find({m_key, m_key2}, &look);
+    // An entry with escapes holds when they say here what they said there
+    // (asking them parses: the entry is copied first).
+    int64_t found = 0;
+    // The variants ask the same questions of the same context: answered
+    // once.  Asking again would only repeat what the first asking did (what
+    // it read, the escapes it recorded, the frames it went down to).
+    std::vector<Answer> answers;
+    auto holds = [&](const int64_t* v,
+                     const std::pair<uint64_t, uint64_t>& key) {
+      if (v == nullptr) return false;
+      found = *v;
+      if ((found & kEscapesBit) == 0) return true;
+      uint64_t clook = 0;
+      const int64_t* c = parser->m_memo.find(companionKey(key), &clook);
+      return c != nullptr && parser->escapesHold(*c, site, &answers);
+    };
+    // The variants of a key: entries with escapes that said something else
+    // in another context.
+    auto variants = [&](const std::pair<uint64_t, uint64_t>& key) {
+      for (uint64_t v = 0; v < kVariants; ++v) {
+        const std::pair<uint64_t, uint64_t> vkey{key.first,
+                                                 key.second | (v << 41)};
+        const int64_t* e = parser->m_memo.find(vkey, &look);
+        if (e == nullptr || parser->m_abort) return false;
+        if (holds(e, vkey)) return true;
+      }
+      return false;
+    };
+    const int64_t* it = nullptr;
+    if (variants({m_key, m_key2})) it = &found;
+    if (parser->m_abort) {
+      m_done = true;
+      return;
+    }
     if (it == nullptr) {
       // Entries that depended on the frames below this one: under the
       // context of as many frames as they reached (see localContext()).
@@ -605,30 +916,47 @@ RdParserBase::RuleFrame::RuleFrame(RdParserBase* parser, size_t rule, int prec,
               {parser->localContext(k, site, prec, true) ^ uint64_t{rule},
                m_start | (uint64_t{1} << 63) | (uint64_t{1} << 58)},
               &look);
-          if (it != nullptr) localLow = parser->m_frames.size() + 1 - k;
+          if (it != nullptr) {
+            found = *it;
+            localLow = parser->m_frames.size() + 1 - k;
+          }
         }
       }
-      if (it == nullptr)
-        it = parser->m_memo.find(
-            {ctx ^ uint64_t{rule}, m_start | (uint64_t{1} << 63)}, &look);
+      if (it == nullptr) {
+        const std::pair<uint64_t, uint64_t> key{ctx ^ uint64_t{rule},
+                                                m_start | (uint64_t{1} << 63)};
+        it = parser->m_memo.find(key, &look);
+        if (!holds(it, key)) it = nullptr;
+      }
       byContext = true;
     }
-    if (it == nullptr && parser->m_horizon != ~size_t{0}) {
-      it = parser->m_memo.find(
-          {ctx ^ uint64_t{rule} ^ (parser->m_horizon * 0xD6E8FEB86659FD93ULL),
-           m_start | (uint64_t{3} << 62)},
-          &look);
+    if (it == nullptr && parser->m_horizon != ~size_t{0} && !parser->m_abort &&
+        variants(truncatedKey())) {
+      it = &found;
+      truncated = true;
+      byContext = true;
+    }
+    if (it == nullptr && parser->m_horizon != ~size_t{0} && !parser->m_abort) {
+      const std::pair<uint64_t, uint64_t> key{
+          ctx ^ uint64_t{rule} ^ (parser->m_horizon * 0xD6E8FEB86659FD93ULL),
+          m_start | (uint64_t{3} << 62)};
+      it = parser->m_memo.find(key, &look);
+      if (!holds(it, key)) it = nullptr;
       truncated = it != nullptr;
       byContext = true;
+    }
+    if (parser->m_abort) {
+      m_done = true;
+      return;
     }
     if (it != nullptr) {
       m_done = true;
       parser->mergeLook(look);
-      const uint64_t v = static_cast<uint64_t>(*it);
+      const uint64_t v = static_cast<uint64_t>(found);
       const uint64_t end1 = v & 0xffffffffULL;
       const size_t low = localLow != ~size_t{0}
                              ? localLow
-                             : static_cast<size_t>((v >> 32) & 0x7fffffffULL);
+                             : static_cast<size_t>((v >> 32) & 0x3fffffffULL);
       if (byContext && low < parser->m_lowWater) parser->m_lowWater = low;
       if (truncated) ++parser->m_truncations;
       if (v >> 63) ++parser->m_horizonHits;
@@ -645,8 +973,12 @@ RdParserBase::RuleFrame::RuleFrame(RdParserBase* parser, size_t rule, int prec,
     m_done = true;
     return;
   }
-  parser->m_frames.push_back(Frame{site, follow, prec, ctx});
+  parser->m_frames.push_back(
+      Frame{site, follow, prec, ctx,
+            parser->m_build || !parser->m_escapesOn ? nullptr : this});
   m_pushed = true;
+  m_savedEscLow = parser->m_escLow;
+  parser->m_escLow = ~size_t{0};
   m_truncations = parser->m_truncations;
   m_hits = parser->m_horizonHits;
   m_index = parser->m_frames.size() - 1;
@@ -661,36 +993,68 @@ RdParserBase::RuleFrame::~RuleFrame() {
     m_parser->m_frames.pop_back();
     if (m_savedLowWater < m_parser->m_lowWater)
       m_parser->m_lowWater = m_savedLowWater;
+    if (m_savedEscLow < m_parser->m_escLow) m_parser->m_escLow = m_savedEscLow;
+    if (m_hiddenLow < m_parser->m_lowWater) m_parser->m_lowWater = m_hiddenLow;
   }
 }
 
 bool RdParserBase::RuleFrame::finish(bool ok) {
   if (m_parser->m_abort || m_parser->m_stop) return false;
   // Memoised by (rule, position, precedence, follow set) -- all the parse
-  // depends on -- unless a decision inside was resolved by a continuation
-  // check that went on past the end of this rule into its callers, or this
-  // runs inside a continuation check: then by (rule, position, context), the
-  // context being the whole invocation stack.  When a check inside was cut
-  // short by an enclosing check's horizon, the horizon is part of the key.
+  // depends on -- with the escapes it was asked (the continuation checks
+  // inside that went on past the end of this rule into its callers), in
+  // one of kVariants entries.  When something else went below its frame
+  // (a check that popped build-mode frames, an entry keyed by context), or
+  // this runs inside a continuation check: by the frames it went down to,
+  // or by (rule, position, context), the context being the whole invocation
+  // stack.  When a check inside was cut short by an enclosing check's
+  // horizon, the horizon is part of the key.
   if (!m_parser->m_build) {
-    const uint64_t low = m_parser->m_lowWater < 0x7fffffffULL
-                             ? m_parser->m_lowWater
-                             : 0x7fffffffULL;
-    const int64_t end = static_cast<int64_t>(
-        (ok ? static_cast<uint64_t>(m_parser->m_pos) + 1 : 0) | (low << 32) |
-        (m_parser->m_horizonHits != m_hits ? uint64_t{1} << 63 : 0));
+    RdParserBase* const p = m_parser;
+    const uint64_t low =
+        p->m_lowWater < 0x3fffffffULL ? p->m_lowWater : 0x3fffffffULL;
+    const bool escapes = !m_escapes.empty();
+    const int64_t end =
+        static_cast<int64_t>(
+            (ok ? static_cast<uint64_t>(p->m_pos) + 1 : 0) | (low << 32) |
+            (p->m_horizonHits != m_hits ? uint64_t{1} << 63 : 0)) |
+        (escapes ? kEscapesBit : 0);
     const uint64_t rule = m_key >> 40;
-    const uint64_t look = m_parser->regionLook(m_look);
-    if (m_parser->m_truncations != m_truncations) {
-      m_parser->m_memo.emplace(
-          std::make_pair(
-              m_ctx ^ rule ^ (m_parser->m_horizon * 0xD6E8FEB86659FD93ULL),
-              m_start | (uint64_t{3} << 62)),
-          end, look);
-    } else if (m_parser->m_lowWater > m_index && m_parser->m_checkDepth == 0) {
-      m_parser->m_memo.emplace(std::make_pair(m_key, m_key2), end, look);
-    } else if (m_parser->m_lowWater <= m_index &&
-               m_index + 1 - m_parser->m_lowWater < 63) {
+    const uint64_t look = p->regionLook(m_look);
+    // With escapes, the entry and its companion (the escapes to ask again).
+    auto store = [&](const std::pair<uint64_t, uint64_t>& key) {
+      p->m_memo.emplace(key, end, look);
+      if (escapes)
+        p->m_memo.emplace(companionKey(key), p->storeEscapes(m_escapes), 0);
+    };
+    // Under the rule's own key when nothing below its frame went into it
+    // but through its escapes: in the first free variant.
+    auto storeVariant = [&](const std::pair<uint64_t, uint64_t>& key) {
+      for (uint64_t v = 0; v < kVariants; ++v) {
+        const std::pair<uint64_t, uint64_t> vkey{key.first,
+                                                 key.second | (v << 41)};
+        uint64_t vlook = 0;
+        if (p->m_memo.find(vkey, &vlook) == nullptr) {
+          store(vkey);
+          return true;
+        }
+      }
+      return false;
+    };
+    const bool own = p->m_lowWater > m_index && p->m_checkDepth == 0;
+    const bool truncated = p->m_truncations != m_truncations;
+    // Without escapes (m_escapesOn off), a parse cut short is keyed by its
+    // context and the horizon.
+    if (own && (!truncated || p->m_escapesOn) &&
+        storeVariant(truncated ? truncatedKey()
+                               : std::make_pair(m_key, m_key2))) {
+      // Stored under its own key.
+    } else if (truncated) {
+      store(
+          std::make_pair(m_ctx ^ rule ^ (p->m_horizon * 0xD6E8FEB86659FD93ULL),
+                         m_start | (uint64_t{3} << 62)));
+    } else if (!escapes && p->m_lowWater <= m_index &&
+               m_index + 1 - p->m_lowWater < 63) {
       // Under the context of the frames the computation went down to.
       const size_t k = m_index + 1 - m_parser->m_lowWater;
       m_parser->m_memo.emplace(
@@ -707,9 +1071,7 @@ bool RdParserBase::RuleFrame::finish(bool ok) {
       else
         const_cast<int64_t&>(*mask) = bits;
     } else {
-      m_parser->m_memo.emplace(
-          std::make_pair(m_ctx ^ rule, m_start | (uint64_t{1} << 63)), end,
-          look);
+      store(std::make_pair(m_ctx ^ rule, m_start | (uint64_t{1} << 63)));
     }
   }
   return ok;
