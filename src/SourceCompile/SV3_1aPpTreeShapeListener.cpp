@@ -19,6 +19,7 @@
 #include <antlr4-runtime.h>
 
 #include <algorithm>
+#include <cctype>
 #include <cstdint>
 #include <cstdlib>
 #include <iostream>
@@ -1069,8 +1070,19 @@ void SV3_1aPpTreeShapeListener::enterEscaped_identifier(
       (!(m_filterProtectedRegions && m_inProtectedRegion))) {
     if (!m_inMacroDefinitionParsing) {
       std::string text = ctx->getText();
-      std::string trunc;
-      for (uint32_t i = 1; i < text.size() - 1; i++) trunc += text[i];
+      // In the text of a string whose macros are expanded, a backslash is
+      // a character of the string, not an escaped identifier.
+      if (m_pp->m_instructions.m_as_is_undefined_macro ==
+          PreprocessFile::SpecialInstructions::AsIsUndefinedMacro) {
+        m_pp->append(text);
+        return;
+      }
+      // The backslash, the name, and the white space that ends it (none at
+      // the end of the text); the blanks after it are other tokens.
+      size_t end = text.size();
+      if (end > 1 && std::isspace(static_cast<unsigned char>(text.back())))
+        --end;
+      const std::string trunc = text.substr(1, end - 1);
       m_pp->append(EscapeSequence + trunc + EscapeSequence);
       if (SourcePpPass *pass = m_pp->getSourcePass())
         pass->escaped(ctx, trunc.size() + 2 * (sizeof(EscapeSequence) - 1));

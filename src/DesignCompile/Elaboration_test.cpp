@@ -852,6 +852,25 @@ endmodule
   }
 }
 #endif
+
+// A module named by an escaped keyword, written with two blanks before its
+// ports (as -vhd2sv writes an entity named `module`): the name is the
+// keyword, and the module is a top.  The blanks were part of the name, and
+// the module was not a top.
+TEST(Elaboration, EscapedKeywordTop) {
+  ElaboratorHarness eharness;
+  Design* design;
+  FileContent* fC;
+  CompileDesign* compileDesign;
+  std::tie(design, fC, compileDesign) = eharness.elaborate(
+      "module \\module  (input a, output b);\n"
+      "  assign b = a;\n"
+      "endmodule\n");
+  const auto& insts = design->getTopLevelModuleInstances();
+  ASSERT_EQ(insts.size(), 1);
+  EXPECT_EQ(std::string(insts.at(0)->getModuleName()), "UnitTest@module");
+}
+
 TEST(Elaboration, EnumConstElab) {
   CompileHelper helper;
   ElaboratorHarness eharness;
