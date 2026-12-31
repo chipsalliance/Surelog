@@ -476,9 +476,27 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
     `wire` (the last directive before the module in its file, else any
     other source's), a select of an undeclared name (`tmp[i]`), and a
     net that is not of those types. A refused net is refused at its
-    first use, by its reason. Refused: a combinational process in a for generate (it would
-  drive the whole of each signal it writes), an instance in a generate
-  block, a declaration of a `generate ... endgenerate` region of the
+    first use, by its reason.
+  - **Instances of a block.** An instance in a generate block is an
+    entity instantiation in the generate statement, as of the module
+    (Instances), its elaborated instances those of the block's scopes:
+    an override of the loops' genvars is of their loop parameters
+    (`.K(k + 1)` is `K => (sv_gb_i + 1)`), and each override and
+    connection is checked at each scope's instance, its genvars at that
+    scope's values. The two branches of an `if` may elaborate as scopes of
+    one name (both `genblk1`, or one label): an instance of a branch is of
+    the elaborated instances where the conditions of the branches around
+    hold. Refused: an instance in generate blocks of no name whose scopes
+    are of several names (not told apart), in a branch whose condition is
+    not known at an instance, in a block that no instance elaborates (a
+    branch taken at none of the module's instances: its values are
+    checked at none), a positional override that the model leaves of
+    no name (`#(8)` in a generate block), an interface instance in a
+    generate block, and an instance of a module of an interface port (its
+    members' directions are of the module's instances). An instance of a
+    `generate ... endgenerate` region of the module is of the module.
+  Refused: a combinational process in a for generate (it would
+  drive the whole of each signal it writes), a declaration of a `generate ... endgenerate` region of the
   module, a condition that reads a signal, a loop over the genvar of a
   loop around it, and a block that the definition does not hold where its
   elaborated instances do (`-checkfolded`).

@@ -157,6 +157,39 @@ class SvToVhdl::Impl {
     throw Refusal{at, what};
   }
 
+  // The instances of a module: its own, then those of its generate
+  // statements.
+  static std::vector<const ref_module*> allRefs(const module_inst* m) {
+    std::vector<const ref_module*> r;
+    if (m == nullptr) return r;
+    if (m->Ref_modules())
+      r.assign(m->Ref_modules()->begin(), m->Ref_modules()->end());
+    std::function<void(const any*)> walk = [&](const any* x) {
+      if (x == nullptr) return;
+      if (const ref_module* rm = any_cast<const ref_module*>(x)) {
+        r.push_back(rm);
+      } else if (const gen_for* g = any_cast<const gen_for*>(x)) {
+        walk(g->VpiStmt());
+      } else if (const gen_if_else* ge = any_cast<const gen_if_else*>(x)) {
+        walk(ge->VpiStmt());
+        walk(ge->VpiElseStmt());
+      } else if (const gen_if* gi = any_cast<const gen_if*>(x)) {
+        walk(gi->VpiStmt());
+      } else if (const gen_region* gr = any_cast<const gen_region*>(x)) {
+        walk(gr->VpiStmt());
+      } else if (const named_begin* nb = any_cast<const named_begin*>(x)) {
+        if (nb->Stmts())
+          for (const any* y : *nb->Stmts()) walk(y);
+      } else if (const begin* b = any_cast<const begin*>(x)) {
+        if (b->Stmts())
+          for (const any* y : *b->Stmts()) walk(y);
+      }
+    };
+    if (m->Gen_stmts())
+      for (const any* g : *m->Gen_stmts()) walk(g);
+    return r;
+  }
+
   std::vector<const any*> unitsOf(const std::filesystem::path& file) const {
     std::vector<const any*> v;
     auto same = [&](std::string_view f) {
@@ -182,11 +215,10 @@ class SvToVhdl::Impl {
     std::function<void(const any*)> visit = [&](const any* u) {
       if (done.count(u) || !open.insert(u).second) return;
       const module_inst* m = any_cast<const module_inst*>(u);
-      if (m->Ref_modules())
-        for (const ref_module* rm : *m->Ref_modules())
-          if (const auto it = byDef.find(plainDef(rm->VpiDefName()));
-              it != byDef.end())
-            visit(it->second);
+      for (const ref_module* rm : allRefs(m))
+        if (const auto it = byDef.find(plainDef(rm->VpiDefName()));
+            it != byDef.end())
+          visit(it->second);
       open.erase(u);
       done.insert(u);
       ordered.push_back(u);
@@ -4736,6 +4768,10 @@ class SvToVhdl::Impl {
           if (const auto* v = any_cast<const named_begin*>(x)->Stmts())
             for (const any* y : *v) scan(y);
           return;
+        case uhdmref_module:
+          if (const auto* v = any_cast<const ref_module*>(x)->Ports())
+            for (const port* pt : *v) scan(pt->High_conn());
+          return;
         case uhdmcont_assign:
           scan(any_cast<const cont_assign*>(x)->Lhs());
           scan(any_cast<const cont_assign*>(x)->Rhs());
@@ -5566,14 +5602,13 @@ class SvToVhdl::Impl {
         for (const auto& [x, b] : w) ws[x].push_back(b);
       }
     std::set<std::string> connected;
-    if (m->Ref_modules())
-      for (const ref_module* rm : *m->Ref_modules())
-        if (rm->Ports())
-          for (const port* pt : *rm->Ports()) {
-            std::set<std::string> rd;
-            reads(pt->High_conn(), rd);
-            connected.insert(rd.begin(), rd.end());
-          }
+    for (const ref_module* rm : allRefs(m))
+      if (rm->Ports())
+        for (const port* pt : *rm->Ports()) {
+          std::set<std::string> rd;
+          reads(pt->High_conn(), rd);
+          connected.insert(rd.begin(), rd.end());
+        }
     for (const auto& [x, v] : ws) {
       m_writerCount[x] = static_cast<int>(v.size());
       if (v.size() < 2) continue;
@@ -5834,11 +5869,25 @@ class SvToVhdl::Impl {
       for (const auto& [k, n] : drivers) merged[k] = std::max(merged[k], n);
       drivers = before;
     };
+    // The conditions of the branch around: of an instance in it, its
+    // elaborated instances are those where they hold.
+    struct Cond {
+      std::vector<std::pair<const any*, bool>>& v;
+      Cond(std::vector<std::pair<const any*, bool>>& v, const any* c, bool p)
+          : v(v) {
+        v.emplace_back(c, p);
+      }
+      ~Cond() { v.pop_back(); }
+      Cond(const Cond&) = delete;
+      Cond& operator=(const Cond&) = delete;
+    };
     if (thenB) {
+      const Cond on(m_genConds, c, true);
       out += genBranch(thenB, "if " + here, d, drivers, inFor, names);
       mergeIn();
     }
     if (elseB) {
+      const Cond off(m_genConds, c, false);
       // `else if`: the definition wraps the if in an unnamed begin, as it
       // does `else begin if ... end`, both a block of no scope in the
       // elaborated model.
@@ -6706,6 +6755,41 @@ class SvToVhdl::Impl {
           case uhdmgen_if_else:
             items += genStmt(x, d, drivers, inFor, names);
             break;
+          case uhdmref_module: {
+            // An instance: of its elaborated instances in the block's
+            // scopes (each iteration's, each branch's).
+            const ref_module* rm = any_cast<const ref_module*>(x);
+            const module_inst* cd = defOf(rm->VpiDefName());
+            if (cd == nullptr && ifcDef(rm->VpiDefName()))
+              refuse(x, "interface instance in a generate block: " +
+                            std::string(rm->VpiName()));
+            // An interface port's members' directions are of the
+            // module's instances, not of its blocks'.
+            if (cd && cd->Ports())
+              for (const port* p : *cd->Ports())
+                if (any_cast<const interface_typespec*>(
+                        actualTs(p->Typespec())))
+                  refuse(x,
+                         "instance in a generate block of a module of an "
+                         "interface port: " +
+                             std::string(rm->VpiName()));
+            // Of a `generate ... endgenerate` region of the module: an
+            // instance of the module's scope.
+            if (m_genPath.empty()) {
+              items += indented(instance(m_module, rm), d);
+              break;
+            }
+            const std::vector<const module_inst*> elab = genInsts(rm);
+            // Of no elaborated instance (a branch not taken at any of the
+            // module's instances): its values are checked at none.
+            if (elab.empty())
+              refuse(x,
+                     "instance in a generate block of no elaborated "
+                     "instance: " +
+                         std::string(rm->VpiName()));
+            items += indented(instance(m_module, rm, &elab), d);
+            break;
+          }
           case uhdmassert_stmt:
           case uhdmassume:
           case uhdmcover:
@@ -7148,12 +7232,18 @@ class SvToVhdl::Impl {
             .push_back(c);
         collectInsts(c);
       }
-    if (m->Gen_scope_arrays())
-      for (const gen_scope_array* g : *m->Gen_scope_arrays())
-        if (g->Gen_scopes())
-          for (const gen_scope* s : *g->Gen_scopes())
-            if (s->Modules())
-              for (const module_inst* c : *s->Modules()) collectInsts(c);
+    std::function<void(const VectorOfgen_scope_array*)> scopes =
+        [&](const VectorOfgen_scope_array* v) {
+          if (v == nullptr) return;
+          for (const gen_scope_array* g : *v)
+            if (g->Gen_scopes())
+              for (const gen_scope* s : *g->Gen_scopes()) {
+                if (s->Modules())
+                  for (const module_inst* c : *s->Modules()) collectInsts(c);
+                scopes(s->Gen_scope_arrays());
+              }
+        };
+    scopes(m->Gen_scope_arrays());
   }
 
   // The names of the arrays of a module, from its elaborated instances:
@@ -7238,29 +7328,61 @@ class SvToVhdl::Impl {
   // module (of the instances `elab` of a child in it), its parameters'
   // values set by name; f's results all true.  Of no elaborated
   // instance, at the defaults.
-  template <class F>
-  bool atEachParent(const std::vector<const module_inst*>* elab, F f) {
-    if (elab == nullptr || elab->empty()) return f(nullptr);
+  // The values of the module's parameters at the module instance of an
+  // elaborated instance `ei`, and of an instance in a generate block the
+  // loop parameters at its scopes (`byName`: the parameters by name).
+  void bindAt(const module_inst* ei,
+              const std::map<std::string, const any*>& byName) {
+    const any* up = ei->VpiParent();
+    // Of an instance in a generate block: the genvars of its scopes,
+    // the loop parameters of their loops.
+    while (up && any_cast<const module_inst*>(up) == nullptr) {
+      if (const gen_scope* sc = any_cast<const gen_scope*>(up))
+        if (sc->Parameters())
+          for (const any* q : *sc->Parameters())
+            if (const auto k = m_loopVarByName.find(std::string(q->VpiName()));
+                k != m_loopVarByName.end())
+              if (const parameter* pq = any_cast<const parameter*>(q)) {
+                const std::string_view v = pq->VpiValue();
+                const size_t c = v.find(':');
+                if (c != std::string_view::npos) try {
+                    m_loopBind[k->second] =
+                        std::stoll(std::string(v.substr(c + 1)));
+                  } catch (...) {
+                  }
+              }
+      up = up->VpiParent();
+    }
+    const module_inst* pi = any_cast<const module_inst*>(up);
+    if (pi && pi->Param_assigns())
+      for (const param_assign* pa : *pi->Param_assigns())
+        if (pa->Lhs())
+          if (const auto b = byName.find(std::string(pa->Lhs()->VpiName()));
+              b != byName.end()) {
+            int64_t v = 0;
+            if (constEval(pa->Rhs(), v)) m_paramValues[b->second] = v;
+          }
+  }
+
+  std::map<std::string, const any*> paramsByName() const {
     std::map<std::string, const any*> byName;
     for (const auto& [q, v] : m_paramValues)
       if (q) byName[std::string(q->VpiName())] = q;
+    return byName;
+  }
+
+  template <class F>
+  bool atEachParent(const std::vector<const module_inst*>* elab, F f) {
+    if (elab == nullptr || elab->empty()) return f(nullptr);
+    const std::map<std::string, const any*> byName = paramsByName();
     const auto saved = m_paramValues;
+    const auto savedBind = m_loopBind;
     bool ok = true;
     for (const module_inst* ei : *elab) {
-      const any* up = ei->VpiParent();
-      while (up && any_cast<const module_inst*>(up) == nullptr)
-        up = up->VpiParent();
-      const module_inst* pi = any_cast<const module_inst*>(up);
-      if (pi && pi->Param_assigns())
-        for (const param_assign* pa : *pi->Param_assigns())
-          if (pa->Lhs())
-            if (const auto b = byName.find(std::string(pa->Lhs()->VpiName()));
-                b != byName.end()) {
-              int64_t v = 0;
-              if (constEval(pa->Rhs(), v)) m_paramValues[b->second] = v;
-            }
+      bindAt(ei, byName);
       ok = f(ei) && ok;
       m_paramValues = saved;
+      m_loopBind = savedBind;
       if (!ok) break;
     }
     return ok;
@@ -7292,7 +7414,108 @@ class SvToVhdl::Impl {
     return e;
   }
 
-  std::string instance(const module_inst* parent, const ref_module* rm) {
+  // The elaborated instances of an instance `rm` of the generate block
+  // of m_genPath, of each scope of the block.  A block of no name is
+  // the elaborated `genblk<n>` of its level whose scopes hold an
+  // instance of the name: one name of each level, else refused.  None
+  // for a block that no instance elaborates.
+  std::vector<const module_inst*> genInsts(const ref_module* rm) {
+    std::vector<const module_inst*> r;
+    if (m_genPath.empty()) return r;
+    const auto it = m_elabByDef.find(std::string(m_module->VpiDefName()));
+    if (it == m_elabByDef.end()) return r;
+    const std::string want(rm->VpiName());
+    std::vector<std::set<std::string>> unnamed(m_genPath.size());
+    for (const module_inst* m : it->second) {
+      std::function<void(const VectorOfgen_scope_array*, size_t)> walk =
+          [&](const VectorOfgen_scope_array* a, size_t i) {
+            if (a == nullptr) return;
+            for (const gen_scope_array* g : *a) {
+              std::string n(g->VpiName());
+              if (const size_t k = n.find('['); k != std::string::npos)
+                n.resize(k);
+              const std::string& p = m_genPath[i].first;
+              if (p.empty() ? n.rfind("genblk", 0) != 0 : n != p) continue;
+              if (g->Gen_scopes() == nullptr) continue;
+              for (const gen_scope* sc : *g->Gen_scopes()) {
+                if (i + 1 < m_genPath.size()) {
+                  walk(sc->Gen_scope_arrays(), i + 1);
+                  continue;
+                }
+                if (sc->Modules())
+                  for (const module_inst* c : *sc->Modules())
+                    if (c->VpiName() == want &&
+                        unitName(c->VpiDefName()) ==
+                            unitName(rm->VpiDefName())) {
+                      r.push_back(c);
+                      // The names of the blocks of no name it is in.
+                      const any* up = sc;
+                      for (size_t j = m_genPath.size(); j-- > 0;) {
+                        while (up &&
+                               any_cast<const gen_scope_array*>(up) == nullptr)
+                          up = up->VpiParent();
+                        if (up == nullptr) break;
+                        if (m_genPath[j].first.empty()) {
+                          std::string un(up->VpiName());
+                          if (const size_t k = un.find('[');
+                              k != std::string::npos)
+                            un.resize(k);
+                          unnamed[j].insert(un);
+                        }
+                        up = up->VpiParent();
+                      }
+                    }
+              }
+            }
+          };
+      walk(m->Gen_scope_arrays(), 0);
+    }
+    for (const auto& u : unnamed)
+      if (u.size() > 1)
+        refuse(rm,
+               "instance in generate blocks of no name that are not "
+               "told apart: " +
+                   want);
+    // The branches' scopes are not told apart by name (`genblk1` of each
+    // branch of an if, or one label for both): of the instances, those
+    // where the conditions of the branches around hold.
+    if (m_genConds.empty()) return r;
+    std::vector<const module_inst*> kept;
+    const std::map<std::string, const any*> byName = paramsByName();
+    const auto saved = m_paramValues;
+    const auto savedBind = m_loopBind;
+    for (const module_inst* c : r) {
+      bindAt(c, byName);
+      bool in = true;
+      for (const auto& [cond, holds] : m_genConds) {
+        int64_t v = 0;
+        if (!condEval(cond, v)) {
+          m_paramValues = saved;
+          m_loopBind = savedBind;
+          refuse(rm,
+                 "instance in a generate branch of a condition whose value "
+                 "at an instance is not known: " +
+                     want);
+        }
+        if ((v != 0) != holds) in = false;
+      }
+      m_paramValues = saved;
+      m_loopBind = savedBind;
+      if (in) kept.push_back(c);
+    }
+    return kept;
+  }
+
+  // Whether an expression reads a loop parameter (a genvar).
+  bool readsLoopVar(const any* e) const {
+    std::set<std::string> ks;
+    return !loopParams(e, ks) || !ks.empty();
+  }
+
+  // `gen`: of an instance in a generate block, its elaborated instances
+  // (of the scopes of the block).
+  std::string instance(const module_inst* parent, const ref_module* rm,
+                       const std::vector<const module_inst*>* gen = nullptr) {
     const module_inst* def = defOf(rm->VpiDefName());
     if (def == nullptr) refuse(rm, "instance of a module that is not known");
     const bool vhdlChild = def->VpiLanguage() == vpiVhdlLanguage;
@@ -7301,14 +7524,17 @@ class SvToVhdl::Impl {
     m_genExprs.clear();
     // In a module with parameters, a connection's widths are checked at
     // each of its instances' values.
-    m_atParents = parent->Parameters() && !parent->Parameters()->empty();
+    m_atParents = (parent->Parameters() && !parent->Parameters()->empty()) ||
+                  gen != nullptr;
     // The parameter values of the instance: the elaborated instances
     // hold them (the definition's reference keeps none).
     std::map<std::string, std::string> generics;
     auto it = m_elabInsts.find(
         {std::string(parent->VpiDefName()), std::string(rm->VpiName())});
-    const std::vector<const module_inst*>* elabOf =
-        it != m_elabInsts.end() ? &it->second : nullptr;
+    const std::vector<const module_inst*>* elabOf = gen ? gen
+                                                    : it != m_elabInsts.end()
+                                                        ? &it->second
+                                                        : nullptr;
     std::map<std::string, int64_t> defaults;
     std::set<std::string> untyped;
     // The child's vector parameters: their widths, and their default
@@ -7362,11 +7588,18 @@ class SvToVhdl::Impl {
     std::map<std::string, const any*> overrides;
     if (rm->Param_assigns())
       for (const param_assign* pa : *rm->Param_assigns())
-        if (pa->Lhs() && pa->Rhs())
+        if (pa->Lhs() && pa->Rhs()) {
+          // A positional override that the model leaves of no name (in a
+          // generate block): its parameter is not known.
+          if (pa->Lhs()->VpiName().empty())
+            refuse(rm,
+                   "positional parameter override of no name in the "
+                   "model");
           overrides[std::string(pa->Lhs()->VpiName())] = pa->Rhs();
-    if (it != m_elabInsts.end()) {
+        }
+    if (elabOf) {
       std::map<std::string, std::set<int64_t>> seen;
-      for (const module_inst* ei : it->second)
+      for (const module_inst* ei : *elabOf)
         if (ei->Param_assigns())
           for (const param_assign* pa : *ei->Param_assigns()) {
             int64_t v;
@@ -7404,13 +7637,15 @@ class SvToVhdl::Impl {
       // In a module with parameters, an override is the definition's
       // expression (`.D(N + 1)`) of its generics, so that the entity stays
       // generic over them: never one instance's value.
+      // In a generate block too: of its loops' parameters.
       const bool parentParams =
-          parent->Parameters() && !parent->Parameters()->empty();
+          (parent->Parameters() && !parent->Parameters()->empty()) ||
+          gen != nullptr;
       for (const auto& [n, vs] : seen) {
         auto d = defaults.find(n);
         if (parentParams) {
           if (const auto f = overrides.find(n); f != overrides.end()) {
-            generics[n] = overrideExpr(rm, n, f->second, it->second);
+            generics[n] = overrideExpr(rm, n, f->second, *elabOf);
             continue;
           }
         }
@@ -7431,7 +7666,8 @@ class SvToVhdl::Impl {
         // refused).
         if (parentParams)
           if (const auto f = overrides.find(n);
-              f != overrides.end() && readsModuleParam(f->second)) {
+              f != overrides.end() &&
+              (readsModuleParam(f->second) || readsLoopVar(f->second))) {
             if (untypedW.count(n))
               refuse(rm,
                      "override of a parameter of no type by an expression "
@@ -7527,8 +7763,8 @@ class SvToVhdl::Impl {
           }
         }
     }
-    if (it != m_elabInsts.end())
-      for (const module_inst* ei : it->second)
+    if (elabOf)
+      for (const module_inst* ei : *elabOf)
         if (ei->Ports())
           for (const port* ep : *ei->Ports()) {
             const std::string fn = lower(ep->VpiName());
@@ -7646,9 +7882,11 @@ class SvToVhdl::Impl {
         pm += std::string(pm.empty() ? "" : ",\n") + "      " +
               vname(f->VpiName()) + " => " + actual;
       }
-    // The objects of the instance that the module reads by a path.
+    // The objects of the instance that the module reads by a path (of
+    // an instance of the module's scope: not one of a generate block of
+    // the same name).
     if (const auto it = m_xmrUsed.find(std::string(rm->VpiName()));
-        it != m_xmrUsed.end())
+        gen == nullptr && it != m_xmrUsed.end())
       for (const auto& [n, sig] : it->second)
         pm += std::string(pm.empty() ? "" : ",\n") + "      sv_xmr_" +
               vname(n) + " => " + sig;
@@ -7667,6 +7905,11 @@ class SvToVhdl::Impl {
     // The child's parameters at the instance's values.
     std::map<const any*, int64_t> saved = m_paramValues;
     std::map<std::string, const parameter*> savedNames = m_paramByName;
+    // The overrides of the module's generics at their values, of the
+    // module's names.
+    std::map<std::string, int64_t> exprValues;
+    for (const auto& [n, x] : m_genExprs)
+      if (int64_t v = 0; constEval(x, v)) exprValues[n] = v;
     m_paramByName.clear();
     if (def->Param_assigns())
       for (const param_assign* pa : *def->Param_assigns()) {
@@ -7686,8 +7929,8 @@ class SvToVhdl::Impl {
                    x != m_genExprs.end()) {
           // Of an override of the module's generics: at their values (of
           // no value, a range that reads it is not known).
-          if (constEval(x->second, v))
-            m_paramValues[pa->Lhs()] = v;
+          if (const auto ev = exprValues.find(x->first); ev != exprValues.end())
+            m_paramValues[pa->Lhs()] = ev->second;
           else
             m_paramValues.erase(pa->Lhs());
         } else if (g != generics.end())
@@ -7712,9 +7955,12 @@ class SvToVhdl::Impl {
   bool actualWidth(const any* hc, int64_t& w) {
     if (PSel ps; psel(hc, ps)) {
       const std::string n = ps.bit ? "1" : ps.w;
-      if (!std::all_of(n.begin(), n.end(), ::isdigit)) return false;
-      w = std::stoll(n);
-      return true;
+      if (std::all_of(n.begin(), n.end(), ::isdigit)) {
+        w = std::stoll(n);
+        return true;
+      }
+      // Of bounds of generics (`a[N-1:0]`): at their values here.
+      if (!any_cast<const part_select*>(hc)) return false;
     }
     if (hc->UhdmType() == uhdmbit_select) {
       w = 1;
@@ -9416,6 +9662,9 @@ class SvToVhdl::Impl {
   std::map<std::string, std::pair<int64_t, int64_t>> m_loopRange;
   // The values the loop parameters take while an index is checked.
   mutable std::map<std::string, int64_t> m_loopBind;
+  // The conditions of the generate branches around, and whether each
+  // holds in the branch.
+  std::vector<std::pair<const any*, bool>> m_genConds;
   std::set<std::string> m_loopUnsigned;  // of an `int unsigned` variable
   // The variables declared out of their loops that only loops over them
   // read or write: each loop's parameter stands for them.
