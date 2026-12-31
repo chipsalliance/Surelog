@@ -299,8 +299,10 @@ bool translateDesign(CommandLineParser* clp, ErrorContainer* errors,
     else
       fileEntries.emplace_back(src, line);
   }
-  // A file calling the functions outside any module (of `$unit`) of
-  // another: after it, the order of the command line kept otherwise.
+  // A file instantiating a module of another, or calling the functions
+  // outside any module (of `$unit`) of another: after it (VHDL analyses an
+  // entity before its instances), the order of the command line kept
+  // otherwise.
   std::string fileList;
   std::map<fs::path, size_t> at;
   for (size_t i = 0; i < fileEntries.size(); i++) at[fileEntries[i].first] = i;
@@ -310,8 +312,9 @@ bool translateDesign(CommandLineParser* clp, ErrorContainer* errors,
     if (state[i] == 1) {
       report(ErrorDefinition::UHDM_TRANSLATE_UNSUPPORTED,
              fileSystem->toPathId(fileEntries[i].first.string(), symbols), 0, 0,
-             "files that call each other's functions declared outside a "
-             "module: no order of analysis");
+             "files that depend on each other (by an instance or a call "
+             "of a function declared outside a module): no order of "
+             "analysis");
       ok = false;
       return;
     }

@@ -2484,8 +2484,9 @@ TEST(Translator, PackageFunctions) {
   run(d, "-parse -sv2vhd -o out2 cy1.sv cy2.sv", log);
   log = generic(log);
   EXPECT_NE(log.find("cy1.sv Cannot translate into the target language: "
-                     "files that call each other's functions declared "
-                     "outside a module: no order of analysis"),
+                     "files that depend on each other (by an instance or a "
+                     "call of a function declared outside a module): no "
+                     "order of analysis"),
             std::string::npos)
       << log;
   run(d, "-parse -sv2vhd -o out3 cl.sv", log);
@@ -3704,6 +3705,61 @@ TEST(Translator, LocalparamNotGeneric) {
   EXPECT_NE(vhd.find("  constant y : integer := x;"), std::string::npos) << vhd;
   EXPECT_EQ(vhd.find("y =>"), std::string::npos) << vhd;
   EXPECT_NE(vhd.find("x => 5"), std::string::npos) << vhd;
+}
+
+// VHDL analyses an entity before its instances: translated.f lists the
+// file of a child before the file that instantiates it, whatever the order
+// of the command line; two files that instantiate each other's modules
+// have no order.
+TEST(Translator, FileOrderOfInstances) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "top.sv");
+    f << "module top(input logic a, output logic y);\n"
+         "  mid u (.a(a), .y(y));\n"
+         "endmodule\n";
+  }
+  {
+    std::ofstream f(d / "mid.sv");
+    f << "module mid(input logic a, output logic y);\n"
+         "  leaf u (.a(a), .y(y));\n"
+         "endmodule\n";
+  }
+  {
+    std::ofstream f(d / "leaf.sv");
+    f << "module leaf(input logic a, output logic y);\n"
+         "  assign y = ~a;\n"
+         "endmodule\n";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -top top -o out top.sv mid.sv leaf.sv", log);
+  EXPECT_EQ(log.find("UH0771"), std::string::npos) << log;
+  EXPECT_EQ(readFile(d / "out" / "translated.f"),
+            "sv2vhd_pkg.vhd\nleaf.vhd\nmid.vhd\ntop.vhd\n")
+      << log;
+  {
+    std::ofstream f(d / "a.sv");
+    f << "module ma(input logic a, output logic y);\n"
+         "  mb u (.a(a), .y(y));\n"
+         "endmodule\n"
+         "module mc(input logic a, output logic y);\n"
+         "  assign y = a;\n"
+         "endmodule\n";
+  }
+  {
+    std::ofstream f(d / "b.sv");
+    f << "module mb(input logic a, output logic y);\n"
+         "  mc u (.a(a), .y(y));\n"
+         "endmodule\n";
+  }
+  run(d, "-parse -sv2vhd -top ma -o out2 a.sv b.sv", log);
+  log = generic(log);
+  EXPECT_NE(log.find("a.sv Cannot translate into the target language: "
+                     "files that depend on each other (by an instance or a "
+                     "call of a function declared outside a module): no "
+                     "order of analysis"),
+            std::string::npos)
+      << log;
 }
 
 // The support package that -sv2vhd writes, read back by -vhd2sv: it

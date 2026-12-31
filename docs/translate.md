@@ -17,9 +17,11 @@ sources are copied, SystemVerilog / Verilog ones translated into VHDL-2008
 - `<dir>/translated.f` lists the outputs in the order of the sources, with
   paths relative to `<dir>`. The one exception: files that hold only
   packages come first, because SystemVerilog compiles a package before its
-  use and the command line need not follow that order. A file that calls a
-  function declared outside any module (`$unit`) of another file comes
-  after it; two files that call each other's are refused.
+  use and the command line need not follow that order. A file of
+  `-sv2vhd` comes after the files of the modules it instantiates, as VHDL
+  analyses an entity before its instances, and after a file whose functions
+  declared outside any module (`$unit`) it calls. Two files that depend on
+  each other in these ways are refused.
 - A file is not written when one of its units cannot be translated, or when
   its source has errors. In both cases the error says why (UH0771, UH0772).
 - Surelog's own outputs (`slpp_all/`) are under `<dir>` too, because `-o` is

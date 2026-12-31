@@ -72,8 +72,9 @@ class SvToVhdl final {
   // The notes of the last translate().
   const std::vector<Note>& notes() const;
 
-  // Of each file translated, the files of the functions outside any module
-  // (of `$unit`) it calls: analysed before it.
+  // Of each file translated, the files it must be analysed after: of the
+  // modules it instantiates, and of the functions outside any module (of
+  // `$unit`) it calls.
   const std::map<std::filesystem::path, std::set<std::filesystem::path>>&
   unitUses() const;
 

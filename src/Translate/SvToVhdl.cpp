@@ -7818,6 +7818,11 @@ class SvToVhdl::Impl {
     const module_inst* def = defOf(rm->VpiDefName());
     if (def == nullptr) refuse(rm, "instance of a module that is not known");
     const bool vhdlChild = def->VpiLanguage() == vpiVhdlLanguage;
+    // An entity is analysed before its instances: the child's file before
+    // the parent's.
+    if (!parent->VpiFile().empty() && !def->VpiFile().empty())
+      m_unitUses[canonical(parent->VpiFile())].insert(
+          canonical(def->VpiFile()));
     std::string out = "  " + vname(rm->VpiName()) + " : entity work." +
                       vname(unitName(rm->VpiDefName())) + "\n";
     m_genExprs.clear();
