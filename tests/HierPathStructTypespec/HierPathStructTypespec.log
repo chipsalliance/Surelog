@@ -419,7 +419,7 @@ param_assign                                          34
 parameter                                             42
 range                                                  2
 ref_obj                                               14
-ref_typespec                                          85
+ref_typespec                                          86
 struct_net                                             1
 struct_typespec                                        8
 sys_func_call                                          2
@@ -443,7 +443,7 @@ param_assign                                          34
 parameter                                             42
 range                                                  2
 ref_obj                                               14
-ref_typespec                                          85
+ref_typespec                                          86
 struct_net                                             1
 struct_typespec                                        8
 sys_func_call                                          2
@@ -1830,6 +1830,13 @@ design: (work@top)
   \_logic_net: (work@top.hw2reg), line:36:15, endln:36:21
     |vpiParent:
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/HierPathStructTypespec/dut.sv, line:33:1, endln:40:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.hw2reg)
+      |vpiParent:
+      \_logic_net: (work@top.hw2reg), line:36:15, endln:36:21
+      |vpiFullName:work@top.hw2reg
+      |vpiActual:
+      \_struct_typespec: (kmac_reg_pkg::kmac_hw2reg_t), line:27:11, endln:30:4
     |vpiName:hw2reg
     |vpiFullName:work@top.hw2reg
   |vpiGenStmt:

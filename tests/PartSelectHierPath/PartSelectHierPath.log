@@ -145,7 +145,7 @@ package                                                2
 part_select                                            2
 range                                                  4
 ref_obj                                                1
-ref_typespec                                           5
+ref_typespec                                           6
 struct_net                                             1
 struct_typespec                                        2
 typespec_member                                        4
@@ -164,7 +164,7 @@ package                                                2
 part_select                                            4
 range                                                  4
 ref_obj                                                2
-ref_typespec                                           5
+ref_typespec                                           6
 struct_net                                             1
 struct_typespec                                        2
 typespec_member                                        4
@@ -290,6 +290,13 @@ design: (work@top)
   \_logic_net: (work@top.trace_rv_trace_pkt), line:12:16, endln:12:34
     |vpiParent:
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PartSelectHierPath/dut.sv, line:10:1, endln:14:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.trace_rv_trace_pkt)
+      |vpiParent:
+      \_logic_net: (work@top.trace_rv_trace_pkt), line:12:16, endln:12:34
+      |vpiFullName:work@top.trace_rv_trace_pkt
+      |vpiActual:
+      \_struct_typespec: (swerv_types::trace_pkt_t), line:3:9, endln:6:25
     |vpiName:trace_rv_trace_pkt
     |vpiFullName:work@top.trace_rv_trace_pkt
   |vpiContAssign:

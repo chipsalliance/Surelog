@@ -137,7 +137,7 @@ logic_typespec                                         2
 module_inst                                            2
 operation                                              6
 ref_obj                                                2
-ref_typespec                                          13
+ref_typespec                                          14
 string_typespec                                        3
 struct_typespec                                        3
 struct_var                                             1
@@ -155,7 +155,7 @@ logic_typespec                                         2
 module_inst                                            2
 operation                                              9
 ref_obj                                                3
-ref_typespec                                          14
+ref_typespec                                          15
 string_typespec                                        3
 struct_typespec                                        3
 struct_var                                             1
@@ -236,6 +236,13 @@ design: (work@dut)
   \_logic_net: (work@dut.test), line:10:5, endln:10:9
     |vpiParent:
     \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/AssignRhsFlat/dut.sv, line:1:1, endln:13:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.test)
+      |vpiParent:
+      \_logic_net: (work@dut.test), line:10:5, endln:10:9
+      |vpiFullName:work@dut.test
+      |vpiActual:
+      \_struct_typespec: (ABC), line:2:9, endln:8:2
     |vpiName:test
     |vpiFullName:work@dut.test
   |vpiContAssign:

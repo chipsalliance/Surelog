@@ -98,18 +98,19 @@ AST_DEBUG_END
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 array_net                                              1
+array_typespec                                         1
 bit_select                                             1
-constant                                               4
+constant                                               7
 cont_assign                                            1
 design                                                 1
 hier_path                                              1
 int_typespec                                           1
 logic_net                                              2
 module_inst                                            2
-operation                                              1
-range                                                  1
+operation                                              2
+range                                                  2
 ref_obj                                                3
-ref_typespec                                           3
+ref_typespec                                           5
 struct_net                                             1
 struct_typespec                                        2
 typespec_member                                        2
@@ -117,18 +118,19 @@ typespec_member                                        2
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 array_net                                              1
+array_typespec                                         1
 bit_select                                             2
-constant                                               4
+constant                                               7
 cont_assign                                            2
 design                                                 1
 hier_path                                              2
 int_typespec                                           1
 logic_net                                              2
 module_inst                                            2
-operation                                              1
-range                                                  1
+operation                                              2
+range                                                  2
 ref_obj                                                6
-ref_typespec                                           3
+ref_typespec                                           5
 struct_net                                             1
 struct_typespec                                        2
 typespec_member                                        2
@@ -151,6 +153,13 @@ design: (work@IntegerRegisterWriteStage)
   \_logic_net: (work@IntegerRegisterWriteStage.pipeReg), line:12:34, endln:12:41
     |vpiParent:
     \_module_inst: work@IntegerRegisterWriteStage (work@IntegerRegisterWriteStage), file:${SURELOG_DIR}/tests/SelectHierPath/dut.sv, line:10:1, endln:16:10
+    |vpiTypespec:
+    \_ref_typespec: (work@IntegerRegisterWriteStage.pipeReg)
+      |vpiParent:
+      \_logic_net: (work@IntegerRegisterWriteStage.pipeReg), line:12:34, endln:12:41
+      |vpiFullName:work@IntegerRegisterWriteStage.pipeReg
+      |vpiActual:
+      \_array_typespec: , line:12:34, endln:12:45
     |vpiName:pipeReg
     |vpiFullName:work@IntegerRegisterWriteStage.pipeReg
   |vpiNet:
@@ -226,7 +235,7 @@ design: (work@IntegerRegisterWriteStage)
     |vpiRefEndLineNo:2
     |vpiRefEndColumnNo:8
 |vpiTypedef:
-\_struct_typespec: (IntegerRegisterWriteStageRegPath), line:5:9, endln:7:2
+\_struct_typespec: (IntegerRegisterWriteStageRegPath), line:5:9, endln:12:45
   |vpiParent:
   \_design: (work@IntegerRegisterWriteStage)
   |vpiName:IntegerRegisterWriteStageRegPath
@@ -236,7 +245,7 @@ design: (work@IntegerRegisterWriteStage)
   |vpiTypespecMember:
   \_typespec_member: (brResult), line:6:18, endln:6:26
     |vpiParent:
-    \_struct_typespec: (IntegerRegisterWriteStageRegPath), line:5:9, endln:7:2
+    \_struct_typespec: (IntegerRegisterWriteStageRegPath), line:5:9, endln:12:45
     |vpiName:brResult
     |vpiTypespec:
     \_ref_typespec: (IntegerRegisterWriteStageRegPath.brResult)
@@ -304,7 +313,7 @@ design: (work@IntegerRegisterWriteStage)
         \_struct_net: (work@IntegerRegisterWriteStage.pipeReg.pipeReg), line:12:34, endln:12:45
         |vpiFullName:work@IntegerRegisterWriteStage.pipeReg.pipeReg
         |vpiActual:
-        \_struct_typespec: (IntegerRegisterWriteStageRegPath), line:5:9, endln:7:2
+        \_struct_typespec: (IntegerRegisterWriteStageRegPath), line:5:9, endln:12:45
       |vpiName:pipeReg
       |vpiFullName:work@IntegerRegisterWriteStage.pipeReg.pipeReg
   |vpiTopModule:1
@@ -355,6 +364,43 @@ design: (work@IntegerRegisterWriteStage)
   |vpiParent:
   \_typespec_member: (nextAddr), line:2:9, endln:2:17
   |vpiSigned:1
+\_array_typespec: , line:12:34, endln:12:45
+  |vpiRange:
+  \_range: , line:12:43, endln:12:44
+    |vpiParent:
+    \_array_typespec: , line:12:34, endln:12:45
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: , line:12:43, endln:12:44
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_operation: , line:12:43, endln:12:44
+      |vpiParent:
+      \_range: , line:12:43, endln:12:44
+      |vpiOpType:11
+      |vpiOperand:
+      \_constant: , line:12:43, endln:12:44
+        |vpiParent:
+        \_operation: , line:12:43, endln:12:44
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+      |vpiOperand:
+      \_constant: 
+        |vpiSize:64
+        |INT:1
+        |vpiConstType:7
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:12:34, endln:12:45
+    |vpiActual:
+    \_struct_typespec: (IntegerRegisterWriteStageRegPath), line:5:9, endln:12:45
 ===================
 [  FATAL] : 0
 [ SYNTAX] : 0

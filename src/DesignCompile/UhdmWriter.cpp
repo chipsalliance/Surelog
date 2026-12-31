@@ -889,10 +889,25 @@ void UhdmWriter::writeNets(DesignComponent* mod,
         } else if (dest_net->Typespec() == nullptr) {
           // compileTypespec function need to account for range
           // location information if there is any in the typespec.
-          if (orig_net->getTypeSpecId()) {
-            if (typespec* ts = m_helper.compileTypespec(
-                    mod, fC, orig_net->getTypeSpecId(), m_compileDesign,
-                    Reduce::No, nullptr, nullptr, true)) {
+          // In a non-ANSI module (`module m();`, `module m(a);`) `T x;`
+          // parses as an interface port declaration, T possibly naming an
+          // interface: the type is the interface type name, as
+          // NetlistElaboration::elabSignal reads it (#5017).
+          NodeId typeSpecId = orig_net->getTypeSpecId();
+          const bool fromInterfaceName = !typeSpecId &&
+                                         orig_net->getInterfaceTypeNameId() &&
+                                         orig_net->getInterfaceDef() == nullptr;
+          if (fromInterfaceName)
+            typeSpecId = orig_net->getInterfaceTypeNameId();
+          if (typeSpecId) {
+            typespec* ts =
+                m_helper.compileTypespec(mod, fC, typeSpecId, m_compileDesign,
+                                         Reduce::No, nullptr, nullptr, true);
+            if (fromInterfaceName && ts &&
+                (ts->UhdmType() == uhdminterface_typespec ||
+                 ts->UhdmType() == uhdmunsupported_typespec))
+              ts = nullptr;
+            if (ts) {
               ref_typespec* rt = s.MakeRef_typespec();
               rt->VpiParent(dest_net);
               rt->Actual_typespec(ts);

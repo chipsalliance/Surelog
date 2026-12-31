@@ -247,7 +247,7 @@ AST_DEBUG_END
 [INF:CP0303] ${SURELOG_DIR}/tests/StructAccess/dut.sv:1:1: Compile module "work@top".
 AST_DEBUG_BEGIN
 LIB:  work
-FILE: ${SURELOG_DIR}/tests/StructAccess/builtin.sv
+FILE: ${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv
 n<> u<0> t<_INVALID_> f<0> l<0:0>
 n<> u<1> t<Null_rule> p<251> s<250> f<0> l<1:3> el<1:3>
 n<mailbox> u<2> t<StringConst> p<102> s<16> f<0> l<1:9> el<1:16>
@@ -512,13 +512,13 @@ AST_DEBUG_END
 [NTE:EL0511] Nb leaf instances: 1.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-array_typespec                                         1
+array_typespec                                         2
 array_var                                              1
 bit_select                                             6
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              18
+constant                                              21
 cont_assign                                            4
 design                                                 1
 enum_const                                             6
@@ -533,11 +533,11 @@ logic_net                                              7
 logic_typespec                                         8
 logic_var                                              4
 module_inst                                            2
-operation                                              1
+operation                                              2
 package                                                2
-range                                                  2
+range                                                  3
 ref_obj                                               18
-ref_typespec                                          31
+ref_typespec                                          35
 struct_typespec                                        2
 struct_var                                             2
 task                                                   8
@@ -545,13 +545,13 @@ typespec_member                                        3
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-array_typespec                                         1
+array_typespec                                         2
 array_var                                              1
 bit_select                                             6
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              18
+constant                                              21
 cont_assign                                            6
 design                                                 1
 enum_const                                            11
@@ -566,11 +566,11 @@ logic_net                                              7
 logic_typespec                                         8
 logic_var                                              4
 module_inst                                            2
-operation                                              1
+operation                                              2
 package                                                2
-range                                                  2
+range                                                  3
 ref_obj                                               21
-ref_typespec                                          34
+ref_typespec                                          38
 struct_typespec                                        2
 struct_var                                             2
 task                                                   8
@@ -630,14 +630,14 @@ design: (work@top)
     |vpiName:system
     |vpiFullName:builtin::system
 |uhdmallClasses:
-\_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:1:3, endln:27:11
+\_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:1:3, endln:27:11
   |vpiParent:
   \_design: (work@top)
   |vpiName:work@mailbox
   |vpiMethod:
   \_function: (work@mailbox::new), line:3:5, endln:4:16
     |vpiParent:
-    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:new
     |vpiFullName:work@mailbox::new
     |vpiMethod:1
@@ -675,7 +675,7 @@ design: (work@top)
   |vpiMethod:
   \_function: (work@mailbox::num), line:6:5, endln:7:16
     |vpiParent:
-    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:num
     |vpiFullName:work@mailbox::num
     |vpiMethod:1
@@ -696,7 +696,7 @@ design: (work@top)
   |vpiMethod:
   \_task: (work@mailbox::put), line:9:5, endln:10:12
     |vpiParent:
-    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:put
     |vpiFullName:work@mailbox::put
     |vpiMethod:1
@@ -710,7 +710,7 @@ design: (work@top)
   |vpiMethod:
   \_function: (work@mailbox::try_put), line:12:5, endln:13:16
     |vpiParent:
-    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:try_put
     |vpiFullName:work@mailbox::try_put
     |vpiMethod:1
@@ -729,7 +729,7 @@ design: (work@top)
   |vpiMethod:
   \_task: (work@mailbox::get), line:15:5, endln:16:12
     |vpiParent:
-    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:get
     |vpiFullName:work@mailbox::get
     |vpiMethod:1
@@ -743,7 +743,7 @@ design: (work@top)
   |vpiMethod:
   \_function: (work@mailbox::try_get), line:18:5, endln:19:16
     |vpiParent:
-    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:try_get
     |vpiFullName:work@mailbox::try_get
     |vpiMethod:1
@@ -770,7 +770,7 @@ design: (work@top)
   |vpiMethod:
   \_task: (work@mailbox::peek), line:21:5, endln:22:12
     |vpiParent:
-    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:peek
     |vpiFullName:work@mailbox::peek
     |vpiMethod:1
@@ -784,7 +784,7 @@ design: (work@top)
   |vpiMethod:
   \_function: (work@mailbox::try_peek), line:24:5, endln:25:16
     |vpiParent:
-    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:1:3, endln:27:11
+    \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:1:3, endln:27:11
     |vpiName:try_peek
     |vpiFullName:work@mailbox::try_peek
     |vpiMethod:1
@@ -809,14 +809,14 @@ design: (work@top)
       |vpiDirection:6
       |vpiName:message
 |uhdmallClasses:
-\_class_defn: (work@process), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:30:3, endln:52:11
+\_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:30:3, endln:52:11
   |vpiParent:
   \_design: (work@top)
   |vpiName:work@process
   |vpiTypedef:
   \_enum_typespec: (state), line:32:5, endln:32:74
     |vpiParent:
-    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:state
     |vpiEnumConst:
     \_enum_const: (FINISHED), line:32:20, endln:32:28
@@ -861,7 +861,7 @@ design: (work@top)
   |vpiMethod:
   \_function: (work@process::self), line:34:5, endln:34:11
     |vpiParent:
-    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:self
     |vpiFullName:work@process::self
     |vpiMethod:1
@@ -881,7 +881,7 @@ design: (work@top)
   |vpiMethod:
   \_function: (work@process::status), line:37:5, endln:38:16
     |vpiParent:
-    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:status
     |vpiFullName:work@process::status
     |vpiMethod:1
@@ -901,7 +901,7 @@ design: (work@top)
   |vpiMethod:
   \_task: (work@process::kill), line:40:5, endln:41:12
     |vpiParent:
-    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:kill
     |vpiFullName:work@process::kill
     |vpiMethod:1
@@ -909,7 +909,7 @@ design: (work@top)
   |vpiMethod:
   \_task: (work@process::await), line:43:5, endln:44:12
     |vpiParent:
-    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:await
     |vpiFullName:work@process::await
     |vpiMethod:1
@@ -917,7 +917,7 @@ design: (work@top)
   |vpiMethod:
   \_task: (work@process::suspend), line:46:5, endln:47:12
     |vpiParent:
-    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:suspend
     |vpiFullName:work@process::suspend
     |vpiMethod:1
@@ -925,20 +925,20 @@ design: (work@top)
   |vpiMethod:
   \_task: (work@process::resume), line:49:5, endln:50:12
     |vpiParent:
-    \_class_defn: (work@process), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:30:3, endln:52:11
+    \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:30:3, endln:52:11
     |vpiName:resume
     |vpiFullName:work@process::resume
     |vpiMethod:1
     |vpiVisibility:1
 |uhdmallClasses:
-\_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:55:3, endln:69:11
+\_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:55:3, endln:69:11
   |vpiParent:
   \_design: (work@top)
   |vpiName:work@semaphore
   |vpiMethod:
   \_function: (work@semaphore::new), line:57:5, endln:58:16
     |vpiParent:
-    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:55:3, endln:69:11
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:55:3, endln:69:11
     |vpiName:new
     |vpiFullName:work@semaphore::new
     |vpiMethod:1
@@ -976,7 +976,7 @@ design: (work@top)
   |vpiMethod:
   \_function: (work@semaphore::put), line:60:5, endln:61:16
     |vpiParent:
-    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:55:3, endln:69:11
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:55:3, endln:69:11
     |vpiName:put
     |vpiFullName:work@semaphore::put
     |vpiMethod:1
@@ -1003,7 +1003,7 @@ design: (work@top)
   |vpiMethod:
   \_task: (work@semaphore::get), line:63:5, endln:64:12
     |vpiParent:
-    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:55:3, endln:69:11
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:55:3, endln:69:11
     |vpiName:get
     |vpiFullName:work@semaphore::get
     |vpiMethod:1
@@ -1030,7 +1030,7 @@ design: (work@top)
   |vpiMethod:
   \_function: (work@semaphore::try_get), line:66:5, endln:67:16
     |vpiParent:
-    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:55:3, endln:69:11
+    \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:55:3, endln:69:11
     |vpiName:try_get
     |vpiFullName:work@semaphore::try_get
     |vpiMethod:1
@@ -1118,7 +1118,7 @@ design: (work@top)
       |vpiRefEndLineNo:8
       |vpiRefEndColumnNo:9
   |vpiTypedef:
-  \_struct_typespec: (pmp_cfg_t), line:11:10, endln:14:3
+  \_struct_typespec: (pmp_cfg_t), line:11:10, endln:16:35
     |vpiParent:
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/StructAccess/dut.sv, line:1:1, endln:30:10
     |vpiName:pmp_cfg_t
@@ -1128,7 +1128,7 @@ design: (work@top)
     |vpiTypespecMember:
     \_typespec_member: (mode), line:12:17, endln:12:21
       |vpiParent:
-      \_struct_typespec: (pmp_cfg_t), line:11:10, endln:14:3
+      \_struct_typespec: (pmp_cfg_t), line:11:10, endln:16:35
       |vpiName:mode
       |vpiTypespec:
       \_ref_typespec: (work@top.pmp_cfg_t.mode)
@@ -1145,7 +1145,7 @@ design: (work@top)
     |vpiTypespecMember:
     \_typespec_member: (struct_var), line:13:19, endln:13:29
       |vpiParent:
-      \_struct_typespec: (pmp_cfg_t), line:11:10, endln:14:3
+      \_struct_typespec: (pmp_cfg_t), line:11:10, endln:16:35
       |vpiName:struct_var
       |vpiTypespec:
       \_ref_typespec: (work@top.pmp_cfg_t.struct_var)
@@ -1164,18 +1164,39 @@ design: (work@top)
   \_logic_net: (work@top.csr_pmp_cfg_i), line:16:17, endln:16:30
     |vpiParent:
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/StructAccess/dut.sv, line:1:1, endln:30:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.csr_pmp_cfg_i)
+      |vpiParent:
+      \_logic_net: (work@top.csr_pmp_cfg_i), line:16:17, endln:16:30
+      |vpiFullName:work@top.csr_pmp_cfg_i
+      |vpiActual:
+      \_array_typespec: , line:16:17, endln:16:35
     |vpiName:csr_pmp_cfg_i
     |vpiFullName:work@top.csr_pmp_cfg_i
   |vpiNet:
   \_logic_net: (work@top.csr_pmp_cfg_ie), line:17:17, endln:17:31
     |vpiParent:
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/StructAccess/dut.sv, line:1:1, endln:30:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.csr_pmp_cfg_ie)
+      |vpiParent:
+      \_logic_net: (work@top.csr_pmp_cfg_ie), line:17:17, endln:17:31
+      |vpiFullName:work@top.csr_pmp_cfg_ie
+      |vpiActual:
+      \_struct_typespec: (pmp_cfg_t), line:11:10, endln:16:35
     |vpiName:csr_pmp_cfg_ie
     |vpiFullName:work@top.csr_pmp_cfg_ie
   |vpiNet:
   \_logic_net: (work@top.enum_test), line:18:15, endln:18:24
     |vpiParent:
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/StructAccess/dut.sv, line:1:1, endln:30:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.enum_test)
+      |vpiParent:
+      \_logic_net: (work@top.enum_test), line:18:15, endln:18:24
+      |vpiFullName:work@top.enum_test
+      |vpiActual:
+      \_enum_typespec: (pmp_cfg_enum), line:3:2, endln:5:17
     |vpiName:enum_test
     |vpiFullName:work@top.enum_test
   |vpiNet:
@@ -1424,7 +1445,7 @@ design: (work@top)
         \_struct_var: (work@top.csr_pmp_cfg_i), line:16:17, endln:16:30
         |vpiFullName:work@top.csr_pmp_cfg_i
         |vpiActual:
-        \_struct_typespec: (pmp_cfg_t), line:11:10, endln:14:3
+        \_struct_typespec: (pmp_cfg_t), line:11:10, endln:16:35
       |vpiFullName:work@top.csr_pmp_cfg_i
   |vpiVariables:
   \_struct_var: (work@top.csr_pmp_cfg_ie), line:17:17, endln:17:31
@@ -1436,7 +1457,7 @@ design: (work@top)
       \_struct_var: (work@top.csr_pmp_cfg_ie), line:17:17, endln:17:31
       |vpiFullName:work@top.csr_pmp_cfg_ie
       |vpiActual:
-      \_struct_typespec: (pmp_cfg_t), line:11:10, endln:14:3
+      \_struct_typespec: (pmp_cfg_t), line:11:10, endln:16:35
     |vpiName:csr_pmp_cfg_ie
     |vpiFullName:work@top.csr_pmp_cfg_ie
     |vpiVisibility:1
@@ -1605,7 +1626,7 @@ design: (work@top)
   |vpiTypedef:
   \_struct_typespec: (pmp_cfg_struct), line:7:10, endln:9:3
   |vpiTypedef:
-  \_struct_typespec: (pmp_cfg_t), line:11:10, endln:14:3
+  \_struct_typespec: (pmp_cfg_t), line:11:10, endln:16:35
   |vpiDefName:work@top
   |vpiTop:1
   |vpiTopModule:1
@@ -1701,7 +1722,7 @@ design: (work@top)
   \_typespec_member: (a), line:8:10, endln:8:11
 \_function: (work@mailbox::new), line:3:5, endln:4:16
   |vpiParent:
-  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:1:3, endln:27:11
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:1:3, endln:27:11
   |vpiName:new
   |vpiFullName:work@mailbox::new
   |vpiMethod:1
@@ -1724,12 +1745,12 @@ design: (work@top)
       \_int_typespec: , line:3:19, endln:3:22
 \_class_typespec: 
   |vpiClassDefn:
-  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:1:3, endln:27:11
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:1:3, endln:27:11
 \_int_typespec: , line:3:19, endln:3:22
   |vpiSigned:1
 \_function: (work@mailbox::num), line:6:5, endln:7:16
   |vpiParent:
-  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:1:3, endln:27:11
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:1:3, endln:27:11
   |vpiName:num
   |vpiFullName:work@mailbox::num
   |vpiMethod:1
@@ -1740,7 +1761,7 @@ design: (work@top)
   |vpiSigned:1
 \_function: (work@mailbox::try_put), line:12:5, endln:13:16
   |vpiParent:
-  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:1:3, endln:27:11
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:1:3, endln:27:11
   |vpiName:try_put
   |vpiFullName:work@mailbox::try_put
   |vpiMethod:1
@@ -1755,7 +1776,7 @@ design: (work@top)
     |vpiName:message
 \_function: (work@mailbox::try_get), line:18:5, endln:19:16
   |vpiParent:
-  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:1:3, endln:27:11
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:1:3, endln:27:11
   |vpiName:try_get
   |vpiFullName:work@mailbox::try_get
   |vpiMethod:1
@@ -1772,7 +1793,7 @@ design: (work@top)
   |vpiSigned:1
 \_function: (work@mailbox::try_peek), line:24:5, endln:25:16
   |vpiParent:
-  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:1:3, endln:27:11
+  \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:1:3, endln:27:11
   |vpiName:try_peek
   |vpiFullName:work@mailbox::try_peek
   |vpiMethod:1
@@ -1789,7 +1810,7 @@ design: (work@top)
   |vpiSigned:1
 \_enum_typespec: (state), line:32:5, endln:32:74
   |vpiParent:
-  \_class_defn: (work@process), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:30:3, endln:52:11
+  \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:30:3, endln:52:11
   |vpiName:state
   |vpiEnumConst:
   \_enum_const: (FINISHED), line:32:20, endln:32:28
@@ -1833,7 +1854,7 @@ design: (work@top)
     |vpiSize:64
 \_function: (work@process::self), line:34:5, endln:34:11
   |vpiParent:
-  \_class_defn: (work@process), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:30:3, endln:52:11
+  \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:30:3, endln:52:11
   |vpiName:self
   |vpiFullName:work@process::self
   |vpiMethod:1
@@ -1842,10 +1863,10 @@ design: (work@top)
   \_class_var: (work@process::self), line:34:21, endln:34:28
 \_class_typespec: , line:34:21, endln:34:28
   |vpiClassDefn:
-  \_class_defn: (work@process), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:30:3, endln:52:11
+  \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:30:3, endln:52:11
 \_function: (work@process::status), line:37:5, endln:38:16
   |vpiParent:
-  \_class_defn: (work@process), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:30:3, endln:52:11
+  \_class_defn: (work@process), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:30:3, endln:52:11
   |vpiName:status
   |vpiFullName:work@process::status
   |vpiMethod:1
@@ -1854,7 +1875,7 @@ design: (work@top)
   \_enum_var: (work@process::status), line:37:14, endln:37:19
 \_function: (work@semaphore::new), line:57:5, endln:58:16
   |vpiParent:
-  \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:55:3, endln:69:11
+  \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:55:3, endln:69:11
   |vpiName:new
   |vpiFullName:work@semaphore::new
   |vpiMethod:1
@@ -1877,7 +1898,7 @@ design: (work@top)
       \_int_typespec: , line:57:18, endln:57:21
 \_class_typespec: 
   |vpiClassDefn:
-  \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:55:3, endln:69:11
+  \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:55:3, endln:69:11
 \_int_typespec: , line:57:18, endln:57:21
   |vpiSigned:1
 \_int_typespec: , line:60:23, endln:60:26
@@ -1886,7 +1907,7 @@ design: (work@top)
   |vpiSigned:1
 \_function: (work@semaphore::try_get), line:66:5, endln:67:16
   |vpiParent:
-  \_class_defn: (work@semaphore), file:${SURELOG_DIR}/tests/StructAccess/builtin.sv, line:55:3, endln:69:11
+  \_class_defn: (work@semaphore), file:${SURELOG_DIR}/build/regression/StructAccess/slpp_all/builtin.sv, line:55:3, endln:69:11
   |vpiName:try_get
   |vpiFullName:work@semaphore::try_get
   |vpiMethod:1
@@ -1922,6 +1943,43 @@ design: (work@top)
 \_logic_typespec: , line:26:2, endln:26:7
   |vpiParent:
   \_logic_var: (work@top.third), line:26:8, endln:26:43
+\_array_typespec: , line:16:17, endln:16:35
+  |vpiRange:
+  \_range: , line:16:33, endln:16:34
+    |vpiParent:
+    \_array_typespec: , line:16:17, endln:16:35
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: , line:16:33, endln:16:34
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_operation: , line:16:33, endln:16:34
+      |vpiParent:
+      \_range: , line:16:33, endln:16:34
+      |vpiOpType:11
+      |vpiOperand:
+      \_constant: , line:16:33, endln:16:34
+        |vpiParent:
+        \_operation: , line:16:33, endln:16:34
+        |vpiDecompile:4
+        |vpiSize:64
+        |UINT:4
+        |vpiConstType:9
+      |vpiOperand:
+      \_constant: 
+        |vpiSize:64
+        |INT:1
+        |vpiConstType:7
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:16:17, endln:16:35
+    |vpiActual:
+    \_struct_typespec: (pmp_cfg_t), line:11:10, endln:16:35
 \_logic_typespec: , line:22:2, endln:22:24
 \_logic_typespec: , line:25:2, endln:25:39
 \_logic_typespec: , line:26:2, endln:26:43

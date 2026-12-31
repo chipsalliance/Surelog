@@ -144,7 +144,7 @@ module_inst                                            2
 part_select                                            4
 range                                                  2
 ref_obj                                                4
-ref_typespec                                           2
+ref_typespec                                           3
 struct_net                                             1
 struct_typespec                                        1
 typespec_member                                        1
@@ -162,7 +162,7 @@ module_inst                                            2
 part_select                                            6
 range                                                  2
 ref_obj                                                6
-ref_typespec                                           2
+ref_typespec                                           3
 struct_net                                             1
 struct_typespec                                        1
 typespec_member                                        1
@@ -185,6 +185,13 @@ design: (work@top)
   \_logic_net: (work@top.xx), line:7:11, endln:7:13
     |vpiParent:
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/MultiPartSelect/dut.sv, line:5:1, endln:11:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.xx)
+      |vpiParent:
+      \_logic_net: (work@top.xx), line:7:11, endln:7:13
+      |vpiFullName:work@top.xx
+      |vpiActual:
+      \_struct_typespec: (tier1), line:1:9, endln:3:2
     |vpiName:xx
     |vpiFullName:work@top.xx
   |vpiContAssign:

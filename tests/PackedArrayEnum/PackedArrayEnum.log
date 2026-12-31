@@ -99,7 +99,7 @@ module_inst                                            2
 packed_array_typespec                                  1
 packed_array_var                                       1
 range                                                  2
-ref_typespec                                           3
+ref_typespec                                           4
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
@@ -113,7 +113,7 @@ module_inst                                            2
 packed_array_typespec                                  1
 packed_array_var                                       1
 range                                                  2
-ref_typespec                                           3
+ref_typespec                                           4
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/PackedArrayEnum/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/PackedArrayEnum/slpp_all/checker/surelog.chk.html ...
@@ -197,6 +197,13 @@ design: (work@top)
   \_logic_net: (work@top.transition_target_d), line:9:22, endln:9:41
     |vpiParent:
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/PackedArrayEnum/dut.sv, line:1:1, endln:11:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.transition_target_d)
+      |vpiParent:
+      \_logic_net: (work@top.transition_target_d), line:9:22, endln:9:41
+      |vpiFullName:work@top.transition_target_d
+      |vpiActual:
+      \_packed_array_typespec: (ext_dec_lc_state_t), line:8:11, endln:8:32
     |vpiName:transition_target_d
     |vpiFullName:work@top.transition_target_d
 |uhdmtopModules:

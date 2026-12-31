@@ -166,7 +166,7 @@ operation                                              4
 part_select                                            2
 range                                                  4
 ref_obj                                                2
-ref_typespec                                          13
+ref_typespec                                          14
 struct_net                                             1
 struct_typespec                                        2
 typespec_member                                        8
@@ -184,7 +184,7 @@ operation                                              6
 part_select                                            3
 range                                                  4
 ref_obj                                                3
-ref_typespec                                          14
+ref_typespec                                          15
 struct_net                                             1
 struct_typespec                                        2
 typespec_member                                        8
@@ -281,6 +281,13 @@ design: (work@dut)
   \_logic_net: (work@dut.cpuctrl_wdata), line:9:22, endln:9:35
     |vpiParent:
     \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/ConstantBits/dut.sv, line:1:1, endln:12:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.cpuctrl_wdata)
+      |vpiParent:
+      \_logic_net: (work@dut.cpuctrl_wdata), line:9:22, endln:9:35
+      |vpiFullName:work@dut.cpuctrl_wdata
+      |vpiActual:
+      \_struct_typespec: (cpu_ctrl_t), line:3:17, endln:8:10
     |vpiName:cpuctrl_wdata
     |vpiFullName:work@dut.cpuctrl_wdata
   |vpiNet:

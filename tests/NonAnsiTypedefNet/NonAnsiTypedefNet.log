@@ -1,0 +1,690 @@
+[INF:CM0023] Creating log file "${SURELOG_DIR}/build/regression/NonAnsiTypedefNet/slpp_all/surelog.log".
+[WRN:PA0205] ${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv:4:1: No timescale set for "p".
+[WRN:PA0205] ${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv:8:1: No timescale set for "ifc".
+[WRN:PA0205] ${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv:12:1: No timescale set for "dut".
+[WRN:PA0205] ${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv:21:1: No timescale set for "dut2".
+[WRN:PA0205] ${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv:31:1: No timescale set for "top".
+[INF:CP0300] Compilation...
+[INF:CP0301] ${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv:4:1: Compile package "p".
+[INF:CP0303] ${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv:12:1: Compile module "work@dut".
+[INF:CP0303] ${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv:21:1: Compile module "work@dut2".
+[INF:CP0304] ${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv:8:1: Compile interface "work@ifc".
+[INF:CP0303] ${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv:31:1: Compile module "work@top".
+[WRN:CP0310] ${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv:21:13: Port "i" definition missing its direction (input, output, inout).
+[INF:EL0526] Design Elaboration...
+[NTE:EL0503] ${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv:31:1: Top level module "work@top".
+[NTE:EL0508] Nb Top level modules: 1.
+[NTE:EL0509] Max instance depth: 2.
+[NTE:EL0510] Nb instances: 3.
+[NTE:EL0511] Nb leaf instances: 2.
+[INF:UH0706] Creating UHDM Model...
+=== UHDM Object Stats Begin (Non-Elaborated Model) ===
+constant                                              16
+cont_assign                                            4
+design                                                 1
+enum_const                                             2
+enum_typespec                                          1
+enum_var                                               1
+interface_inst                                         3
+logic_net                                              7
+logic_typespec                                        11
+logic_var                                              3
+module_inst                                            6
+package                                                2
+port                                                   3
+range                                                  7
+ref_module                                             3
+ref_obj                                                7
+ref_typespec                                          14
+struct_net                                             1
+struct_typespec                                        1
+typespec_member                                        2
+=== UHDM Object Stats End ===
+[INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/NonAnsiTypedefNet/slpp_all/surelog.uhdm ...
+[INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/NonAnsiTypedefNet/slpp_all/checker/surelog.chk.html ...
+[INF:UH0710] Loading UHDM DB: ${SURELOG_DIR}/build/regression/NonAnsiTypedefNet/slpp_all/surelog.uhdm ...
+[INF:UH0711] Decompiling UHDM...
+====== UHDM =======
+design: (work@top)
+|vpiName:work@top
+|uhdmallPackages:
+\_package: p (p::), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:4:1, endln:6:11
+  |vpiParent:
+  \_design: (work@top)
+  |vpiName:p
+  |vpiFullName:p::
+  |vpiTypedef:
+  \_logic_typespec: (p::pt), line:5:11, endln:5:22
+    |vpiParent:
+    \_package: p (p::), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:4:1, endln:6:11
+    |vpiName:p::pt
+    |vpiInstance:
+    \_package: p (p::), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:4:1, endln:6:11
+    |vpiRange:
+    \_range: , line:5:17, endln:5:22
+      |vpiParent:
+      \_logic_typespec: (p::pt), line:5:11, endln:5:22
+      |vpiLeftRange:
+      \_constant: , line:5:18, endln:5:19
+        |vpiParent:
+        \_range: , line:5:17, endln:5:22
+        |vpiDecompile:3
+        |vpiSize:64
+        |UINT:3
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:5:20, endln:5:21
+        |vpiParent:
+        \_range: , line:5:17, endln:5:22
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+  |vpiDefName:p
+|uhdmtopPackages:
+\_package: p (p::), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:4:1, endln:6:11
+  |vpiParent:
+  \_design: (work@top)
+  |vpiName:p
+  |vpiFullName:p::
+  |vpiTypedef:
+  \_logic_typespec: (p::pt), line:5:11, endln:5:22
+    |vpiParent:
+    \_package: p (p::), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:4:1, endln:6:11
+    |vpiName:p::pt
+    |vpiInstance:
+    \_package: p (p::), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:4:1, endln:6:11
+    |vpiRange:
+    \_range: , line:5:17, endln:5:22
+      |vpiParent:
+      \_logic_typespec: (p::pt), line:5:11, endln:5:22
+      |vpiLeftRange:
+      \_constant: , line:5:18, endln:5:19
+        |vpiParent:
+        \_range: , line:5:17, endln:5:22
+        |vpiDecompile:3
+        |vpiSize:64
+        |UINT:3
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:5:20, endln:5:21
+        |vpiParent:
+        \_range: , line:5:17, endln:5:22
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+  |vpiDefName:p
+  |vpiTop:1
+|uhdmallInterfaces:
+\_interface_inst: work@ifc (work@ifc), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:8:1, endln:10:13
+  |vpiParent:
+  \_design: (work@top)
+  |vpiFullName:work@ifc
+  |vpiDefName:work@ifc
+  |vpiNet:
+  \_logic_net: (work@ifc.q), line:9:9, endln:9:10
+    |vpiParent:
+    \_interface_inst: work@ifc (work@ifc), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:8:1, endln:10:13
+    |vpiTypespec:
+    \_ref_typespec: (work@ifc.q)
+      |vpiParent:
+      \_logic_net: (work@ifc.q), line:9:9, endln:9:10
+      |vpiFullName:work@ifc.q
+      |vpiActual:
+      \_logic_typespec: , line:9:3, endln:9:8
+    |vpiName:q
+    |vpiFullName:work@ifc.q
+    |vpiNetType:36
+|uhdmallModules:
+\_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:12:1, endln:19:10
+  |vpiParent:
+  \_design: (work@top)
+  |vpiFullName:work@dut
+  |vpiTypedef:
+  \_struct_typespec: (typedef_struct), line:13:11, endln:16:4
+    |vpiName:typedef_struct
+    |vpiInstance:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:12:1, endln:19:10
+    |vpiPacked:1
+    |vpiTypespecMember:
+    \_typespec_member: (a), line:14:11, endln:14:12
+      |vpiParent:
+      \_struct_typespec: (typedef_struct), line:13:11, endln:16:4
+      |vpiName:a
+      |vpiTypespec:
+      \_ref_typespec: (typedef_struct.a)
+        |vpiParent:
+        \_typespec_member: (a), line:14:11, endln:14:12
+        |vpiFullName:typedef_struct.a
+        |vpiActual:
+        \_logic_typespec: , line:14:5, endln:14:10
+      |vpiRefFile:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv
+      |vpiRefLineNo:14
+      |vpiRefColumnNo:5
+      |vpiRefEndLineNo:14
+      |vpiRefEndColumnNo:10
+    |vpiTypespecMember:
+    \_typespec_member: (b), line:15:11, endln:15:12
+      |vpiParent:
+      \_struct_typespec: (typedef_struct), line:13:11, endln:16:4
+      |vpiName:b
+      |vpiTypespec:
+      \_ref_typespec: (typedef_struct.b)
+        |vpiParent:
+        \_typespec_member: (b), line:15:11, endln:15:12
+        |vpiFullName:typedef_struct.b
+        |vpiActual:
+        \_logic_typespec: , line:15:5, endln:15:10
+      |vpiRefFile:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv
+      |vpiRefLineNo:15
+      |vpiRefColumnNo:5
+      |vpiRefEndLineNo:15
+      |vpiRefEndColumnNo:10
+  |vpiDefName:work@dut
+  |vpiNet:
+  \_logic_net: (work@dut.c), line:17:18, endln:17:19
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:12:1, endln:19:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.c)
+      |vpiParent:
+      \_logic_net: (work@dut.c), line:17:18, endln:17:19
+      |vpiFullName:work@dut.c
+      |vpiActual:
+      \_struct_typespec: (typedef_struct), line:13:11, endln:16:4
+    |vpiName:c
+    |vpiFullName:work@dut.c
+  |vpiContAssign:
+  \_cont_assign: , line:18:10, endln:18:19
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:12:1, endln:19:10
+    |vpiRhs:
+    \_constant: , line:18:14, endln:18:19
+      |vpiParent:
+      \_cont_assign: , line:18:10, endln:18:19
+      |vpiDecompile:2'b10
+      |vpiSize:2
+      |BIN:10
+      |vpiConstType:3
+    |vpiLhs:
+    \_ref_obj: (work@dut.c), line:18:10, endln:18:11
+      |vpiParent:
+      \_cont_assign: , line:18:10, endln:18:19
+      |vpiName:c
+      |vpiFullName:work@dut.c
+      |vpiActual:
+      \_logic_net: (work@dut.c), line:17:18, endln:17:19
+|uhdmallModules:
+\_module_inst: work@dut2 (work@dut2), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:21:1, endln:29:10
+  |vpiParent:
+  \_design: (work@top)
+  |vpiFullName:work@dut2
+  |vpiTypedef:
+  \_enum_typespec: (et), line:23:3, endln:23:38
+    |vpiParent:
+    \_module_inst: work@dut2 (work@dut2), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:21:1, endln:29:10
+    |vpiName:et
+    |vpiInstance:
+    \_module_inst: work@dut2 (work@dut2), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:21:1, endln:29:10
+    |vpiBaseTypespec:
+    \_ref_typespec: (work@dut2.et)
+      |vpiParent:
+      \_enum_typespec: (et), line:23:3, endln:23:38
+      |vpiFullName:work@dut2.et
+      |vpiActual:
+      \_logic_typespec: , line:23:16, endln:23:27
+    |vpiEnumConst:
+    \_enum_const: (A), line:23:29, endln:23:30
+      |vpiParent:
+      \_enum_typespec: (et), line:23:3, endln:23:38
+      |vpiName:A
+      |INT:0
+      |vpiDecompile:0
+      |vpiSize:2
+    |vpiEnumConst:
+    \_enum_const: (B), line:23:32, endln:23:33
+      |vpiParent:
+      \_enum_typespec: (et), line:23:3, endln:23:38
+      |vpiName:B
+      |INT:1
+      |vpiDecompile:1
+      |vpiSize:2
+  |vpiTypedef:
+  \_logic_typespec: (vt), line:24:11, endln:24:22
+    |vpiParent:
+    \_module_inst: work@dut2 (work@dut2), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:21:1, endln:29:10
+    |vpiName:vt
+    |vpiInstance:
+    \_module_inst: work@dut2 (work@dut2), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:21:1, endln:29:10
+    |vpiRange:
+    \_range: , line:24:17, endln:24:22
+      |vpiParent:
+      \_logic_typespec: (vt), line:24:11, endln:24:22
+      |vpiLeftRange:
+      \_constant: , line:24:18, endln:24:19
+        |vpiParent:
+        \_range: , line:24:17, endln:24:22
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:24:20, endln:24:21
+        |vpiParent:
+        \_range: , line:24:17, endln:24:22
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+  |vpiDefName:work@dut2
+  |vpiNet:
+  \_logic_net: (work@dut2.i), line:22:7, endln:22:8
+    |vpiParent:
+    \_module_inst: work@dut2 (work@dut2), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:21:1, endln:29:10
+    |vpiName:i
+    |vpiFullName:work@dut2.i
+  |vpiNet:
+  \_logic_net: (work@dut2.e), line:25:6, endln:25:7
+    |vpiParent:
+    \_module_inst: work@dut2 (work@dut2), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:21:1, endln:29:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut2.e)
+      |vpiParent:
+      \_logic_net: (work@dut2.e), line:25:6, endln:25:7
+      |vpiFullName:work@dut2.e
+      |vpiActual:
+      \_enum_typespec: (et), line:23:3, endln:23:38
+    |vpiName:e
+    |vpiFullName:work@dut2.e
+  |vpiNet:
+  \_logic_net: (work@dut2.v), line:26:6, endln:26:7
+    |vpiParent:
+    \_module_inst: work@dut2 (work@dut2), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:21:1, endln:29:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut2.v)
+      |vpiParent:
+      \_logic_net: (work@dut2.v), line:26:6, endln:26:7
+      |vpiFullName:work@dut2.v
+      |vpiActual:
+      \_logic_typespec: (vt), line:24:11, endln:24:22
+    |vpiName:v
+    |vpiFullName:work@dut2.v
+    |vpiNetType:36
+  |vpiNet:
+  \_logic_net: (work@dut2.pp), line:27:9, endln:27:11
+    |vpiParent:
+    \_module_inst: work@dut2 (work@dut2), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:21:1, endln:29:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut2.pp)
+      |vpiParent:
+      \_logic_net: (work@dut2.pp), line:27:9, endln:27:11
+      |vpiFullName:work@dut2.pp
+      |vpiActual:
+      \_logic_typespec: (p::pt), line:5:11, endln:5:22
+    |vpiName:pp
+    |vpiFullName:work@dut2.pp
+  |vpiPort:
+  \_port: (i), line:21:13, endln:21:14
+    |vpiParent:
+    \_module_inst: work@dut2 (work@dut2), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:21:1, endln:29:10
+    |vpiName:i
+    |vpiDirection:3
+    |vpiLowConn:
+    \_ref_obj: (work@dut2.i.i), line:22:7, endln:22:8
+      |vpiParent:
+      \_port: (i), line:21:13, endln:21:14
+      |vpiName:i
+      |vpiFullName:work@dut2.i.i
+      |vpiActual:
+      \_logic_net: (work@dut2.i), line:22:7, endln:22:8
+  |vpiContAssign:
+  \_cont_assign: , line:28:10, endln:28:20
+    |vpiParent:
+    \_module_inst: work@dut2 (work@dut2), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:21:1, endln:29:10
+    |vpiRhs:
+    \_constant: , line:28:14, endln:28:20
+      |vpiParent:
+      \_cont_assign: , line:28:10, endln:28:20
+      |vpiDecompile:3'b101
+      |vpiSize:3
+      |BIN:101
+      |vpiConstType:3
+    |vpiLhs:
+    \_ref_obj: (work@dut2.v), line:28:10, endln:28:11
+      |vpiParent:
+      \_cont_assign: , line:28:10, endln:28:20
+      |vpiName:v
+      |vpiFullName:work@dut2.v
+      |vpiActual:
+      \_logic_net: (work@dut2.v), line:26:6, endln:26:7
+|uhdmallModules:
+\_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:31:1, endln:35:10
+  |vpiParent:
+  \_design: (work@top)
+  |vpiFullName:work@top
+  |vpiDefName:work@top
+  |vpiNet:
+  \_logic_net: (work@top.u), line:34:11, endln:34:12
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:31:1, endln:35:10
+    |vpiName:u
+    |vpiFullName:work@top.u
+    |vpiNetType:1
+  |vpiRefModule:
+  \_ref_module: work@ifc (u), line:32:7, endln:32:8
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:31:1, endln:35:10
+    |vpiName:u
+    |vpiDefName:work@ifc
+    |vpiActual:
+    \_interface_inst: work@ifc (work@ifc), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:8:1, endln:10:13
+  |vpiRefModule:
+  \_ref_module: work@dut (d1), line:33:7, endln:33:9
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:31:1, endln:35:10
+    |vpiName:d1
+    |vpiDefName:work@dut
+    |vpiActual:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:12:1, endln:19:10
+  |vpiRefModule:
+  \_ref_module: work@dut2 (d2), line:34:8, endln:34:10
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:31:1, endln:35:10
+    |vpiName:d2
+    |vpiDefName:work@dut2
+    |vpiActual:
+    \_module_inst: work@dut2 (work@dut2), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:21:1, endln:29:10
+    |vpiPort:
+    \_port: , line:34:11, endln:34:12
+      |vpiParent:
+      \_ref_module: work@dut2 (d2), line:34:8, endln:34:10
+      |vpiHighConn:
+      \_ref_obj: (work@top.d2.u), line:34:11, endln:34:12
+        |vpiParent:
+        \_port: , line:34:11, endln:34:12
+        |vpiName:u
+        |vpiFullName:work@top.d2.u
+        |vpiActual:
+        \_logic_net: (work@top.u), line:34:11, endln:34:12
+|uhdmtopModules:
+\_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:31:1, endln:35:10
+  |vpiParent:
+  \_design: (work@top)
+  |vpiName:work@top
+  |vpiDefName:work@top
+  |vpiTop:1
+  |vpiTopModule:1
+  |vpiInterface:
+  \_interface_inst: work@ifc (work@top.u), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:32:3, endln:32:11
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:31:1, endln:35:10
+    |vpiName:u
+    |vpiFullName:work@top.u
+    |vpiVariables:
+    \_logic_var: (work@top.u.q), line:9:9, endln:9:10
+      |vpiParent:
+      \_interface_inst: work@ifc (work@top.u), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:32:3, endln:32:11
+      |vpiTypespec:
+      \_ref_typespec: (work@top.u.q)
+        |vpiParent:
+        \_logic_var: (work@top.u.q), line:9:9, endln:9:10
+        |vpiFullName:work@top.u.q
+        |vpiActual:
+        \_logic_typespec: , line:9:3, endln:9:8
+      |vpiName:q
+      |vpiFullName:work@top.u.q
+      |vpiVisibility:1
+    |vpiDefName:work@ifc
+    |vpiDefFile:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv
+    |vpiDefLineNo:8
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:31:1, endln:35:10
+  |vpiModule:
+  \_module_inst: work@dut (work@top.d1), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:33:3, endln:33:12
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:31:1, endln:35:10
+    |vpiName:d1
+    |vpiFullName:work@top.d1
+    |vpiTypedef:
+    \_struct_typespec: (typedef_struct), line:13:11, endln:16:4
+    |vpiDefName:work@dut
+    |vpiDefFile:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv
+    |vpiDefLineNo:12
+    |vpiNet:
+    \_struct_net: (work@top.d1.c), line:17:18, endln:17:19
+      |vpiParent:
+      \_module_inst: work@dut (work@top.d1), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:33:3, endln:33:12
+      |vpiTypespec:
+      \_ref_typespec: (work@top.d1.c)
+        |vpiParent:
+        \_struct_net: (work@top.d1.c), line:17:18, endln:17:19
+        |vpiFullName:work@top.d1.c
+        |vpiActual:
+        \_struct_typespec: (typedef_struct), line:13:11, endln:16:4
+      |vpiName:c
+      |vpiFullName:work@top.d1.c
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:31:1, endln:35:10
+    |vpiContAssign:
+    \_cont_assign: , line:18:10, endln:18:19
+      |vpiParent:
+      \_module_inst: work@dut (work@top.d1), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:33:3, endln:33:12
+      |vpiRhs:
+      \_constant: , line:18:14, endln:18:19
+      |vpiLhs:
+      \_ref_obj: (work@top.d1.c), line:18:10, endln:18:11
+        |vpiParent:
+        \_cont_assign: , line:18:10, endln:18:19
+        |vpiName:c
+        |vpiFullName:work@top.d1.c
+        |vpiActual:
+        \_logic_net: (work@dut.c), line:17:18, endln:17:19
+  |vpiModule:
+  \_module_inst: work@dut2 (work@top.d2), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:34:3, endln:34:14
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:31:1, endln:35:10
+    |vpiName:d2
+    |vpiFullName:work@top.d2
+    |vpiVariables:
+    \_enum_var: (work@top.d2.e), line:25:6, endln:25:7
+      |vpiParent:
+      \_module_inst: work@dut2 (work@top.d2), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:34:3, endln:34:14
+      |vpiTypespec:
+      \_ref_typespec: (work@top.d2.e)
+        |vpiParent:
+        \_enum_var: (work@top.d2.e), line:25:6, endln:25:7
+        |vpiFullName:work@top.d2.e
+        |vpiActual:
+        \_enum_typespec: (et), line:23:3, endln:23:38
+      |vpiName:e
+      |vpiFullName:work@top.d2.e
+      |vpiVisibility:1
+    |vpiVariables:
+    \_logic_var: (work@top.d2.v), line:26:6, endln:26:7
+      |vpiParent:
+      \_module_inst: work@dut2 (work@top.d2), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:34:3, endln:34:14
+      |vpiTypespec:
+      \_ref_typespec: (work@top.d2.v)
+        |vpiParent:
+        \_logic_var: (work@top.d2.v), line:26:6, endln:26:7
+        |vpiFullName:work@top.d2.v
+        |vpiActual:
+        \_logic_typespec: (vt), line:24:11, endln:24:22
+      |vpiName:v
+      |vpiFullName:work@top.d2.v
+      |vpiVisibility:1
+    |vpiVariables:
+    \_logic_var: (work@top.d2.pp), line:27:9, endln:27:11
+      |vpiParent:
+      \_module_inst: work@dut2 (work@top.d2), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:34:3, endln:34:14
+      |vpiTypespec:
+      \_ref_typespec: (work@top.d2.pp)
+        |vpiParent:
+        \_logic_var: (work@top.d2.pp), line:27:9, endln:27:11
+        |vpiFullName:work@top.d2.pp
+        |vpiActual:
+        \_logic_typespec: (pt), line:5:11, endln:5:22
+      |vpiName:pp
+      |vpiFullName:work@top.d2.pp
+      |vpiVisibility:1
+    |vpiTypedef:
+    \_enum_typespec: (et), line:23:3, endln:23:38
+    |vpiTypedef:
+    \_logic_typespec: (vt), line:24:11, endln:24:22
+    |vpiDefName:work@dut2
+    |vpiDefFile:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv
+    |vpiDefLineNo:21
+    |vpiInstance:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:31:1, endln:35:10
+    |vpiPort:
+    \_port: (i), line:21:13, endln:21:14
+      |vpiParent:
+      \_module_inst: work@dut2 (work@top.d2), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:34:3, endln:34:14
+      |vpiName:i
+      |vpiDirection:3
+      |vpiHighConn:
+      \_ref_obj: (work@top.u), line:34:11, endln:34:12
+        |vpiParent:
+        \_port: (i), line:21:13, endln:21:14
+        |vpiName:u
+        |vpiFullName:work@top.u
+        |vpiActual:
+        \_interface_inst: work@ifc (work@top.u), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:32:0
+    |vpiContAssign:
+    \_cont_assign: , line:28:10, endln:28:20
+      |vpiParent:
+      \_module_inst: work@dut2 (work@top.d2), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:34:3, endln:34:14
+      |vpiRhs:
+      \_constant: , line:28:14, endln:28:20
+      |vpiLhs:
+      \_ref_obj: (work@top.d2.v), line:28:10, endln:28:11
+        |vpiParent:
+        \_cont_assign: , line:28:10, endln:28:20
+        |vpiName:v
+        |vpiFullName:work@top.d2.v
+        |vpiActual:
+        \_logic_net: (work@dut2.v), line:26:6, endln:26:7
+\_weaklyReferenced:
+\_logic_typespec: , line:14:5, endln:14:10
+  |vpiParent:
+  \_typespec_member: (a), line:14:11, endln:14:12
+\_logic_typespec: , line:15:5, endln:15:10
+  |vpiParent:
+  \_typespec_member: (b), line:15:11, endln:15:12
+\_logic_typespec: , line:23:16, endln:23:27
+  |vpiRange:
+  \_range: , line:23:22, endln:23:27
+    |vpiParent:
+    \_logic_typespec: , line:23:16, endln:23:27
+    |vpiLeftRange:
+    \_constant: , line:23:23, endln:23:24
+      |vpiParent:
+      \_range: , line:23:22, endln:23:27
+      |vpiDecompile:1
+      |vpiSize:64
+      |UINT:1
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:23:25, endln:23:26
+      |vpiParent:
+      \_range: , line:23:22, endln:23:27
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_interface_inst: work@ifc (work@top.u), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:32:0
+  |vpiParent:
+  \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:31:1, endln:35:10
+  |vpiName:u
+  |vpiFullName:work@top.u
+  |vpiVariables:
+  \_logic_var: (work@top.u.q), line:9:9, endln:9:10
+  |vpiDefName:work@ifc
+\_logic_typespec: , line:9:3, endln:9:8
+  |vpiParent:
+  \_logic_var: (work@top.u.q), line:9:9, endln:9:10
+\_logic_typespec: (vt), line:24:11, endln:24:22
+  |vpiName:vt
+  |vpiRange:
+  \_range: , line:24:17, endln:24:22
+    |vpiParent:
+    \_logic_typespec: (vt), line:24:11, endln:24:22
+    |vpiLeftRange:
+    \_constant: , line:24:18, endln:24:19
+      |vpiParent:
+      \_range: , line:24:17, endln:24:22
+      |vpiDecompile:2
+      |vpiSize:64
+      |UINT:2
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:24:20, endln:24:21
+      |vpiParent:
+      \_range: , line:24:17, endln:24:22
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: (pt), line:5:11, endln:5:22
+  |vpiName:pt
+  |vpiInstance:
+  \_package: p (p::), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:4:1, endln:6:11
+  |vpiRange:
+  \_range: , line:5:17, endln:5:22
+    |vpiParent:
+    \_logic_typespec: (pt), line:5:11, endln:5:22
+    |vpiLeftRange:
+    \_constant: , line:5:18, endln:5:19
+      |vpiParent:
+      \_range: , line:5:17, endln:5:22
+      |vpiDecompile:3
+      |vpiSize:64
+      |UINT:3
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:5:20, endln:5:21
+      |vpiParent:
+      \_range: , line:5:17, endln:5:22
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:9:3, endln:9:8
+\_logic_typespec: (vt), line:24:11, endln:24:22
+  |vpiName:vt
+  |vpiTypedefAlias:
+  \_ref_typespec: (vt)
+    |vpiParent:
+    \_logic_typespec: (vt), line:24:11, endln:24:22
+    |vpiFullName:vt
+    |vpiActual:
+    \_logic_typespec: (vt), line:24:11, endln:24:22
+  |vpiInstance:
+  \_module_inst: work@dut2 (work@dut2), file:${SURELOG_DIR}/tests/NonAnsiTypedefNet/dut.sv, line:21:1, endln:29:10
+  |vpiRange:
+  \_range: , line:24:17, endln:24:22
+    |vpiParent:
+    \_logic_typespec: (vt), line:24:11, endln:24:22
+    |vpiLeftRange:
+    \_constant: , line:24:18, endln:24:19
+      |vpiParent:
+      \_range: , line:24:17, endln:24:22
+      |vpiDecompile:2
+      |vpiSize:64
+      |UINT:2
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:24:20, endln:24:21
+      |vpiParent:
+      \_range: , line:24:17, endln:24:22
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+===================
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 6
+[   NOTE] : 5

@@ -251,7 +251,7 @@ packed_array_var                                       1
 part_select                                            4
 range                                                  5
 ref_obj                                                2
-ref_typespec                                          10
+ref_typespec                                          11
 ref_var                                                1
 string_typespec                                        2
 struct_net                                             1
@@ -283,7 +283,7 @@ packed_array_var                                       2
 part_select                                            6
 range                                                  6
 ref_obj                                                3
-ref_typespec                                          11
+ref_typespec                                          12
 ref_var                                                1
 string_typespec                                        2
 struct_net                                             1
@@ -393,6 +393,13 @@ design: (work@mod1)
   \_logic_net: (work@mod1.inst1), line:13:5, endln:13:10
     |vpiParent:
     \_module_inst: work@mod1 (work@mod1), file:${SURELOG_DIR}/tests/FuncAlias/dut.sv, line:1:1, endln:25:10
+    |vpiTypespec:
+    \_ref_typespec: (work@mod1.inst1)
+      |vpiParent:
+      \_logic_net: (work@mod1.inst1), line:13:5, endln:13:10
+      |vpiFullName:work@mod1.inst1
+      |vpiActual:
+      \_struct_typespec: (td2), line:8:9, endln:11:2
     |vpiName:inst1
     |vpiFullName:work@mod1.inst1
   |vpiGenStmt:

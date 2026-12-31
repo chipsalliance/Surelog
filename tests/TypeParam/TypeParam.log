@@ -28,7 +28,7 @@ parameter                                              7
 range                                                  3
 ref_module                                             3
 ref_obj                                                3
-ref_typespec                                          23
+ref_typespec                                          25
 type_parameter                                         7
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
@@ -46,7 +46,7 @@ parameter                                              7
 range                                                  3
 ref_module                                             3
 ref_obj                                                3
-ref_typespec                                          23
+ref_typespec                                          25
 type_parameter                                         7
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/TypeParam/slpp_unit/surelog.uhdm ...
@@ -187,6 +187,13 @@ design: (work@top)
   \_logic_net: (work@mid.DATA0), line:11:6, endln:11:11
     |vpiParent:
     \_module_inst: work@mid (work@mid), file:${SURELOG_DIR}/tests/TypeParam/dut.sv, line:10:1, endln:15:10
+    |vpiTypespec:
+    \_ref_typespec: (work@mid.DATA0)
+      |vpiParent:
+      \_logic_net: (work@mid.DATA0), line:11:6, endln:11:11
+      |vpiFullName:work@mid.DATA0
+      |vpiActual:
+      \_logic_typespec: , line:10:35, endln:10:40
     |vpiName:DATA0
     |vpiFullName:work@mid.DATA0
   |vpiRefModule:
@@ -283,6 +290,13 @@ design: (work@top)
   \_logic_net: (work@top.DATATOP), line:4:8, endln:4:15
     |vpiParent:
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/TypeParam/dut.sv, line:1:1, endln:8:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.DATATOP)
+      |vpiParent:
+      \_logic_net: (work@top.DATATOP), line:4:8, endln:4:15
+      |vpiFullName:work@top.DATATOP
+      |vpiActual:
+      \_int_typespec: , line:2:24, endln:2:27
     |vpiName:DATATOP
     |vpiFullName:work@top.DATATOP
   |vpiRefModule:

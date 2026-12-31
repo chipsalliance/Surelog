@@ -318,7 +318,7 @@ parameter                                             22
 range                                                  5
 ref_module                                             5
 ref_obj                                                4
-ref_typespec                                          45
+ref_typespec                                          47
 type_parameter                                        11
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
@@ -336,7 +336,7 @@ parameter                                             22
 range                                                  5
 ref_module                                             5
 ref_obj                                                4
-ref_typespec                                          45
+ref_typespec                                          47
 type_parameter                                        11
 === UHDM Object Stats End ===
 [ERR:UH0737] ${SURELOG_DIR}/tests/ParamIndex/dut.sv:16:27: Use of undeclared identifier "UNDEF".
@@ -514,6 +514,13 @@ design: (work@top)
   \_logic_net: (work@mid.DATA0), line:12:6, endln:12:11
     |vpiParent:
     \_module_inst: work@mid (work@mid), file:${SURELOG_DIR}/tests/ParamIndex/dut.sv, line:11:1, endln:17:10
+    |vpiTypespec:
+    \_ref_typespec: (work@mid.DATA0)
+      |vpiParent:
+      \_logic_net: (work@mid.DATA0), line:12:6, endln:12:11
+      |vpiFullName:work@mid.DATA0
+      |vpiActual:
+      \_logic_typespec: , line:11:35, endln:11:40
     |vpiName:DATA0
     |vpiFullName:work@mid.DATA0
   |vpiNet:
@@ -773,6 +780,13 @@ design: (work@top)
   \_logic_net: (work@top.DATATOP), line:5:8, endln:5:15
     |vpiParent:
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/ParamIndex/dut.sv, line:2:1, endln:9:10
+    |vpiTypespec:
+    \_ref_typespec: (work@top.DATATOP)
+      |vpiParent:
+      \_logic_net: (work@top.DATATOP), line:5:8, endln:5:15
+      |vpiFullName:work@top.DATATOP
+      |vpiActual:
+      \_int_typespec: , line:3:24, endln:3:27
     |vpiName:DATATOP
     |vpiFullName:work@top.DATATOP
   |vpiRefModule:

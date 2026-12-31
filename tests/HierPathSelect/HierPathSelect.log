@@ -96,7 +96,7 @@ logic_typespec                                         1
 module_inst                                            2
 range                                                  1
 ref_obj                                                2
-ref_typespec                                           2
+ref_typespec                                           3
 struct_net                                             1
 struct_typespec                                        1
 typespec_member                                        1
@@ -113,7 +113,7 @@ logic_typespec                                         1
 module_inst                                            2
 range                                                  1
 ref_obj                                                3
-ref_typespec                                           2
+ref_typespec                                           3
 struct_net                                             1
 struct_typespec                                        1
 typespec_member                                        1
@@ -161,6 +161,13 @@ design: (work@dut2)
   \_logic_net: (work@dut2.read_buf), line:6:16, endln:6:24
     |vpiParent:
     \_module_inst: work@dut2 (work@dut2), file:${SURELOG_DIR}/tests/HierPathSelect/dut.sv, line:1:1, endln:10:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut2.read_buf)
+      |vpiParent:
+      \_logic_net: (work@dut2.read_buf), line:6:16, endln:6:24
+      |vpiFullName:work@dut2.read_buf
+      |vpiActual:
+      \_struct_typespec: (struct_typedef), line:3:9, endln:5:2
     |vpiName:read_buf
     |vpiFullName:work@dut2.read_buf
   |vpiContAssign:
