@@ -3980,6 +3980,8 @@ class VhdlUhdmBuilder::Impl {
       t->VpiSigned(b->VpiSigned());
       return t;
     }
+    // `real range 20.0 downto 0.0`: a REAL subtype keeps its range (#5015).
+    if (any_cast<real_typespec*>(base)) return fill(s.MakeReal_typespec());
     if (auto b = any_cast<array_typespec*>(base)) {
       array_typespec* t = fill(s.MakeArray_typespec());
       if (const typespec* it = indexTypeOf(b)) m_arrayIndex[t] = it;
@@ -4817,10 +4819,17 @@ class VhdlUhdmBuilder::Impl {
         } else {
           buildRangeCtx(rg, sc, ranges);
           if (ranges.size() == 1 && (isRealBound(ranges[0]->Left_expr()) ||
-                                     isRealBound(ranges[0]->Right_expr())))
-            ts = s.MakeReal_typespec();
-          else
+                                     isRealBound(ranges[0]->Right_expr()))) {
+            // A floating type keeps its range (#5015).
+            real_typespec* rt = s.MakeReal_typespec();
+            ranges[0]->VpiParent(rt);
+            VectorOfrange* rs = s.MakeRangeVec();
+            rs->push_back(ranges[0]);
+            rt->Ranges(rs);
+            ts = rt;
+          } else {
             ts = constrain(builtinType("integer"), ranges, sd);
+          }
         }
       } else if (sd->floating_type_definition()) {
         ts = s.MakeReal_typespec();
@@ -5002,6 +5011,21 @@ class VhdlUhdmBuilder::Impl {
     return ts;
   }
 
+  // The base type of the subtype `ts` (LRM 5.1): the type a subtype
+  // declaration's typespec names as its typedef_alias, INTEGER for
+  // STD.STANDARD's NATURAL and POSITIVE, else `ts` itself.
+  typespec* baseTypeOf(typespec* ts) {
+    if (ts == nullptr) return nullptr;
+    for (const char* sub : {"natural", "positive"}) {
+      auto it = m_builtinTypes.find(sub);
+      if (it != m_builtinTypes.end() && it->second == ts)
+        return builtinType("integer");
+    }
+    if (ref_typespec* rt = ts->Typedef_alias())
+      if (typespec* a = rt->Actual_typespec()) return a;
+    return ts;
+  }
+
   // subtype <name> is <subtype_indication>;
   typespec* buildSubtypeDecl(VP::Subtype_declarationContext* sd, VScope& sc) {
     const std::string name = idOf(sd->identifier());
@@ -5018,6 +5042,13 @@ class VhdlUhdmBuilder::Impl {
     if (ts != base) {
       ts->VpiName(name);
       loc(ts, sd);
+      // A scalar subtype names its base type, the one T'BASE denotes (LRM
+      // 16.2.2), as its typedef_alias: `subtype i11 is i1 range 2 to 4`
+      // has i1's bounds as i11'base'left (#5016).
+      if (base &&
+          (any_cast<int_typespec*>(ts) || any_cast<real_typespec*>(ts) ||
+           any_cast<physical_typespec*>(ts)))
+        if (typespec* bt = baseTypeOf(base)) ts->Typedef_alias(refTs(bt, ts));
       // A scalar subtype of STD_ULOGIC or BIT keeps its range by name.
       VP::ConstraintContext* k = sd->subtype_indication()->constraint();
       const logic_typespec* lt = any_cast<logic_typespec*>(ts);
@@ -15281,6 +15312,13 @@ class VhdlUhdmBuilder::Impl {
           return selected(op, i + 1);
         }
         if (next && next->name_attribute_part()) {
+          // integer'base'left: integer'left.
+          while (i + 1 < chain.size() && chain[i + 1]->name_attribute_part() &&
+                 idOf(next->name_attribute_part()->attribute_designator()) ==
+                     "base") {
+            ts = baseTypeOf(ts);
+            next = chain[++i];
+          }
           const std::string attr =
               idOf(next->name_attribute_part()->attribute_designator());
           VP::Association_listContext* args =
@@ -15390,16 +15428,28 @@ class VhdlUhdmBuilder::Impl {
         return selected(op, i + 1);
       }
       if (next && next->name_attribute_part()) {
+        // T'BASE'attr: the attribute of T's base type (LRM 16.2.2), which
+        // T's typespec names as its typedef_alias -- i11'base'left of
+        // `subtype i11 is i1 range 2 to 4` is i1'left (#5016).
+        const Sym* tsy = sy;
+        typespec* tts = sy->ts;
+        while (i + 1 < chain.size() && chain[i + 1]->name_attribute_part() &&
+               idOf(next->name_attribute_part()->attribute_designator()) ==
+                   "base") {
+          tts = baseTypeOf(tts);
+          tsy = nullptr;
+          next = chain[++i];
+        }
         const std::string attr =
             idOf(next->name_attribute_part()->attribute_designator());
         VP::Association_listContext* args =
             (i + 1 < chain.size()) ? chain[i + 1]->association_list() : nullptr;
         // warm'length of `subtype warm is color range red to blue`.
-        if (int64_t v; args == nullptr && sy->subRange &&
-                       foldTypeAttribute(attr, sy, sy->ts, v))
-          return selected(attrConst(attr, v, next, sy->ts), i + 1);
-        return selected(buildAttribute(attr, refTs(sy->ts, nullptr), sy->ts,
-                                       next, args, scopeAt(i)),
+        if (int64_t v; args == nullptr && tsy && tsy->subRange &&
+                       foldTypeAttribute(attr, tsy, tts, v))
+          return selected(attrConst(attr, v, next, tts), i + 1);
+        return selected(buildAttribute(attr, refTs(tts, nullptr), tts, next,
+                                       args, scopeAt(i)),
                         i + (args ? 2 : 1));
       }
     }
@@ -18439,11 +18489,11 @@ class VhdlUhdmBuilder::Impl {
               : "";
       if (attr == "base" && bts && i + 1 == chain.size() &&
           ad->subtype_indication() == nullptr) {
-        // alias b is t'base;  the base type of t (LRM 16.2.2), which a
-        // typespec does not tell from t.
+        // alias b is t'base;  the base type of t (LRM 16.2.2): the type a
+        // scalar subtype's typespec names as its typedef_alias.
         Sym sy;
         sy.kind = Sym::Type;
-        sy.ts = bts;
+        sy.ts = baseTypeOf(bts);
         sc.add(name, sy);
         return;
       }

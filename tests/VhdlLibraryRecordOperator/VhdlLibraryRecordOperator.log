@@ -15,7 +15,7 @@ access_typespec                                        1
 array_typespec                                        10
 array_var                                              3
 assignment                                           247
-attribute_name                                        38
+attribute_name                                        39
 begin                                                480
 bit_select                                            24
 bit_typespec                                           4
@@ -27,7 +27,7 @@ case_stmt                                              1
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                            1049
+constant                                            1050
 cont_assign                                           10
 design                                                 1
 enum_const                                            13
@@ -48,16 +48,16 @@ logic_net                                              8
 logic_typespec                                         9
 logic_var                                              1
 module_inst                                            2
-operation                                           1314
+operation                                           1315
 package                                                4
 param_assign                                          66
 parameter                                             66
 port                                                   8
-range                                                 14
-real_typespec                                          1
+range                                                 16
+real_typespec                                          4
 real_var                                             100
-ref_obj                                             2030
-ref_typespec                                         685
+ref_obj                                             2032
+ref_typespec                                         689
 return_stmt                                          344
 string_typespec                                        3
 struct_net                                             4
@@ -75,7 +75,7 @@ access_typespec                                        1
 array_typespec                                        10
 array_var                                              4
 assignment                                           494
-attribute_name                                        76
+attribute_name                                        77
 begin                                                960
 bit_select                                            48
 bit_typespec                                           4
@@ -87,7 +87,7 @@ case_stmt                                              2
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                            1049
+constant                                            1050
 cont_assign                                           10
 design                                                 1
 enum_const                                            18
@@ -108,16 +108,16 @@ logic_net                                              8
 logic_typespec                                         9
 logic_var                                              1
 module_inst                                            2
-operation                                           2611
+operation                                           2612
 package                                                4
 param_assign                                          98
 parameter                                            130
 port                                                   8
-range                                                 18
-real_typespec                                          1
+range                                                 20
+real_typespec                                          4
 real_var                                             164
-ref_obj                                             4026
-ref_typespec                                        1221
+ref_obj                                             4028
+ref_typespec                                        1225
 return_stmt                                          688
 string_typespec                                        3
 struct_net                                             4
@@ -209,6 +209,8 @@ while_stmt                                            18
 [WRN:UH0720] ${SURELOG_DIR}/build/bin/pkg/ieee/src/math_real-body.vhdl:1860:5: Non-synthesizable construct "arcsinh".
 [WRN:UH0720] ${SURELOG_DIR}/build/bin/pkg/ieee/src/math_real-body.vhdl:1878:4: Non-synthesizable construct "arccosh".
 [WRN:UH0720] ${SURELOG_DIR}/build/bin/pkg/ieee/src/math_real-body.vhdl:1903:5: Non-synthesizable construct "arctanh".
+[WRN:UH0720] ${SURELOG_DIR}/build/bin/pkg/ieee/src/math_complex.vhdl:65:3: Non-synthesizable construct "positive_real".
+[WRN:UH0720] ${SURELOG_DIR}/build/bin/pkg/ieee/src/math_complex.vhdl:67:3: Non-synthesizable construct "principal_value".
 [WRN:UH0720] ${SURELOG_DIR}/build/bin/pkg/ieee/src/math_complex-body.vhdl:148:18: Non-synthesizable construct "temp".
 [WRN:UH0720] ${SURELOG_DIR}/build/bin/pkg/ieee/src/math_complex-body.vhdl:143:5: Non-synthesizable construct "get_principal_value".
 [WRN:UH0720] ${SURELOG_DIR}/build/bin/pkg/ieee/src/math_complex-body.vhdl:172:18: Non-synthesizable construct "temp".
@@ -1526,6 +1528,14 @@ design: (cx)
     |vpiParent:
     \_package: ieee@math_real (ieee@math_real), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/math_real.vhdl, line:51:1, endln:625:23
     |vpiName:quadrant
+    |vpiTypedefAlias:
+    \_ref_typespec: (math_real::quadrant::integer)
+      |vpiParent:
+      \_int_typespec: (quadrant), line:72:5, endln:72:46
+      |vpiName:integer
+      |vpiFullName:math_real::quadrant::integer
+      |vpiActual:
+      \_int_typespec: (integer)
     |vpiSigned:1
     |vpiRange:
     \_range: , line:72:39, endln:72:45
@@ -25887,12 +25897,87 @@ design: (cx)
         |vpiActual:
         \_real_typespec: (real)
   |vpiTypedef:
-  \_real_typespec: (real)
+  \_real_typespec: (positive_real), line:65:3, endln:65:56
     |vpiParent:
-    \_design: (cx)
-    |vpiName:real
+    \_package: ieee@math_complex (ieee@math_complex), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/math_complex.vhdl, line:52:1, endln:1083:26
+    |vpiName:positive_real
+    |vpiTypedefAlias:
+    \_ref_typespec: (math_complex::positive_real::real)
+      |vpiParent:
+      \_real_typespec: (positive_real), line:65:3, endln:65:56
+      |vpiName:real
+      |vpiFullName:math_complex::positive_real::real
+      |vpiActual:
+      \_real_typespec: (real)
+    |vpiRange:
+    \_range: , line:65:39, endln:65:55
+      |vpiParent:
+      \_real_typespec: (positive_real), line:65:3, endln:65:56
+      |vpiLeftRange:
+      \_constant: , line:65:39, endln:65:42
+        |vpiParent:
+        \_range: , line:65:39, endln:65:55
+        |vpiDecompile:0.0
+        |vpiSize:64
+        |REAL:0.000000
+        |vpiConstType:2
+      |vpiRightRange:
+      \_attribute_name: (high), line:65:46, endln:65:55
+        |vpiParent:
+        \_range: , line:65:39, endln:65:55
+        |vpiName:high
+        |vpiPrefix:
+        \_ref_typespec: (math_complex::positive_real::high::real)
+          |vpiParent:
+          \_attribute_name: (high), line:65:46, endln:65:55
+          |vpiName:real
+          |vpiFullName:math_complex::positive_real::high::real
+          |vpiActual:
+          \_real_typespec: (real)
+      |vhpiIsUpP:1
   |vpiTypedef:
-  \_real_typespec: (real)
+  \_real_typespec: (positive_real), line:65:3, endln:65:56
+  |vpiTypedef:
+  \_real_typespec: (principal_value), line:67:3, endln:67:61
+    |vpiParent:
+    \_package: ieee@math_complex (ieee@math_complex), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/math_complex.vhdl, line:52:1, endln:1083:26
+    |vpiName:principal_value
+    |vpiTypedefAlias:
+    \_ref_typespec: (math_complex::principal_value::real)
+      |vpiParent:
+      \_real_typespec: (principal_value), line:67:3, endln:67:61
+      |vpiName:real
+      |vpiFullName:math_complex::principal_value::real
+      |vpiActual:
+      \_real_typespec: (real)
+    |vpiRange:
+    \_range: , line:67:41, endln:67:60
+      |vpiParent:
+      \_real_typespec: (principal_value), line:67:3, endln:67:61
+      |vpiLeftRange:
+      \_operation: , line:67:41, endln:67:49
+        |vpiParent:
+        \_range: , line:67:41, endln:67:60
+        |vpiOpType:1
+        |vpiOperand:
+        \_ref_obj: (ieee@math_complex.math_pi), line:67:42, endln:67:49
+          |vpiParent:
+          \_operation: , line:67:41, endln:67:49
+          |vpiName:math_pi
+          |vpiFullName:ieee@math_complex.math_pi
+          |vpiActual:
+          \_parameter: (ieee@math_real.math_pi), line:62:12, endln:62:19
+      |vpiRightRange:
+      \_ref_obj: (ieee@math_complex.math_pi), line:67:53, endln:67:60
+        |vpiParent:
+        \_range: , line:67:41, endln:67:60
+        |vpiName:math_pi
+        |vpiFullName:ieee@math_complex.math_pi
+        |vpiActual:
+        \_parameter: (ieee@math_real.math_pi), line:62:12, endln:62:19
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_real_typespec: (principal_value), line:67:3, endln:67:61
   |vpiTypedef:
   \_struct_typespec: (complex_polar), line:69:3, endln:73:14
     |vpiParent:
@@ -25905,26 +25990,26 @@ design: (cx)
       \_struct_typespec: (complex_polar), line:69:3, endln:73:14
       |vpiName:mag
       |vpiTypespec:
-      \_ref_typespec: (math_complex::complex_polar::mag::real)
+      \_ref_typespec: (math_complex::complex_polar::mag::positive_real)
         |vpiParent:
         \_typespec_member: (mag), line:71:5, endln:71:8
-        |vpiName:real
-        |vpiFullName:math_complex::complex_polar::mag::real
+        |vpiName:positive_real
+        |vpiFullName:math_complex::complex_polar::mag::positive_real
         |vpiActual:
-        \_real_typespec: (real)
+        \_real_typespec: (positive_real), line:65:3, endln:65:56
     |vpiTypespecMember:
     \_typespec_member: (arg), line:72:5, endln:72:8
       |vpiParent:
       \_struct_typespec: (complex_polar), line:69:3, endln:73:14
       |vpiName:arg
       |vpiTypespec:
-      \_ref_typespec: (math_complex::complex_polar::arg::real)
+      \_ref_typespec: (math_complex::complex_polar::arg::principal_value)
         |vpiParent:
         \_typespec_member: (arg), line:72:5, endln:72:8
-        |vpiName:real
-        |vpiFullName:math_complex::complex_polar::arg::real
+        |vpiName:principal_value
+        |vpiFullName:math_complex::complex_polar::arg::principal_value
         |vpiActual:
-        \_real_typespec: (real)
+        \_real_typespec: (principal_value), line:67:3, endln:67:61
   |vpiTypedef:
   \_import_typespec: (ieee.math_real), line:51:5, endln:51:23
   |vpiDefName:ieee@math_complex
@@ -26983,13 +27068,13 @@ design: (cx)
       |vpiParent:
       \_function: (ieee@math_complex.get_principal_value), line:143:5, endln:165:38
       |vpiTypespec:
-      \_ref_typespec: (math_complex::get_principal_value::get_principal_value::real)
+      \_ref_typespec: (math_complex::get_principal_value::get_principal_value::principal_value)
         |vpiParent:
         \_real_var: (ieee@math_complex.get_principal_value.get_principal_value), line:143:5, endln:143:69
-        |vpiName:real
-        |vpiFullName:math_complex::get_principal_value::get_principal_value::real
+        |vpiName:principal_value
+        |vpiFullName:math_complex::get_principal_value::get_principal_value::principal_value
         |vpiActual:
-        \_real_typespec: (real)
+        \_real_typespec: (principal_value), line:67:3, endln:67:61
       |vpiName:get_principal_value
       |vpiFullName:ieee@math_complex.get_principal_value.get_principal_value
     |vpiIODecl:
@@ -27082,13 +27167,13 @@ design: (cx)
               |vpiParent:
               \_return_stmt: , line:152:17, endln:152:44
               |vpiTypespec:
-              \_ref_typespec: (math_complex::get_principal_value::real)
+              \_ref_typespec: (math_complex::get_principal_value::principal_value)
                 |vpiParent:
                 \_operation: , line:152:24, endln:152:43
-                |vpiName:real
-                |vpiFullName:math_complex::get_principal_value::real
+                |vpiName:principal_value
+                |vpiFullName:math_complex::get_principal_value::principal_value
                 |vpiActual:
-                \_real_typespec: (real)
+                \_real_typespec: (principal_value), line:67:3, endln:67:61
               |vpiOpType:67
               |vpiOperand:
               \_ref_obj: (ieee@math_complex.get_principal_value.x), line:152:41, endln:152:42
@@ -27264,13 +27349,13 @@ design: (cx)
           |vpiParent:
           \_return_stmt: , line:164:9, endln:164:39
           |vpiTypespec:
-          \_ref_typespec: (math_complex::get_principal_value::real)
+          \_ref_typespec: (math_complex::get_principal_value::principal_value)
             |vpiParent:
             \_operation: , line:164:16, endln:164:38
-            |vpiName:real
-            |vpiFullName:math_complex::get_principal_value::real
+            |vpiName:principal_value
+            |vpiFullName:math_complex::get_principal_value::principal_value
             |vpiActual:
-            \_real_typespec: (real)
+            \_real_typespec: (principal_value), line:67:3, endln:67:61
           |vpiOpType:67
           |vpiOperand:
           \_ref_obj: (ieee@math_complex.get_principal_value.temp), line:164:33, endln:164:37
@@ -28407,13 +28492,13 @@ design: (cx)
       |vpiParent:
       \_function: (ieee@math_complex.abs), line:221:5, endln:230:24
       |vpiTypespec:
-      \_ref_typespec: (math_complex::abs::abs::real)
+      \_ref_typespec: (math_complex::abs::abs::positive_real)
         |vpiParent:
         \_real_var: (ieee@math_complex.abs.abs), line:221:5, endln:221:56
-        |vpiName:real
-        |vpiFullName:math_complex::abs::abs::real
+        |vpiName:positive_real
+        |vpiFullName:math_complex::abs::abs::positive_real
         |vpiActual:
-        \_real_typespec: (real)
+        \_real_typespec: (positive_real), line:65:3, endln:65:56
       |vpiName:abs
       |vpiFullName:ieee@math_complex.abs.abs
     |vpiIODecl:
@@ -28445,13 +28530,13 @@ design: (cx)
           |vpiParent:
           \_return_stmt: , line:229:9, endln:229:60
           |vpiTypespec:
-          \_ref_typespec: (math_complex::abs::real)
+          \_ref_typespec: (math_complex::abs::positive_real)
             |vpiParent:
             \_operation: , line:229:16, endln:229:59
-            |vpiName:real
-            |vpiFullName:math_complex::abs::real
+            |vpiName:positive_real
+            |vpiFullName:math_complex::abs::positive_real
             |vpiActual:
-            \_real_typespec: (real)
+            \_real_typespec: (positive_real), line:65:3, endln:65:56
           |vpiOpType:67
           |vpiOperand:
           \_func_call: (sqrt), line:229:31, endln:229:58
@@ -28577,13 +28662,13 @@ design: (cx)
       |vpiParent:
       \_function: (ieee@math_complex.abs), line:232:5, endln:250:24
       |vpiTypespec:
-      \_ref_typespec: (math_complex::abs::abs::real)
+      \_ref_typespec: (math_complex::abs::abs::positive_real)
         |vpiParent:
         \_real_var: (ieee@math_complex.abs.abs), line:232:5, endln:232:62
-        |vpiName:real
-        |vpiFullName:math_complex::abs::abs::real
+        |vpiName:positive_real
+        |vpiFullName:math_complex::abs::abs::positive_real
         |vpiActual:
-        \_real_typespec: (real)
+        \_real_typespec: (positive_real), line:65:3, endln:65:56
       |vpiName:abs
       |vpiFullName:ieee@math_complex.abs.abs
     |vpiIODecl:
@@ -28746,13 +28831,13 @@ design: (cx)
       |vpiParent:
       \_function: (ieee@math_complex.arg), line:253:5, endln:264:22
       |vpiTypespec:
-      \_ref_typespec: (math_complex::arg::arg::real)
+      \_ref_typespec: (math_complex::arg::arg::principal_value)
         |vpiParent:
         \_real_var: (ieee@math_complex.arg.arg), line:253:5, endln:253:56
-        |vpiName:real
-        |vpiFullName:math_complex::arg::arg::real
+        |vpiName:principal_value
+        |vpiFullName:math_complex::arg::arg::principal_value
         |vpiActual:
-        \_real_typespec: (real)
+        \_real_typespec: (principal_value), line:67:3, endln:67:61
       |vpiName:arg
       |vpiFullName:ieee@math_complex.arg.arg
     |vpiIODecl:
@@ -28844,13 +28929,13 @@ design: (cx)
       |vpiParent:
       \_function: (ieee@math_complex.arg), line:266:5, endln:284:22
       |vpiTypespec:
-      \_ref_typespec: (math_complex::arg::arg::real)
+      \_ref_typespec: (math_complex::arg::arg::principal_value)
         |vpiParent:
         \_real_var: (ieee@math_complex.arg.arg), line:266:5, endln:266:62
-        |vpiName:real
-        |vpiFullName:math_complex::arg::arg::real
+        |vpiName:principal_value
+        |vpiFullName:math_complex::arg::arg::principal_value
         |vpiActual:
-        \_real_typespec: (real)
+        \_real_typespec: (principal_value), line:67:3, endln:67:61
       |vpiName:arg
       |vpiFullName:ieee@math_complex.arg.arg
     |vpiIODecl:
@@ -29499,13 +29584,13 @@ design: (cx)
       |vpiParent:
       \_function: (ieee@math_complex.conj), line:328:5, endln:353:23
       |vpiTypespec:
-      \_ref_typespec: (math_complex::conj::temp::real)
+      \_ref_typespec: (math_complex::conj::temp::principal_value)
         |vpiParent:
         \_real_var: (ieee@math_complex.conj.temp), line:335:18, endln:335:22
-        |vpiName:real
-        |vpiFullName:math_complex::conj::temp::real
+        |vpiName:principal_value
+        |vpiFullName:math_complex::conj::temp::principal_value
         |vpiActual:
-        \_real_typespec: (real)
+        \_real_typespec: (principal_value), line:67:3, endln:67:61
       |vpiName:temp
       |vpiFullName:ieee@math_complex.conj.temp
     |vpiReturn:
@@ -31085,13 +31170,13 @@ design: (cx)
           |vpiParent:
           \_assignment: , line:425:9, endln:425:42
           |vpiTypespec:
-          \_ref_typespec: (math_complex::sqrt::real)
+          \_ref_typespec: (math_complex::sqrt::positive_real)
             |vpiParent:
             \_operation: , line:425:21, endln:425:41
-            |vpiName:real
-            |vpiFullName:math_complex::sqrt::real
+            |vpiName:positive_real
+            |vpiFullName:math_complex::sqrt::positive_real
             |vpiActual:
-            \_real_typespec: (real)
+            \_real_typespec: (positive_real), line:65:3, endln:65:56
           |vpiOpType:67
           |vpiOperand:
           \_ref_obj: (ieee@math_complex.sqrt.tmag), line:425:36, endln:425:40
@@ -32638,13 +32723,13 @@ design: (cx)
           |vpiParent:
           \_assignment: , line:510:9, endln:510:51
           |vpiTypespec:
-          \_ref_typespec: (math_complex::exp::real)
+          \_ref_typespec: (math_complex::exp::positive_real)
             |vpiParent:
             \_operation: , line:510:21, endln:510:50
-            |vpiName:real
-            |vpiFullName:math_complex::exp::real
+            |vpiName:positive_real
+            |vpiFullName:math_complex::exp::positive_real
             |vpiActual:
-            \_real_typespec: (real)
+            \_real_typespec: (positive_real), line:65:3, endln:65:56
           |vpiOpType:67
           |vpiOperand:
           \_func_call: (exp), line:510:36, endln:510:49
@@ -48039,13 +48124,13 @@ design: (cx)
           |vpiParent:
           \_assignment: , line:1383:9, endln:1383:42
           |vpiTypespec:
-          \_ref_typespec: (math_complex::*::real)
+          \_ref_typespec: (math_complex::*::positive_real)
             |vpiParent:
             \_operation: , line:1383:19, endln:1383:41
-            |vpiName:real
-            |vpiFullName:math_complex::*::real
+            |vpiName:positive_real
+            |vpiFullName:math_complex::*::positive_real
             |vpiActual:
-            \_real_typespec: (real)
+            \_real_typespec: (positive_real), line:65:3, endln:65:56
           |vpiOpType:67
           |vpiOperand:
           \_operation: , line:1383:34, endln:1383:40
@@ -48572,13 +48657,13 @@ design: (cx)
           |vpiParent:
           \_assignment: , line:1414:9, endln:1414:42
           |vpiTypespec:
-          \_ref_typespec: (math_complex::*::real)
+          \_ref_typespec: (math_complex::*::positive_real)
             |vpiParent:
             \_operation: , line:1414:19, endln:1414:41
-            |vpiName:real
-            |vpiFullName:math_complex::*::real
+            |vpiName:positive_real
+            |vpiFullName:math_complex::*::positive_real
             |vpiActual:
-            \_real_typespec: (real)
+            \_real_typespec: (positive_real), line:65:3, endln:65:56
           |vpiOpType:67
           |vpiOperand:
           \_operation: , line:1414:34, endln:1414:40
@@ -51004,13 +51089,13 @@ design: (cx)
           |vpiParent:
           \_assignment: , line:1551:9, endln:1551:42
           |vpiTypespec:
-          \_ref_typespec: (math_complex::/::real)
+          \_ref_typespec: (math_complex::/::positive_real)
             |vpiParent:
             \_operation: , line:1551:19, endln:1551:41
-            |vpiName:real
-            |vpiFullName:math_complex::/::real
+            |vpiName:positive_real
+            |vpiFullName:math_complex::/::positive_real
             |vpiActual:
-            \_real_typespec: (real)
+            \_real_typespec: (positive_real), line:65:3, endln:65:56
           |vpiOpType:67
           |vpiOperand:
           \_operation: , line:1551:34, endln:1551:40
@@ -51650,13 +51735,13 @@ design: (cx)
           |vpiParent:
           \_assignment: , line:1589:9, endln:1589:42
           |vpiTypespec:
-          \_ref_typespec: (math_complex::/::real)
+          \_ref_typespec: (math_complex::/::positive_real)
             |vpiParent:
             \_operation: , line:1589:19, endln:1589:41
-            |vpiName:real
-            |vpiFullName:math_complex::/::real
+            |vpiName:positive_real
+            |vpiFullName:math_complex::/::positive_real
             |vpiActual:
-            \_real_typespec: (real)
+            \_real_typespec: (positive_real), line:65:3, endln:65:56
           |vpiOpType:67
           |vpiOperand:
           \_operation: , line:1589:34, endln:1589:40
@@ -52896,6 +52981,9 @@ design: (cx)
   |vpiName:string
 |vpiTypedef:
 \_real_typespec: (real)
+  |vpiParent:
+  \_design: (cx)
+  |vpiName:real
 |vpiTypedef:
 \_int_typespec: (integer)
   |vpiParent:
@@ -52972,6 +53060,13 @@ design: (cx)
   \_design: (cx)
   |vpiName:bit_vector
   |vpiVector:1
+|vpiTypedef:
+\_logic_typespec: (signed)
+  |vpiParent:
+  \_design: (cx)
+  |vpiName:signed
+  |vpiVector:1
+  |vpiSigned:1
 |vpiTypedef:
 \_access_typespec: (line)
   |vpiParent:
@@ -53054,17 +53149,15 @@ design: (cx)
   |vpiName:unsigned
   |vpiVector:1
 |vpiTypedef:
-\_logic_typespec: (signed)
-  |vpiParent:
-  \_design: (cx)
-  |vpiName:signed
-  |vpiVector:1
-  |vpiSigned:1
-|vpiTypedef:
 \_time_typespec: (time)
   |vpiParent:
   \_design: (cx)
   |vpiName:time
+|vpiTypedef:
+\_real_typespec: (real)
+  |vpiParent:
+  \_design: (cx)
+  |vpiName:real
 |vpiTypedef:
 \_bit_typespec: (boolean)
   |vpiParent:
@@ -73872,13 +73965,13 @@ design: (cx)
             |vpiParent:
             \_return_stmt: , line:152:17, endln:152:44
             |vpiTypespec:
-            \_ref_typespec: (math_complex::get_principal_value::real)
+            \_ref_typespec: (math_complex::get_principal_value::principal_value)
               |vpiParent:
               \_operation: , line:152:24, endln:152:43
-              |vpiName:real
-              |vpiFullName:math_complex::get_principal_value::real
+              |vpiName:principal_value
+              |vpiFullName:math_complex::get_principal_value::principal_value
               |vpiActual:
-              \_real_typespec: (real)
+              \_real_typespec: (principal_value), line:67:3, endln:67:61
             |vpiOpType:67
             |vpiOperand:
             \_ref_obj: (ieee@math_complex.get_principal_value.x), line:152:41, endln:152:42
@@ -74054,13 +74147,13 @@ design: (cx)
         |vpiParent:
         \_return_stmt: , line:164:9, endln:164:39
         |vpiTypespec:
-        \_ref_typespec: (math_complex::get_principal_value::real)
+        \_ref_typespec: (math_complex::get_principal_value::principal_value)
           |vpiParent:
           \_operation: , line:164:16, endln:164:38
-          |vpiName:real
-          |vpiFullName:math_complex::get_principal_value::real
+          |vpiName:principal_value
+          |vpiFullName:math_complex::get_principal_value::principal_value
           |vpiActual:
-          \_real_typespec: (real)
+          \_real_typespec: (principal_value), line:67:3, endln:67:61
         |vpiOpType:67
         |vpiOperand:
         \_ref_obj: (ieee@math_complex.get_principal_value.temp), line:164:33, endln:164:37
@@ -75112,13 +75205,13 @@ design: (cx)
         |vpiParent:
         \_return_stmt: , line:229:9, endln:229:60
         |vpiTypespec:
-        \_ref_typespec: (math_complex::abs::real)
+        \_ref_typespec: (math_complex::abs::positive_real)
           |vpiParent:
           \_operation: , line:229:16, endln:229:59
-          |vpiName:real
-          |vpiFullName:math_complex::abs::real
+          |vpiName:positive_real
+          |vpiFullName:math_complex::abs::positive_real
           |vpiActual:
-          \_real_typespec: (real)
+          \_real_typespec: (positive_real), line:65:3, endln:65:56
         |vpiOpType:67
         |vpiOperand:
         \_func_call: (sqrt), line:229:31, endln:229:58
@@ -76025,13 +76118,13 @@ design: (cx)
     |vpiParent:
     \_function: (ieee@math_complex.conj), line:328:5, endln:353:23
     |vpiTypespec:
-    \_ref_typespec: (math_complex::conj::temp::real)
+    \_ref_typespec: (math_complex::conj::temp::principal_value)
       |vpiParent:
       \_real_var: (ieee@math_complex.conj.temp), line:335:18, endln:335:22
-      |vpiName:real
-      |vpiFullName:math_complex::conj::temp::real
+      |vpiName:principal_value
+      |vpiFullName:math_complex::conj::temp::principal_value
       |vpiActual:
-      \_real_typespec: (real)
+      \_real_typespec: (principal_value), line:67:3, endln:67:61
     |vpiName:temp
     |vpiFullName:ieee@math_complex.conj.temp
   |vpiReturn:
@@ -77485,13 +77578,13 @@ design: (cx)
         |vpiParent:
         \_assignment: , line:425:9, endln:425:42
         |vpiTypespec:
-        \_ref_typespec: (math_complex::sqrt::real)
+        \_ref_typespec: (math_complex::sqrt::positive_real)
           |vpiParent:
           \_operation: , line:425:21, endln:425:41
-          |vpiName:real
-          |vpiFullName:math_complex::sqrt::real
+          |vpiName:positive_real
+          |vpiFullName:math_complex::sqrt::positive_real
           |vpiActual:
-          \_real_typespec: (real)
+          \_real_typespec: (positive_real), line:65:3, endln:65:56
         |vpiOpType:67
         |vpiOperand:
         \_ref_obj: (ieee@math_complex.sqrt.tmag), line:425:36, endln:425:40
@@ -78906,13 +78999,13 @@ design: (cx)
         |vpiParent:
         \_assignment: , line:510:9, endln:510:51
         |vpiTypespec:
-        \_ref_typespec: (math_complex::exp::real)
+        \_ref_typespec: (math_complex::exp::positive_real)
           |vpiParent:
           \_operation: , line:510:21, endln:510:50
-          |vpiName:real
-          |vpiFullName:math_complex::exp::real
+          |vpiName:positive_real
+          |vpiFullName:math_complex::exp::positive_real
           |vpiActual:
-          \_real_typespec: (real)
+          \_real_typespec: (positive_real), line:65:3, endln:65:56
         |vpiOpType:67
         |vpiOperand:
         \_func_call: (exp), line:510:36, endln:510:49
@@ -92648,13 +92741,13 @@ design: (cx)
         |vpiParent:
         \_assignment: , line:1383:9, endln:1383:42
         |vpiTypespec:
-        \_ref_typespec: (math_complex::*::real)
+        \_ref_typespec: (math_complex::*::positive_real)
           |vpiParent:
           \_operation: , line:1383:19, endln:1383:41
-          |vpiName:real
-          |vpiFullName:math_complex::*::real
+          |vpiName:positive_real
+          |vpiFullName:math_complex::*::positive_real
           |vpiActual:
-          \_real_typespec: (real)
+          \_real_typespec: (positive_real), line:65:3, endln:65:56
         |vpiOpType:67
         |vpiOperand:
         \_operation: , line:1383:34, endln:1383:40
@@ -93130,13 +93223,13 @@ design: (cx)
         |vpiParent:
         \_assignment: , line:1414:9, endln:1414:42
         |vpiTypespec:
-        \_ref_typespec: (math_complex::*::real)
+        \_ref_typespec: (math_complex::*::positive_real)
           |vpiParent:
           \_operation: , line:1414:19, endln:1414:41
-          |vpiName:real
-          |vpiFullName:math_complex::*::real
+          |vpiName:positive_real
+          |vpiFullName:math_complex::*::positive_real
           |vpiActual:
-          \_real_typespec: (real)
+          \_real_typespec: (positive_real), line:65:3, endln:65:56
         |vpiOpType:67
         |vpiOperand:
         \_operation: , line:1414:34, endln:1414:40
@@ -95282,13 +95375,13 @@ design: (cx)
         |vpiParent:
         \_assignment: , line:1551:9, endln:1551:42
         |vpiTypespec:
-        \_ref_typespec: (math_complex::/::real)
+        \_ref_typespec: (math_complex::/::positive_real)
           |vpiParent:
           \_operation: , line:1551:19, endln:1551:41
-          |vpiName:real
-          |vpiFullName:math_complex::/::real
+          |vpiName:positive_real
+          |vpiFullName:math_complex::/::positive_real
           |vpiActual:
-          \_real_typespec: (real)
+          \_real_typespec: (positive_real), line:65:3, endln:65:56
         |vpiOpType:67
         |vpiOperand:
         \_operation: , line:1551:34, endln:1551:40
@@ -95853,13 +95946,13 @@ design: (cx)
         |vpiParent:
         \_assignment: , line:1589:9, endln:1589:42
         |vpiTypespec:
-        \_ref_typespec: (math_complex::/::real)
+        \_ref_typespec: (math_complex::/::positive_real)
           |vpiParent:
           \_operation: , line:1589:19, endln:1589:41
-          |vpiName:real
-          |vpiFullName:math_complex::/::real
+          |vpiName:positive_real
+          |vpiFullName:math_complex::/::positive_real
           |vpiActual:
-          \_real_typespec: (real)
+          \_real_typespec: (positive_real), line:65:3, endln:65:56
         |vpiOpType:67
         |vpiOperand:
         \_operation: , line:1589:34, endln:1589:40
@@ -96169,7 +96262,7 @@ design: (cx)
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 0
-[WARNING] : 100
+[WARNING] : 102
 [   NOTE] : 5
 
 ============================== Begin Linting Results ==============================
@@ -96253,6 +96346,8 @@ design: (cx)
 [LINT]: ${SURELOG_DIR}/build/bin/pkg/ieee/src/math_real-body.vhdl:1860:5: Non synthesizable construct, arcsinh
 [LINT]: ${SURELOG_DIR}/build/bin/pkg/ieee/src/math_real-body.vhdl:1878:4: Non synthesizable construct, arccosh
 [LINT]: ${SURELOG_DIR}/build/bin/pkg/ieee/src/math_real-body.vhdl:1903:5: Non synthesizable construct, arctanh
+[LINT]: ${SURELOG_DIR}/build/bin/pkg/ieee/src/math_complex.vhdl:65:3: Non synthesizable construct, positive_real
+[LINT]: ${SURELOG_DIR}/build/bin/pkg/ieee/src/math_complex.vhdl:67:3: Non synthesizable construct, principal_value
 [LINT]: ${SURELOG_DIR}/build/bin/pkg/ieee/src/math_complex-body.vhdl:148:18: Non synthesizable construct, temp
 [LINT]: ${SURELOG_DIR}/build/bin/pkg/ieee/src/math_complex-body.vhdl:143:5: Non synthesizable construct, get_principal_value
 [LINT]: ${SURELOG_DIR}/build/bin/pkg/ieee/src/math_complex-body.vhdl:172:18: Non synthesizable construct, temp
