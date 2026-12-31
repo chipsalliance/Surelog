@@ -117,6 +117,11 @@ constexpr int64_t kEscapesBit = int64_t{1} << 62;
 constexpr uint64_t kVariants = 64;
 // Escapes evaluated inside escapes, at most.
 constexpr int kMaxEscapeDepth = 32;
+// The escapes of an entry are asked again for a hit only this deep in
+// escape evaluations; deeper, the entry is computed again.  Asking them
+// parses the continuation in this context, and inside it the hits ask
+// theirs: on a long statement list each would nest the next ones.
+constexpr int kMaxReaskDepth = 2;
 std::pair<uint64_t, uint64_t> companionKey(
     const std::pair<uint64_t, uint64_t>& key) {
   return {key.first ^ 0x6A09E667F3BCC909ULL, key.second | kCompanionBit};
@@ -650,7 +655,7 @@ int64_t RdParserBase::storeEscapes(const std::vector<Escape>& escapes) {
 
 bool RdParserBase::memoFindEscaped(const std::pair<uint64_t, uint64_t>& key,
                                    int64_t* value) {
-  if (m_frames.back().owner == nullptr || m_escDepth >= kMaxEscapeDepth)
+  if (m_frames.back().owner == nullptr || m_escDepth >= kMaxReaskDepth)
     return false;
   for (uint64_t v = 0; v < kVariants; ++v) {
     const std::pair<uint64_t, uint64_t> vkey{key.first, key.second | (v << 41)};
@@ -749,8 +754,9 @@ int RdParserBase::escapeAt(uint32_t site, size_t pos, size_t horizon) {
   return r;
 }
 
-bool RdParserBase::escapesHold(int64_t index, uint32_t site) {
-  if (m_escDepth >= kMaxEscapeDepth) return false;
+bool RdParserBase::escapesHold(int64_t index, uint32_t site,
+                               std::vector<Answer>* answers) {
+  if (m_escDepth >= kMaxReaskDepth) return false;
   // Copied: asking them parses, which may grow the table.
   const std::pair<uint32_t, uint32_t> range =
       m_escRanges[static_cast<size_t>(index)];
@@ -760,12 +766,21 @@ bool RdParserBase::escapesHold(int64_t index, uint32_t site) {
     // without escapes takes what it said under the horizon it had.  What
     // reached a horizon was that check's to take: the entry says what its
     // parse took.
-    const uint64_t savedHits = m_horizonHits;
-    const uint64_t savedTruncations = m_truncations;
-    const int r = escapeAt(site, e.pos, std::min(e.horizon, m_horizon));
-    m_horizonHits = savedHits;
-    m_truncations = savedTruncations;
-    if (m_abort || r != e.result) return false;
+    const size_t horizon = std::min(e.horizon, m_horizon);
+    int r = -1;
+    for (const Answer& a : *answers) {
+      if (a.pos == e.pos && a.horizon == horizon) r = a.result;
+    }
+    if (r < 0) {
+      const uint64_t savedHits = m_horizonHits;
+      const uint64_t savedTruncations = m_truncations;
+      r = escapeAt(site, e.pos, horizon);
+      m_horizonHits = savedHits;
+      m_truncations = savedTruncations;
+      if (m_abort) return false;
+      answers->push_back(Answer{e.pos, horizon, r});
+    }
+    if (r != e.result) return false;
   }
   return true;
 }
@@ -860,6 +875,10 @@ RdParserBase::RuleFrame::RuleFrame(RdParserBase* parser, size_t rule, int prec,
     // An entry with escapes holds when they say here what they said there
     // (asking them parses: the entry is copied first).
     int64_t found = 0;
+    // The variants ask the same questions of the same context: answered
+    // once.  Asking again would only repeat what the first asking did (what
+    // it read, the escapes it recorded, the frames it went down to).
+    std::vector<Answer> answers;
     auto holds = [&](const int64_t* v,
                      const std::pair<uint64_t, uint64_t>& key) {
       if (v == nullptr) return false;
@@ -867,7 +886,7 @@ RdParserBase::RuleFrame::RuleFrame(RdParserBase* parser, size_t rule, int prec,
       if ((found & kEscapesBit) == 0) return true;
       uint64_t clook = 0;
       const int64_t* c = parser->m_memo.find(companionKey(key), &clook);
-      return c != nullptr && parser->escapesHold(*c, site);
+      return c != nullptr && parser->escapesHold(*c, site, &answers);
     };
     // The variants of a key: entries with escapes that said something else
     // in another context.
@@ -960,7 +979,8 @@ RdParserBase::RuleFrame::RuleFrame(RdParserBase* parser, size_t rule, int prec,
     return;
   }
   parser->m_frames.push_back(
-      Frame{site, follow, prec, ctx, parser->m_build ? nullptr : this});
+      Frame{site, follow, prec, ctx,
+            parser->m_build || !parser->m_escapesOn ? nullptr : this});
   m_pushed = true;
   m_savedEscLow = parser->m_escLow;
   parser->m_escLow = ~size_t{0};
@@ -1028,8 +1048,11 @@ bool RdParserBase::RuleFrame::finish(bool ok) {
     };
     const bool own = p->m_lowWater > m_index && p->m_checkDepth == 0;
     const bool truncated = p->m_truncations != m_truncations;
-    if (own && storeVariant(truncated ? truncatedKey()
-                                      : std::make_pair(m_key, m_key2))) {
+    // Without escapes (m_escapesOn off), a parse cut short is keyed by its
+    // context and the horizon.
+    if (own && (!truncated || p->m_escapesOn) &&
+        storeVariant(truncated ? truncatedKey()
+                               : std::make_pair(m_key, m_key2))) {
       // Stored under its own key.
     } else if (truncated) {
       store(

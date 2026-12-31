@@ -511,6 +511,7 @@ class Gen:
     self.C = cls
     self.start = start
     self.A = ana
+    self.escapes = False  # see --escapes
     self.sets = {}      # frozenset -> id
     self.set_list = []
     self.sites = []     # (follow set id, reaches_end)
@@ -1243,7 +1244,12 @@ class Gen:
     s.append('}  // namespace')
     s.append('')
     s.append(f'{C}::{C}(antlr4::TokenStream* tokens)')
-    s.append(f'    : RdParserBase(tokens, setTable(), siteTable(), {self.token_cap}) {{}}')
+    if self.escapes:
+      s.append(f'    : RdParserBase(tokens, setTable(), siteTable(), {self.token_cap}) {{')
+      s.append('  m_escapesOn = true;')
+      s.append('}')
+    else:
+      s.append(f'    : RdParserBase(tokens, setTable(), siteTable(), {self.token_cap}) {{}}')
     s.append('')
     s.append(f'{P}::{ctx_class(self.start)}* {C}::parse() {{')
     s.append('  // A continuation check cut short by its horizon succeeds; when that')
@@ -1733,6 +1739,9 @@ def main():
   ap.add_argument('--out-cpp', required=True)
   ap.add_argument('--out-h', required=True)
   ap.add_argument('--header-include', required=True)
+  # The checks ask the continuation past a speculative invocation of it
+  # (RdParserBase::escape()) instead of popping its frame.
+  ap.add_argument('--escapes', action='store_true')
   args = ap.parse_args()
   rules = G4Parser(lex_g4(open(args.grammar).read())).grammar()
   for k, r in enumerate(rules):
@@ -1741,6 +1750,7 @@ def main():
   ana = Analysis(rules)
   gen = Gen(rules, args.parser, args.cls, args.start, ana)
   gen.token_cap = args.token_capacity
+  gen.escapes = args.escapes
   gen.generate(args.out_cpp, args.out_h, args.header_include)
   print(f'{len(rules)} rules, {gen.ndec} decisions, {len(gen.alt_fns)} '
         f'alternative functions, {len(gen.kcode)} continuations, '

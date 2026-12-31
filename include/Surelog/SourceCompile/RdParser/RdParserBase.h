@@ -415,6 +415,10 @@ class RdParserBase {
   // memoised by its own key (rule, position, precedence, follow set) with
   // the escapes it was asked, which are asked again of the context of a
   // later hit: the same answers make the same parse.
+  // Whether the parser uses escapes (set by a generated parser): without
+  // them, a check pops the frames of speculative invocations as it does
+  // build-mode ones, and memoises by the frames it popped.
+  bool m_escapesOn = false;
   // Parses what follows the call at `site` in its rule.
   virtual bool runSiteCont(uint32_t site, int prec) = 0;
   // The continuation of the callers from the current position: the rest of
@@ -432,7 +436,14 @@ class RdParserBase {
   void recordEscape(size_t index, const Escape& e);
   // Whether the escapes stored at `index` say what they said, asked again
   // for an invocation at `site` of the current context.
-  bool escapesHold(int64_t index, uint32_t site);
+  // `answers`: what the escapes asked of this context said, for the other
+  // entries looked up for the same invocation.
+  struct Answer {
+    size_t pos;
+    size_t horizon;
+    int result;
+  };
+  bool escapesHold(int64_t index, uint32_t site, std::vector<Answer>* answers);
   // The lowest stack size a computation reached through escape() since it
   // started: below the stack it started on, it depends on the escapes of
   // the top frame of that stack (see EscapeRecorder).

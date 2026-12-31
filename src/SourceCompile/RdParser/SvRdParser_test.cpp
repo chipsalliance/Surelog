@@ -255,10 +255,10 @@ TEST(SvRdParserTest, LongConditionalChainIsLinear) {
 
 TEST(SvRdParserTest, LongSumOfParenthesizedTermsIsLinear) {
   // `(((r[0][i])>>(0))&1'b1)+(((r[0][i])>>(1))&1'b1)+...` (tests/
-  // BlackParrotComplex): an entry whose escapes are asked again for a hit
-  // asks them under the horizon of the computation that hit it, not under
-  // the one they were first asked at, which reached one term further at each
-  // nesting and was exponential in the number of terms.
+  // BlackParrotComplex): with the escapes of the VHDL parser, the entries
+  // inside asked theirs again at each nesting, one term further each time,
+  // and the parse did not finish.  The SystemVerilog parser does not use
+  // them (see RdParserBase::m_escapesOn); this keeps the shape linear.
   std::string e;
   for (int i = 0; i < 64; ++i) {
     if (i > 0) e += '+';
