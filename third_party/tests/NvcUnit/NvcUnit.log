@@ -5,12 +5,14 @@ Processing: -cd bounds -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm aggr
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd bounds -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bounds.vhd -l bounds.vhd.log
+[ERR:EL0587] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/bounds.vhd:53:9: Value is not of the length of its target: s(1 to 9) is of length 9, s of length 10.
+[ERR:EL0587] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/bounds.vhd:60:13: Value is not of the length of its target: s is of length 10, v of length 3.
 [ERR:EL0583] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/bounds.vhd:164:44: Positional aggregate does not match the length of its type: (true,true) has 2 elements, its type 3.
 [ERR:EL0583] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/bounds.vhd:165:44: Positional aggregate does not match the length of its type: (true,true,true,true) has 4 elements, its type 3.
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/bounds.vhd:242:8: Unsupported statement "aliasa:bit_vector(1to4)isv;".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 3
+[  ERROR] : 5
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd bounds -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm bounds2.vhd -l bounds2.vhd.log
@@ -81,9 +83,10 @@ Processing: -cd bounds -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issu
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd bounds -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1040.vhd -l issue1040.vhd.log
+[ERR:EL0587] ${SURELOG_DIR}/third_party/tests/NvcUnit/bounds/issue1040.vhd:7:33: Value is not of the length of its target: crash_signal is of length 32, crash_signal(11 downto 0) of length 12.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd bounds -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue1091.vhd -l issue1091.vhd.log
@@ -5884,6 +5887,6 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm table.
 Processed 910 tests.
 [  FATAL] : 0
 [ SYNTAX] : 130
-[  ERROR] : 168
+[  ERROR] : 171
 [WARNING] : 112
 [   NOTE] : 0
