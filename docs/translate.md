@@ -172,6 +172,15 @@ The modes are `vhdl <top> <files>`, `mixed <MixedLangCob case>` and
 `suite <list>`. tests/TranslateVhd2Sv is a project checked this way. Its
 expected outputs are compared by `src/Translate/Translator_test.cpp`.
 
+Each tool gets the top as the files declare it, found by name with case
+ignored: `entity TESTCASE` (given as `testcase`) is the translation's
+`module TESTCASE`, and `module ADD_SUB` its `entity ADD_SUB`, read by yosys
+as `add_sub`. An escaped `module \1dff` is the translation's extended
+`entity \1dff\`, which nvc's `-e` does not take: lint analyses it, and the
+cosimulation's test bench elaborates it. The test bench names std.textio's
+`output`, `line` and `text` by their selected names, so that a port named
+`output` does not hide them.
+
 Known limits of the reference: the model of an integer `out` port has no
 initial value, where VHDL starts it at `T'left`; the translation starts it
 there (nvc agrees), so the miter, which starts both from zero, differs on
