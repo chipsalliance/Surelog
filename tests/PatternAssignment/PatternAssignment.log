@@ -140,7 +140,7 @@ logic_var                                              1
 module_inst                                            2
 operation                                              8
 ref_obj                                                4
-ref_typespec                                           7
+ref_typespec                                           8
 string_typespec                                        2
 struct_net                                             1
 struct_typespec                                        1
@@ -158,7 +158,7 @@ logic_var                                              1
 module_inst                                            2
 operation                                             12
 ref_obj                                                6
-ref_typespec                                           7
+ref_typespec                                           8
 string_typespec                                        2
 struct_net                                             1
 struct_typespec                                        1
@@ -223,6 +223,13 @@ design: (work@dut)
   \_logic_net: (work@dut.c), line:8:16, endln:8:17
     |vpiParent:
     \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/PatternAssignment/dut.sv, line:1:1, endln:15:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.c)
+      |vpiParent:
+      \_logic_net: (work@dut.c), line:8:16, endln:8:17
+      |vpiFullName:work@dut.c
+      |vpiActual:
+      \_struct_typespec: (typedef_struct), line:3:9, endln:6:2
     |vpiName:c
     |vpiFullName:work@dut.c
   |vpiNet:

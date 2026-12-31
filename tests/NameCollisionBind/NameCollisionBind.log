@@ -116,7 +116,7 @@ modport                                                2
 module_inst                                            2
 port                                                   2
 ref_obj                                                6
-ref_typespec                                           5
+ref_typespec                                           6
 struct_typespec                                        1
 struct_var                                             1
 typespec_member                                        1
@@ -135,7 +135,7 @@ modport                                                2
 module_inst                                            2
 port                                                   2
 ref_obj                                               10
-ref_typespec                                           5
+ref_typespec                                           6
 struct_typespec                                        1
 struct_var                                             1
 typespec_member                                        1
@@ -158,6 +158,13 @@ design: (work@CSR_Unit)
   \_logic_net: (work@PerformanceCounterIF.perfCounter), line:13:21, endln:13:32
     |vpiParent:
     \_interface_inst: work@PerformanceCounterIF (work@PerformanceCounterIF), file:${SURELOG_DIR}/tests/NameCollisionBind/dut.sv, line:11:1, endln:18:13
+    |vpiTypespec:
+    \_ref_typespec: (work@PerformanceCounterIF.perfCounter)
+      |vpiParent:
+      \_logic_net: (work@PerformanceCounterIF.perfCounter), line:13:21, endln:13:32
+      |vpiFullName:work@PerformanceCounterIF.perfCounter
+      |vpiActual:
+      \_struct_typespec: (PerfCounterPath), line:4:9, endln:8:2
     |vpiName:perfCounter
     |vpiFullName:work@PerformanceCounterIF.perfCounter
   |vpiModport:

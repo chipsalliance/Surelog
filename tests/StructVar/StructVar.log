@@ -20,12 +20,12 @@
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
 array_net                                              2
-array_typespec                                        13
+array_typespec                                        16
 array_var                                              7
 assignment                                             1
 bit_select                                             6
 bit_typespec                                           5
-constant                                              83
+constant                                              95
 cont_assign                                            3
 design                                                 1
 enum_const                                             3
@@ -42,12 +42,12 @@ logic_typespec                                        11
 logic_var                                              3
 module_inst                                            8
 named_begin                                            1
-operation                                             34
+operation                                             38
 parameter                                              2
-range                                                 29
+range                                                 33
 ref_module                                             3
 ref_obj                                               21
-ref_typespec                                          47
+ref_typespec                                          54
 struct_net                                             3
 struct_typespec                                        4
 struct_var                                             6
@@ -57,12 +57,12 @@ typespec_member                                       10
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
 array_net                                              2
-array_typespec                                        13
+array_typespec                                        16
 array_var                                              7
 assignment                                             1
 bit_select                                            10
 bit_typespec                                           5
-constant                                              83
+constant                                              95
 cont_assign                                            5
 design                                                 1
 enum_const                                             3
@@ -79,12 +79,12 @@ logic_typespec                                        11
 logic_var                                              3
 module_inst                                            8
 named_begin                                            1
-operation                                             42
+operation                                             46
 parameter                                              2
-range                                                 29
+range                                                 33
 ref_module                                             3
 ref_obj                                               34
-ref_typespec                                          47
+ref_typespec                                          54
 struct_net                                             3
 struct_typespec                                        4
 struct_var                                             6
@@ -338,7 +338,7 @@ design: (work@test)
   \_design: (work@test)
   |vpiFullName:work@dut2
   |vpiTypedef:
-  \_struct_typespec: (mem_s), line:36:11, endln:39:4
+  \_struct_typespec: (mem_s), line:36:11, endln:43:22
     |vpiParent:
     \_module_inst: work@dut2 (work@dut2), file:${SURELOG_DIR}/tests/StructVar/dut.sv, line:34:1, endln:44:10
     |vpiName:mem_s
@@ -348,7 +348,7 @@ design: (work@test)
     |vpiTypespecMember:
     \_typespec_member: (addr), line:37:20, endln:37:24
       |vpiParent:
-      \_struct_typespec: (mem_s), line:36:11, endln:39:4
+      \_struct_typespec: (mem_s), line:36:11, endln:43:22
       |vpiName:addr
       |vpiTypespec:
       \_ref_typespec: (work@dut2.mem_s.addr)
@@ -365,7 +365,7 @@ design: (work@test)
     |vpiTypespecMember:
     \_typespec_member: (data), line:38:20, endln:38:24
       |vpiParent:
-      \_struct_typespec: (mem_s), line:36:11, endln:39:4
+      \_struct_typespec: (mem_s), line:36:11, endln:43:22
       |vpiName:data
       |vpiTypespec:
       \_ref_typespec: (work@dut2.mem_s.data)
@@ -384,18 +384,39 @@ design: (work@test)
   \_logic_net: (work@dut2.mem), line:41:9, endln:41:12
     |vpiParent:
     \_module_inst: work@dut2 (work@dut2), file:${SURELOG_DIR}/tests/StructVar/dut.sv, line:34:1, endln:44:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut2.mem)
+      |vpiParent:
+      \_logic_net: (work@dut2.mem), line:41:9, endln:41:12
+      |vpiFullName:work@dut2.mem
+      |vpiActual:
+      \_struct_typespec: (mem_s), line:36:11, endln:43:22
     |vpiName:mem
     |vpiFullName:work@dut2.mem
   |vpiNet:
   \_logic_net: (work@dut2.memArr), line:42:9, endln:42:15
     |vpiParent:
     \_module_inst: work@dut2 (work@dut2), file:${SURELOG_DIR}/tests/StructVar/dut.sv, line:34:1, endln:44:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut2.memArr)
+      |vpiParent:
+      \_logic_net: (work@dut2.memArr), line:42:9, endln:42:15
+      |vpiFullName:work@dut2.memArr
+      |vpiActual:
+      \_array_typespec: , line:42:9, endln:42:20
     |vpiName:memArr
     |vpiFullName:work@dut2.memArr
   |vpiNet:
   \_logic_net: (work@dut2.memMulti), line:43:9, endln:43:17
     |vpiParent:
     \_module_inst: work@dut2 (work@dut2), file:${SURELOG_DIR}/tests/StructVar/dut.sv, line:34:1, endln:44:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut2.memMulti)
+      |vpiParent:
+      \_logic_net: (work@dut2.memMulti), line:43:9, endln:43:17
+      |vpiFullName:work@dut2.memMulti
+      |vpiActual:
+      \_array_typespec: , line:43:9, endln:43:22
     |vpiName:memMulti
     |vpiFullName:work@dut2.memMulti
 |uhdmallModules:
@@ -426,7 +447,7 @@ design: (work@test)
       |vpiDecompile:2'b01
       |vpiSize:2
   |vpiTypedef:
-  \_struct_typespec: (pmp_cfg_t), line:52:11, endln:55:4
+  \_struct_typespec: (pmp_cfg_t), line:52:11, endln:57:29
     |vpiParent:
     \_module_inst: work@prim_generic_ram_1 (work@prim_generic_ram_1), file:${SURELOG_DIR}/tests/StructVar/dut.sv, line:47:1, endln:66:10
     |vpiName:pmp_cfg_t
@@ -436,7 +457,7 @@ design: (work@test)
     |vpiTypespecMember:
     \_typespec_member: (lock), line:53:20, endln:53:24
       |vpiParent:
-      \_struct_typespec: (pmp_cfg_t), line:52:11, endln:55:4
+      \_struct_typespec: (pmp_cfg_t), line:52:11, endln:57:29
       |vpiName:lock
       |vpiTypespec:
       \_ref_typespec: (work@prim_generic_ram_1.pmp_cfg_t.lock)
@@ -453,7 +474,7 @@ design: (work@test)
     |vpiTypespecMember:
     \_typespec_member: (mode), line:54:20, endln:54:24
       |vpiParent:
-      \_struct_typespec: (pmp_cfg_t), line:52:11, endln:55:4
+      \_struct_typespec: (pmp_cfg_t), line:52:11, endln:57:29
       |vpiName:mode
       |vpiTypespec:
       \_ref_typespec: (work@prim_generic_ram_1.pmp_cfg_t.mode)
@@ -472,6 +493,13 @@ design: (work@test)
   \_logic_net: (work@prim_generic_ram_1.pmp_cfg), line:57:17, endln:57:24
     |vpiParent:
     \_module_inst: work@prim_generic_ram_1 (work@prim_generic_ram_1), file:${SURELOG_DIR}/tests/StructVar/dut.sv, line:47:1, endln:66:10
+    |vpiTypespec:
+    \_ref_typespec: (work@prim_generic_ram_1.pmp_cfg)
+      |vpiParent:
+      \_logic_net: (work@prim_generic_ram_1.pmp_cfg), line:57:17, endln:57:24
+      |vpiFullName:work@prim_generic_ram_1.pmp_cfg
+      |vpiActual:
+      \_array_typespec: , line:57:17, endln:57:29
     |vpiName:pmp_cfg
     |vpiFullName:work@prim_generic_ram_1.pmp_cfg
   |vpiGenStmt:
@@ -1168,7 +1196,7 @@ design: (work@test)
         \_struct_var: (work@test.u2.mem), line:41:9, endln:41:12
         |vpiFullName:work@test.u2.mem
         |vpiActual:
-        \_struct_typespec: (mem_s), line:36:11, endln:39:4
+        \_struct_typespec: (mem_s), line:36:11, endln:43:22
       |vpiName:mem
       |vpiFullName:work@test.u2.mem
       |vpiVisibility:1
@@ -1229,7 +1257,7 @@ design: (work@test)
           \_struct_var: (work@test.u2.memArr), line:42:9, endln:42:15
           |vpiFullName:work@test.u2.memArr
           |vpiActual:
-          \_struct_typespec: (mem_s), line:36:11, endln:39:4
+          \_struct_typespec: (mem_s), line:36:11, endln:43:22
         |vpiFullName:work@test.u2.memArr
     |vpiVariables:
     \_array_var: (work@test.u2.memMulti), line:43:9, endln:43:17
@@ -1318,10 +1346,10 @@ design: (work@test)
           \_struct_var: (work@test.u2.memMulti), line:43:9, endln:43:17
           |vpiFullName:work@test.u2.memMulti
           |vpiActual:
-          \_struct_typespec: (mem_s), line:36:11, endln:39:4
+          \_struct_typespec: (mem_s), line:36:11, endln:43:22
         |vpiFullName:work@test.u2.memMulti
     |vpiTypedef:
-    \_struct_typespec: (mem_s), line:36:11, endln:39:4
+    \_struct_typespec: (mem_s), line:36:11, endln:43:22
     |vpiDefName:work@dut2
     |vpiDefFile:${SURELOG_DIR}/tests/StructVar/dut.sv
     |vpiDefLineNo:34
@@ -1390,12 +1418,12 @@ design: (work@test)
           \_struct_var: (work@test.u3.pmp_cfg), line:57:17, endln:57:24
           |vpiFullName:work@test.u3.pmp_cfg
           |vpiActual:
-          \_struct_typespec: (pmp_cfg_t), line:52:11, endln:55:4
+          \_struct_typespec: (pmp_cfg_t), line:52:11, endln:57:29
         |vpiFullName:work@test.u3.pmp_cfg
     |vpiTypedef:
     \_enum_typespec: (pmp_cfg_mode_e), line:49:3, endln:51:20
     |vpiTypedef:
-    \_struct_typespec: (pmp_cfg_t), line:52:11, endln:55:4
+    \_struct_typespec: (pmp_cfg_t), line:52:11, endln:57:29
     |vpiDefName:work@prim_generic_ram_1
     |vpiDefFile:${SURELOG_DIR}/tests/StructVar/dut.sv
     |vpiDefLineNo:47
@@ -2350,6 +2378,147 @@ design: (work@test)
     |vpiActual:
     \_logic_typespec: , line:28:3, endln:28:33
 \_logic_typespec: , line:28:3, endln:28:33
+\_array_typespec: , line:42:9, endln:42:20
+  |vpiRange:
+  \_range: , line:42:17, endln:42:19
+    |vpiParent:
+    \_array_typespec: , line:42:9, endln:42:20
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: , line:42:17, endln:42:19
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_operation: , line:42:17, endln:42:19
+      |vpiParent:
+      \_range: , line:42:17, endln:42:19
+      |vpiOpType:11
+      |vpiOperand:
+      \_constant: , line:42:17, endln:42:19
+        |vpiParent:
+        \_operation: , line:42:17, endln:42:19
+        |vpiDecompile:20
+        |vpiSize:64
+        |UINT:20
+        |vpiConstType:9
+      |vpiOperand:
+      \_constant: 
+        |vpiSize:64
+        |INT:1
+        |vpiConstType:7
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:42:9, endln:42:20
+    |vpiActual:
+    \_struct_typespec: (mem_s), line:36:11, endln:43:22
+\_array_typespec: , line:43:9, endln:43:22
+  |vpiRange:
+  \_range: , line:43:19, endln:43:21
+    |vpiParent:
+    \_array_typespec: , line:43:9, endln:43:22
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: , line:43:19, endln:43:21
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_operation: , line:43:19, endln:43:21
+      |vpiParent:
+      \_range: , line:43:19, endln:43:21
+      |vpiOpType:11
+      |vpiOperand:
+      \_constant: , line:43:19, endln:43:21
+        |vpiParent:
+        \_operation: , line:43:19, endln:43:21
+        |vpiDecompile:20
+        |vpiSize:64
+        |UINT:20
+        |vpiConstType:9
+      |vpiOperand:
+      \_constant: 
+        |vpiSize:64
+        |INT:1
+        |vpiConstType:7
+  |vpiRange:
+  \_range: , line:43:23, endln:43:25
+    |vpiParent:
+    \_array_typespec: , line:43:9, endln:43:22
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: , line:43:23, endln:43:25
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_operation: , line:43:23, endln:43:25
+      |vpiParent:
+      \_range: , line:43:23, endln:43:25
+      |vpiOpType:11
+      |vpiOperand:
+      \_constant: , line:43:23, endln:43:25
+        |vpiParent:
+        \_operation: , line:43:23, endln:43:25
+        |vpiDecompile:30
+        |vpiSize:64
+        |UINT:30
+        |vpiConstType:9
+      |vpiOperand:
+      \_constant: 
+        |vpiSize:64
+        |INT:1
+        |vpiConstType:7
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:43:9, endln:43:22
+    |vpiActual:
+    \_struct_typespec: (mem_s), line:36:11, endln:43:22
+\_array_typespec: , line:57:17, endln:57:29
+  |vpiRange:
+  \_range: , line:57:27, endln:57:28
+    |vpiParent:
+    \_array_typespec: , line:57:17, endln:57:29
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: , line:57:27, endln:57:28
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+    |vpiRightRange:
+    \_operation: , line:57:27, endln:57:28
+      |vpiParent:
+      \_range: , line:57:27, endln:57:28
+      |vpiOpType:11
+      |vpiOperand:
+      \_constant: , line:57:27, endln:57:28
+        |vpiParent:
+        \_operation: , line:57:27, endln:57:28
+        |vpiDecompile:2
+        |vpiSize:64
+        |UINT:2
+        |vpiConstType:9
+      |vpiOperand:
+      \_constant: 
+        |vpiSize:64
+        |INT:1
+        |vpiConstType:7
+  |vpiElemTypespec:
+  \_ref_typespec: 
+    |vpiParent:
+    \_array_typespec: , line:57:17, endln:57:29
+    |vpiActual:
+    \_struct_typespec: (pmp_cfg_t), line:52:11, endln:57:29
 \_gen_scope: (work@test.u3.g_pmp_csrs[0]), line:59:33, endln:64:5
   |vpiParent:
   \_gen_scope_array: (work@test.u3.g_pmp_csrs[0]), line:59:33, endln:64:5

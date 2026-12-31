@@ -130,7 +130,7 @@ module_inst                                            2
 package                                                2
 range                                                  2
 ref_obj                                                6
-ref_typespec                                           7
+ref_typespec                                           8
 struct_net                                             1
 struct_typespec                                        4
 typespec_member                                        6
@@ -148,7 +148,7 @@ module_inst                                            2
 package                                                2
 range                                                  2
 ref_obj                                                9
-ref_typespec                                           7
+ref_typespec                                           8
 struct_net                                             1
 struct_typespec                                        4
 typespec_member                                        6
@@ -326,6 +326,13 @@ design: (work@dut)
   \_logic_net: (work@dut.hw2reg), line:16:15, endln:16:21
     |vpiParent:
     \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/HierPathStruct/dut.sv, line:13:1, endln:19:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.hw2reg)
+      |vpiParent:
+      \_logic_net: (work@dut.hw2reg), line:16:15, endln:16:21
+      |vpiFullName:work@dut.hw2reg
+      |vpiActual:
+      \_struct_typespec: (gpio_reg_pkg::gpio_hw2reg_t), line:7:11, endln:9:4
     |vpiName:hw2reg
     |vpiFullName:work@dut.hw2reg
   |vpiContAssign:

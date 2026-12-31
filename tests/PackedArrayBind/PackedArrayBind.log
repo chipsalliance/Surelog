@@ -161,7 +161,7 @@ module_inst                                            2
 packed_array_typespec                                  1
 range                                                  3
 ref_obj                                                4
-ref_typespec                                           6
+ref_typespec                                           7
 struct_typespec                                        3
 struct_var                                             1
 typespec_member                                        3
@@ -179,7 +179,7 @@ module_inst                                            2
 packed_array_typespec                                  1
 range                                                  3
 ref_obj                                                8
-ref_typespec                                           6
+ref_typespec                                           7
 struct_typespec                                        3
 struct_var                                             1
 typespec_member                                        3
@@ -304,6 +304,13 @@ design: (work@PreDecodeStage)
   \_logic_net: (work@PreDecodeStage.replayEntryOut), line:22:18, endln:22:32
     |vpiParent:
     \_module_inst: work@PreDecodeStage (work@PreDecodeStage), file:${SURELOG_DIR}/tests/PackedArrayBind/dut.sv, line:1:1, endln:26:10
+    |vpiTypespec:
+    \_ref_typespec: (work@PreDecodeStage.replayEntryOut)
+      |vpiParent:
+      \_logic_net: (work@PreDecodeStage.replayEntryOut), line:22:18, endln:22:32
+      |vpiFullName:work@PreDecodeStage.replayEntryOut
+      |vpiActual:
+      \_struct_typespec: (ReplayQueueEntry), line:15:9, endln:19:6
     |vpiName:replayEntryOut
     |vpiFullName:work@PreDecodeStage.replayEntryOut
   |vpiNet:

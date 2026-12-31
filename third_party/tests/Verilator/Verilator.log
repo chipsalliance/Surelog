@@ -1209,9 +1209,10 @@ Processing: -cd . +incdir+. -parse -noelab -nocache -nobuiltin -nonote -noinfo -
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd . +incdir+. -parse -noelab -nocache -nobuiltin -nonote -noinfo -sverilog -timescale=1ns/1ns t_enum_large_methods.v -l t_enum_large_methods.v.log
+[ERR:UH0739] ${SURELOG_DIR}/third_party/tests/Verilator/t_enum_large_methods.v:44:8: Value assigned to enum "my_t" is not of that enum type (missing a cast?).
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd . +incdir+. -parse -noelab -nocache -nobuiltin -nonote -noinfo -sverilog -timescale=1ns/1ns t_interface_modportlist.v -l t_interface_modportlist.v.log
@@ -5540,6 +5541,6 @@ Processing: -cd t_sv_bus_mux_demux +incdir+. -parse -noelab -nocache -nobuiltin 
 Processed 837 tests.
 [  FATAL] : 0
 [ SYNTAX] : 86
-[  ERROR] : 196
+[  ERROR] : 197
 [WARNING] : 43
 [   NOTE] : 0

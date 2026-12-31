@@ -217,19 +217,19 @@ begin                                                  1
 bit_select                                             1
 bit_typespec                                           5
 bit_var                                                1
-constant                                               5
+constant                                               7
 design                                                 1
 foreach_stmt                                           1
-function                                               3
+function                                               4
 hier_path                                              3
-io_decl                                                2
+io_decl                                                3
 logic_net                                              1
 module_inst                                            2
-range                                                  2
-real_typespec                                          6
+range                                                  3
+real_typespec                                          8
 real_var                                               2
 ref_obj                                                6
-ref_typespec                                          16
+ref_typespec                                          19
 ref_var                                                1
 struct_typespec                                        3
 struct_var                                             2
@@ -243,19 +243,19 @@ begin                                                  1
 bit_select                                             1
 bit_typespec                                           5
 bit_var                                                1
-constant                                               5
+constant                                               7
 design                                                 1
 foreach_stmt                                           1
-function                                               3
+function                                               4
 hier_path                                              3
-io_decl                                                2
+io_decl                                                3
 logic_net                                              1
 module_inst                                            2
-range                                                  2
-real_typespec                                          6
+range                                                  3
+real_typespec                                          8
 real_var                                               2
 ref_obj                                                6
-ref_typespec                                          16
+ref_typespec                                          19
 ref_var                                                1
 struct_typespec                                        3
 struct_var                                             2
@@ -280,6 +280,13 @@ design: (work@dut)
   \_logic_net: (work@dut.my_real_net), line:13:13, endln:13:24
     |vpiParent:
     \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/NetType/dut.sv, line:11:1, endln:15:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.my_real_net)
+      |vpiParent:
+      \_logic_net: (work@dut.my_real_net), line:13:13, endln:13:24
+      |vpiFullName:work@dut.my_real_net
+      |vpiActual:
+      \_real_typespec: (my_real), line:39:9, endln:39:13
     |vpiName:my_real_net
     |vpiFullName:work@dut.my_real_net
 |vpiTypedef:
@@ -729,6 +736,63 @@ design: (work@dut)
 \_bit_typespec: , line:3:20, endln:3:23
 \_real_typespec: , line:41:20, endln:41:24
 \_real_typespec: , line:41:44, endln:41:48
+\_real_typespec: (my_real), line:39:9, endln:39:13
+  |vpiName:my_real
+  |vpiTypedefAlias:
+  \_ref_typespec: (my_real)
+    |vpiParent:
+    \_real_typespec: (my_real), line:39:9, endln:39:13
+    |vpiFullName:my_real
+    |vpiActual:
+    \_real_typespec: (my_real), line:39:9, endln:39:13
+  |vpiInstance:
+  \_design: (work@dut)
+  |vpiFunction:
+  \_function: (my_real.my_function2), line:41:1, endln:42:12
+    |vpiParent:
+    \_real_typespec: (my_real), line:39:9, endln:39:13
+    |vpiName:my_function2
+    |vpiFullName:my_real.my_function2
+    |vpiMethod:1
+    |vpiVisibility:1
+    |vpiAutomatic:1
+    |vpiReturn:
+    \_real_var: (my_function2), line:41:20, endln:41:24
+    |vpiIODecl:
+    \_io_decl: (driver), line:41:49, endln:41:55
+      |vpiParent:
+      \_function: (my_real.my_function2), line:41:1, endln:42:12
+      |vpiDirection:1
+      |vpiName:driver
+      |vpiRange:
+      \_range: , line:41:56, endln:41:58
+        |vpiParent:
+        \_io_decl: (driver), line:41:49, endln:41:55
+        |vpiLeftRange:
+        \_constant: , line:41:56, endln:41:57
+          |vpiParent:
+          \_range: , line:41:56, endln:41:58
+          |vpiDecompile:0
+          |vpiSize:64
+          |UINT:0
+          |vpiConstType:9
+        |vpiRightRange:
+        \_constant: , line:41:56, endln:41:57
+          |vpiParent:
+          \_range: , line:41:56, endln:41:58
+          |vpiDecompile:unsized
+          |STRING:unsized
+          |vpiConstType:6
+      |vpiTypedef:
+      \_ref_typespec: (my_real.my_function2.driver)
+        |vpiParent:
+        \_io_decl: (driver), line:41:49, endln:41:55
+        |vpiFullName:my_real.my_function2.driver
+        |vpiActual:
+        \_real_typespec: , line:41:44, endln:41:48
+\_real_typespec: , line:41:44, endln:41:48
+  |vpiParent:
+  \_ref_typespec: (my_real.my_function2.driver)
 ===================
 [  FATAL] : 0
 [ SYNTAX] : 0
@@ -737,11 +801,13 @@ design: (work@dut)
 [   NOTE] : 5
 
 ============================== Begin Linting Results ==============================
-[LINT]: ${SURELOG_DIR}/tests/NetType/dut.sv:23:3: Non synthesizable construct, real_typespec
 [LINT]: ${SURELOG_DIR}/tests/NetType/dut.sv:41:20: Non synthesizable construct, real_typespec
 [LINT]: ${SURELOG_DIR}/tests/NetType/dut.sv:41:20: Non synthesizable construct, real_var
 [LINT]: ${SURELOG_DIR}/tests/NetType/dut.sv:41:44: Non synthesizable construct, real_typespec
 [LINT]: ${SURELOG_DIR}/tests/NetType/dut.sv:39:9: Non synthesizable construct, my_real
+[LINT]: ${SURELOG_DIR}/tests/NetType/dut.sv:41:44: Non synthesizable construct, real_typespec
+[LINT]: ${SURELOG_DIR}/tests/NetType/dut.sv:39:9: Non synthesizable construct, my_real
+[LINT]: ${SURELOG_DIR}/tests/NetType/dut.sv:23:3: Non synthesizable construct, real_typespec
 [LINT]: ${SURELOG_DIR}/tests/NetType/dut.sv:23:3: Non synthesizable construct, real_typespec
 [LINT]: ${SURELOG_DIR}/tests/NetType/dut.sv:23:3: Non synthesizable construct, real_typespec
 [LINT]: ${SURELOG_DIR}/tests/NetType/dut.sv:13:13: Non synthesizable construct, my_real_net
