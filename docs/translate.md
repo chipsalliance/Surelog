@@ -69,6 +69,8 @@ whose name keeps the backslashes, so it stays apart from the basic `name`.
 | component or entity instance | instance, `#(...)` from the generic map, an open output left empty |
 | `numeric_std` `+ - *`, `resize`, `to_unsigned`, `to_signed`, `to_integer`, `shift_left/right` | the operation in a size cast to the VHDL result width |
 | `'length 'high 'low 'left 'right` | `$size $high $low $left $right` |
+| `maximum`, `minimum` of two integers | the constant, or `((a) > (b) ? (a) : (b))`, an `int` |
+| `sv2vhd_pkg`, the package `-sv2vhd` writes, and its functions | nothing (no import); each call is the expression of its value, below |
 
 ## What is lost, and what is refused
 
@@ -121,12 +123,32 @@ translated approximately.
   SystemVerilog part-select is unsigned, so the translation reads it
   through `$signed()` (`resize(t(3 downto 0), 8)` is
   `$signed(8'($signed(t[3:0])))`).
+- **A translation read back.** The `sv2vhd_pkg.vhd` that `-sv2vhd`
+  writes is recognized by its text, which must be exactly that of the
+  package. It translates to nothing, and its `use` writes no import.
+  Each call of its functions becomes the SystemVerilog expression of the
+  same value, X and Z bits included. The arguments are size cast to their
+  VHDL widths. Some examples:
+  - `sv_eq(a, b)` is `x` when a bit of either is X or Z, as the function
+    tests first, else `a == b`;
+  - `sv_ceq` of two widths is `1'b0`, since VHDL arrays of two lengths
+    are not equal;
+  - `sv_shl(x, n)` of an X or Z count is zero, since `n < x'length` is
+    FALSE;
+  - `sv_2s` is a 2-state cast through `longint`.
+
+  Refused by name: `sv_sel` of values of two widths, `sv_2s` of more than
+  64 bits, `sv_bitsel` or `sv_in` of a value that is not a vector of the
+  design, and `sv_rep` of a count that is not a constant of at least 1. A
+  package named `sv2vhd_pkg` with any other text is translated like any
+  package, so its subprograms are refused.
 - **`case`.** A VHDL case covers every value of its selector. When there is
   no `others` over an enumeration or an integer, the last alternative is
   the SystemVerilog `default`.
 - **Not translated yet (refused).**
   - generate statements;
-  - subprograms and calls other than the `numeric_std` ones above;
+  - subprograms and calls other than the `numeric_std` ones and those of
+    `sv2vhd_pkg` above;
   - attributes with a parameter (`'image`, `'pos`, `'val`);
   - `real`, `time` and physical types, files and access types;
   - string objects other than generics;

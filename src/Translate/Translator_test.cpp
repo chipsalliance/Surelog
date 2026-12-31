@@ -3681,6 +3681,385 @@ TEST(Translator, ConfigurationBinding) {
       << same;
 }
 
+// The support package that -sv2vhd writes, read back by -vhd2sv: it
+// translates to nothing, and each of its functions is the SystemVerilog
+// expression of its value, X and Z bits included (each proven against
+// the package under yosys + uhdm2rtlil, with and without X, and under
+// nvc against Verilator).  A package of that name of another text is
+// translated as any other.
+TEST(Translator, SupportPackageReadBack) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "top.sv");
+    f << "module top(input logic a, output logic y);\n"
+         "  assign y = ~a;\n"
+         "endmodule\n";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o vhd top.sv", log);
+  ASSERT_TRUE(fs::exists(d / "vhd" / "sv2vhd_pkg.vhd")) << log;
+  {
+    std::ofstream f(d / "vhd" / "fns.vhd", std::ios::binary);
+    f << "library ieee;\n";
+    f << "use ieee.std_logic_1164.all;\n";
+    f << "use ieee.numeric_std.all;\n";
+    f << "use work.sv2vhd_pkg.all;\n";
+    f << "entity fns is\n";
+    f << "  port (\n";
+    f << "    a, b : in std_logic_vector(7 downto 0);\n";
+    f << "    c    : in std_logic_vector(3 downto 0);\n";
+    f << "    n    : in std_logic_vector(3 downto 0);\n";
+    f << "    s    : in std_logic;\n";
+    f << "    ia, ib : in integer range -100 to 100;\n";
+    f << "    o_u, o_sel, o_2s, o_neg, o_div, o_mod, o_divs, o_mods : out "
+         "std_logic_vector(7 downto 0);\n";
+    f << "    o_shl, o_shr, o_sra : out std_logic_vector(7 downto 0);\n";
+    f << "    o_int, o_intu : out std_logic_vector(11 downto 0);\n";
+    f << "    o_rep : out std_logic_vector(11 downto 0);\n";
+    f << "    o_us, o_ub, o_truth, o_lnot, o_land, o_lor : out std_logic;\n";
+    f << "    o_eq, o_ne, o_lt, o_le, o_gt, o_ge : out std_logic;\n";
+    f << "    o_lts, o_les, o_gts, o_ges, o_ceq, o_cne, o_ceq2 : out "
+         "std_logic;\n";
+    f << "    o_and, o_or, o_xor, o_bit, o_bitsel : out std_logic;\n";
+    f << "    o_true, o_is1, o_in, o_known : out std_logic;\n";
+    f << "    o_ieq, o_ine, o_ilt, o_ile, o_igt, o_ige, o_iceq, o_icne : out "
+         "std_logic;\n";
+    f << "    o_clog2 : out integer range 0 to 31;\n";
+    f << "    o_eqm : out std_logic);\n";
+    f << "end entity;\n";
+    f << "architecture r of fns is\n";
+    f << "  signal ua, ub : unsigned(7 downto 0);\n";
+    f << "  signal un : unsigned(3 downto 0);\n";
+    f << "begin\n";
+    f << "  ua <= sv_u(a);\n";
+    f << "  ub <= sv_u(b);\n";
+    f << "  un <= sv_u(n);\n";
+    f << "  o_u <= std_logic_vector(sv_u(a));\n";
+    f << "  o_sel <= std_logic_vector(sv_sel(sv_u(c), ua, ub));\n";
+    f << "  o_2s <= std_logic_vector(sv_2s(ua));\n";
+    f << "  o_neg <= std_logic_vector(sv_neg(ua));\n";
+    f << "  o_div <= std_logic_vector(sv_div(ua, ub));\n";
+    f << "  o_mod <= std_logic_vector(sv_mod(ua, ub));\n";
+    f << "  o_divs <= std_logic_vector(sv_divs(ua, ub));\n";
+    f << "  o_mods <= std_logic_vector(sv_mods(ua, ub));\n";
+    f << "  o_shl <= std_logic_vector(sv_shl(ua, un));\n";
+    f << "  o_shr <= std_logic_vector(sv_shr(ua, un));\n";
+    f << "  o_sra <= std_logic_vector(sv_sra(ua, un));\n";
+    f << "  o_int <= std_logic_vector(sv_int(ia, 12));\n";
+    f << "  o_intu <= std_logic_vector(sv_intu(ia, 12));\n";
+    f << "  o_rep <= std_logic_vector(sv_rep(sv_u(c), 3));\n";
+    f << "  o_us <= sv_bit(sv_u(s));\n";
+    f << "  o_ub <= sv_bit(sv_u(ia = ib));\n";
+    f << "  o_truth <= sv_bit(sv_truth(ua));\n";
+    f << "  o_lnot <= sv_bit(sv_lnot(ua));\n";
+    f << "  o_land <= sv_bit(sv_land(ua, ub));\n";
+    f << "  o_lor <= sv_bit(sv_lor(ua, ub));\n";
+    f << "  o_eq <= sv_bit(sv_eq(ua, ub));\n";
+    f << "  o_eqm <= sv_bit(sv_eq(ua, un));\n";
+    f << "  o_ne <= sv_bit(sv_ne(ua, ub));\n";
+    f << "  o_lt <= sv_bit(sv_lt(ua, un));\n";
+    f << "  o_le <= sv_bit(sv_le(ua, ub));\n";
+    f << "  o_gt <= sv_bit(sv_gt(ua, ub));\n";
+    f << "  o_ge <= sv_bit(sv_ge(un, ub));\n";
+    f << "  o_lts <= sv_bit(sv_lts(ua, un));\n";
+    f << "  o_les <= sv_bit(sv_les(ua, ub));\n";
+    f << "  o_gts <= sv_bit(sv_gts(ua, ub));\n";
+    f << "  o_ges <= sv_bit(sv_ges(un, ub));\n";
+    f << "  o_ceq <= sv_bit(sv_ceq(ua, ub));\n";
+    f << "  o_cne <= sv_bit(sv_cne(ua, ub));\n";
+    f << "  o_ceq2 <= sv_bit(sv_ceq(ua, un));\n";
+    f << "  o_and <= sv_bit(sv_and(ua));\n";
+    f << "  o_or <= sv_bit(sv_or(ua));\n";
+    f << "  o_xor <= sv_bit(sv_xor(ua));\n";
+    f << "  o_bit <= sv_bit(ua);\n";
+    f << "  o_bitsel <= sv_bitsel(a, un);\n";
+    f << "  o_true <= '1' when sv_true(ua) else '0';\n";
+    f << "  o_is1 <= '1' when sv_is1(ua) else '0';\n";
+    f << "  o_in <= '1' when sv_in(a, un) else '0';\n";
+    f << "  o_known <= '1' when sv_known(ua) else '0';\n";
+    f << "  o_ieq <= '1' when sv_eq(ia, ib) else '0';\n";
+    f << "  o_ine <= '1' when sv_ne(ia, ib) else '0';\n";
+    f << "  o_ilt <= '1' when sv_lt(ia, ib) else '0';\n";
+    f << "  o_ile <= '1' when sv_le(ia, ib) else '0';\n";
+    f << "  o_igt <= '1' when sv_gt(ia, ib) else '0';\n";
+    f << "  o_ige <= '1' when sv_ge(ia, ib) else '0';\n";
+    f << "  o_iceq <= '1' when sv_ceq(ia, ib) else '0';\n";
+    f << "  o_icne <= '1' when sv_cne(ia, ib) else '0';\n";
+    f << "  o_clog2 <= sv_clog2(ia);\n";
+    f << "end architecture;\n";
+  }
+  run(d / "vhd", "-parse -vhd2sv -o ../sv sv2vhd_pkg.vhd fns.vhd", log);
+  const std::string pkg = readFile(d / "sv" / "sv2vhd_pkg.sv");
+  EXPECT_EQ(pkg.find("package"), std::string::npos) << pkg << log;
+  const std::string sv = readFile(d / "sv" / "fns.sv");
+  EXPECT_EQ(sv.find("sv2vhd_pkg"), std::string::npos) << sv << log;
+  for (const char* a :
+       {"assign o_u = $unsigned($unsigned(8'(a)));",
+        "assign o_sel = $unsigned((1'($unsigned(4'($unsigned(4'(c))))) ? "
+        "$unsigned(8'(ua)) : $unsigned(8'(ub))));",
+        "assign o_2s = $unsigned($unsigned(8'(longint'($unsigned(8'(ua))))));",
+        "assign o_neg = $unsigned(8'(-$unsigned(8'(ua))));",
+        "assign o_div = $unsigned(8'($unsigned(8'(ua)) / $unsigned(8'(ub))));",
+        "assign o_mod = $unsigned(8'($unsigned(8'(ua)) % $unsigned(8'(ub))));",
+        "assign o_divs = $unsigned($unsigned(8'($signed($unsigned(8'(ua))) / "
+        "$signed($unsigned(8'(ub))))));",
+        "assign o_mods = $unsigned($unsigned(8'($signed($unsigned(8'(ua))) % "
+        "$signed($unsigned(8'(ub))))));",
+        "assign o_shl = $unsigned((((^$unsigned(4'(un))) === 1'bx) ? 8'(0) : "
+        "8'($unsigned(8'(ua)) << $unsigned(4'(un)))));",
+        "assign o_shr = $unsigned((((^$unsigned(4'(un))) === 1'bx) ? 8'(0) : "
+        "8'($unsigned(8'(ua)) >> $unsigned(4'(un)))));",
+        "assign o_sra = $unsigned((((^$unsigned(4'(un))) === 1'bx) ? "
+        "$unsigned(8'($signed($unsigned(8'(ua))) >>> 7)) : "
+        "$unsigned(8'($signed($unsigned(8'(ua))) >>> $unsigned(4'(un))))));",
+        "assign o_int = $unsigned($unsigned(12'(int'(ia))));",
+        "assign o_intu = $unsigned(12'($unsigned(int'(ia))));",
+        "assign o_rep = $unsigned({3{$unsigned(4'($unsigned(4'(c))))}});",
+        "assign o_us = 1'($unsigned(1'((s))));",
+        "assign o_ub = 1'($unsigned(1'((((int'(ia) == int'(ib))) ? 1'b1 : "
+        "1'b0))));",
+        "assign o_truth = 1'($unsigned(1'((|$unsigned(8'(ua))))));",
+        "assign o_lnot = 1'($unsigned(1'((!1'($unsigned(8'(ua)))))));",
+        "assign o_land = 1'($unsigned(1'((1'($unsigned(8'(ua))) && "
+        "1'($unsigned(8'(ub)))))));",
+        "assign o_lor = 1'($unsigned(1'((1'($unsigned(8'(ua))) || "
+        "1'($unsigned(8'(ub)))))));",
+        "assign o_eq = 1'($unsigned(1'((((^{$unsigned(8'(ua)), "
+        "$unsigned(8'(ub))}) === 1'bx) ? 1'bx : $unsigned(8'(ua)) == "
+        "$unsigned(8'(ub))))));",
+        "assign o_eqm = 1'($unsigned(1'((((^{$unsigned(8'(ua)), "
+        "$unsigned(4'(un))}) === 1'bx) ? 1'bx : $unsigned(8'(ua)) == "
+        "$unsigned(4'(un))))));",
+        "assign o_ne = 1'($unsigned(1'((((^{$unsigned(8'(ua)), "
+        "$unsigned(8'(ub))}) === 1'bx) ? 1'bx : $unsigned(8'(ua)) != "
+        "$unsigned(8'(ub))))));",
+        "assign o_lt = 1'($unsigned(1'((((^{$unsigned(8'(ua)), "
+        "$unsigned(4'(un))}) === 1'bx) ? 1'bx : $unsigned(8'(ua)) < "
+        "$unsigned(4'(un))))));",
+        "assign o_le = 1'($unsigned(1'((((^{$unsigned(8'(ua)), "
+        "$unsigned(8'(ub))}) === 1'bx) ? 1'bx : $unsigned(8'(ua)) <= "
+        "$unsigned(8'(ub))))));",
+        "assign o_gt = 1'($unsigned(1'((((^{$unsigned(8'(ua)), "
+        "$unsigned(8'(ub))}) === 1'bx) ? 1'bx : $unsigned(8'(ua)) > "
+        "$unsigned(8'(ub))))));",
+        "assign o_ge = 1'($unsigned(1'((((^{$unsigned(4'(un)), "
+        "$unsigned(8'(ub))}) === 1'bx) ? 1'bx : $unsigned(4'(un)) >= "
+        "$unsigned(8'(ub))))));",
+        "assign o_lts = 1'($unsigned(1'((((^{$unsigned(8'(ua)), "
+        "$unsigned(4'(un))}) === 1'bx) ? 1'bx : $signed($unsigned(8'(ua))) < "
+        "$signed($unsigned(4'(un)))))));",
+        "assign o_les = 1'($unsigned(1'((((^{$unsigned(8'(ua)), "
+        "$unsigned(8'(ub))}) === 1'bx) ? 1'bx : $signed($unsigned(8'(ua))) <= "
+        "$signed($unsigned(8'(ub)))))));",
+        "assign o_gts = 1'($unsigned(1'((((^{$unsigned(8'(ua)), "
+        "$unsigned(8'(ub))}) === 1'bx) ? 1'bx : $signed($unsigned(8'(ua))) > "
+        "$signed($unsigned(8'(ub)))))));",
+        "assign o_ges = 1'($unsigned(1'((((^{$unsigned(4'(un)), "
+        "$unsigned(8'(ub))}) === 1'bx) ? 1'bx : $signed($unsigned(4'(un))) >= "
+        "$signed($unsigned(8'(ub)))))));",
+        "assign o_ceq = 1'($unsigned(1'(($unsigned(8'(ua)) === "
+        "$unsigned(8'(ub))))));",
+        "assign o_cne = 1'($unsigned(1'(($unsigned(8'(ua)) !== "
+        "$unsigned(8'(ub))))));",
+        "assign o_ceq2 = 1'($unsigned(1'(1'b0)));",
+        "assign o_and = 1'($unsigned(1'((&$unsigned(8'(ua))))));",
+        "assign o_or = 1'($unsigned(1'((|$unsigned(8'(ua))))));",
+        "assign o_xor = 1'($unsigned(1'((^$unsigned(8'(ua))))));",
+        "assign o_bit = 1'($unsigned(8'(ua)));",
+        "assign o_bitsel = a[$unsigned(4'(un))];",
+        "assign o_true = (((|$unsigned(8'(ua))) === 1'b1) ? 1'b1 : 1'b0);",
+        "assign o_is1 = ((1'($unsigned(8'(ua))) === 1'b1) ? 1'b1 : 1'b0);",
+        "assign o_in = ((!((^$unsigned(4'(un))) === 1'bx) && $unsigned(4'(un)) "
+        "<= 7 && $unsigned(4'(un)) >= 0) ? 1'b1 : 1'b0);",
+        "assign o_known = ((!((^$unsigned(8'(ua))) === 1'bx)) ? 1'b1 : 1'b0);",
+        "assign o_ieq = ((int'(ia) == int'(ib)) ? 1'b1 : 1'b0);",
+        "assign o_ine = ((int'(ia) != int'(ib)) ? 1'b1 : 1'b0);",
+        "assign o_ilt = ((int'(ia) < int'(ib)) ? 1'b1 : 1'b0);",
+        "assign o_ile = ((int'(ia) <= int'(ib)) ? 1'b1 : 1'b0);",
+        "assign o_igt = ((int'(ia) > int'(ib)) ? 1'b1 : 1'b0);",
+        "assign o_ige = ((int'(ia) >= int'(ib)) ? 1'b1 : 1'b0);",
+        "assign o_iceq = ((int'(ia) == int'(ib)) ? 1'b1 : 1'b0);",
+        "assign o_icne = ((int'(ia) != int'(ib)) ? 1'b1 : 1'b0);",
+        "assign o_clog2 = 5'(((int'(ia)) <= 1 ? 0 : $clog2(int'(ia))));"})
+    EXPECT_NE(sv.find(a), std::string::npos) << a << "\n" << sv << log;
+  // A concatenation of unsigned values is an unsigned (resized), and the
+  // width of sv_int a generic.
+  {
+    std::ofstream f(d / "vhd" / "gen.vhd", std::ios::binary);
+    f << "library ieee;\n";
+    f << "use ieee.std_logic_1164.all;\n";
+    f << "use ieee.numeric_std.all;\n";
+    f << "use work.sv2vhd_pkg.all;\n";
+    f << "entity gen is\n";
+    f << "  generic (W : natural := 6);\n";
+    f << "  port (a : in std_logic_vector(3 downto 0); i : in integer range -8 "
+         "to 7;\n";
+    f << "        y : out std_logic_vector(9 downto 0);\n";
+    f << "        z : out std_logic_vector(W - 1 downto 0));\n";
+    f << "end entity;\n";
+    f << "architecture r of gen is\n";
+    f << "begin\n";
+    f << "  y <= std_logic_vector(resize(sv_u(a) & sv_u(a), 10));\n";
+    f << "  z <= std_logic_vector(sv_int(i, W));\n";
+    f << "end architecture;\n";
+  }
+  std::string gen;
+  run(d / "vhd", "-parse -vhd2sv -o ../svg sv2vhd_pkg.vhd gen.vhd", gen);
+  const std::string gsv = readFile(d / "svg" / "gen.sv");
+  EXPECT_NE(gsv.find("assign y = $unsigned($unsigned(10'({$unsigned(4'(a)), "
+                     "$unsigned(4'(a))})));"),
+            std::string::npos)
+      << gsv << gen;
+  EXPECT_NE(gsv.find("assign z = $unsigned($unsigned((W)'(int'(i))));"),
+            std::string::npos)
+      << gsv << gen;
+  // Calls whose value is not that of a SystemVerilog expression here.
+  {
+    std::ofstream f(d / "vhd" / "bad.vhd", std::ios::binary);
+    f << "library ieee;\n";
+    f << "use ieee.std_logic_1164.all;\n";
+    f << "use ieee.numeric_std.all;\n";
+    f << "use work.sv2vhd_pkg.all;\n";
+    f << "entity r_sel is\n";
+    f << "  port (c : in unsigned(0 downto 0); a : in unsigned(7 downto 0);\n";
+    f << "        b : in unsigned(3 downto 0); y : out unsigned(7 downto "
+         "0));\n";
+    f << "end entity;\n";
+    f << "architecture r of r_sel is\n";
+    f << "begin\n";
+    f << "  y <= sv_sel(c, a, b);\n";
+    f << "end architecture;\n";
+    f << "library ieee;\n";
+    f << "use ieee.std_logic_1164.all;\n";
+    f << "use ieee.numeric_std.all;\n";
+    f << "use work.sv2vhd_pkg.all;\n";
+    f << "entity r_2s is\n";
+    f << "  port (a : in unsigned(71 downto 0); y : out unsigned(71 downto "
+         "0));\n";
+    f << "end entity;\n";
+    f << "architecture r of r_2s is\n";
+    f << "begin\n";
+    f << "  y <= sv_2s(a);\n";
+    f << "end architecture;\n";
+    f << "library ieee;\n";
+    f << "use ieee.std_logic_1164.all;\n";
+    f << "use ieee.numeric_std.all;\n";
+    f << "use work.sv2vhd_pkg.all;\n";
+    f << "entity r_bitsel is\n";
+    f << "  port (a, b : in std_logic_vector(7 downto 0); i : in unsigned(2 "
+         "downto 0);\n";
+    f << "        y : out std_logic);\n";
+    f << "end entity;\n";
+    f << "architecture r of r_bitsel is\n";
+    f << "begin\n";
+    f << "  y <= sv_bitsel(a and b, i);\n";
+    f << "end architecture;\n";
+    f << "library ieee;\n";
+    f << "use ieee.std_logic_1164.all;\n";
+    f << "use ieee.numeric_std.all;\n";
+    f << "use work.sv2vhd_pkg.all;\n";
+    f << "entity r_rep is\n";
+    f << "  port (a : in unsigned(3 downto 0); y : out unsigned(3 downto "
+         "0));\n";
+    f << "end entity;\n";
+    f << "architecture r of r_rep is\n";
+    f << "begin\n";
+    f << "  y <= a or resize(sv_rep(a, 0), 4);\n";
+    f << "end architecture;\n";
+    f << "library ieee;\n";
+    f << "use ieee.std_logic_1164.all;\n";
+    f << "entity r_max is\n";
+    f << "  port (a, b : in std_logic; y : out std_logic);\n";
+    f << "end entity;\n";
+    f << "architecture r of r_max is\n";
+    f << "begin\n";
+    f << "  y <= maximum(a, b);\n";
+    f << "end architecture;\n";
+  }
+  std::string bad;
+  run(d / "vhd", "-parse -vhd2sv -o ../svb sv2vhd_pkg.vhd bad.vhd", bad);
+  bad = generic(bad);
+  for (const char* r :
+       {"bad.vhd:11:8: Cannot translate into the target language: call of "
+        "sv_sel of values not of one width",
+        "bad.vhd:22:8: Cannot translate into the target language: call of "
+        "sv_2s of a vector of more than 64 bits",
+        "bad.vhd:34:8: Cannot translate into the target language: call of "
+        "sv_bitsel of a value that is not a vector of the design",
+        "bad.vhd:45:20: Cannot translate into the target language: call of "
+        "sv_rep of a count that is not a constant of at least 1",
+        "bad.vhd:54:8: Cannot translate into the target language: call of "
+        "maximum of values that are not two integers"})
+    EXPECT_NE(bad.find(r), std::string::npos) << r << "\n" << bad;
+  // Another text: its functions are not those of -sv2vhd.
+  {
+    std::ofstream f(d / "vhd" / "sv2vhd_pkg.vhd", std::ios::app);
+    f << "-- changed\n";
+  }
+  std::string changed;
+  run(d / "vhd", "-parse -vhd2sv -o ../sv2 sv2vhd_pkg.vhd fns.vhd", changed);
+  EXPECT_NE(changed.find("subprogram (not supported yet)"), std::string::npos)
+      << changed;
+}
+
+// maximum / minimum of two integers (numeric_std's, which -sv2vhd's
+// widths call, or the predefined one): an int, signed, as VHDL's
+// integer; of two constants, the constant.
+TEST(Translator, MaximumMinimum) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "mx.vhd", std::ios::binary);
+    f << "library ieee;\n";
+    f << "use ieee.std_logic_1164.all;\n";
+    f << "use ieee.numeric_std.all;\n";
+    f << "entity mx is\n";
+    f << "  port (ia, ib : in integer range -100 to 100;\n";
+    f << "        a : in std_logic_vector(3 downto 0);\n";
+    f << "        y0, y1, y2 : out integer range -100 to 100;\n";
+    f << "        v : out std_logic_vector(7 downto 0));\n";
+    f << "end entity;\n";
+    f << "architecture r of mx is\n";
+    f << "begin\n";
+    f << "  y0 <= maximum(ia, ib);\n";
+    f << "  y1 <= minimum(ia, ib);\n";
+    f << "  y2 <= maximum(-3, -5);\n";
+    f << "  v <= std_logic_vector(resize(unsigned(a), maximum(v'length, "
+         "a'length)));\n";
+    f << "end architecture;\n";
+  }
+  std::string log;
+  run(d, "-parse -vhd2sv -o out mx.vhd", log);
+  const std::string sv = readFile(d / "out" / "mx.sv");
+  for (const char* a :
+       {"assign y0 = 8'(((int'(ia)) > (int'(ib)) ? (int'(ia)) : (int'(ib))));",
+        "assign y1 = 8'(((int'(ia)) < (int'(ib)) ? (int'(ia)) : (int'(ib))));",
+        "assign y2 = 8'(-3);",
+        "assign v = $unsigned($unsigned(8'($unsigned(a))));"})
+    EXPECT_NE(sv.find(a), std::string::npos) << a << "\n" << sv << log;
+  // numeric_std's overload of two unsigned values is not the integer one.
+  {
+    std::ofstream f(d / "mu.vhd", std::ios::binary);
+    f << "library ieee;\n";
+    f << "use ieee.std_logic_1164.all;\n";
+    f << "use ieee.numeric_std.all;\n";
+    f << "entity mu is\n";
+    f << "  port (a, b : in std_logic_vector(3 downto 0);\n";
+    f << "        y : out std_logic_vector(3 downto 0));\n";
+    f << "end entity;\n";
+    f << "architecture r of mu is\n";
+    f << "begin\n";
+    f << "  y <= std_logic_vector(minimum(unsigned(a), unsigned(b)));\n";
+    f << "end architecture;\n";
+  }
+  log.clear();
+  run(d, "-parse -vhd2sv -o out2 mu.vhd", log);
+  EXPECT_NE(log.find("mu.vhd:10:"), std::string::npos) << log;
+  EXPECT_NE(log.find("call of minimum of values that are not two integers"),
+            std::string::npos)
+      << log;
+  EXPECT_FALSE(fs::exists(d / "out2" / "mu.sv")) << log;
+}
+
 // Without the options nothing is translated: the run writes no translated.f.
 TEST(Translator, OffByDefault) {
   const fs::path d = scratch();
