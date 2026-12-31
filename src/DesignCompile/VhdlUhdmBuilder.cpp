@@ -4017,6 +4017,81 @@ class VhdlUhdmBuilder::Impl {
     return base;
   }
 
+  // The value of a choice of a case statement or of a selected assignment,
+  // as a key, when it shows from the literal alone: an integer, a
+  // character, a string or an enumeration literal.  Empty otherwise.
+  std::string choiceKey(VP::ChoiceContext* ch, VScope& sc) {
+    VP::Simple_expressionContext* se =
+        ch->simple_expression()
+            ? ch->simple_expression()
+            : (ch->expression() ? ch->expression()->simple_expression()
+                                : nullptr);
+    VP::NameContext* n = nullptr;
+    if (VP::Discrete_rangeContext* dr = ch->discrete_range()) {
+      VP::Subtype_indicationContext* si = dr->subtype_indication();
+      if (si == nullptr || si->resolution_indication() || si->constraint())
+        return {};
+      n = si->type_mark()->name();
+    } else {
+      if (se == nullptr || se->sign() || se->DOUBLESTAR() ||
+          se->primary().size() != 1)
+        return {};
+      VP::Numeric_literalContext* nl = se->primary(0)->numeric_literal();
+      if (nl == nullptr) return {};
+      if (nl->DECIMAL_LITERAL()) {
+        const std::string d = nl->DECIMAL_LITERAL()->getText();
+        if (nl->name() || d.find_first_of(".eE#") != std::string::npos)
+          return {};
+        std::string digits;
+        for (char c : d)
+          if (c != '_') digits += c;
+        digits.erase(
+            0, std::min(digits.find_first_not_of('0'), digits.size() - 1));
+        return "i:" + digits;
+      }
+      if (nl->BASED_LITERAL()) return {};
+      n = nl->name();
+    }
+    if (n == nullptr || n->name() || n->name_literal() == nullptr) return {};
+    VP::Name_literalContext* lit = n->name_literal();
+    if (lit->CHARACTER_LITERAL()) return "c:" + lit->getText();
+    if (lit->operator_symbol())
+      return "s:" + stringLiteralValue(lit->operator_symbol()->getText());
+    if (lit->identifier() && literalKind(n, sc) == LitKind::EnumLiteral)
+      return "e:" + idOf(lit->identifier());
+    return {};
+  }
+
+  // Each value of the selector is given by one choice only (LRM 10.9,
+  // 11.6): nvc rejects `when "100"` twice ("duplicate choice in case
+  // statement").  Checked for the choices whose value shows from the
+  // literal alone, of a selector that names an object; a matching case
+  // (case?) is not checked.
+  void checkDuplicateChoices(const std::vector<VP::ChoicesContext*>& all,
+                             VP::ExpressionContext* selector, VScope& sc) {
+    // Of an object: nvc does not check the choices of a selector that is
+    // a literal (`with true select`).
+    VP::NameContext* sn = bareName(selector);
+    if (sn == nullptr || sn->name() || sn->name_literal() == nullptr ||
+        sn->name_literal()->identifier() == nullptr)
+      return;
+    const Sym* sy = sc.find(idOf(sn->name_literal()->identifier()));
+    if (sy == nullptr || sy->kind != Sym::Object) return;
+    std::map<std::string, VP::ChoiceContext*> seen;
+    for (VP::ChoicesContext* chs : all) {
+      if (chs == nullptr) continue;
+      for (VP::ChoiceContext* ch : chs->choice()) {
+        const std::string key = choiceKey(ch, sc);
+        if (key.empty()) continue;
+        auto [it, fresh] = seen.emplace(key, ch);
+        if (fresh) continue;
+        report(ch, ErrorDefinition::ELAB_DUPLICATE_CHOICE,
+               StrCat(ch->getText(), " is a choice already at line ",
+                      it->second->getStart()->getLine()));
+      }
+    }
+  }
+
   // The name an expression is, when it is only a name.
   static VP::NameContext* bareName(VP::ExpressionContext* e) {
     VP::Simple_expressionContext* se = e ? e->simple_expression() : nullptr;
@@ -20584,6 +20659,13 @@ class VhdlUhdmBuilder::Impl {
       return ifChain(conds, bodies, els, is);
     }
     if (auto cs = st->case_statement()) {
+      if (cs->QUESTIONMARK().empty()) {
+        std::vector<VP::ChoicesContext*> chs;
+        for (VP::Case_statement_alternativeContext* alt :
+             cs->case_statement_alternative())
+          chs.push_back(alt->choices());
+        checkDuplicateChoices(chs, cs->expression(), sc);
+      }
       std::vector<std::pair<VP::ChoicesContext*, any*>> items;
       for (VP::Case_statement_alternativeContext* alt :
            cs->case_statement_alternative())
@@ -21937,6 +22019,8 @@ class VhdlUhdmBuilder::Impl {
     if (sel) {
       VP::Selected_waveformsContext* sw = sel->selected_waveforms();
       for (VP::WaveformContext* w : sw->waveform()) checkWaveform(w);
+      if (sel->QUESTIONMARK() == nullptr)
+        checkDuplicateChoices(sw->choices(), sel->expression(), sc);
       VP::NameContext* selName = bareName(sel->expression());
       const typespec* sts = bareObjectType(selName, sc);
       for (VP::ChoicesContext* chs : sw->choices()) {
