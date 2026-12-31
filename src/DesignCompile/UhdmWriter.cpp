@@ -32,6 +32,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
+#include <functional>
 #include <iostream>
 #include <iterator>
 #include <map>
@@ -1773,6 +1774,35 @@ void UhdmWriter::writeModule(ModuleDefinition* mod, module_inst* m,
       nameOverrides(subModArr->VpiFullName(), subModArr->Param_assigns());
     }
   }
+  // An instance in a generate block, `if (1) begin: g mid #(8) m(); end`,
+  // is a statement of its generate statement: its positional overrides
+  // too are named.
+  std::function<void(any*)> genRefs = [&](any* x) {
+    if (x == nullptr) return;
+    if (ref_module* rm = any_cast<ref_module*>(x)) {
+      nameOverrides(rm->VpiDefName(), rm->Param_assigns());
+    } else if (gen_for* gf = any_cast<gen_for*>(x)) {
+      genRefs(gf->VpiStmt());
+    } else if (gen_if_else* ge = any_cast<gen_if_else*>(x)) {
+      genRefs(ge->VpiStmt());
+      genRefs(ge->VpiElseStmt());
+    } else if (gen_if* gi = any_cast<gen_if*>(x)) {
+      genRefs(gi->VpiStmt());
+    } else if (gen_case* gc = any_cast<gen_case*>(x)) {
+      if (gc->Case_items())
+        for (case_item* ci : *gc->Case_items()) genRefs(ci->Stmt());
+    } else if (gen_region* gr = any_cast<gen_region*>(x)) {
+      genRefs(gr->VpiStmt());
+    } else if (named_begin* nb = any_cast<named_begin*>(x)) {
+      if (nb->Stmts())
+        for (any* y : *nb->Stmts()) genRefs(y);
+    } else if (begin* bg = any_cast<begin*>(x)) {
+      if (bg->Stmts())
+        for (any* y : *bg->Stmts()) genRefs(y);
+    }
+  };
+  if (mod->getGenStmts())
+    for (gen_stmt* g : *mod->getGenStmts()) genRefs(g);
   if (UHDM::VectorOfprimitive* subModules = mod->getPrimitives()) {
     m->Primitives(subModules);
     for (auto subModArr : *subModules) {
