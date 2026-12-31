@@ -38,6 +38,8 @@ Processing: -cd . +incdir+. -parse -nocache -nobuiltin -nonote -noinfo -timescal
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd . +incdir+. -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns -elabuhdm operators.v -l operators.v.log
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/UtdSV/operators.v:33:23: Binary "~&" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
+[WRN:CP0390] ${SURELOG_DIR}/third_party/tests/UtdSV/operators.v:34:23: Binary "~|" is not IEEE 1800 (~& and ~| are unary), read as ~(a & b) / ~(a | b).
 [ERR:UH0718] ${SURELOG_DIR}/third_party/tests/UtdSV/operators.v:10:5: Illegal lhs of type wire "shifter".
 [ERR:UH0718] ${SURELOG_DIR}/third_party/tests/UtdSV/operators.v:12:5: Illegal lhs of type wire "result".
 [ERR:UH0718] ${SURELOG_DIR}/third_party/tests/UtdSV/operators.v:13:5: Illegal lhs of type wire "result".
@@ -52,7 +54,7 @@ Processing: -cd . +incdir+. -parse -nocache -nobuiltin -nonote -noinfo -timescal
 [  FATAL] : 0
 [ SYNTAX] : 0
 [  ERROR] : 11
-[WARNING] : 0
+[WARNING] : 2
 [   NOTE] : 0
 Processing: -cd . +incdir+. -parse -nocache -nobuiltin -nonote -noinfo -timescale=1ns/1ns cpx_databuf_ca.v -l cpx_databuf_ca.v.log
 [  FATAL] : 0
@@ -5099,5 +5101,5 @@ Processed 300 tests.
 [  FATAL] : 0
 [ SYNTAX] : 1
 [  ERROR] : 23
-[WARNING] : 3269
+[WARNING] : 3271
 [   NOTE] : 0

@@ -451,6 +451,12 @@ bool ErrorDefinition::init() {
   rec(COMP_VHDL_SHARED_NOT_PROTECTED_DEFAULT_STD, WARNING, COMP,
       "Shared variable \"%s\" must have a protected type from VHDL-2000 on "
       "(an error under --std=00, 02, 08 or 19)");
+  // `a ~& b` / `a ~| b`: ~& and ~| are unary only (IEEE 1800-2017 A.8.6
+  // binary_operator), but Icarus and Yosys accept the binary form, so it
+  // is a warning and is built as ~(a & b) / ~(a | b) (#5022).
+  rec(COMP_BINARY_REDUCTION_OPERATOR, WARNING, COMP,
+      "Binary \"%s\" is not IEEE 1800 (~& and ~| are unary), read as "
+      "~(a & b) / ~(a | b)");
   rec(COMP_NO_METHOD_FOR_TYPE, ERROR, COMP,
       "Function \"%exobj\" is not defined for variable %s",
       "%exloc type definition");

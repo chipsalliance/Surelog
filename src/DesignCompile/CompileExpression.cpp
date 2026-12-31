@@ -3264,6 +3264,36 @@ UHDM::any *CompileHelper::compileExpression(
             }
           }
           fC->populateCoreMembers(child, rval, operation);
+          // Between two operands, `~|` arrives as Unary_ReductNor (and `~&`
+          // may as Unary_ReductNand): either is the binary form here.
+          const bool nand = opType == VObjectType::paBinOp_ReductNand ||
+                            opType == VObjectType::paUnary_ReductNand;
+          const bool nor = opType == VObjectType::paBinOp_ReductNor ||
+                           opType == VObjectType::paUnary_ReductNor;
+          if (result != nullptr && (nand || nor)) {
+            // `a ~& b` / `a ~| b` is not IEEE 1800 (~& and ~| are unary,
+            // A.8.6), but Icarus and Yosys accept it: build the standard
+            // ~(a & b) / ~(a | b), not a unary op with two operands (#5022).
+            operation->VpiOpType(nand ? vpiBitAndOp : vpiBitOrOp);
+            UHDM::operation *neg = s.MakeOperation();
+            neg->VpiOpType(vpiBitNegOp);
+            neg->VpiParent(pexpr);
+            neg->Operands(s.MakeAnyVec());
+            neg->Operands()->push_back(operation);
+            operation->VpiParent(neg);
+            fC->populateCoreMembers(child, rval, neg);
+            result = neg;
+            if (!muteErrors) {
+              ErrorContainer *errors =
+                  compileDesign->getCompiler()->getErrorContainer();
+              SymbolTable *symbols =
+                  compileDesign->getCompiler()->getSymbolTable();
+              Location loc(fC->getFileId(op), fC->Line(op), fC->Column(op),
+                           symbols->registerSymbol(nand ? "~&" : "~|"));
+              Error err(ErrorDefinition::COMP_BINARY_REDUCTION_OPERATOR, loc);
+              errors->addError(err);
+            }
+          }
           break;
         }
         case VObjectType::paSystem_task_names: {
