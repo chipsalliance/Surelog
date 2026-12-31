@@ -690,6 +690,61 @@ endmodule
   EXPECT_EQ(low("m", 1), 1u);
 }
 
+TEST(Uhdm, UnsizedSignedLiteralsAre32BitSigned) {
+  // An unsized literal with the `s` marker is of 32 bits and signed (IEEE
+  // 1800-2017 5.7.1), sign-extended into a wider context (11.6, 11.8).
+  // These folded to 0, 0, 40'h0080000000, 0 and 0 (#5008).  An unsigned
+  // `'h` literal and a signed one with bit 31 clear are zero-extended.
+  ElaboratorHarness eharness;
+  Design* design;
+  FileContent* fC;
+  CompileDesign* compileDesign;
+  std::tie(design, fC, compileDesign) = eharness.elaborate(R"(
+module us(output logic a, b, g, h, output logic signed [39:0] w, x, p, q,
+          output logic [39:0] u);
+  localparam PA = ('shFFFFFFFF == -1);
+  localparam signed [39:0] PE = 'sh80000000;
+  assign a = PA;
+  assign b = ('shFFFFFFFF < 0);
+  assign g = ('sd4294967295 == -1);
+  assign h = ('sh80000000 + 1 < 0);
+  assign w = 'sh80000000;
+  assign x = PE;
+  assign p = 'sh8;
+  assign q = 32'sh80000000;
+  assign u = 'h80000000;
+endmodule
+)");
+  Compiler* compiler = compileDesign->getCompiler();
+  UHDM::design* udesign = UhdmDesignFromVpiHandle(compiler->getUhdmDesign());
+  ASSERT_NE(udesign->TopModules(), nullptr);
+  std::map<std::string, uint64_t> bits;
+  for (const UHDM::module_inst* top : *udesign->TopModules()) {
+    if (top->Cont_assigns() == nullptr) continue;
+    for (const UHDM::cont_assign* ca : *top->Cont_assigns()) {
+      const UHDM::constant* c = any_cast<const UHDM::constant*>(ca->Rhs());
+      if (c == nullptr) continue;
+      UHDM::ExprEval eval;
+      bool invalid = false;
+      const int64_t v = eval.get_value(invalid, c);
+      if (!invalid) bits[std::string(ca->Lhs()->VpiName())] = (uint64_t)v;
+    }
+  }
+  auto low = [&](const char* name, int width) {
+    EXPECT_EQ(bits.count(name), 1u) << name;
+    return bits[name] & ((1ULL << width) - 1);
+  };
+  EXPECT_EQ(low("a", 1), 1u);
+  EXPECT_EQ(low("b", 1), 1u);
+  EXPECT_EQ(low("g", 1), 1u);
+  EXPECT_EQ(low("h", 1), 1u);
+  EXPECT_EQ(low("w", 40), 0xFF80000000u);
+  EXPECT_EQ(low("x", 40), 0xFF80000000u);
+  EXPECT_EQ(low("p", 40), 0x8u);
+  EXPECT_EQ(low("q", 40), 0xFF80000000u);
+  EXPECT_EQ(low("u", 40), 0x80000000u);
+}
+
 TEST(Uhdm, SignedOverrideKeepsItsSign) {
   // An override by a signed literal is signed: `ext = P` sign-extends,
   // `P < 0` holds and `P + 1'sb1` is signed for `.P(12'shFFE)`, not for

@@ -1,0 +1,2288 @@
+[INF:CM0023] Creating log file "${SURELOG_DIR}/build/regression/UnsizedSignedLiteral/slpp_all/surelog.log".
+[WRN:PA0205] ${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv:4:1: No timescale set for "dut".
+[INF:CP0300] Compilation...
+[INF:CP0303] ${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv:4:1: Compile module "work@dut".
+[NTE:CP0309] ${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv:4:19: Implicit port type (wire) for "a",
+there are 13 more instances of this message.
+[INF:EL0526] Design Elaboration...
+[NTE:EL0503] ${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv:4:1: Top level module "work@dut".
+[NTE:EL0508] Nb Top level modules: 1.
+[NTE:EL0509] Max instance depth: 1.
+[NTE:EL0510] Nb instances: 1.
+[NTE:EL0511] Nb leaf instances: 1.
+[INF:UH0706] Creating UHDM Model...
+=== UHDM Object Stats Begin (Non-Elaborated Model) ===
+constant                                              67
+cont_assign                                           28
+design                                                 1
+int_typespec                                          16
+logic_net                                             28
+logic_typespec                                        22
+module_inst                                            2
+operation                                             11
+param_assign                                          10
+parameter                                             10
+port                                                  28
+range                                                 15
+ref_obj                                               61
+ref_typespec                                          61
+=== UHDM Object Stats End ===
+[INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/UnsizedSignedLiteral/slpp_all/surelog.uhdm ...
+[INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/UnsizedSignedLiteral/slpp_all/checker/surelog.chk.html ...
+[INF:UH0710] Loading UHDM DB: ${SURELOG_DIR}/build/regression/UnsizedSignedLiteral/slpp_all/surelog.uhdm ...
+[INF:UH0711] Decompiling UHDM...
+====== UHDM =======
+design: (work@dut)
+|vpiName:work@dut
+|uhdmallModules:
+\_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+  |vpiParent:
+  \_design: (work@dut)
+  |vpiFullName:work@dut
+  |vpiParameter:
+  \_parameter: (work@dut.PA), line:6:14, endln:6:16
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiLocalParam:1
+    |vpiName:PA
+    |vpiFullName:work@dut.PA
+  |vpiParameter:
+  \_parameter: (work@dut.PB), line:7:14, endln:7:16
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiLocalParam:1
+    |vpiName:PB
+    |vpiFullName:work@dut.PB
+  |vpiParameter:
+  \_parameter: (work@dut.PE), line:8:28, endln:8:30
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |HEX:80000000
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.PE)
+      |vpiParent:
+      \_parameter: (work@dut.PE), line:8:28, endln:8:30
+      |vpiFullName:work@dut.PE
+      |vpiActual:
+      \_int_typespec: , line:8:14, endln:8:20
+    |vpiLocalParam:1
+    |vpiName:PE
+    |vpiFullName:work@dut.PE
+  |vpiParameter:
+  \_parameter: (work@dut.PC), line:9:13, endln:9:15
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:PC
+    |vpiFullName:work@dut.PC
+  |vpiParameter:
+  \_parameter: (work@dut.PD), line:10:13, endln:10:15
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:PD
+    |vpiFullName:work@dut.PD
+  |vpiParamAssign:
+  \_param_assign: , line:6:14, endln:6:38
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_operation: , line:6:20, endln:6:37
+      |vpiParent:
+      \_param_assign: , line:6:14, endln:6:38
+      |vpiOpType:14
+      |vpiOperand:
+      \_constant: , line:6:20, endln:6:31
+        |vpiParent:
+        \_operation: , line:6:20, endln:6:37
+        |vpiDecompile:'shFFFFFFFF
+        |vpiSize:-1
+        |HEX:FFFFFFFF
+        |vpiTypespec:
+        \_ref_typespec: (work@dut)
+          |vpiParent:
+          \_constant: , line:6:20, endln:6:31
+          |vpiFullName:work@dut
+          |vpiActual:
+          \_int_typespec: 
+        |vpiConstType:5
+      |vpiOperand:
+      \_operation: , line:6:35, endln:6:37
+        |vpiParent:
+        \_operation: , line:6:20, endln:6:37
+        |vpiOpType:1
+        |vpiOperand:
+        \_constant: , line:6:36, endln:6:37
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+    |vpiLhs:
+    \_parameter: (work@dut.PA), line:6:14, endln:6:16
+  |vpiParamAssign:
+  \_param_assign: , line:7:14, endln:7:36
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_operation: , line:7:20, endln:7:35
+      |vpiParent:
+      \_param_assign: , line:7:14, endln:7:36
+      |vpiOpType:20
+      |vpiOperand:
+      \_constant: , line:7:20, endln:7:31
+        |vpiParent:
+        \_operation: , line:7:20, endln:7:35
+        |vpiDecompile:'shFFFFFFFF
+        |vpiSize:-1
+        |HEX:FFFFFFFF
+        |vpiTypespec:
+        \_ref_typespec: (work@dut)
+          |vpiParent:
+          \_constant: , line:7:20, endln:7:31
+          |vpiFullName:work@dut
+          |vpiActual:
+          \_int_typespec: 
+        |vpiConstType:5
+      |vpiOperand:
+      \_constant: , line:7:34, endln:7:35
+        |vpiParent:
+        \_operation: , line:7:20, endln:7:35
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+    |vpiLhs:
+    \_parameter: (work@dut.PB), line:7:14, endln:7:16
+  |vpiParamAssign:
+  \_param_assign: , line:8:28, endln:8:44
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_constant: , line:8:33, endln:8:44
+      |vpiParent:
+      \_param_assign: , line:8:28, endln:8:44
+      |vpiDecompile:'sh80000000
+      |vpiSize:-1
+      |HEX:80000000
+      |vpiTypespec:
+      \_ref_typespec: (work@dut)
+        |vpiParent:
+        \_constant: , line:8:33, endln:8:44
+        |vpiFullName:work@dut
+        |vpiActual:
+        \_int_typespec: , line:8:14, endln:8:20
+      |vpiConstType:5
+    |vpiLhs:
+    \_parameter: (work@dut.PE), line:8:28, endln:8:30
+  |vpiParamAssign:
+  \_param_assign: , line:9:13, endln:9:29
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_operation: , line:9:19, endln:9:28
+      |vpiParent:
+      \_param_assign: , line:9:13, endln:9:29
+      |vpiOpType:14
+      |vpiOperand:
+      \_constant: , line:9:19, endln:9:23
+        |vpiParent:
+        \_operation: , line:9:19, endln:9:28
+        |vpiDecompile:'sh8
+        |vpiSize:-1
+        |HEX:8
+        |vpiTypespec:
+        \_ref_typespec: (work@dut)
+          |vpiParent:
+          \_constant: , line:9:19, endln:9:23
+          |vpiFullName:work@dut
+          |vpiActual:
+          \_int_typespec: 
+        |vpiConstType:5
+      |vpiOperand:
+      \_constant: , line:9:27, endln:9:28
+        |vpiParent:
+        \_operation: , line:9:19, endln:9:28
+        |vpiDecompile:8
+        |vpiSize:64
+        |UINT:8
+        |vpiConstType:9
+    |vpiLhs:
+    \_parameter: (work@dut.PC), line:9:13, endln:9:15
+  |vpiParamAssign:
+  \_param_assign: , line:10:13, endln:10:39
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_operation: , line:10:19, endln:10:38
+      |vpiParent:
+      \_param_assign: , line:10:13, endln:10:39
+      |vpiOpType:14
+      |vpiOperand:
+      \_constant: , line:10:19, endln:10:32
+        |vpiParent:
+        \_operation: , line:10:19, endln:10:38
+        |vpiDecompile:32'shFFFFFFFF
+        |vpiSize:32
+        |HEX:FFFFFFFF
+        |vpiTypespec:
+        \_ref_typespec: (work@dut)
+          |vpiParent:
+          \_constant: , line:10:19, endln:10:32
+          |vpiFullName:work@dut
+          |vpiActual:
+          \_int_typespec: 
+        |vpiConstType:5
+      |vpiOperand:
+      \_operation: , line:10:36, endln:10:38
+        |vpiParent:
+        \_operation: , line:10:19, endln:10:38
+        |vpiOpType:1
+        |vpiOperand:
+        \_constant: , line:10:37, endln:10:38
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+    |vpiLhs:
+    \_parameter: (work@dut.PD), line:10:13, endln:10:15
+  |vpiDefName:work@dut
+  |vpiNet:
+  \_logic_net: (work@dut.a), line:4:19, endln:4:20
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:a
+    |vpiFullName:work@dut.a
+  |vpiNet:
+  \_logic_net: (work@dut.b), line:4:22, endln:4:23
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:b
+    |vpiFullName:work@dut.b
+  |vpiNet:
+  \_logic_net: (work@dut.c), line:4:25, endln:4:26
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:c
+    |vpiFullName:work@dut.c
+  |vpiNet:
+  \_logic_net: (work@dut.d), line:4:28, endln:4:29
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:d
+    |vpiFullName:work@dut.d
+  |vpiNet:
+  \_logic_net: (work@dut.f), line:4:31, endln:4:32
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:f
+    |vpiFullName:work@dut.f
+  |vpiNet:
+  \_logic_net: (work@dut.g), line:4:34, endln:4:35
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:g
+    |vpiFullName:work@dut.g
+  |vpiNet:
+  \_logic_net: (work@dut.h), line:4:37, endln:4:38
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:h
+    |vpiFullName:work@dut.h
+  |vpiNet:
+  \_logic_net: (work@dut.w), line:5:33, endln:5:34
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:w
+    |vpiFullName:work@dut.w
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@dut.x), line:5:36, endln:5:37
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:x
+    |vpiFullName:work@dut.x
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@dut.p), line:5:39, endln:5:40
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:p
+    |vpiFullName:work@dut.p
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@dut.q), line:5:42, endln:5:43
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:q
+    |vpiFullName:work@dut.q
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@dut.r), line:5:45, endln:5:46
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:r
+    |vpiFullName:work@dut.r
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@dut.s), line:5:48, endln:5:49
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:s
+    |vpiFullName:work@dut.s
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@dut.u), line:5:65, endln:5:66
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:u
+    |vpiFullName:work@dut.u
+  |vpiPort:
+  \_port: (a), line:4:19, endln:4:20
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:a
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.a.a), line:4:19, endln:4:20
+      |vpiParent:
+      \_port: (a), line:4:19, endln:4:20
+      |vpiName:a
+      |vpiFullName:work@dut.a.a
+      |vpiActual:
+      \_logic_net: (work@dut.a), line:4:19, endln:4:20
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.a)
+      |vpiParent:
+      \_port: (a), line:4:19, endln:4:20
+      |vpiFullName:work@dut.a
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:19
+  |vpiPort:
+  \_port: (b), line:4:22, endln:4:23
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:b
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.b.b), line:4:22, endln:4:23
+      |vpiParent:
+      \_port: (b), line:4:22, endln:4:23
+      |vpiName:b
+      |vpiFullName:work@dut.b.b
+      |vpiActual:
+      \_logic_net: (work@dut.b), line:4:22, endln:4:23
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.b)
+      |vpiParent:
+      \_port: (b), line:4:22, endln:4:23
+      |vpiFullName:work@dut.b
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:19
+  |vpiPort:
+  \_port: (c), line:4:25, endln:4:26
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:c
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.c.c), line:4:25, endln:4:26
+      |vpiParent:
+      \_port: (c), line:4:25, endln:4:26
+      |vpiName:c
+      |vpiFullName:work@dut.c.c
+      |vpiActual:
+      \_logic_net: (work@dut.c), line:4:25, endln:4:26
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.c)
+      |vpiParent:
+      \_port: (c), line:4:25, endln:4:26
+      |vpiFullName:work@dut.c
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:19
+  |vpiPort:
+  \_port: (d), line:4:28, endln:4:29
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:d
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.d.d), line:4:28, endln:4:29
+      |vpiParent:
+      \_port: (d), line:4:28, endln:4:29
+      |vpiName:d
+      |vpiFullName:work@dut.d.d
+      |vpiActual:
+      \_logic_net: (work@dut.d), line:4:28, endln:4:29
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.d)
+      |vpiParent:
+      \_port: (d), line:4:28, endln:4:29
+      |vpiFullName:work@dut.d
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:19
+  |vpiPort:
+  \_port: (f), line:4:31, endln:4:32
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:f
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.f.f), line:4:31, endln:4:32
+      |vpiParent:
+      \_port: (f), line:4:31, endln:4:32
+      |vpiName:f
+      |vpiFullName:work@dut.f.f
+      |vpiActual:
+      \_logic_net: (work@dut.f), line:4:31, endln:4:32
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.f)
+      |vpiParent:
+      \_port: (f), line:4:31, endln:4:32
+      |vpiFullName:work@dut.f
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:19
+  |vpiPort:
+  \_port: (g), line:4:34, endln:4:35
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:g
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.g.g), line:4:34, endln:4:35
+      |vpiParent:
+      \_port: (g), line:4:34, endln:4:35
+      |vpiName:g
+      |vpiFullName:work@dut.g.g
+      |vpiActual:
+      \_logic_net: (work@dut.g), line:4:34, endln:4:35
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.g)
+      |vpiParent:
+      \_port: (g), line:4:34, endln:4:35
+      |vpiFullName:work@dut.g
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:19
+  |vpiPort:
+  \_port: (h), line:4:37, endln:4:38
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:h
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.h.h), line:4:37, endln:4:38
+      |vpiParent:
+      \_port: (h), line:4:37, endln:4:38
+      |vpiName:h
+      |vpiFullName:work@dut.h.h
+      |vpiActual:
+      \_logic_net: (work@dut.h), line:4:37, endln:4:38
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.h)
+      |vpiParent:
+      \_port: (h), line:4:37, endln:4:38
+      |vpiFullName:work@dut.h
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:19
+  |vpiPort:
+  \_port: (w), line:5:33, endln:5:34
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:w
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.w.w), line:5:33, endln:5:34
+      |vpiParent:
+      \_port: (w), line:5:33, endln:5:34
+      |vpiName:w
+      |vpiFullName:work@dut.w.w
+      |vpiActual:
+      \_logic_net: (work@dut.w), line:5:33, endln:5:34
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.w)
+      |vpiParent:
+      \_port: (w), line:5:33, endln:5:34
+      |vpiFullName:work@dut.w
+      |vpiActual:
+      \_logic_typespec: , line:5:19, endln:5:25
+  |vpiPort:
+  \_port: (x), line:5:36, endln:5:37
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:x
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.x.x), line:5:36, endln:5:37
+      |vpiParent:
+      \_port: (x), line:5:36, endln:5:37
+      |vpiName:x
+      |vpiFullName:work@dut.x.x
+      |vpiActual:
+      \_logic_net: (work@dut.x), line:5:36, endln:5:37
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.x)
+      |vpiParent:
+      \_port: (x), line:5:36, endln:5:37
+      |vpiFullName:work@dut.x
+      |vpiActual:
+      \_logic_typespec: , line:5:19, endln:5:25
+  |vpiPort:
+  \_port: (p), line:5:39, endln:5:40
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:p
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.p.p), line:5:39, endln:5:40
+      |vpiParent:
+      \_port: (p), line:5:39, endln:5:40
+      |vpiName:p
+      |vpiFullName:work@dut.p.p
+      |vpiActual:
+      \_logic_net: (work@dut.p), line:5:39, endln:5:40
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.p)
+      |vpiParent:
+      \_port: (p), line:5:39, endln:5:40
+      |vpiFullName:work@dut.p
+      |vpiActual:
+      \_logic_typespec: , line:5:19, endln:5:25
+  |vpiPort:
+  \_port: (q), line:5:42, endln:5:43
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:q
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.q.q), line:5:42, endln:5:43
+      |vpiParent:
+      \_port: (q), line:5:42, endln:5:43
+      |vpiName:q
+      |vpiFullName:work@dut.q.q
+      |vpiActual:
+      \_logic_net: (work@dut.q), line:5:42, endln:5:43
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.q)
+      |vpiParent:
+      \_port: (q), line:5:42, endln:5:43
+      |vpiFullName:work@dut.q
+      |vpiActual:
+      \_logic_typespec: , line:5:19, endln:5:25
+  |vpiPort:
+  \_port: (r), line:5:45, endln:5:46
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:r
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.r.r), line:5:45, endln:5:46
+      |vpiParent:
+      \_port: (r), line:5:45, endln:5:46
+      |vpiName:r
+      |vpiFullName:work@dut.r.r
+      |vpiActual:
+      \_logic_net: (work@dut.r), line:5:45, endln:5:46
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.r)
+      |vpiParent:
+      \_port: (r), line:5:45, endln:5:46
+      |vpiFullName:work@dut.r
+      |vpiActual:
+      \_logic_typespec: , line:5:19, endln:5:25
+  |vpiPort:
+  \_port: (s), line:5:48, endln:5:49
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:s
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.s.s), line:5:48, endln:5:49
+      |vpiParent:
+      \_port: (s), line:5:48, endln:5:49
+      |vpiName:s
+      |vpiFullName:work@dut.s.s
+      |vpiActual:
+      \_logic_net: (work@dut.s), line:5:48, endln:5:49
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.s)
+      |vpiParent:
+      \_port: (s), line:5:48, endln:5:49
+      |vpiFullName:work@dut.s
+      |vpiActual:
+      \_logic_typespec: , line:5:19, endln:5:25
+  |vpiPort:
+  \_port: (u), line:5:65, endln:5:66
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:u
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.u.u), line:5:65, endln:5:66
+      |vpiParent:
+      \_port: (u), line:5:65, endln:5:66
+      |vpiName:u
+      |vpiFullName:work@dut.u.u
+      |vpiActual:
+      \_logic_net: (work@dut.u), line:5:65, endln:5:66
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.u)
+      |vpiParent:
+      \_port: (u), line:5:65, endln:5:66
+      |vpiFullName:work@dut.u
+      |vpiActual:
+      \_logic_typespec: , line:5:58, endln:5:64
+  |vpiContAssign:
+  \_cont_assign: , line:11:10, endln:11:16
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_ref_obj: (work@dut.PA), line:11:14, endln:11:16
+      |vpiParent:
+      \_cont_assign: , line:11:10, endln:11:16
+      |vpiName:PA
+      |vpiFullName:work@dut.PA
+      |vpiActual:
+      \_parameter: (work@dut.PA), line:6:14, endln:6:16
+    |vpiLhs:
+    \_ref_obj: (work@dut.a), line:11:10, endln:11:11
+      |vpiParent:
+      \_cont_assign: , line:11:10, endln:11:16
+      |vpiName:a
+      |vpiFullName:work@dut.a
+      |vpiActual:
+      \_logic_net: (work@dut.a), line:4:19, endln:4:20
+  |vpiContAssign:
+  \_cont_assign: , line:12:10, endln:12:16
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_ref_obj: (work@dut.PB), line:12:14, endln:12:16
+      |vpiParent:
+      \_cont_assign: , line:12:10, endln:12:16
+      |vpiName:PB
+      |vpiFullName:work@dut.PB
+      |vpiActual:
+      \_parameter: (work@dut.PB), line:7:14, endln:7:16
+    |vpiLhs:
+    \_ref_obj: (work@dut.b), line:12:10, endln:12:11
+      |vpiParent:
+      \_cont_assign: , line:12:10, endln:12:16
+      |vpiName:b
+      |vpiFullName:work@dut.b
+      |vpiActual:
+      \_logic_net: (work@dut.b), line:4:22, endln:4:23
+  |vpiContAssign:
+  \_cont_assign: , line:13:10, endln:13:16
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_ref_obj: (work@dut.PC), line:13:14, endln:13:16
+      |vpiParent:
+      \_cont_assign: , line:13:10, endln:13:16
+      |vpiName:PC
+      |vpiFullName:work@dut.PC
+      |vpiActual:
+      \_parameter: (work@dut.PC), line:9:13, endln:9:15
+    |vpiLhs:
+    \_ref_obj: (work@dut.c), line:13:10, endln:13:11
+      |vpiParent:
+      \_cont_assign: , line:13:10, endln:13:16
+      |vpiName:c
+      |vpiFullName:work@dut.c
+      |vpiActual:
+      \_logic_net: (work@dut.c), line:4:25, endln:4:26
+  |vpiContAssign:
+  \_cont_assign: , line:14:10, endln:14:16
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_ref_obj: (work@dut.PD), line:14:14, endln:14:16
+      |vpiParent:
+      \_cont_assign: , line:14:10, endln:14:16
+      |vpiName:PD
+      |vpiFullName:work@dut.PD
+      |vpiActual:
+      \_parameter: (work@dut.PD), line:10:13, endln:10:15
+    |vpiLhs:
+    \_ref_obj: (work@dut.d), line:14:10, endln:14:11
+      |vpiParent:
+      \_cont_assign: , line:14:10, endln:14:16
+      |vpiName:d
+      |vpiFullName:work@dut.d
+      |vpiActual:
+      \_logic_net: (work@dut.d), line:4:28, endln:4:29
+  |vpiContAssign:
+  \_cont_assign: , line:15:10, endln:15:35
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_operation: , line:15:15, endln:15:34
+      |vpiParent:
+      \_cont_assign: , line:15:10, endln:15:35
+      |vpiOpType:14
+      |vpiOperand:
+      \_constant: , line:15:15, endln:15:28
+        |vpiParent:
+        \_operation: , line:15:15, endln:15:34
+        |vpiDecompile:'sd4294967295
+        |vpiSize:-1
+        |DEC:4294967295
+        |vpiTypespec:
+        \_ref_typespec: (work@dut)
+          |vpiParent:
+          \_constant: , line:15:15, endln:15:28
+          |vpiFullName:work@dut
+          |vpiActual:
+          \_int_typespec: 
+        |vpiConstType:1
+      |vpiOperand:
+      \_operation: , line:15:32, endln:15:34
+        |vpiParent:
+        \_operation: , line:15:15, endln:15:34
+        |vpiOpType:1
+        |vpiOperand:
+        \_constant: , line:15:33, endln:15:34
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@dut.f), line:15:10, endln:15:11
+      |vpiParent:
+      \_cont_assign: , line:15:10, endln:15:35
+      |vpiName:f
+      |vpiFullName:work@dut.f
+      |vpiActual:
+      \_logic_net: (work@dut.f), line:4:31, endln:4:32
+  |vpiContAssign:
+  \_cont_assign: , line:16:10, endln:16:35
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_operation: , line:16:15, endln:16:34
+      |vpiParent:
+      \_cont_assign: , line:16:10, endln:16:35
+      |vpiOpType:20
+      |vpiOperand:
+      \_operation: , line:16:15, endln:16:30
+        |vpiParent:
+        \_operation: , line:16:15, endln:16:34
+        |vpiOpType:24
+        |vpiOperand:
+        \_constant: , line:16:15, endln:16:26
+          |vpiParent:
+          \_operation: , line:16:15, endln:16:30
+          |vpiDecompile:'sh80000000
+          |vpiSize:-1
+          |HEX:80000000
+          |vpiTypespec:
+          \_ref_typespec: (work@dut)
+            |vpiParent:
+            \_constant: , line:16:15, endln:16:26
+            |vpiFullName:work@dut
+            |vpiActual:
+            \_int_typespec: 
+          |vpiConstType:5
+        |vpiOperand:
+        \_constant: , line:16:29, endln:16:30
+          |vpiParent:
+          \_operation: , line:16:15, endln:16:30
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vpiOperand:
+      \_constant: , line:16:33, endln:16:34
+        |vpiParent:
+        \_operation: , line:16:15, endln:16:34
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@dut.g), line:16:10, endln:16:11
+      |vpiParent:
+      \_cont_assign: , line:16:10, endln:16:35
+      |vpiName:g
+      |vpiFullName:work@dut.g
+      |vpiActual:
+      \_logic_net: (work@dut.g), line:4:34, endln:4:35
+  |vpiContAssign:
+  \_cont_assign: , line:17:10, endln:17:31
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_operation: , line:17:15, endln:17:30
+      |vpiParent:
+      \_cont_assign: , line:17:10, endln:17:31
+      |vpiOpType:20
+      |vpiOperand:
+      \_constant: , line:17:15, endln:17:26
+        |vpiParent:
+        \_operation: , line:17:15, endln:17:30
+        |vpiDecompile:'shFFFFFFFF
+        |vpiSize:-1
+        |HEX:FFFFFFFF
+        |vpiTypespec:
+        \_ref_typespec: (work@dut)
+          |vpiParent:
+          \_constant: , line:17:15, endln:17:26
+          |vpiFullName:work@dut
+          |vpiActual:
+          \_int_typespec: 
+        |vpiConstType:5
+      |vpiOperand:
+      \_constant: , line:17:29, endln:17:30
+        |vpiParent:
+        \_operation: , line:17:15, endln:17:30
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+    |vpiLhs:
+    \_ref_obj: (work@dut.h), line:17:10, endln:17:11
+      |vpiParent:
+      \_cont_assign: , line:17:10, endln:17:31
+      |vpiName:h
+      |vpiFullName:work@dut.h
+      |vpiActual:
+      \_logic_net: (work@dut.h), line:4:37, endln:4:38
+  |vpiContAssign:
+  \_cont_assign: , line:18:10, endln:18:25
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_constant: , line:18:14, endln:18:25
+      |vpiParent:
+      \_cont_assign: , line:18:10, endln:18:25
+      |vpiDecompile:'sh80000000
+      |vpiSize:-1
+      |HEX:80000000
+      |vpiTypespec:
+      \_ref_typespec: (work@dut)
+        |vpiParent:
+        \_constant: , line:18:14, endln:18:25
+        |vpiFullName:work@dut
+        |vpiActual:
+        \_int_typespec: 
+      |vpiConstType:5
+    |vpiLhs:
+    \_ref_obj: (work@dut.w), line:18:10, endln:18:11
+      |vpiParent:
+      \_cont_assign: , line:18:10, endln:18:25
+      |vpiName:w
+      |vpiFullName:work@dut.w
+      |vpiActual:
+      \_logic_net: (work@dut.w), line:5:33, endln:5:34
+  |vpiContAssign:
+  \_cont_assign: , line:19:10, endln:19:16
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_ref_obj: (work@dut.PE), line:19:14, endln:19:16
+      |vpiParent:
+      \_cont_assign: , line:19:10, endln:19:16
+      |vpiName:PE
+      |vpiFullName:work@dut.PE
+      |vpiActual:
+      \_parameter: (work@dut.PE), line:8:28, endln:8:30
+    |vpiLhs:
+    \_ref_obj: (work@dut.x), line:19:10, endln:19:11
+      |vpiParent:
+      \_cont_assign: , line:19:10, endln:19:16
+      |vpiName:x
+      |vpiFullName:work@dut.x
+      |vpiActual:
+      \_logic_net: (work@dut.x), line:5:36, endln:5:37
+  |vpiContAssign:
+  \_cont_assign: , line:20:10, endln:20:18
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_constant: , line:20:14, endln:20:18
+      |vpiParent:
+      \_cont_assign: , line:20:10, endln:20:18
+      |vpiDecompile:'sh8
+      |vpiSize:40
+      |HEX:8
+      |vpiTypespec:
+      \_ref_typespec: (work@dut)
+        |vpiParent:
+        \_constant: , line:20:14, endln:20:18
+        |vpiFullName:work@dut
+        |vpiActual:
+        \_int_typespec: 
+      |vpiConstType:5
+    |vpiLhs:
+    \_ref_obj: (work@dut.p), line:20:10, endln:20:11
+      |vpiParent:
+      \_cont_assign: , line:20:10, endln:20:18
+      |vpiName:p
+      |vpiFullName:work@dut.p
+      |vpiActual:
+      \_logic_net: (work@dut.p), line:5:39, endln:5:40
+  |vpiContAssign:
+  \_cont_assign: , line:21:10, endln:21:27
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_constant: , line:21:14, endln:21:27
+      |vpiParent:
+      \_cont_assign: , line:21:10, endln:21:27
+      |vpiDecompile:32'sh80000000
+      |vpiSize:32
+      |HEX:80000000
+      |vpiTypespec:
+      \_ref_typespec: (work@dut)
+        |vpiParent:
+        \_constant: , line:21:14, endln:21:27
+        |vpiFullName:work@dut
+        |vpiActual:
+        \_int_typespec: 
+      |vpiConstType:5
+    |vpiLhs:
+    \_ref_obj: (work@dut.q), line:21:10, endln:21:11
+      |vpiParent:
+      \_cont_assign: , line:21:10, endln:21:27
+      |vpiName:q
+      |vpiFullName:work@dut.q
+      |vpiActual:
+      \_logic_net: (work@dut.q), line:5:42, endln:5:43
+  |vpiContAssign:
+  \_cont_assign: , line:22:10, endln:22:28
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_constant: , line:22:14, endln:22:28
+      |vpiParent:
+      \_cont_assign: , line:22:10, endln:22:28
+      |vpiDecompile:'sh100000000
+      |vpiSize:40
+      |HEX:100000000
+      |vpiTypespec:
+      \_ref_typespec: (work@dut)
+        |vpiParent:
+        \_constant: , line:22:14, endln:22:28
+        |vpiFullName:work@dut
+        |vpiActual:
+        \_int_typespec: 
+      |vpiConstType:5
+    |vpiLhs:
+    \_ref_obj: (work@dut.r), line:22:10, endln:22:11
+      |vpiParent:
+      \_cont_assign: , line:22:10, endln:22:28
+      |vpiName:r
+      |vpiFullName:work@dut.r
+      |vpiActual:
+      \_logic_net: (work@dut.r), line:5:45, endln:5:46
+  |vpiContAssign:
+  \_cont_assign: , line:23:10, endln:23:18
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_constant: , line:23:14, endln:23:18
+      |vpiParent:
+      \_cont_assign: , line:23:10, endln:23:18
+      |vpiDecompile:'shX
+      |vpiSize:-1
+      |HEX:X
+      |vpiTypespec:
+      \_ref_typespec: (work@dut)
+        |vpiParent:
+        \_constant: , line:23:14, endln:23:18
+        |vpiFullName:work@dut
+        |vpiActual:
+        \_int_typespec: 
+      |vpiConstType:5
+    |vpiLhs:
+    \_ref_obj: (work@dut.s), line:23:10, endln:23:11
+      |vpiParent:
+      \_cont_assign: , line:23:10, endln:23:18
+      |vpiName:s
+      |vpiFullName:work@dut.s
+      |vpiActual:
+      \_logic_net: (work@dut.s), line:5:48, endln:5:49
+  |vpiContAssign:
+  \_cont_assign: , line:24:10, endln:24:24
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_constant: , line:24:14, endln:24:24
+      |vpiParent:
+      \_cont_assign: , line:24:10, endln:24:24
+      |vpiDecompile:'h80000000
+      |vpiSize:40
+      |HEX:80000000
+      |vpiConstType:5
+    |vpiLhs:
+    \_ref_obj: (work@dut.u), line:24:10, endln:24:11
+      |vpiParent:
+      \_cont_assign: , line:24:10, endln:24:24
+      |vpiName:u
+      |vpiFullName:work@dut.u
+      |vpiActual:
+      \_logic_net: (work@dut.u), line:5:65, endln:5:66
+|uhdmtopModules:
+\_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+  |vpiParent:
+  \_design: (work@dut)
+  |vpiName:work@dut
+  |vpiParameter:
+  \_parameter: (work@dut.PA), line:6:14, endln:6:16
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiLocalParam:1
+    |vpiName:PA
+    |vpiFullName:work@dut.PA
+  |vpiParameter:
+  \_parameter: (work@dut.PB), line:7:14, endln:7:16
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiLocalParam:1
+    |vpiName:PB
+    |vpiFullName:work@dut.PB
+  |vpiParameter:
+  \_parameter: (work@dut.PE), line:8:28, endln:8:30
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |HEX:80000000
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.PE)
+      |vpiParent:
+      \_parameter: (work@dut.PE), line:8:28, endln:8:30
+      |vpiFullName:work@dut.PE
+      |vpiActual:
+      \_int_typespec: , line:8:14, endln:8:20
+    |vpiLocalParam:1
+    |vpiName:PE
+    |vpiFullName:work@dut.PE
+  |vpiParameter:
+  \_parameter: (work@dut.PC), line:9:13, endln:9:15
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:PC
+    |vpiFullName:work@dut.PC
+  |vpiParameter:
+  \_parameter: (work@dut.PD), line:10:13, endln:10:15
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:PD
+    |vpiFullName:work@dut.PD
+  |vpiParamAssign:
+  \_param_assign: , line:6:14, endln:6:38
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_constant: , line:6:19, endln:6:38
+      |vpiParent:
+      \_param_assign: , line:6:14, endln:6:38
+      |vpiDecompile:1'b1
+      |vpiSize:1
+      |BIN:1
+      |vpiConstType:3
+    |vpiLhs:
+    \_parameter: (work@dut.PA), line:6:14, endln:6:16
+  |vpiParamAssign:
+  \_param_assign: , line:7:14, endln:7:36
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_constant: , line:7:19, endln:7:36
+      |vpiParent:
+      \_param_assign: , line:7:14, endln:7:36
+      |vpiDecompile:1'b1
+      |vpiSize:1
+      |BIN:1
+      |vpiConstType:3
+    |vpiLhs:
+    \_parameter: (work@dut.PB), line:7:14, endln:7:16
+  |vpiParamAssign:
+  \_param_assign: , line:8:28, endln:8:44
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_constant: , line:8:33, endln:8:44
+      |vpiParent:
+      \_param_assign: , line:8:28, endln:8:44
+      |vpiDecompile:40'hFF80000000
+      |vpiSize:40
+      |HEX:FF80000000
+      |vpiTypespec:
+      \_ref_typespec: (work@dut)
+        |vpiParent:
+        \_constant: , line:8:33, endln:8:44
+        |vpiFullName:work@dut
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:5
+    |vpiLhs:
+    \_parameter: (work@dut.PE), line:8:28, endln:8:30
+  |vpiParamAssign:
+  \_param_assign: , line:9:13, endln:9:29
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_constant: , line:9:18, endln:9:29
+      |vpiParent:
+      \_param_assign: , line:9:13, endln:9:29
+      |vpiDecompile:1'b1
+      |vpiSize:1
+      |BIN:1
+      |vpiConstType:3
+    |vpiLhs:
+    \_parameter: (work@dut.PC), line:9:13, endln:9:15
+  |vpiParamAssign:
+  \_param_assign: , line:10:13, endln:10:39
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_constant: , line:10:18, endln:10:39
+      |vpiParent:
+      \_param_assign: , line:10:13, endln:10:39
+      |vpiDecompile:1'b1
+      |vpiSize:1
+      |BIN:1
+      |vpiConstType:3
+    |vpiLhs:
+    \_parameter: (work@dut.PD), line:10:13, endln:10:15
+  |vpiDefName:work@dut
+  |vpiTop:1
+  |vpiNet:
+  \_logic_net: (work@dut.a), line:4:19, endln:4:20
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.a)
+      |vpiParent:
+      \_logic_net: (work@dut.a), line:4:19, endln:4:20
+      |vpiFullName:work@dut.a
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:19
+    |vpiName:a
+    |vpiFullName:work@dut.a
+  |vpiNet:
+  \_logic_net: (work@dut.b), line:4:22, endln:4:23
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.b)
+      |vpiParent:
+      \_logic_net: (work@dut.b), line:4:22, endln:4:23
+      |vpiFullName:work@dut.b
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:19
+    |vpiName:b
+    |vpiFullName:work@dut.b
+  |vpiNet:
+  \_logic_net: (work@dut.c), line:4:25, endln:4:26
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.c)
+      |vpiParent:
+      \_logic_net: (work@dut.c), line:4:25, endln:4:26
+      |vpiFullName:work@dut.c
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:19
+    |vpiName:c
+    |vpiFullName:work@dut.c
+  |vpiNet:
+  \_logic_net: (work@dut.d), line:4:28, endln:4:29
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.d)
+      |vpiParent:
+      \_logic_net: (work@dut.d), line:4:28, endln:4:29
+      |vpiFullName:work@dut.d
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:19
+    |vpiName:d
+    |vpiFullName:work@dut.d
+  |vpiNet:
+  \_logic_net: (work@dut.f), line:4:31, endln:4:32
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.f)
+      |vpiParent:
+      \_logic_net: (work@dut.f), line:4:31, endln:4:32
+      |vpiFullName:work@dut.f
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:19
+    |vpiName:f
+    |vpiFullName:work@dut.f
+  |vpiNet:
+  \_logic_net: (work@dut.g), line:4:34, endln:4:35
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.g)
+      |vpiParent:
+      \_logic_net: (work@dut.g), line:4:34, endln:4:35
+      |vpiFullName:work@dut.g
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:19
+    |vpiName:g
+    |vpiFullName:work@dut.g
+  |vpiNet:
+  \_logic_net: (work@dut.h), line:4:37, endln:4:38
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.h)
+      |vpiParent:
+      \_logic_net: (work@dut.h), line:4:37, endln:4:38
+      |vpiFullName:work@dut.h
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:19
+    |vpiName:h
+    |vpiFullName:work@dut.h
+  |vpiNet:
+  \_logic_net: (work@dut.w), line:5:33, endln:5:34
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.w)
+      |vpiParent:
+      \_logic_net: (work@dut.w), line:5:33, endln:5:34
+      |vpiFullName:work@dut.w
+      |vpiActual:
+      \_logic_typespec: , line:5:19, endln:5:25
+    |vpiName:w
+    |vpiFullName:work@dut.w
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@dut.x), line:5:36, endln:5:37
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.x)
+      |vpiParent:
+      \_logic_net: (work@dut.x), line:5:36, endln:5:37
+      |vpiFullName:work@dut.x
+      |vpiActual:
+      \_logic_typespec: , line:5:19, endln:5:25
+    |vpiName:x
+    |vpiFullName:work@dut.x
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@dut.p), line:5:39, endln:5:40
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.p)
+      |vpiParent:
+      \_logic_net: (work@dut.p), line:5:39, endln:5:40
+      |vpiFullName:work@dut.p
+      |vpiActual:
+      \_logic_typespec: , line:5:19, endln:5:25
+    |vpiName:p
+    |vpiFullName:work@dut.p
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@dut.q), line:5:42, endln:5:43
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.q)
+      |vpiParent:
+      \_logic_net: (work@dut.q), line:5:42, endln:5:43
+      |vpiFullName:work@dut.q
+      |vpiActual:
+      \_logic_typespec: , line:5:19, endln:5:25
+    |vpiName:q
+    |vpiFullName:work@dut.q
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@dut.r), line:5:45, endln:5:46
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.r)
+      |vpiParent:
+      \_logic_net: (work@dut.r), line:5:45, endln:5:46
+      |vpiFullName:work@dut.r
+      |vpiActual:
+      \_logic_typespec: , line:5:19, endln:5:25
+    |vpiName:r
+    |vpiFullName:work@dut.r
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@dut.s), line:5:48, endln:5:49
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.s)
+      |vpiParent:
+      \_logic_net: (work@dut.s), line:5:48, endln:5:49
+      |vpiFullName:work@dut.s
+      |vpiActual:
+      \_logic_typespec: , line:5:19, endln:5:25
+    |vpiName:s
+    |vpiFullName:work@dut.s
+    |vpiSigned:1
+  |vpiNet:
+  \_logic_net: (work@dut.u), line:5:65, endln:5:66
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiTypespec:
+    \_ref_typespec: (work@dut.u)
+      |vpiParent:
+      \_logic_net: (work@dut.u), line:5:65, endln:5:66
+      |vpiFullName:work@dut.u
+      |vpiActual:
+      \_logic_typespec: , line:5:58, endln:5:64
+    |vpiName:u
+    |vpiFullName:work@dut.u
+  |vpiTopModule:1
+  |vpiPort:
+  \_port: (a), line:4:19, endln:4:20
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:a
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.a), line:4:19, endln:4:20
+      |vpiParent:
+      \_port: (a), line:4:19, endln:4:20
+      |vpiName:a
+      |vpiFullName:work@dut.a
+      |vpiActual:
+      \_logic_net: (work@dut.a), line:4:19, endln:4:20
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.a)
+      |vpiParent:
+      \_port: (a), line:4:19, endln:4:20
+      |vpiFullName:work@dut.a
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:19
+  |vpiPort:
+  \_port: (b), line:4:22, endln:4:23
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:b
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.b), line:4:22, endln:4:23
+      |vpiParent:
+      \_port: (b), line:4:22, endln:4:23
+      |vpiName:b
+      |vpiFullName:work@dut.b
+      |vpiActual:
+      \_logic_net: (work@dut.b), line:4:22, endln:4:23
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.b)
+      |vpiParent:
+      \_port: (b), line:4:22, endln:4:23
+      |vpiFullName:work@dut.b
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:19
+  |vpiPort:
+  \_port: (c), line:4:25, endln:4:26
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:c
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.c), line:4:25, endln:4:26
+      |vpiParent:
+      \_port: (c), line:4:25, endln:4:26
+      |vpiName:c
+      |vpiFullName:work@dut.c
+      |vpiActual:
+      \_logic_net: (work@dut.c), line:4:25, endln:4:26
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.c)
+      |vpiParent:
+      \_port: (c), line:4:25, endln:4:26
+      |vpiFullName:work@dut.c
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:19
+  |vpiPort:
+  \_port: (d), line:4:28, endln:4:29
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:d
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.d), line:4:28, endln:4:29
+      |vpiParent:
+      \_port: (d), line:4:28, endln:4:29
+      |vpiName:d
+      |vpiFullName:work@dut.d
+      |vpiActual:
+      \_logic_net: (work@dut.d), line:4:28, endln:4:29
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.d)
+      |vpiParent:
+      \_port: (d), line:4:28, endln:4:29
+      |vpiFullName:work@dut.d
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:19
+  |vpiPort:
+  \_port: (f), line:4:31, endln:4:32
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:f
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.f), line:4:31, endln:4:32
+      |vpiParent:
+      \_port: (f), line:4:31, endln:4:32
+      |vpiName:f
+      |vpiFullName:work@dut.f
+      |vpiActual:
+      \_logic_net: (work@dut.f), line:4:31, endln:4:32
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.f)
+      |vpiParent:
+      \_port: (f), line:4:31, endln:4:32
+      |vpiFullName:work@dut.f
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:19
+  |vpiPort:
+  \_port: (g), line:4:34, endln:4:35
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:g
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.g), line:4:34, endln:4:35
+      |vpiParent:
+      \_port: (g), line:4:34, endln:4:35
+      |vpiName:g
+      |vpiFullName:work@dut.g
+      |vpiActual:
+      \_logic_net: (work@dut.g), line:4:34, endln:4:35
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.g)
+      |vpiParent:
+      \_port: (g), line:4:34, endln:4:35
+      |vpiFullName:work@dut.g
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:19
+  |vpiPort:
+  \_port: (h), line:4:37, endln:4:38
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:h
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.h), line:4:37, endln:4:38
+      |vpiParent:
+      \_port: (h), line:4:37, endln:4:38
+      |vpiName:h
+      |vpiFullName:work@dut.h
+      |vpiActual:
+      \_logic_net: (work@dut.h), line:4:37, endln:4:38
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.h)
+      |vpiParent:
+      \_port: (h), line:4:37, endln:4:38
+      |vpiFullName:work@dut.h
+      |vpiActual:
+      \_logic_typespec: , line:4:19, endln:4:19
+  |vpiPort:
+  \_port: (w), line:5:33, endln:5:34
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:w
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.w), line:5:33, endln:5:34
+      |vpiParent:
+      \_port: (w), line:5:33, endln:5:34
+      |vpiName:w
+      |vpiFullName:work@dut.w
+      |vpiActual:
+      \_logic_net: (work@dut.w), line:5:33, endln:5:34
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.w)
+      |vpiParent:
+      \_port: (w), line:5:33, endln:5:34
+      |vpiFullName:work@dut.w
+      |vpiActual:
+      \_logic_typespec: , line:5:19, endln:5:25
+  |vpiPort:
+  \_port: (x), line:5:36, endln:5:37
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:x
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.x), line:5:36, endln:5:37
+      |vpiParent:
+      \_port: (x), line:5:36, endln:5:37
+      |vpiName:x
+      |vpiFullName:work@dut.x
+      |vpiActual:
+      \_logic_net: (work@dut.x), line:5:36, endln:5:37
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.x)
+      |vpiParent:
+      \_port: (x), line:5:36, endln:5:37
+      |vpiFullName:work@dut.x
+      |vpiActual:
+      \_logic_typespec: , line:5:19, endln:5:25
+  |vpiPort:
+  \_port: (p), line:5:39, endln:5:40
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:p
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.p), line:5:39, endln:5:40
+      |vpiParent:
+      \_port: (p), line:5:39, endln:5:40
+      |vpiName:p
+      |vpiFullName:work@dut.p
+      |vpiActual:
+      \_logic_net: (work@dut.p), line:5:39, endln:5:40
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.p)
+      |vpiParent:
+      \_port: (p), line:5:39, endln:5:40
+      |vpiFullName:work@dut.p
+      |vpiActual:
+      \_logic_typespec: , line:5:19, endln:5:25
+  |vpiPort:
+  \_port: (q), line:5:42, endln:5:43
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:q
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.q), line:5:42, endln:5:43
+      |vpiParent:
+      \_port: (q), line:5:42, endln:5:43
+      |vpiName:q
+      |vpiFullName:work@dut.q
+      |vpiActual:
+      \_logic_net: (work@dut.q), line:5:42, endln:5:43
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.q)
+      |vpiParent:
+      \_port: (q), line:5:42, endln:5:43
+      |vpiFullName:work@dut.q
+      |vpiActual:
+      \_logic_typespec: , line:5:19, endln:5:25
+  |vpiPort:
+  \_port: (r), line:5:45, endln:5:46
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:r
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.r), line:5:45, endln:5:46
+      |vpiParent:
+      \_port: (r), line:5:45, endln:5:46
+      |vpiName:r
+      |vpiFullName:work@dut.r
+      |vpiActual:
+      \_logic_net: (work@dut.r), line:5:45, endln:5:46
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.r)
+      |vpiParent:
+      \_port: (r), line:5:45, endln:5:46
+      |vpiFullName:work@dut.r
+      |vpiActual:
+      \_logic_typespec: , line:5:19, endln:5:25
+  |vpiPort:
+  \_port: (s), line:5:48, endln:5:49
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:s
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.s), line:5:48, endln:5:49
+      |vpiParent:
+      \_port: (s), line:5:48, endln:5:49
+      |vpiName:s
+      |vpiFullName:work@dut.s
+      |vpiActual:
+      \_logic_net: (work@dut.s), line:5:48, endln:5:49
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.s)
+      |vpiParent:
+      \_port: (s), line:5:48, endln:5:49
+      |vpiFullName:work@dut.s
+      |vpiActual:
+      \_logic_typespec: , line:5:19, endln:5:25
+  |vpiPort:
+  \_port: (u), line:5:65, endln:5:66
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiName:u
+    |vpiDirection:2
+    |vpiLowConn:
+    \_ref_obj: (work@dut.u), line:5:65, endln:5:66
+      |vpiParent:
+      \_port: (u), line:5:65, endln:5:66
+      |vpiName:u
+      |vpiFullName:work@dut.u
+      |vpiActual:
+      \_logic_net: (work@dut.u), line:5:65, endln:5:66
+    |vpiTypedef:
+    \_ref_typespec: (work@dut.u)
+      |vpiParent:
+      \_port: (u), line:5:65, endln:5:66
+      |vpiFullName:work@dut.u
+      |vpiActual:
+      \_logic_typespec: , line:5:58, endln:5:64
+  |vpiContAssign:
+  \_cont_assign: , line:11:10, endln:11:16
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_constant: , line:6:19, endln:6:38
+      |vpiParent:
+      \_cont_assign: , line:11:10, endln:11:16
+      |vpiDecompile:1'b1
+      |vpiSize:1
+      |BIN:1
+      |vpiConstType:3
+    |vpiLhs:
+    \_ref_obj: (work@dut.a), line:11:10, endln:11:11
+      |vpiParent:
+      \_cont_assign: , line:11:10, endln:11:16
+      |vpiName:a
+      |vpiFullName:work@dut.a
+      |vpiActual:
+      \_logic_net: (work@dut.a), line:4:19, endln:4:20
+  |vpiContAssign:
+  \_cont_assign: , line:12:10, endln:12:16
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_constant: , line:7:19, endln:7:36
+      |vpiParent:
+      \_cont_assign: , line:12:10, endln:12:16
+      |vpiDecompile:1'b1
+      |vpiSize:1
+      |BIN:1
+      |vpiConstType:3
+    |vpiLhs:
+    \_ref_obj: (work@dut.b), line:12:10, endln:12:11
+      |vpiParent:
+      \_cont_assign: , line:12:10, endln:12:16
+      |vpiName:b
+      |vpiFullName:work@dut.b
+      |vpiActual:
+      \_logic_net: (work@dut.b), line:4:22, endln:4:23
+  |vpiContAssign:
+  \_cont_assign: , line:13:10, endln:13:16
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_constant: , line:9:18, endln:9:29
+      |vpiParent:
+      \_cont_assign: , line:13:10, endln:13:16
+      |vpiDecompile:1'b1
+      |vpiSize:1
+      |BIN:1
+      |vpiConstType:3
+    |vpiLhs:
+    \_ref_obj: (work@dut.c), line:13:10, endln:13:11
+      |vpiParent:
+      \_cont_assign: , line:13:10, endln:13:16
+      |vpiName:c
+      |vpiFullName:work@dut.c
+      |vpiActual:
+      \_logic_net: (work@dut.c), line:4:25, endln:4:26
+  |vpiContAssign:
+  \_cont_assign: , line:14:10, endln:14:16
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_constant: , line:10:18, endln:10:39
+      |vpiParent:
+      \_cont_assign: , line:14:10, endln:14:16
+      |vpiDecompile:1'b1
+      |vpiSize:1
+      |BIN:1
+      |vpiConstType:3
+    |vpiLhs:
+    \_ref_obj: (work@dut.d), line:14:10, endln:14:11
+      |vpiParent:
+      \_cont_assign: , line:14:10, endln:14:16
+      |vpiName:d
+      |vpiFullName:work@dut.d
+      |vpiActual:
+      \_logic_net: (work@dut.d), line:4:28, endln:4:29
+  |vpiContAssign:
+  \_cont_assign: , line:15:10, endln:15:35
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_constant: 
+      |vpiDecompile:1
+      |vpiSize:1
+      |BIN:1
+      |vpiConstType:3
+    |vpiLhs:
+    \_ref_obj: (work@dut.f), line:15:10, endln:15:11
+      |vpiParent:
+      \_cont_assign: , line:15:10, endln:15:35
+      |vpiName:f
+      |vpiFullName:work@dut.f
+      |vpiActual:
+      \_logic_net: (work@dut.f), line:4:31, endln:4:32
+  |vpiContAssign:
+  \_cont_assign: , line:16:10, endln:16:35
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_constant: 
+      |vpiDecompile:1
+      |vpiSize:1
+      |BIN:1
+      |vpiConstType:3
+    |vpiLhs:
+    \_ref_obj: (work@dut.g), line:16:10, endln:16:11
+      |vpiParent:
+      \_cont_assign: , line:16:10, endln:16:35
+      |vpiName:g
+      |vpiFullName:work@dut.g
+      |vpiActual:
+      \_logic_net: (work@dut.g), line:4:34, endln:4:35
+  |vpiContAssign:
+  \_cont_assign: , line:17:10, endln:17:31
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_constant: 
+      |vpiDecompile:1
+      |vpiSize:1
+      |BIN:1
+      |vpiConstType:3
+    |vpiLhs:
+    \_ref_obj: (work@dut.h), line:17:10, endln:17:11
+      |vpiParent:
+      \_cont_assign: , line:17:10, endln:17:31
+      |vpiName:h
+      |vpiFullName:work@dut.h
+      |vpiActual:
+      \_logic_net: (work@dut.h), line:4:37, endln:4:38
+  |vpiContAssign:
+  \_cont_assign: , line:18:10, endln:18:25
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_constant: , line:18:14, endln:18:25
+      |vpiParent:
+      \_cont_assign: , line:18:10, endln:18:25
+      |vpiDecompile:40'shFF80000000
+      |vpiSize:40
+      |HEX:FF80000000
+      |vpiTypespec:
+      \_ref_typespec: (work@dut)
+        |vpiParent:
+        \_constant: , line:18:14, endln:18:25
+        |vpiFullName:work@dut
+        |vpiActual:
+        \_int_typespec: 
+      |vpiConstType:5
+    |vpiLhs:
+    \_ref_obj: (work@dut.w), line:18:10, endln:18:11
+      |vpiParent:
+      \_cont_assign: , line:18:10, endln:18:25
+      |vpiName:w
+      |vpiFullName:work@dut.w
+      |vpiActual:
+      \_logic_net: (work@dut.w), line:5:33, endln:5:34
+  |vpiContAssign:
+  \_cont_assign: , line:19:10, endln:19:16
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_constant: , line:8:33, endln:8:44
+      |vpiParent:
+      \_cont_assign: , line:19:10, endln:19:16
+      |vpiDecompile:40'hFF80000000
+      |vpiSize:40
+      |HEX:FF80000000
+      |vpiTypespec:
+      \_ref_typespec: (work@dut)
+        |vpiParent:
+        \_constant: , line:8:33, endln:8:44
+        |vpiFullName:work@dut
+        |vpiActual:
+        \_logic_typespec: 
+      |vpiConstType:5
+    |vpiLhs:
+    \_ref_obj: (work@dut.x), line:19:10, endln:19:11
+      |vpiParent:
+      \_cont_assign: , line:19:10, endln:19:16
+      |vpiName:x
+      |vpiFullName:work@dut.x
+      |vpiActual:
+      \_logic_net: (work@dut.x), line:5:36, endln:5:37
+  |vpiContAssign:
+  \_cont_assign: , line:20:10, endln:20:18
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_constant: , line:20:14, endln:20:18
+    |vpiLhs:
+    \_ref_obj: (work@dut.p), line:20:10, endln:20:11
+      |vpiParent:
+      \_cont_assign: , line:20:10, endln:20:18
+      |vpiName:p
+      |vpiFullName:work@dut.p
+      |vpiActual:
+      \_logic_net: (work@dut.p), line:5:39, endln:5:40
+  |vpiContAssign:
+  \_cont_assign: , line:21:10, endln:21:27
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_constant: , line:21:14, endln:21:27
+      |vpiParent:
+      \_cont_assign: , line:21:10, endln:21:27
+      |vpiDecompile:40'shFF80000000
+      |vpiSize:40
+      |HEX:FF80000000
+      |vpiTypespec:
+      \_ref_typespec: (work@dut)
+        |vpiParent:
+        \_constant: , line:21:14, endln:21:27
+        |vpiFullName:work@dut
+        |vpiActual:
+        \_int_typespec: 
+      |vpiConstType:5
+    |vpiLhs:
+    \_ref_obj: (work@dut.q), line:21:10, endln:21:11
+      |vpiParent:
+      \_cont_assign: , line:21:10, endln:21:27
+      |vpiName:q
+      |vpiFullName:work@dut.q
+      |vpiActual:
+      \_logic_net: (work@dut.q), line:5:42, endln:5:43
+  |vpiContAssign:
+  \_cont_assign: , line:22:10, endln:22:28
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_constant: , line:22:14, endln:22:28
+    |vpiLhs:
+    \_ref_obj: (work@dut.r), line:22:10, endln:22:11
+      |vpiParent:
+      \_cont_assign: , line:22:10, endln:22:28
+      |vpiName:r
+      |vpiFullName:work@dut.r
+      |vpiActual:
+      \_logic_net: (work@dut.r), line:5:45, endln:5:46
+  |vpiContAssign:
+  \_cont_assign: , line:23:10, endln:23:18
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_constant: , line:23:14, endln:23:18
+    |vpiLhs:
+    \_ref_obj: (work@dut.s), line:23:10, endln:23:11
+      |vpiParent:
+      \_cont_assign: , line:23:10, endln:23:18
+      |vpiName:s
+      |vpiFullName:work@dut.s
+      |vpiActual:
+      \_logic_net: (work@dut.s), line:5:48, endln:5:49
+  |vpiContAssign:
+  \_cont_assign: , line:24:10, endln:24:24
+    |vpiParent:
+    \_module_inst: work@dut (work@dut), file:${SURELOG_DIR}/tests/UnsizedSignedLiteral/dut.sv, line:4:1, endln:25:10
+    |vpiRhs:
+    \_constant: , line:24:14, endln:24:24
+    |vpiLhs:
+    \_ref_obj: (work@dut.u), line:24:10, endln:24:11
+      |vpiParent:
+      \_cont_assign: , line:24:10, endln:24:24
+      |vpiName:u
+      |vpiFullName:work@dut.u
+      |vpiActual:
+      \_logic_net: (work@dut.u), line:5:65, endln:5:66
+\_weaklyReferenced:
+\_int_typespec: 
+  |vpiSigned:1
+\_int_typespec: 
+  |vpiSigned:1
+\_int_typespec: , line:8:14, endln:8:20
+  |vpiParent:
+  \_parameter: (work@dut.PE), line:8:28, endln:8:30
+  |vpiSigned:1
+  |vpiRange:
+  \_range: , line:8:21, endln:8:27
+    |vpiParent:
+    \_int_typespec: , line:8:14, endln:8:20
+    |vpiLeftRange:
+    \_constant: , line:8:22, endln:8:24
+      |vpiParent:
+      \_range: , line:8:21, endln:8:27
+      |vpiDecompile:39
+      |vpiSize:64
+      |UINT:39
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:8:25, endln:8:26
+      |vpiParent:
+      \_range: , line:8:21, endln:8:27
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_int_typespec: 
+  |vpiSigned:1
+\_int_typespec: 
+  |vpiSigned:1
+\_int_typespec: 
+  |vpiSigned:1
+\_int_typespec: 
+  |vpiSigned:1
+\_int_typespec: 
+  |vpiSigned:1
+\_int_typespec: 
+  |vpiSigned:1
+\_int_typespec: 
+  |vpiSigned:1
+\_int_typespec: 
+  |vpiSigned:1
+\_int_typespec: 
+  |vpiSigned:1
+\_int_typespec: 
+  |vpiSigned:1
+\_logic_typespec: , line:4:19, endln:4:19
+\_logic_typespec: , line:5:19, endln:5:25
+  |vpiRange:
+  \_range: , line:5:26, endln:5:32
+    |vpiParent:
+    \_logic_typespec: , line:5:19, endln:5:25
+    |vpiLeftRange:
+    \_constant: , line:5:27, endln:5:29
+      |vpiParent:
+      \_range: , line:5:26, endln:5:32
+      |vpiDecompile:39
+      |vpiSize:64
+      |UINT:39
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:5:30, endln:5:31
+      |vpiParent:
+      \_range: , line:5:26, endln:5:32
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiSigned:1
+\_logic_typespec: , line:5:58, endln:5:64
+  |vpiRange:
+  \_range: , line:5:58, endln:5:64
+    |vpiParent:
+    \_logic_typespec: , line:5:58, endln:5:64
+    |vpiLeftRange:
+    \_constant: , line:5:59, endln:5:61
+      |vpiParent:
+      \_range: , line:5:58, endln:5:64
+      |vpiDecompile:39
+      |vpiSize:64
+      |UINT:39
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:5:62, endln:5:63
+      |vpiParent:
+      \_range: , line:5:58, endln:5:64
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:4:19, endln:4:19
+\_logic_typespec: , line:5:19, endln:5:25
+  |vpiRange:
+  \_range: , line:5:26, endln:5:32
+    |vpiParent:
+    \_logic_typespec: , line:5:19, endln:5:25
+    |vpiLeftRange:
+    \_constant: , line:5:27, endln:5:29
+      |vpiParent:
+      \_range: , line:5:26, endln:5:32
+      |vpiDecompile:39
+      |vpiSize:64
+      |UINT:39
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:5:30, endln:5:31
+      |vpiParent:
+      \_range: , line:5:26, endln:5:32
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiSigned:1
+\_logic_typespec: , line:5:58, endln:5:64
+  |vpiRange:
+  \_range: , line:5:58, endln:5:64
+    |vpiParent:
+    \_logic_typespec: , line:5:58, endln:5:64
+    |vpiLeftRange:
+    \_constant: , line:5:59, endln:5:61
+      |vpiParent:
+      \_range: , line:5:58, endln:5:64
+      |vpiDecompile:39
+      |vpiSize:64
+      |UINT:39
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:5:62, endln:5:63
+      |vpiParent:
+      \_range: , line:5:58, endln:5:64
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_logic_typespec: , line:4:19, endln:4:19
+\_logic_typespec: , line:4:19, endln:4:19
+\_logic_typespec: , line:4:19, endln:4:19
+\_logic_typespec: , line:4:19, endln:4:19
+\_logic_typespec: , line:4:19, endln:4:19
+\_logic_typespec: , line:4:19, endln:4:19
+\_logic_typespec: , line:4:19, endln:4:19
+\_logic_typespec: , line:5:19, endln:5:25
+  |vpiRange:
+  \_range: , line:5:26, endln:5:32
+    |vpiParent:
+    \_logic_typespec: , line:5:19, endln:5:25
+    |vpiLeftRange:
+    \_constant: , line:5:27, endln:5:29
+      |vpiParent:
+      \_range: , line:5:26, endln:5:32
+      |vpiDecompile:39
+      |vpiSize:64
+      |UINT:39
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:5:30, endln:5:31
+      |vpiParent:
+      \_range: , line:5:26, endln:5:32
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiSigned:1
+\_logic_typespec: , line:5:19, endln:5:25
+  |vpiRange:
+  \_range: , line:5:26, endln:5:32
+    |vpiParent:
+    \_logic_typespec: , line:5:19, endln:5:25
+    |vpiLeftRange:
+    \_constant: , line:5:27, endln:5:29
+      |vpiParent:
+      \_range: , line:5:26, endln:5:32
+      |vpiDecompile:39
+      |vpiSize:64
+      |UINT:39
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:5:30, endln:5:31
+      |vpiParent:
+      \_range: , line:5:26, endln:5:32
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiSigned:1
+\_logic_typespec: , line:5:19, endln:5:25
+  |vpiRange:
+  \_range: , line:5:26, endln:5:32
+    |vpiParent:
+    \_logic_typespec: , line:5:19, endln:5:25
+    |vpiLeftRange:
+    \_constant: , line:5:27, endln:5:29
+      |vpiParent:
+      \_range: , line:5:26, endln:5:32
+      |vpiDecompile:39
+      |vpiSize:64
+      |UINT:39
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:5:30, endln:5:31
+      |vpiParent:
+      \_range: , line:5:26, endln:5:32
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiSigned:1
+\_logic_typespec: , line:5:19, endln:5:25
+  |vpiRange:
+  \_range: , line:5:26, endln:5:32
+    |vpiParent:
+    \_logic_typespec: , line:5:19, endln:5:25
+    |vpiLeftRange:
+    \_constant: , line:5:27, endln:5:29
+      |vpiParent:
+      \_range: , line:5:26, endln:5:32
+      |vpiDecompile:39
+      |vpiSize:64
+      |UINT:39
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:5:30, endln:5:31
+      |vpiParent:
+      \_range: , line:5:26, endln:5:32
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiSigned:1
+\_logic_typespec: , line:5:19, endln:5:25
+  |vpiRange:
+  \_range: , line:5:26, endln:5:32
+    |vpiParent:
+    \_logic_typespec: , line:5:19, endln:5:25
+    |vpiLeftRange:
+    \_constant: , line:5:27, endln:5:29
+      |vpiParent:
+      \_range: , line:5:26, endln:5:32
+      |vpiDecompile:39
+      |vpiSize:64
+      |UINT:39
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:5:30, endln:5:31
+      |vpiParent:
+      \_range: , line:5:26, endln:5:32
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiSigned:1
+\_logic_typespec: , line:5:19, endln:5:25
+  |vpiRange:
+  \_range: , line:5:26, endln:5:32
+    |vpiParent:
+    \_logic_typespec: , line:5:19, endln:5:25
+    |vpiLeftRange:
+    \_constant: , line:5:27, endln:5:29
+      |vpiParent:
+      \_range: , line:5:26, endln:5:32
+      |vpiDecompile:39
+      |vpiSize:64
+      |UINT:39
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:5:30, endln:5:31
+      |vpiParent:
+      \_range: , line:5:26, endln:5:32
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+  |vpiSigned:1
+\_logic_typespec: , line:5:58, endln:5:64
+  |vpiRange:
+  \_range: , line:5:58, endln:5:64
+    |vpiParent:
+    \_logic_typespec: , line:5:58, endln:5:64
+    |vpiLeftRange:
+    \_constant: , line:5:59, endln:5:61
+      |vpiParent:
+      \_range: , line:5:58, endln:5:64
+      |vpiDecompile:39
+      |vpiSize:64
+      |UINT:39
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:5:62, endln:5:63
+      |vpiParent:
+      \_range: , line:5:58, endln:5:64
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_int_typespec: , line:8:14, endln:8:20
+  |vpiParent:
+  \_ref_typespec: (work@dut.PE)
+  |vpiSigned:1
+  |vpiRange:
+  \_range: , line:8:21, endln:8:27
+    |vpiParent:
+    \_int_typespec: , line:8:14, endln:8:20
+    |vpiLeftRange:
+    \_constant: , line:8:22, endln:8:24
+      |vpiParent:
+      \_range: , line:8:21, endln:8:27
+      |vpiDecompile:39
+      |vpiSize:64
+      |UINT:39
+      |vpiConstType:9
+    |vpiRightRange:
+    \_constant: , line:8:25, endln:8:26
+      |vpiParent:
+      \_range: , line:8:21, endln:8:27
+      |vpiDecompile:0
+      |vpiSize:64
+      |UINT:0
+      |vpiConstType:9
+\_int_typespec: 
+  |vpiParent:
+  \_ref_typespec: (work@dut)
+  |vpiSigned:1
+\_logic_typespec: 
+  |vpiRange:
+  \_range: 
+    |vpiParent:
+    \_logic_typespec: 
+    |vpiLeftRange:
+    \_constant: 
+      |UINT:39
+    |vpiRightRange:
+    \_constant: 
+      |UINT:0
+\_logic_typespec: 
+  |vpiParent:
+  \_ref_typespec: (work@dut)
+  |vpiRange:
+  \_range: 
+    |vpiParent:
+    \_logic_typespec: 
+    |vpiLeftRange:
+    \_constant: 
+      |vpiParent:
+      \_range: 
+      |UINT:39
+    |vpiRightRange:
+    \_constant: 
+      |vpiParent:
+      \_range: 
+      |UINT:0
+\_int_typespec: 
+  |vpiParent:
+  \_ref_typespec: (work@dut)
+  |vpiSigned:1
+===================
+[NTE:UH0775] Folded model check, unpacked dimension: 0.
+[NTE:UH0775] Folded model check, net declaration assignment: 0.
+[NTE:UH0775] Folded model check, variable initializer: 0.
+[NTE:UH0775] Folded model check, port initial value: 0.
+[NTE:UH0775] Folded model check, signedness: 0.
+[NTE:UH0775] Folded model check, continuous assignment: 0.
+[NTE:UH0775] Folded model check, primitive: 0.
+[NTE:UH0775] Folded model check, instance array: 0.
+[NTE:UH0775] Folded model check, parameter override: 0.
+[NTE:UH0775] Folded model check, unbound reference in a generate scope: 0.
+[NTE:UH0775] Folded model check, unbound reference to a parameter: 0.
+[NTE:UH0775] Folded model check, unbound hierarchical reference: 0.
+[NTE:UH0775] Folded model check, unbound reference: 0.
+[NTE:UH0775] Folded model check, range width: 0.
+[NTE:UH0775] Folded model check, interface unpacked dimension: 0.
+[NTE:UH0775] Folded model check, interface net declaration assignment: 0.
+[NTE:UH0775] Folded model check, interface variable initializer: 0.
+[NTE:UH0775] Folded model check, interface port initial value: 0.
+[NTE:UH0775] Folded model check, interface signedness: 0.
+[NTE:UH0775] Folded model check, interface continuous assignment: 0.
+[NTE:UH0775] Folded model check, interface unbound reference in a generate scope: 0.
+[NTE:UH0775] Folded model check, interface unbound reference to a parameter: 0.
+[NTE:UH0775] Folded model check, interface unbound hierarchical reference: 0.
+[NTE:UH0775] Folded model check, interface unbound reference: 0.
+[NTE:UH0775] Folded model check, interface range width: 0.
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 1
+[   NOTE] : 31
