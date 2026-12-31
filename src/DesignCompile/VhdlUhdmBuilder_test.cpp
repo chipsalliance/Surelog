@@ -4230,6 +4230,142 @@ end architecture;
   EXPECT_EQ(kept["c1"], (V{"on_g"}));
 }
 
+// A function of the package calls an overload that only the package body
+// declares (`k(a, b)` beside the package's `k(a)`, as sv2vhd_pkg's
+// sv_known): the interpreter took the body's overload for no declaration of
+// its region, and a generate condition of a call of it (`if sv_is1(sv_eq(x,
+// y)) generate`) was reported unsupported.
+TEST(VhdlUhdmBuilder, GenerateConditionCallsABodyOverload) {
+  constexpr std::string_view kPkg = R"(
+package p is
+  function f(a : integer) return integer;
+  function k(a : integer) return boolean;
+end package;
+package body p is
+  function k(a : integer) return boolean is
+  begin
+    return a > 0;
+  end function;
+  function k(a, b : integer) return boolean is
+  begin
+    return k(a) and k(b);
+  end function;
+  function f(a : integer) return integer is
+  begin
+    if not k(a, a) then
+      return 0;
+    end if;
+    return a + 1;
+  end function;
+end package body;
+)";
+  constexpr std::string_view kTop = R"(
+use work.p.all;
+entity top is
+  generic (N : integer := 3);
+  port (y : out bit);
+end entity;
+architecture rtl of top is
+begin
+  on_g : if f(N) = 4 generate
+    y <= '1';
+  end generate;
+  off_g : if f(N) /= 4 generate
+    y <= '0';
+  end generate;
+end architecture;
+)";
+  VhdlDesign d({{"p.vhd", kPkg}, {"top.vhd", kTop}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_TRUE(d.reports(ErrorDefinition::UHDM_UNSUPPORTED_STMT).empty());
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  ASSERT_EQ(d.get()->TopModules()->size(), 1u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  std::vector<std::string> kept;
+  if (top->Gen_scope_arrays())
+    for (const gen_scope_array* ga : *top->Gen_scope_arrays())
+      kept.emplace_back(ga->VpiName());
+  EXPECT_EQ(kept, (std::vector<std::string>{"on_g"}));
+}
+
+// A generic whose actual is a call of a bit or vector value (`g =>
+// id(p)`, which the grammar reads as the conversion id of p) is that value
+// where the instance is elaborated: a generate condition that reads it
+// (`if g = '1' generate`) was reported unsupported.
+TEST(VhdlUhdmBuilder, GenerateConditionReadsACallActual) {
+  constexpr std::string_view kPkg = R"(
+library ieee;
+use ieee.std_logic_1164.all;
+package p is
+  function id(x : std_logic) return std_logic;
+  function lo(x : std_logic_vector) return std_logic_vector;
+end package;
+package body p is
+  function id(x : std_logic) return std_logic is
+  begin
+    return x;
+  end function;
+  function lo(x : std_logic_vector) return std_logic_vector is
+  begin
+    return x(1 downto 0);
+  end function;
+end package body;
+)";
+  constexpr std::string_view kLeaf = R"(
+library ieee;
+use ieee.std_logic_1164.all;
+entity leaf is
+  generic (g : std_logic := '0'; v : std_logic_vector(1 downto 0) := "00");
+  port (o : out std_logic);
+end entity;
+architecture rtl of leaf is
+begin
+  one_g : if g = '1' generate
+    o <= '1';
+  end generate;
+  v_g : if v = "10" generate
+    o <= '0';
+  end generate;
+end architecture;
+)";
+  constexpr std::string_view kTop = R"(
+library ieee;
+use ieee.std_logic_1164.all;
+use work.p.all;
+entity top is
+  generic (b : std_logic := '1');
+  port (o0, o1, o2 : out std_logic);
+end entity;
+architecture rtl of top is
+  constant k : std_logic_vector(2 downto 0) := "110";
+begin
+  u0 : entity work.leaf generic map (g => id(b)) port map (o => o0);
+  u1 : entity work.leaf generic map (g => id('0')) port map (o => o1);
+  u2 : entity work.leaf generic map (v => lo(k)) port map (o => o2);
+end architecture;
+)";
+  VhdlDesign d({{"p.vhd", kPkg}, {"leaf.vhd", kLeaf}, {"top.vhd", kTop}});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_TRUE(d.reports(ErrorDefinition::UHDM_UNSUPPORTED_STMT).empty());
+  EXPECT_EQ(d.errors(), 0u);
+  ASSERT_NE(d.get()->TopModules(), nullptr);
+  ASSERT_EQ(d.get()->TopModules()->size(), 1u);
+  const module_inst* top = d.get()->TopModules()->at(0);
+  ASSERT_NE(top->Modules(), nullptr);
+  std::map<std::string, std::vector<std::string>> kept;
+  for (const module_inst* c : *top->Modules()) {
+    std::vector<std::string>& k = kept[std::string(c->VpiName())];
+    if (c->Gen_scope_arrays())
+      for (const gen_scope_array* ga : *c->Gen_scope_arrays())
+        k.emplace_back(ga->VpiName());
+  }
+  using V = std::vector<std::string>;
+  EXPECT_EQ(kept["u0"], (V{"one_g"}));
+  EXPECT_EQ(kept["u1"], (V{}));
+  EXPECT_EQ(kept["u2"], (V{"v_g"}));
+}
+
 // A call that two overloads fit (LRM 12.5: ambiguous) stays undecided:
 // '1' is a literal of BIT and of STD_LOGIC.  The generate is reported,
 // not taken for either overload's value.

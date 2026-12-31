@@ -2952,6 +2952,190 @@ TEST(Translator, HierarchicalReferences) {
     EXPECT_FALSE(fs::exists(d / "out" / f)) << f;
 }
 
+// An instance in a generate block: its generics of the loops'
+// parameters and the module's, checked at each scope's elaborated
+// instance; of the branches of an if, the instances where each holds.
+TEST(Translator, GenerateInstances) {
+  const fs::path d = scratch();
+  const char* src[][2] = {
+      {"gl",
+       "module glc #(parameter int K = 0, parameter int D = 2)\n"
+       "  (input [D-1:0] i, output y);\n"
+       "  assign y = i[K % D];\n"
+       "endmodule\n"
+       "module gl #(parameter int N = 2)\n"
+       "  (input [7:0] a, output [N-1:0] y, output z);\n"
+       "  genvar k;\n"
+       "  for (k = 0; k < N; k++) begin : gb\n"
+       "    glc #(.K(k + 1)) u(.i(a[1:0]), .y(y[k]));\n"
+       "  end\n"
+       "  if (N > 1) begin : two\n"
+       "    glc #(.D(N)) w(.i(a[N-1:0]), .y(z));\n"
+       "  end else begin : one\n"
+       "    assign z = 1'b0;\n"
+       "  end\n"
+       "endmodule\n"},
+      {"gb",
+       "module gbc #(parameter int W = 1) (input [W-1:0] i, output y);\n"
+       "  assign y = &i;\n"
+       "endmodule\n"
+       "module gbm #(parameter int N = 2) (input [3:0] a, output y);\n"
+       "  if (N > 1) gbc #(.W(N)) u(.i(a[N-1:0]), .y(y));\n"
+       "  else gbc #(.W(N + 1)) u(.i(a[N:0]), .y(y));\n"
+       "endmodule\n"
+       "module gb(input [3:0] a, output y, z);\n"
+       "  gbm u(.a(a), .y(y));\n"
+       "  gbm #(.N(1)) v(.a(a), .y(z));\n"
+       "endmodule\n"},
+      {"gu",
+       "module guc #(parameter int W = 1) (input [W-1:0] i, output y);\n"
+       "  assign y = &i;\n"
+       "endmodule\n"
+       "module gu #(parameter int N = 2) (input [3:0] a, output y);\n"
+       "  if (N > 1) guc #(.W(N)) u(.i(a[N-1:0]), .y(y));\n"
+       "  else guc #(.W(N + 1)) u(.i(a[N:0]), .y(y));\n"
+       "endmodule\n"},
+      {"gn",
+       "module gnc(input i, output y);\n"
+       "  assign y = ~i;\n"
+       "endmodule\n"
+       "module gn(input [1:0] a, output [1:0] y);\n"
+       "  if (1) begin\n"
+       "    gnc u(.i(a[0]), .y(y[0]));\n"
+       "  end\n"
+       "  if (1) begin\n"
+       "    gnc u(.i(a[1]), .y(y[1]));\n"
+       "  end\n"
+       "endmodule\n"},
+      {"gp",
+       "module gpc #(parameter int N = 4) (input x, output o);\n"
+       "  assign o = ~x;\n"
+       "endmodule\n"
+       "module gp(input x, output o);\n"
+       "  if (1) begin : g\n"
+       "    gpc #(8) m(.x(x), .o(o));\n"
+       "  end\n"
+       "endmodule\n"},
+      {"rg",
+       "module rgc(input i, output y);\n"
+       "  assign y = ~i;\n"
+       "endmodule\n"
+       "module rg(input a, output y);\n"
+       "  generate\n"
+       "    rgc u(.i(a), .y(y));\n"
+       "  endgenerate\n"
+       "endmodule\n"},
+      {"gc",
+       "module gcc(input i, output y);\n"
+       "  assign y = ~i;\n"
+       "endmodule\n"
+       "module gc #(parameter int N = 2) (input a, output y);\n"
+       "  function automatic int twice(input int x);\n"
+       "    return 2 * x;\n"
+       "  endfunction\n"
+       "  if (twice(N) > 3) begin : g\n"
+       "    gcc u(.i(a), .y(y));\n"
+       "  end\n"
+       "endmodule\n"},
+      {"gf",
+       "interface gfi;\n"
+       "  logic s;\n"
+       "endinterface\n"
+       "module gfc(gfi b, input i);\n"
+       "  assign b.s = i;\n"
+       "endmodule\n"
+       "module gf(input a, output y);\n"
+       "  gfi bi();\n"
+       "  if (1) begin : g\n"
+       "    gfc u(.b(bi), .i(a));\n"
+       "  end\n"
+       "  assign y = bi.s;\n"
+       "endmodule\n"},
+      {"gj",
+       "interface gji;\n"
+       "  logic s;\n"
+       "endinterface\n"
+       "module gj(input a, output y);\n"
+       "  if (1) begin : g\n"
+       "    gji bi();\n"
+       "    assign bi.s = a;\n"
+       "  end\n"
+       "  assign y = a;\n"
+       "endmodule\n"},
+  };
+  std::string files;
+  for (const auto& x : src) {
+    std::ofstream f(d / (std::string(x[0]) + ".sv"));
+    f << x[1];
+    files += std::string(" ") + x[0] + ".sv";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out" + files, log);
+  log = generic(log);
+  const std::string gl = readFile(d / "out" / "gl.vhd");
+  for (const char* x : {
+           "  gb : for sv_gb_i in 0 to N - 1 generate\n"
+           "    u : entity work.glc\n"
+           "      generic map (\n"
+           "        K => (sv_gb_i + 1))\n"
+           "      port map (\n"
+           "        i => a(1 downto 0),\n"
+           "        y => y(sv_gb_i));\n"
+           "  end generate gb;\n",
+           "  two : if (N > 1) generate\n"
+           "    w : entity work.glc\n"
+           "      generic map (\n"
+           "        D => N)\n"
+           "      port map (\n"
+           "        i => a((N - 1) downto 0),\n"
+           "        y => z);\n"
+           "  end generate two;\n",
+       })
+    EXPECT_NE(gl.find(x), std::string::npos) << x << "\n" << gl << log;
+  const std::string gb = readFile(d / "out" / "gb.vhd");
+  for (const char* x : {
+           "  sv_gen1 : if (N > 1) generate\n"
+           "    u : entity work.gbc\n"
+           "      generic map (\n"
+           "        W => N)\n",
+           "  sv_gen2 : if not (N > 1) generate\n"
+           "    u : entity work.gbc\n"
+           "      generic map (\n"
+           "        W => (N + 1))\n"
+           "      port map (\n"
+           "        i => a(N downto 0),\n",
+       })
+    EXPECT_NE(gb.find(x), std::string::npos) << x << "\n" << gb << log;
+  const std::string rg = readFile(d / "out" / "rg.vhd");
+  EXPECT_NE(rg.find("architecture sv of rg is\n"
+                    "begin\n"
+                    "  u : entity work.rgc\n"),
+            std::string::npos)
+      << rg << log;
+  // The entity of a module that a generate block instantiates comes
+  // before the architecture.
+  EXPECT_LT(gl.find("entity glc is"), gl.find("entity gl is")) << gl;
+  for (const char* x : {
+           "gu.sv:6:25: Cannot translate into the target language: instance "
+           "in a generate block of no elaborated instance: u",
+           "gn.sv:6:9: Cannot translate into the target language: instance "
+           "in generate blocks of no name that are not told apart: u",
+           "gp.sv:6:14: Cannot translate into the target language: "
+           "positional parameter override of no name in the model",
+           "gc.sv:9:9: Cannot translate into the target language: instance "
+           "in a generate branch of a condition whose value at an instance "
+           "is not known: u",
+           "gf.sv:10:9: Cannot translate into the target language: instance "
+           "in a generate block of a module of an interface port: u",
+           "gj.sv:6:9: Cannot translate into the target language: interface "
+           "instance in a generate block: bi",
+       })
+    EXPECT_NE(log.find(x), std::string::npos) << x << "\n" << log;
+  for (const char* f :
+       {"gu.vhd", "gn.vhd", "gp.vhd", "gc.vhd", "gf.vhd", "gj.vhd"})
+    EXPECT_FALSE(fs::exists(d / "out" / f)) << f;
+}
+
 // Without the options nothing is translated: the run writes no translated.f.
 TEST(Translator, OffByDefault) {
   const fs::path d = scratch();
