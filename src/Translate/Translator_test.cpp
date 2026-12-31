@@ -3136,6 +3136,184 @@ TEST(Translator, GenerateInstances) {
     EXPECT_FALSE(fs::exists(d / "out" / f)) << f;
 }
 
+// An assignment pattern (IEEE 1800-2017 10.9) takes the packed type of
+// its assignment target: of a structure, its members in order or by name
+// and a default; of a packed array, its elements in order from the left
+// bound or by index and a default, each element of an array of more
+// dimensions; a pattern of a member or element of a pattern; a pattern in
+// a branch of a conditional.  A default sets a member, a vector of one
+// dimension and a bit as a whole.  Any other is refused by name.
+TEST(Translator, AssignmentPatterns) {
+  const fs::path d = scratch();
+  const char* src[][2] = {
+      {"ap",
+       "module ap(input logic [3:0] a, input logic s, input logic t,\n"
+       "           output logic [9:0] oa, output logic [7:0] op, output logic "
+       "[23:0] op3,\n"
+       "           output logic [3:0] ob, output logic [7:0] oc, output logic "
+       "[0:7] od,\n"
+       "           output logic [9:0] oe, output logic [7:0] of);\n"
+       "  typedef struct packed { logic [1:0] u; logic v; } in_t;\n"
+       "  typedef struct packed { logic [2:0] x; in_t n; logic [3:0] z; } "
+       "st_t;\n"
+       "  st_t sa;\n"
+       "  logic [1:0][3:0] p;\n"
+       "  logic [2:0][1:0][3:0] p3;\n"
+       "  logic [0:3][1:0] pa;\n"
+       "  assign sa = '{x: a[2:0], n: '{u: a[1:0], v: s}, default: t};\n"
+       "  assign oa = sa;\n"
+       "  assign p = '{default: s};\n"
+       "  assign op = p;\n"
+       "  assign p3 = '{1: '{default: a}, default: '{a[1:0], 4'h9}};\n"
+       "  assign op3 = p3;\n"
+       "  assign ob = '{default: a[1:0]};\n"
+       "  assign pa = '{0: a[1:0], 2: 2'b01, default: {s, t}};\n"
+       "  assign od = pa;\n"
+       "  always_comb begin\n"
+       "    oc = s ? '{default: 1'b1} : a + 4'd7;\n"
+       "    of = '{7: t, 0: s, default: '0};\n"
+       "  end\n"
+       "  st_t se;\n"
+       "  assign oe = se;\n"
+       "  assign se = t ? '{x: 3'd5, n: '0, z: a} : '{a[2:0], 3'b101, ~a};\n"
+       "endmodule\n"},
+      {"ra",
+       "module ra(input [3:0] a, output [7:0] o);\n"
+       "  assign o[3:0] = '{default: 1'b0};\n"
+       "  assign o[7:4] = a;\n"
+       "endmodule\n"},
+      {"rb",
+       "module rb(input [3:0] a, output [3:0] o);\n"
+       "  assign o = ~'{a[0], a[1], a[2], a[3]};\n"
+       "endmodule\n"},
+      {"rc",
+       "module rc(input [3:0] a, output [3:0] o);\n"
+       "  assign o = '{a[0], a[1]};\n"
+       "endmodule\n"},
+      {"rd",
+       "module rd(input [3:0] a, output [3:0] o);\n"
+       "  typedef struct packed { logic [1:0] x; logic [1:0] y; } t;\n"
+       "  t s;\n"
+       "  assign s = '{x: a[1:0], w: a[3:2]};\n"
+       "  assign o = s;\n"
+       "endmodule\n"},
+      {"re",
+       "module re(input [3:0] a, output [3:0] o);\n"
+       "  typedef struct packed { logic [1:0] x; logic [1:0] y; } t;\n"
+       "  t s;\n"
+       "  assign s = '{x: a[1:0]};\n"
+       "  assign o = s;\n"
+       "endmodule\n"},
+      {"rf",
+       "module rf(input [3:0] a, output [3:0] o);\n"
+       "  assign o = '{4: a[0], default: 1'b0};\n"
+       "endmodule\n"},
+      {"rg",
+       "module rg(input [3:0] a, output [3:0] o);\n"
+       "  localparam P = 2;\n"
+       "  assign o = '{P: a[0], default: 1'b0};\n"
+       "endmodule\n"},
+      {"rh",
+       "module rh(input [3:0] a, input s, output [3:0] o);\n"
+       "  typedef struct packed { logic [1:0] u; logic v; } in_t;\n"
+       "  typedef struct packed { logic x; in_t n; } t;\n"
+       "  t q;\n"
+       "  assign q = '{x: a[0], default: s};\n"
+       "  assign o = q;\n"
+       "endmodule\n"},
+      {"ri",
+       "module ri(input [3:0] a, output [3:0] o);\n"
+       "  typedef union packed { logic [3:0] x; logic [3:0] y; } t;\n"
+       "  t u;\n"
+       "  assign u = '{x: a};\n"
+       "  assign o = u;\n"
+       "endmodule\n"},
+      {"rj",
+       "module rj(input [3:0] a, input s, t, output [3:0] o);\n"
+       "  assign o = s ? (t ? '{default: 1'b1} : a) : a;\n"
+       "endmodule\n"},
+      {"rk",
+       "module rk(input [3:0] a, output [3:0] o);\n"
+       "  assign o = '{1: a[0], 1: a[1], default: 1'b0};\n"
+       "endmodule\n"},
+      {"rl",
+       "module rl(input [3:0] a, output [3:0] o);\n"
+       "  typedef struct packed { logic [1:0] x; logic [1:0] y; } t;\n"
+       "  t s;\n"
+       "  assign s = '{x: a[1:0], logic: 1'b0};\n"
+       "  assign o = s;\n"
+       "endmodule\n"},
+  };
+  std::string files;
+  for (const auto& x : src) {
+    std::ofstream f(d / (std::string(x[0]) + ".sv"));
+    f << x[1];
+    files += std::string(" ") + x[0] + ".sv";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out" + files, log);
+  log = generic(log);
+  const std::string ap = readFile(d / "out" / "ap.vhd");
+  for (const char* x : {
+           "  sa <= std_logic_vector((sv_u(a(2 downto 0)) & (sv_u(a(1 downto "
+           "0)) & sv_u(s)) & resize(sv_u(t), 4)));\n",
+           "  p <= std_logic_vector(sv_rep(resize(sv_u(s), 4), 2));\n",
+           "  p3 <= std_logic_vector(((resize(sv_u(a(1 downto 0)), 4) & "
+           "unsigned'(\"1001\")) & sv_rep(resize(resize(sv_u(a), maximum(4, "
+           "a'length)), 4), 2) & (resize(sv_u(a(1 downto 0)), 4) & "
+           "unsigned'(\"1001\"))));\n",
+           "  ob <= std_logic_vector(sv_rep(resize(sv_u(a(1 downto 0)), 1), "
+           "4));\n",
+           "  pa <= std_logic_vector((sv_u(a(1 downto 0)) & "
+           "resize(resize((sv_u(s) & sv_u(t)), maximum(2, (1 + 1))), 2) & "
+           "unsigned'(\"01\") & resize(resize((sv_u(s) & sv_u(t)), "
+           "maximum(2, (1 + 1))), 2)));\n",
+           "  se <= std_logic_vector(sv_sel(sv_truth(sv_u(t)), "
+           "(unsigned'(\"101\") & to_unsigned(0, 3) & resize(resize(sv_u(a), "
+           "maximum(4, a'length)), 4)), (sv_u(a(2 downto 0)) & "
+           "unsigned'(\"101\") & resize((not resize(sv_u(a), maximum(4, "
+           "a'length))), 4))));\n",
+           "    v_oc := std_logic_vector(resize(sv_sel(sv_truth(sv_u(s)), "
+           "resize(sv_rep(unsigned'(\"1\"), 8), maximum(8, "
+           "maximum(a'length, 4))), ",
+           "    \\v_of\\ := std_logic_vector((sv_u(t) & "
+           "sv_rep(to_unsigned(0, 1), 6) & sv_u(s)));\n",
+       })
+    EXPECT_NE(ap.find(x), std::string::npos) << x << "\n" << ap << log;
+  for (const char* x : {
+           "ra.sv:2:19: Cannot translate into the target language: "
+           "assignment pattern to a target of a type not known",
+           "rb.sv:2:15: Cannot translate into the target language: "
+           "assignment pattern whose type its context does not give",
+           "rc.sv:2:14: Cannot translate into the target language: "
+           "assignment pattern of a number of elements other than its type's",
+           "rd.sv:4:14: Cannot translate into the target language: "
+           "assignment pattern of a member the type does not have: w",
+           "re.sv:4:14: Cannot translate into the target language: "
+           "assignment pattern that gives no value to a member: y",
+           "rf.sv:2:14: Cannot translate into the target language: "
+           "assignment pattern of an index the type does not have: 4",
+           "rg.sv:3:19: Cannot translate into the target language: "
+           "assignment pattern of a packed array keyed by a name: P",
+           "rh.sv:5:34: Cannot translate into the target language: "
+           "default of an assignment pattern for a member of a structure or a "
+           "packed array type, of a value other than 0, '0 or '1",
+           "ri.sv:4:14: Cannot translate into the target language: "
+           "assignment pattern of a union",
+           "rj.sv:2:14: Cannot translate into the target language: "
+           "assignment pattern in a conditional of a conditional",
+           "rk.sv:2:28: Cannot translate into the target language: "
+           "assignment pattern of a key given twice: 1",
+           "rl.sv:4:34: Cannot translate into the target language: "
+           "assignment pattern of a key that is not a member name",
+       })
+    EXPECT_NE(log.find(x), std::string::npos) << x << "\n" << log;
+  for (const char* f :
+       {"ra.vhd", "rb.vhd", "rc.vhd", "rd.vhd", "re.vhd", "rf.vhd", "rg.vhd",
+        "rh.vhd", "ri.vhd", "rj.vhd", "rk.vhd", "rl.vhd"})
+    EXPECT_FALSE(fs::exists(d / "out" / f)) << f;
+}
+
 // Without the options nothing is translated: the run writes no translated.f.
 TEST(Translator, OffByDefault) {
   const fs::path d = scratch();

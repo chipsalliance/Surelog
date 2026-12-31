@@ -225,6 +225,26 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   enumeration of a vector base, `parameter pad_e T = A`, is a vector of its
   base, its value the constant's bits. Refused: an unpacked structure, a
   pattern keyed by a type, and an enumeration of no base type (`int`).
+- **Assignment patterns.** A pattern that an assignment, a declaration's
+  initializer or a `return` gives a value of a packed type, `s = '{a: x,
+  default: 1'b0}`, takes the type of its target (IEEE 1800-2017 10.9) and
+  is the concatenation of its elements, each assigned to its member or
+  element. Of a packed structure the members are in order or by name,
+  the first the highest; of a packed array of bits the elements are in
+  order from the left bound, the highest, or by a decimal index. A
+  `default:` sets each member or element no key names, a vector of one
+  dimension or a bit as a whole (`'{default: s}` of `logic [3:0]` is four
+  copies of `s`), and each element of an array of more dimensions
+  (`sv_rep`). A member or element may be a pattern of its type, and a
+  branch of a conditional a pattern of the target's (`c ? '{default: 1'b1}
+  : x`). Refused: a pattern whose context gives no type (an operand, an
+  argument, a port connection), of a target that is a part select or a
+  select of a packed array, or of an unpacked type, of a union or an
+  enumeration, of a width of a parameter, keyed by a type or by an index other than a decimal literal,
+  of another number of elements than the type's or with a member or index
+  it does not have or gives no value, and a default of another value
+  than 0, `'0` or `'1` for a member of a structure or a packed array type
+  (the tools differ: Verilator sets it as a whole).
 - **Signed values.** A signed vector and an object of an integer type
   (`int`, `integer`, `shortint`, `longint`, `byte`) are `std_logic_vector`s
   of their bits (`31 downto 0` for an `int`). An expression is signed when
