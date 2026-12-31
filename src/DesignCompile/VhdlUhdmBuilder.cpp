@@ -495,6 +495,16 @@ struct VScope {
   const std::vector<Sym>* own(const std::string& name) const {
     return const_cast<VScope*>(this)->own(name);
   }
+  // Whether this scope itself declares `obj` as `name`: a public
+  // declaration or a package body's own (an overload the body adds to a
+  // function its package declares).
+  bool declares(const std::string& name, const any* obj) const {
+    for (const auto* m : {&syms, &bodySyms})
+      if (const auto it = m->find(name); it != m->end())
+        for (const Sym& d : it->second)
+          if (d.obj == obj) return true;
+    return false;
+  }
   const std::vector<Sym>* findAll(const std::string& name) const;
   // Every declaration set of `name` visible from here, innermost first:
   // findAll returns the first of them.
@@ -628,6 +638,10 @@ struct EntityInfo {
 struct GenericActual {
   bool hasValue = false;
   int64_t value = 0;
+  // The static value of an actual that is neither an integer nor written
+  // as an expression (a call `f(x)`, which the grammar reads as the
+  // conversion f of x): what the instance's generic is read as.
+  std::shared_ptr<Val> val;
   // A string actual, with `ex`.
   bool hasStr = false;
   std::string str;
@@ -10054,10 +10068,9 @@ class VhdlUhdmBuilder::Impl {
     if (!scopeAlive(fb.decl, sc) &&
         !(m_fold != nullptr && m_evalFrames.count(fb.decl) != 0))
       return false;
-    bool declares = false;
-    if (const std::vector<Sym>* own = fb.decl->own(name))
-      for (const Sym& d : *own) declares = declares || d.obj == callee->obj;
-    if (!declares || m_evalDepth >= kMaxEvalDepth || stackSpent()) return false;
+    if (!fb.decl->declares(name, callee->obj) || m_evalDepth >= kMaxEvalDepth ||
+        stackSpent())
+      return false;
     std::vector<EvalFormal> formals;
     if (!evalFormals(fb.formals, formals) || formals.size() < nargs)
       return false;
@@ -16188,6 +16201,11 @@ class VhdlUhdmBuilder::Impl {
       sy.str = actual->str;
       sy.init = actual->init;
       sy.initScope = actual->initScope;
+      // The value of a call actual, of the generic's subtype.
+      if (Val pv; actual->val && !actual->hasValue && actual->init == nullptr &&
+                  protoFromTs(ts, pv) && valAssign(pv, *actual->val) &&
+                  valComplete(pv))
+        sy.val = std::make_shared<Val>(pv);
       rhs = actual->hasValue ? intConst(actual->value, c) : actual->ex;
       // A SystemVerilog number bound to a TIME generic: a TIME value, which
       // no integer fold stands for.
@@ -16734,6 +16752,7 @@ class VhdlUhdmBuilder::Impl {
                       (bv.cls == Val::Bit || bv.cls == Val::Logic)) {
             ga.ex = charLiteral(
                 std::string("'") + static_cast<char>(bv.i) + "'", ae, sc);
+            if (ae->actual_part()->name()) ga.val = std::make_shared<Val>(bv);
             break;
           }
           // Any other static value: a call (`f(3)`, which the grammar
@@ -16747,6 +16766,7 @@ class VhdlUhdmBuilder::Impl {
             }
             if (expr* k = valToExpr(v, ae)) {
               ga.ex = k;
+              if (ae->actual_part()->name()) ga.val = std::make_shared<Val>(v);
               break;
             }
           }
