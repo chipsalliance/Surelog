@@ -23466,4 +23466,84 @@ end;
   EXPECT_EQ(got["bv"], (std::vector<std::string>{"BIN:0101"}));
 }
 
+// A REAL subtype keeps its name and range (#5015), and so does a floating
+// type; a scalar subtype names its base type, the one T'BASE denotes, as
+// its typedef_alias, and T'BASE'attr folds as the attribute of that type
+// (#5016): i11'base'left is i1'left.
+TEST(VhdlUhdmBuilder, SubtypeRangeAndBaseType) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity m is
+  port (y1, y2, y3, y4, y5 : out boolean);
+end;
+architecture rtl of m is
+  subtype rs is real range 20.0 downto 0.0;
+  subtype rs2 is rs range 10.0 downto 1.0;
+  type ft is range -1.5 to 2.5;
+  type i1 is range 1 to 5;
+  subtype i11 is i1 range 2 to 4;
+  subtype i12 is i11 range 3 to 3;
+  subtype small is integer range 1 to 3;
+  subtype nsub is natural range 2 to 7;
+  type ph is range 0 to 1000 units fs; ps = 1000 fs; end units;
+  subtype phs is ph range 1 fs to 10 fs;
+begin
+  y1 <= rs'left = 20.0;
+  y2 <= i11'base'left = 1;
+  y3 <= i12'base'high = 5;
+  y4 <= phs'base'high = 1000 fs;
+  y5 <= i11'base'base'right = 5;
+end;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@m");
+  ASSERT_NE(m, nullptr);
+  auto ts = [&](std::string_view name) {
+    return findNamed<typespec>(m->Typespecs(), name);
+  };
+  auto base = [&](std::string_view name) -> std::string {
+    const typespec* t = ts(name);
+    if (t == nullptr) return "missing";
+    const ref_typespec* a = t->Typedef_alias();
+    return a && a->Actual_typespec()
+               ? std::string(a->Actual_typespec()->VpiName())
+               : "none";
+  };
+  // The REAL subtypes and the floating type, with their ranges.
+  for (std::string_view n : {"rs", "rs2", "ft"}) {
+    const real_typespec* r = any_cast<const real_typespec*>(ts(n));
+    ASSERT_NE(r, nullptr) << n;
+    ASSERT_NE(r->Ranges(), nullptr) << n;
+    ASSERT_EQ(r->Ranges()->size(), 1u) << n;
+  }
+  const range* rr = any_cast<const real_typespec*>(ts("rs"))->Ranges()->at(0);
+  EXPECT_FALSE(rr->VhpiIsUpP());
+  const constant* l = any_cast<const constant*>(rr->Left_expr());
+  ASSERT_NE(l, nullptr);
+  EXPECT_EQ(l->VpiConstType(), vpiRealConst);
+  EXPECT_EQ(l->VpiDecompile(), "20.0");
+  // The base type of each subtype; a type declaration has none.
+  EXPECT_EQ(base("rs"), "real");
+  EXPECT_EQ(base("rs2"), "real");
+  EXPECT_EQ(base("i11"), "i1");
+  EXPECT_EQ(base("i12"), "i1");
+  EXPECT_EQ(base("small"), "integer");
+  EXPECT_EQ(base("nsub"), "integer");
+  EXPECT_EQ(base("phs"), "ph");
+  EXPECT_EQ(base("i1"), "none");
+  EXPECT_EQ(base("ft"), "none");
+  // T'BASE'attr folds: each comparison is of two equal constants.
+  ASSERT_NE(m->Cont_assigns(), nullptr);
+  ASSERT_EQ(m->Cont_assigns()->size(), 5u);
+  const std::vector<int64_t> expected = {1, 5, 1000, 5};
+  for (size_t k = 1; k < 5; k++) {
+    const operation* eq =
+        any_cast<const operation*>(m->Cont_assigns()->at(k)->Rhs());
+    ASSERT_NE(eq, nullptr) << k;
+    ASSERT_EQ(eq->Operands()->size(), 2u);
+    EXPECT_EQ(constValue(eq->Operands()->at(0)), expected[k - 1]) << k;
+  }
+}
+
 }  // namespace SURELOG

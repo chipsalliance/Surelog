@@ -45,7 +45,7 @@ part_select                                           40
 port                                                  46
 range                                                 46
 ref_obj                                              142
-ref_typespec                                         143
+ref_typespec                                         147
 return_stmt                                            4
 struct_net                                             4
 struct_typespec                                        4
@@ -94,7 +94,7 @@ part_select                                           40
 port                                                  46
 range                                                 46
 ref_obj                                              142
-ref_typespec                                         146
+ref_typespec                                         150
 return_stmt                                            4
 struct_net                                             4
 struct_typespec                                        4
@@ -849,6 +849,14 @@ design: (slice_legal)
     |vpiParent:
     \_module_inst: work@slice_legal (work@slice_legal), file:${SURELOG_DIR}/tests/VhdlSliceDirection/legal.vhd, line:10:1, endln:16:12
     |vpiName:st
+    |vpiTypedefAlias:
+    \_ref_typespec: (work@slice_legal.st.integer)
+      |vpiParent:
+      \_int_typespec: (st), line:22:3, endln:22:38
+      |vpiName:integer
+      |vpiFullName:work@slice_legal.st.integer
+      |vpiActual:
+      \_int_typespec: (integer)
     |vpiSigned:1
     |vpiRange:
     \_range: , line:22:31, endln:22:37
@@ -2572,6 +2580,14 @@ design: (slice_legal)
     |vpiParent:
     \_module_inst: work@slice_illegal (work@slice_illegal), file:${SURELOG_DIR}/tests/VhdlSliceDirection/illegal.vhd, line:9:1, endln:12:12
     |vpiName:st
+    |vpiTypedefAlias:
+    \_ref_typespec: (work@slice_illegal.st.integer)
+      |vpiParent:
+      \_int_typespec: (st), line:18:3, endln:18:42
+      |vpiName:integer
+      |vpiFullName:work@slice_illegal.st.integer
+      |vpiActual:
+      \_int_typespec: (integer)
     |vpiSigned:1
     |vpiRange:
     \_range: , line:18:31, endln:18:41
@@ -3836,6 +3852,14 @@ design: (slice_legal)
     |vpiParent:
     \_module_inst: work@slice_legal (work@slice_legal), file:${SURELOG_DIR}/tests/VhdlSliceDirection/legal.vhd, line:10:1, endln:16:12
     |vpiName:st
+    |vpiTypedefAlias:
+    \_ref_typespec: (work@slice_legal.st.integer)
+      |vpiParent:
+      \_int_typespec: (st), line:22:3, endln:22:38
+      |vpiName:integer
+      |vpiFullName:work@slice_legal.st.integer
+      |vpiActual:
+      \_int_typespec: (integer)
     |vpiSigned:1
     |vpiRange:
     \_range: , line:22:31, endln:22:37
@@ -5561,6 +5585,14 @@ design: (slice_legal)
     |vpiParent:
     \_module_inst: work@slice_illegal (work@slice_illegal), file:${SURELOG_DIR}/tests/VhdlSliceDirection/illegal.vhd, line:9:1, endln:12:12
     |vpiName:st
+    |vpiTypedefAlias:
+    \_ref_typespec: (work@slice_illegal.st.integer)
+      |vpiParent:
+      \_int_typespec: (st), line:18:3, endln:18:42
+      |vpiName:integer
+      |vpiFullName:work@slice_illegal.st.integer
+      |vpiActual:
+      \_int_typespec: (integer)
     |vpiSigned:1
     |vpiRange:
     \_range: , line:18:31, endln:18:41
