@@ -49,6 +49,7 @@
 #include <cstdint>
 #include <fstream>
 #include <functional>
+#include <iterator>
 #include <map>
 #include <set>
 #include <string>
@@ -461,11 +462,40 @@ class VhdlToSv::Impl {
     return false;
   }
 
+  // Whether the statement at `o`, up to its `;`, has the word `after`: a
+  // delay, or a waveform of more elements (the model keeps the first one
+  // of a concurrent assignment only).
+  bool hasAfter(const any* o) {
+    if (o == nullptr || o->VpiLineNo() == 0) return false;
+    const std::vector<std::string>& ls = lines(o->VpiFile());
+    size_t col = o->VpiColumnNo() ? o->VpiColumnNo() - 1 : 0;
+    for (size_t l = o->VpiLineNo() - 1; l < ls.size(); l++, col = 0) {
+      const std::string& t = ls[l];
+      for (size_t i = col; i < t.size(); i++) {
+        if (t[i] == '-' && i + 1 < t.size() && t[i + 1] == '-') break;
+        if (t[i] == '"') {  // a string
+          for (i++; i < t.size() && t[i] != '"'; i++) {
+          }
+          continue;
+        }
+        if (t[i] == '\'' && i + 2 < t.size() && t[i + 2] == '\'') {
+          i += 2;  // a character literal
+          continue;
+        }
+        if (t[i] == ';') return false;
+        if ((i == 0 || !idChar(t[i - 1])) && i + 5 <= t.size() &&
+            lower(std::string_view(t).substr(i, 5)) == "after" &&
+            (i + 5 == t.size() || !idChar(t[i + 5])))
+          return true;
+      }
+    }
+    return false;
+  }
+
   // The initial value of an object, as an initializer (" = v"), or "".
   // The initializer giving an integer object its VHDL initial value
   // T'left when SystemVerilog's 0 differs; empty for other types.
-  std::string intLeft(const any* o) {
-    const typespec* ts = objTs(o);
+  std::string intLeftOf(const typespec* ts, const any* o) {
     Ty t = tyOfTs(ts, o);
     if (t.k != Ty::Int) return "";
     const range* r = nullptr;
@@ -484,7 +514,7 @@ class VhdlToSv::Impl {
       if (n == "positive") return " = 1";
     }
     if (r == nullptr) {
-      if (t.rangedInt) refuse(o, "integer port whose range is not known");
+      if (t.rangedInt) refuse(o, "integer object whose range is not known");
       return " = -2147483648";
     }
     int64_t v = 0;
@@ -497,14 +527,93 @@ class VhdlToSv::Impl {
     return ex(x, &want);
   }
 
+  // Whether a type is VHDL's BIT or BIT_VECTOR (not BOOLEAN), whose 'left
+  // is '0'.
+  static bool bitType(const typespec* ts) {
+    return ts && ts->UhdmType() == uhdmbit_typespec && !named(ts, {"boolean"});
+  }
+
+  // The value T'left of a type, which an object declared without an
+  // initial value starts at, as a SystemVerilog value; `needed` is set when
+  // it is not what the SystemVerilog object starts at anyway (x for
+  // std_logic, 0 for an int).  "" when it is not known.
+  std::string leftValue(const typespec* ts, const any* at, bool& needed,
+                        int depth = 0) {
+    if (ts == nullptr || depth > 16) return "";
+    Ty t = tyOfTs(ts, at);
+    switch (t.k) {
+      case Ty::Int: {
+        const std::string s = intLeftOf(ts, at);
+        if (s.empty()) return "0";
+        needed = true;
+        return s.substr(3);  // " = v"
+      }
+      case Ty::Bool:
+        needed = true;
+        return "1'b0";
+      case Ty::Bit:
+        if (!bitType(ts)) return "1'bx";
+        needed = true;
+        return "1'b0";
+      case Ty::Vec:
+        if (!bitType(ts)) return "'x";
+        needed = true;
+        return "'0";
+      case Ty::Enum: {
+        const enum_typespec* e = any_cast<const enum_typespec*>(ts);
+        if (e == nullptr || e->Enum_consts() == nullptr ||
+            e->Enum_consts()->empty())
+          return "";
+        needed = true;
+        return qualName(e->Enum_consts()->front());
+      }
+      case Ty::Rec: {
+        const struct_typespec* st = any_cast<const struct_typespec*>(ts);
+        if (st == nullptr || st->Members() == nullptr) return "";
+        std::string r = "'{";
+        std::string sep;
+        bool any = false;
+        for (const typespec_member* m : *st->Members()) {
+          const std::string v =
+              leftValue(actualTs(m->Typespec()), m, any, depth + 1);
+          if (v.empty()) return "";
+          r.append(sep).append(declName(m)).append(": ").append(v);
+          sep = ", ";
+        }
+        if (any) needed = true;
+        return r + "}";
+      }
+      case Ty::Arr: {
+        const array_typespec* a = any_cast<const array_typespec*>(ts);
+        if (a == nullptr) return "";
+        bool any = false;
+        const std::string v =
+            leftValue(actualTs(a->Elem_typespec()), at, any, depth + 1);
+        if (v.empty()) return "";
+        if (any) needed = true;
+        return "'{default: " + v + "}";
+      }
+      default:
+        return "";
+    }
+  }
+
+  // The initializer of an object declared without an initial value: T'left
+  // where SystemVerilog's starting value differs.
+  std::string leftInit(const any* o) {
+    bool needed = false;
+    const std::string v = leftValue(objTs(o), o, needed);
+    return needed && !v.empty() ? " = " + v : "";
+  }
+
   std::string initializer(const any* o, const expr* init) {
-    if (init == nullptr) return "";
+    if (init == nullptr) return leftInit(o);
     Ty t = tyOfTs(objTs(o), o);
     if (!explicitInit(o)) {
-      // T'left: X, as 'U', for a value of std_logic; the left of the
-      // 32-bit range for an integer; else the value.
+      // T'left: X, as 'U', for a value of std_logic; '0' for BIT; the left
+      // of the 32-bit range for an integer; else the value.
       if (t.k == Ty::Bit || t.k == Ty::Vec || t.k == Ty::Rec || t.k == Ty::Arr)
-        return "";
+        return leftInit(o);
       if (t.k == Ty::Int && !t.rangedInt)
         if (const constant* c = any_cast<const constant*>(init)) {
           int64_t v;
@@ -589,6 +698,16 @@ class VhdlToSv::Impl {
       ts = actualTs(ts->Typedef_alias());
     }
     return false;
+  }
+
+  // The range of a vector type: of a std_logic or a BIT vector.
+  static const range* vecRange(const typespec* ts) {
+    const VectorOfrange* rs = nullptr;
+    if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts))
+      rs = lt->Ranges();
+    else if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts))
+      rs = bt->Ranges();
+    return rs && !rs->empty() ? rs->front() : nullptr;
   }
 
   Lin linOfRange(const range* r) {
@@ -737,9 +856,8 @@ class VhdlToSv::Impl {
         Lin L = lin(p->Left_range()), R = lin(p->Right_range());
         Lin d = L - R;
         // In the direction of the base.
-        const logic_typespec* lt = any_cast<const logic_typespec*>(t.ts);
-        bool up = lt && lt->Ranges() && !lt->Ranges()->empty() &&
-                  lt->Ranges()->front()->VhpiIsUpP();
+        const range* br = vecRange(t.ts);
+        bool up = br && br->VhpiIsUpP();
         t.w = up ? R - L + Lin::of(1) : L - R + Lin::of(1);
         t.hasWidth = true;
         (void)d;
@@ -762,9 +880,8 @@ class VhdlToSv::Impl {
             if (last->UhdmType() == uhdmbit_select) return elementTy(t, x);
             if (const part_select* p = any_cast<const part_select*>(last)) {
               Lin L = lin(p->Left_range()), R = lin(p->Right_range());
-              const logic_typespec* lt = any_cast<const logic_typespec*>(ts);
-              bool up = lt && lt->Ranges() && !lt->Ranges()->empty() &&
-                        lt->Ranges()->front()->VhpiIsUpP();
+              const range* br = vecRange(ts);
+              bool up = br && br->VhpiIsUpP();
               t.w = up ? R - L + Lin::of(1) : L - R + Lin::of(1);
               t.hasWidth = true;
               t.ts = nullptr;
@@ -825,6 +942,15 @@ class VhdlToSv::Impl {
     if (const expr* e = any_cast<const expr*>(x))
       if (const typespec* ts = actualTs(e->Typespec())) return tyOfTs(ts, x);
     return Ty();
+  }
+
+  // The type of an expression, Unknown where tyOf would refuse it.
+  Ty tyOrUnknown(const any* x) {
+    try {
+      return tyOf(x);
+    } catch (const VhdlToSv::Refusal&) {
+      return Ty();
+    }
   }
 
   std::vector<const any*> operands(const operation* o) {
@@ -1128,7 +1254,20 @@ class VhdlToSv::Impl {
     if (c->VpiConstType() == vpiStringConst) refuse(c, "string literal");
     if (c->VpiConstType() == vpiTimeConst) refuse(c, "physical literal");
     int64_t v;
-    if (intValue(c, v)) return intLiteral(c, v);
+    if (intValue(c, v)) {
+      // A value of an enumeration (a folded constant): its literal, by its
+      // position.
+      if (want && want->k == Ty::Enum)
+        if (const enum_typespec* et =
+                any_cast<const enum_typespec*>(want->ts)) {
+          if (et->Enum_consts() == nullptr || v < 0 ||
+              v >= static_cast<int64_t>(et->Enum_consts()->size()))
+            refuse(c, "enumeration value " + std::to_string(v) +
+                          " out of its type");
+          return qualName(et->Enum_consts()->at(v));
+        }
+      return intLiteral(c, v);
+    }
     if (const typespec* ts = actualTs(c->Typespec()))
       if (named(ts, {"boolean"})) return d == "1" ? "1'b1" : "1'b0";
     if (d == "1" || d == "0") return std::string(d);
@@ -1163,14 +1302,13 @@ class VhdlToSv::Impl {
   // bounds; [low +: width] of a constant width otherwise (the lowest index
   // in the vector's direction).
   std::string slice(const part_select* p, const typespec* ts) {
-    const logic_typespec* lt = any_cast<const logic_typespec*>(ts);
+    const range* vr0 = vecRange(ts);
     if (isStatic(p->Left_range()) && isStatic(p->Right_range())) {
       // A slice runs in the direction of its vector: bounds the other way
       // round make a null slice, which SystemVerilog has not.
       int64_t l, r, vl, vr;
-      if (lt && lt->Ranges() && !lt->Ranges()->empty() &&
-          constEval(p->Left_range(), l) && constEval(p->Right_range(), r)) {
-        const range* vr0 = lt->Ranges()->front();
+      if (vr0 && constEval(p->Left_range(), l) &&
+          constEval(p->Right_range(), r)) {
         bool up = vr0->VhpiIsUpP();
         if (constEval(vr0->Left_expr(), vl) &&
             constEval(vr0->Right_expr(), vr) && vl != vr)
@@ -1180,9 +1318,9 @@ class VhdlToSv::Impl {
       return "[" + intOperand(p->Left_range()) + ":" +
              intOperand(p->Right_range()) + "]";
     }
-    if (lt == nullptr || lt->Ranges() == nullptr || lt->Ranges()->empty())
+    if (vr0 == nullptr)
       refuse(p, "slice of a value whose direction is not known");
-    const bool up = lt->Ranges()->front()->VhpiIsUpP();
+    const bool up = vr0->VhpiIsUpP();
     Lin L = lin(p->Left_range()), R = lin(p->Right_range());
     Lin w = up ? R - L + Lin::of(1) : L - R + Lin::of(1);
     if (!w.isConst() || w.c <= 0)
@@ -1254,6 +1392,12 @@ class VhdlToSv::Impl {
     auto side = [&](const any* x, const Ty& t, const Ty& other) {
       if (isUnsigned(t) && isSigned(other))
         return "$signed({1'b0, " + ex(x) + "})";
+      // A literal takes the type of the other operand: signed with a
+      // signed one (an SV bit string is unsigned, and would make the
+      // comparison unsigned).
+      if (x->UhdmType() == uhdmconstant && t.k == Ty::Vec && !t.numeric &&
+          other.k == Ty::Vec && other.numeric && other.sign)
+        return "$signed(" + ex(x) + ")";
       return intOperand(x);
     };
     return "(" + side(ops.at(0), a, b) + " " + std::string(svOp) + " " +
@@ -1388,6 +1532,11 @@ class VhdlToSv::Impl {
         }
         if (a.k == Ty::Enum || b.k == Ty::Enum)
           refuse(o, "ordering of enumeration values");
+        // Lexicographic in VHDL; SystemVerilog has no ordering of unpacked
+        // arrays or of structures.
+        if (a.k == Ty::Arr || b.k == Ty::Arr || a.k == Ty::Rec ||
+            b.k == Ty::Rec || a.k == Ty::Unknown || b.k == Ty::Unknown)
+          refuse(o, "ordering of arrays that are not vectors");
         const char* s = op == vpiLtOp   ? "<"
                         : op == vpiLeOp ? "<="
                         : op == vpiGtOp ? ">"
@@ -1701,6 +1850,27 @@ class VhdlToSv::Impl {
     for (const any* a : ops)
       if (any_cast<const tagged_pattern*>(a)) named = true;
     if (named) return namedAggregate(o, t, ops);
+    // A positional aggregate of elements: as many as its type has.
+    {
+      int64_t len = -1;
+      bool elems = true;
+      if (t.k == Ty::Vec && t.hasWidth && t.w.isConst()) {
+        len = t.w.c;
+        for (const any* a : ops) elems = elems && tyOrUnknown(a).k == Ty::Bit;
+      } else if (const array_typespec* at =
+                     any_cast<const array_typespec*>(t.ts);
+                 t.k == Ty::Arr && at && at->Ranges() &&
+                 at->Ranges()->size() == 1) {
+        Lin w = linOfRange(at->Ranges()->front());
+        if (w.isConst()) len = w.c;
+        for (const any* a : ops)
+          elems = elems && tyOrUnknown(a).k != Ty::Arr &&
+                  tyOrUnknown(a).k != Ty::Unknown;
+      }
+      if (len >= 0 && elems && static_cast<int64_t>(ops.size()) != len)
+        refuse(o, "aggregate of " + std::to_string(ops.size()) +
+                      " elements for a type of " + std::to_string(len));
+    }
     if (t.k == Ty::Vec) {
       std::string s = "{";
       for (size_t i = 0; i < ops.size(); i++) {
@@ -1768,19 +1938,52 @@ class VhdlToSv::Impl {
                   "and shifts are translated yet)");
   }
 
+  // A slice of a signed vector is signed in VHDL, where a SystemVerilog
+  // part-select is unsigned: $signed() of it, but as an assignment target
+  // or a port connection.
+  std::string signedSlice(const any* x, const typespec* ts,
+                          const std::string& s) {
+    const logic_typespec* lt = any_cast<const logic_typespec*>(ts);
+    if (x == m_target || lt == nullptr) return s;
+    const typespec* alias = actualTs(lt->Typedef_alias());
+    if (alias && alias->UhdmType() == uhdmint_typespec) return s;
+    if (lt->VpiSigned() ||
+        named(ts, {"signed", "unresolved_signed", "u_signed"}))
+      return "$signed(" + s + ")";
+    return s;
+  }
+
   // The name of the object a reference designates.
   std::string refName(const ref_obj* r) {
     const any* a = r->Actual_group();
     if (a == nullptr)
       refuse(r, "reference to " + std::string(r->VpiName()) +
                     " that is not resolved");
-    if (a->UhdmType() == uhdmenum_const) return declName(a);
+    if (a->UhdmType() == uhdmenum_const) return qualName(a);
     if (a->UhdmType() == uhdmparameter) {
-      // A constant of a package: by its package's name, which an import
-      // makes visible too.
-      return declName(a);
+      // A constant of a package: by its package's name, unless an import
+      // makes it visible.
+      return qualName(a);
     }
     return declName(a);
+  }
+
+  // The name of a declaration of a VHDL package, pkg::name where the unit
+  // being translated does not import it (an expanded name, work.pkg.t,
+  // needs no use clause).
+  std::string qualName(const any* decl) {
+    const std::string n = declName(decl);
+    const any* owner = decl->VpiParent();
+    if (decl->UhdmType() == uhdmenum_const && owner) owner = owner->VpiParent();
+    const package* p = any_cast<const package*>(owner);
+    if (p == nullptr || !vhdlFile(p->VpiFile()) ||
+        p->VpiFile().find("/pkg/ieee/") != std::string_view::npos)
+      return n;
+    const std::string pn = lower(unitName(p->VpiName()));
+    if (pn == m_unitPackage || m_imported.count(pn) ||
+        m_imported.count(pn + "::" + lower(n)))
+      return n;
+    return declName(p) + "::" + n;
   }
 
   std::string ex(const any* x, const Ty* want = nullptr) {
@@ -1802,7 +2005,7 @@ class VhdlToSv::Impl {
         const part_select* p = any_cast<const part_select*>(x);
         const any* a = p->Actual_group();
         if (a == nullptr) refuse(x, "slice of an unresolved name");
-        return declName(a) + slice(p, objTs(a));
+        return signedSlice(x, objTs(a), declName(a) + slice(p, objTs(a)));
       }
       case uhdmhier_path: {
         const hier_path* h = any_cast<const hier_path*>(x);
@@ -1832,6 +2035,7 @@ class VhdlToSv::Impl {
               if (const any* ea = r->Actual_group()) ets = objTs(ea);
               if (ets == nullptr) ets = actualTs(r->Typespec());
               s += slice(ps, ets);
+              if (e == h->Path_elems()->back()) s = signedSlice(x, ets, s);
             } else if (e->UhdmType() != uhdmref_obj) {
               refuse(e, "selected name element");
             }
@@ -1900,13 +2104,13 @@ class VhdlToSv::Impl {
          ts->VpiName().find("::") != std::string_view::npos))
       return std::string(ts->VpiName());
     if (declaredType(ts) && ts->UhdmType() != uhdmlogic_typespec)
-      return declName(ts);
-    if (declaredType(ts) && !actualTs(ts->Typedef_alias())) return declName(ts);
+      return qualName(ts);
+    if (declaredType(ts) && !actualTs(ts->Typedef_alias())) return qualName(ts);
     if (declaredType(ts)) {
       // A subtype: by its name, unless it is an integer one, whose objects
       // the model holds as vectors.
       const typespec* alias = actualTs(ts->Typedef_alias());
-      if (alias->UhdmType() != uhdmint_typespec) return declName(ts);
+      if (alias->UhdmType() != uhdmint_typespec) return qualName(ts);
     }
     switch (ts->UhdmType()) {
       case uhdmlogic_typespec: {
@@ -2011,8 +2215,15 @@ class VhdlToSv::Impl {
                 ? any_cast<const begin*>(s)->Stmts()
                 : any_cast<const named_begin*>(s)->Stmts();
         const scope* sc = any_cast<const scope*>(s);
-        if (sc && sc->Variables() && !sc->Variables()->empty())
+        // (A VHDL-2019 sequential block declares constants, variables and
+        // types, elaborated at each run of the block.)
+        if (sc && ((sc->Variables() && !sc->Variables()->empty()) ||
+                   (sc->Parameters() && !sc->Parameters()->empty()) ||
+                   (sc->Param_assigns() && !sc->Param_assigns()->empty())))
           refuse(s, "declarations in a nested block");
+        if (sc && sc->Typespecs())
+          for (const typespec* ts : *sc->Typespecs())
+            if (declaredType(ts)) refuse(s, "declarations in a nested block");
         ind(out, depth);
         out += "begin\n";
         if (stmts)
@@ -2115,6 +2326,17 @@ class VhdlToSv::Impl {
                               va->UhdmType() != uhdminteger_var))
           refuse(s, "loop over a range that is not an integer one");
         const std::string v = declName(va);
+        // VHDL evaluates the range once, on entry; the SystemVerilog
+        // condition is evaluated at each iteration.
+        std::set<const any*> bound, written;
+        objectsRead(f->VpiCondition(), bound);
+        bound.erase(va);
+        varsWritten(f->VpiStmt(), written);
+        for (const any* b : inSourceOrder(bound))
+          if (written.count(b))
+            refuse(s, "loop whose body writes " + declName(b) +
+                          ", a variable of its range (VHDL evaluates the "
+                          "range once)");
         ind(out, depth);
         out += "for (int " + v + " = " + intOperand(init->Rhs()) + "; " +
                condition(f->VpiCondition()) + "; " + v + " = " +
@@ -2132,10 +2354,189 @@ class VhdlToSv::Impl {
     refuse(s, "statement of class " + std::string(UhdmName(s->UhdmType())));
   }
 
+  // The variables of `vars` a statement may read before writing them whole
+  // (into `early`), given those written whole on every path to it (`def`,
+  // updated).  A part written first keeps the other parts' values: a read.
+  // What is written on every path: whole variables, and elements of a
+  // constant index.
+  struct Defined {
+    std::set<const any*> whole;
+    std::set<std::pair<const any*, int64_t>> elems;
+  };
+
+  void earlyReads(const any* s, const std::set<const any*>& vars, Defined& def,
+                  std::set<const any*>& early) {
+    if (s == nullptr) return;
+    auto read = [&](const any* x) {
+      std::set<const any*> r;
+      std::set<std::pair<const any*, int64_t>> el;
+      objectsRead(x, r, &el);
+      for (const any* o : r)
+        if (vars.count(o) && !def.whole.count(o)) early.insert(o);
+      for (const auto& e : el)
+        if (vars.count(e.first) && !def.whole.count(e.first) &&
+            !def.elems.count(e))
+          early.insert(e.first);
+    };
+    auto meet = [](Defined& a, const Defined& b) {
+      for (auto it = a.whole.begin(); it != a.whole.end();)
+        it = b.whole.count(*it) ? std::next(it) : a.whole.erase(it);
+      for (auto it = a.elems.begin(); it != a.elems.end();)
+        it = b.elems.count(*it) || b.whole.count(it->first) ? std::next(it)
+                                                            : a.elems.erase(it);
+    };
+    switch (s->UhdmType()) {
+      case uhdmbegin:
+      case uhdmnamed_begin: {
+        const VectorOfany* stmts =
+            s->UhdmType() == uhdmbegin
+                ? any_cast<const begin*>(s)->Stmts()
+                : any_cast<const named_begin*>(s)->Stmts();
+        if (stmts)
+          for (const any* c : *stmts) earlyReads(c, vars, def, early);
+        return;
+      }
+      case uhdmassignment: {
+        const assignment* a = any_cast<const assignment*>(s);
+        read(a->Rhs());
+        const any* lhs = a->Lhs();
+        std::function<void(const any*)> indexes = [&](const any* e) {
+          if (const bit_select* b = any_cast<const bit_select*>(e))
+            read(b->VpiIndex());
+          if (const part_select* p = any_cast<const part_select*>(e)) {
+            read(p->Left_range());
+            read(p->Right_range());
+          }
+          if (const hier_path* h = any_cast<const hier_path*>(e))
+            if (h->Path_elems())
+              for (const any* pe : *h->Path_elems()) indexes(pe);
+        };
+        indexes(lhs);
+        const any* obj = writtenObject(lhs);
+        if (obj == nullptr || !vars.count(obj)) return;
+        int64_t i;
+        if (lhs->UhdmType() == uhdmref_obj) {
+          def.whole.insert(obj);
+        } else if (const bit_select* b = any_cast<const bit_select*>(lhs);
+                   b && constEval(b->VpiIndex(), i)) {
+          def.elems.emplace(obj, i);
+        } else if (!def.whole.count(obj)) {
+          early.insert(obj);
+        }
+        return;
+      }
+      case uhdmif_stmt: {
+        const if_stmt* i = any_cast<const if_stmt*>(s);
+        read(i->VpiCondition());
+        Defined d = def;
+        earlyReads(i->VpiStmt(), vars, d, early);
+        return;
+      }
+      case uhdmif_else: {
+        const if_else* i = any_cast<const if_else*>(s);
+        read(i->VpiCondition());
+        Defined d1 = def, d2 = def;
+        earlyReads(i->VpiStmt(), vars, d1, early);
+        earlyReads(i->VpiElseStmt(), vars, d2, early);
+        meet(d1, d2);
+        def = d1;
+        return;
+      }
+      case uhdmcase_stmt: {
+        const case_stmt* c = any_cast<const case_stmt*>(s);
+        read(c->VpiCondition());
+        if (c->Case_items() == nullptr || c->Case_items()->empty()) return;
+        Defined all;
+        bool first = true;
+        for (const case_item* ci : *c->Case_items()) {
+          if (ci->VpiExprs())
+            for (const any* e : *ci->VpiExprs()) read(e);
+          Defined d = def;
+          earlyReads(ci->Stmt(), vars, d, early);
+          if (first)
+            all = d;
+          else
+            meet(all, d);
+          first = false;
+        }
+        def = all;
+        return;
+      }
+      case uhdmfor_stmt: {
+        const for_stmt* f = any_cast<const for_stmt*>(s);
+        if (const assignment* a =
+                any_cast<const assignment*>(f->VpiForInitStmt()))
+          read(a->Rhs());
+        read(f->VpiCondition());
+        Defined d = def;
+        earlyReads(f->VpiStmt(), vars, d, early);
+        return;
+      }
+      default:
+        return;
+    }
+  }
+
+  // The variables a statement writes, wholly or in part.
+  void varsWritten(const any* s, std::set<const any*>& w) {
+    if (s == nullptr) return;
+    switch (s->UhdmType()) {
+      case uhdmbegin:
+      case uhdmnamed_begin: {
+        const VectorOfany* stmts =
+            s->UhdmType() == uhdmbegin
+                ? any_cast<const begin*>(s)->Stmts()
+                : any_cast<const named_begin*>(s)->Stmts();
+        if (stmts)
+          for (const any* c : *stmts) varsWritten(c, w);
+        return;
+      }
+      case uhdmassignment: {
+        const assignment* a = any_cast<const assignment*>(s);
+        const any* tgt = writtenObject(a->Lhs());
+        if (isVariable(tgt)) w.insert(tgt);
+        return;
+      }
+      case uhdmif_stmt:
+        varsWritten(any_cast<const if_stmt*>(s)->VpiStmt(), w);
+        return;
+      case uhdmif_else:
+        varsWritten(any_cast<const if_else*>(s)->VpiStmt(), w);
+        varsWritten(any_cast<const if_else*>(s)->VpiElseStmt(), w);
+        return;
+      case uhdmcase_stmt: {
+        const case_stmt* c = any_cast<const case_stmt*>(s);
+        if (c->Case_items())
+          for (const case_item* ci : *c->Case_items())
+            varsWritten(ci->Stmt(), w);
+        return;
+      }
+      case uhdmfor_stmt:
+        varsWritten(any_cast<const for_stmt*>(s)->VpiStmt(), w);
+        return;
+      default:
+        return;
+    }
+  }
+
+  // The object an assignment target writes, whole or in part.
+  const any* writtenObject(const any* lhs) {
+    if (const bit_select* b = any_cast<const bit_select*>(lhs))
+      return b->Actual_group();
+    if (const part_select* p = any_cast<const part_select*>(lhs))
+      return p->Actual_group();
+    if (const hier_path* h = any_cast<const hier_path*>(lhs))
+      if (h->Path_elems() && !h->Path_elems()->empty())
+        return writtenObject(h->Path_elems()->front());
+    return target(lhs);
+  }
+
   std::string lhsText(const any* l) {
-    const any* tgt = target(l);
-    (void)tgt;
-    return ex(l);
+    const any* was = m_target;
+    m_target = l;
+    std::string s = ex(l);
+    m_target = was;
+    return s;
   }
 
   // A VHDL condition (a boolean) as a SystemVerilog one.
@@ -2303,6 +2704,20 @@ class VhdlToSv::Impl {
     return r->Actual_group();
   }
 
+  // Whether the body of a process has the clocked template.
+  bool clocked(const any* body) {
+    const any* top = only(body);
+    bool rising = true, high = true;
+    if (const if_stmt* is = any_cast<const if_stmt*>(top))
+      return edgeOf(is->VpiCondition(), rising) != nullptr;
+    if (const if_else* ie = any_cast<const if_else*>(top)) {
+      const if_stmt* el = any_cast<const if_stmt*>(ie->VpiElseStmt());
+      return el && resetOf(ie->VpiCondition(), high) &&
+             edgeOf(el->VpiCondition(), rising);
+    }
+    return false;
+  }
+
   static const any* only(const any* s) {
     // The one statement of a block.
     while (s &&
@@ -2352,6 +2767,7 @@ class VhdlToSv::Impl {
     // in their order.
     std::string decls, hoisted;
     std::vector<std::string> declNames;
+    std::vector<Item> procDecls;
     if (const scope* sc = any_cast<const scope*>(body)) {
       std::vector<Item> ds;
       std::set<std::tuple<uint32_t, uint32_t, std::string>> seenTypes;
@@ -2380,8 +2796,10 @@ class VhdlToSv::Impl {
       if (sc->Variables())
         for (const variables* v : *sc->Variables()) {
           Item i = at(v);
-          i.text = decl(objTs(v), v, declName(v)) + initializer(v, v->Expr()) +
-                   ";\n";
+          i.var = v;
+          i.bare = decl(objTs(v), v, declName(v));
+          i.init = initializer(v, v->Expr());
+          i.text = i.bare + i.init + ";\n";
           ds.push_back(i);
           declNames.push_back(lower(v->VpiName()));
         }
@@ -2390,6 +2808,7 @@ class VhdlToSv::Impl {
         decls += "    " + i.text;
         hoisted += "  " + i.text;
       }
+      procDecls = ds;
     }
     const std::string label =
         body && body->UhdmType() == uhdmnamed_begin && !body->VpiName().empty()
@@ -2475,10 +2894,41 @@ class VhdlToSv::Impl {
       if (rd.count(w))
         refuse(p, "combinational process that reads " + declName(w) +
                       ", a signal it assigns");
+    // Its variables: SystemVerilog tools read an always_comb as logic, not
+    // as a process that runs at each event, so a variable that keeps its
+    // value from one run to the next (that a run may read before writing
+    // it) has no form there; the initializer of a static variable is not
+    // run at each entry either.  A variable written whole before any read
+    // takes no initializer; one never written is set at each entry.
+    std::string inits;
+    if (!procDecls.empty()) {
+      std::set<const any*> vars, early, written;
+      Defined def;
+      for (const Item& i : procDecls)
+        if (i.var) vars.insert(i.var);
+      earlyReads(body, vars, def, early);
+      varsWritten(body, written);
+      decls.clear();
+      for (const Item& i : procDecls) {
+        if (i.var == nullptr) {
+          decls += "    " + i.text;
+          continue;
+        }
+        if (early.count(i.var) && written.count(i.var))
+          refuse(i.var, "variable " + declName(i.var) +
+                            " of a combinational process that keeps its "
+                            "value from one run to the next (it may be read "
+                            "before it is written)");
+        decls += "    " + i.bare + ";\n";
+        if (early.count(i.var) && !i.init.empty())
+          inits += "    " + declName(i.var) + i.init + ";\n";
+      }
+    }
     ProcCtx pc;
     pc.comb = true;
     out += "  always_comb";
     openBlock(out);
+    out += inits;
     if (const scope* sc = any_cast<const scope*>(body);
         sc && (body->UhdmType() == uhdmbegin ||
                body->UhdmType() == uhdmnamed_begin)) {
@@ -2527,6 +2977,10 @@ class VhdlToSv::Impl {
       }
       case uhdmstruct_typespec: {
         const struct_typespec* st = any_cast<const struct_typespec*>(ts);
+        if (st->Members() == nullptr || st->Members()->empty())
+          refuse(ts,
+                 "record of no element (SystemVerilog has no empty "
+                 "structure)");
         std::string s = "typedef struct packed {\n";
         if (st->Members())
           for (const typespec_member* m : *st->Members()) {
@@ -2644,6 +3098,8 @@ class VhdlToSv::Impl {
   struct Item {
     uint32_t line = 0, col = 0;
     std::string text;
+    const variables* var = nullptr;  // a process variable's declaration
+    std::string bare, init;          // its declaration and initializer
   };
 
   void sortItems(std::vector<Item>& items) {
@@ -2660,9 +3116,68 @@ class VhdlToSv::Impl {
     return i;
   }
 
+  // The item of a use clause `use lib.pkg.item` the model does not hold,
+  // from the source; "all" when there is none.
+  std::string useItem(const any* u, const any* unit, const std::string& name) {
+    if (u->VpiLineNo() == 0) return "all";
+    const std::vector<std::string>& ls =
+        lines(u->VpiFile().empty() ? unit->VpiFile() : u->VpiFile());
+    if (u->VpiLineNo() > ls.size()) return "all";
+    const std::string l = lower(ls[u->VpiLineNo() - 1]);
+    size_t i = l.find(lower(name), u->VpiColumnNo() ? u->VpiColumnNo() - 1 : 0);
+    if (i == std::string::npos) return "all";
+    i += name.size();
+    while (i < l.size() && l[i] == ' ') i++;
+    if (i >= l.size() || l[i] != '.') return "all";
+    for (i++; i < l.size() && l[i] == ' ';) i++;
+    size_t j = i;
+    while (j < l.size() && idChar(l[j])) j++;
+    if (j == i) return "all";
+    return l.substr(i, j - i);
+  }
+
+  // The names an import of the item `name` of `p` makes visible: its own,
+  // and the literals of an enumeration; none when it is not found.
+  std::vector<std::string> packageItems(const package* pkg,
+                                        const std::string& name) {
+    std::vector<std::string> v;
+    if (name == "all" || m_design->AllPackages() == nullptr) return v;
+    auto last = [](std::string_view n) {
+      n = unitName(n);
+      if (size_t d = n.rfind('.'); d != std::string_view::npos)
+        n = n.substr(d + 1);
+      return lower(n);
+    };
+    // (Of each model of the package: one may hold its declarations.)
+    for (const package* p : *m_design->AllPackages()) {
+      if (lower(p->VpiName()) != lower(pkg->VpiName())) continue;
+      if (p->Typespecs())
+        for (const typespec* ts : *p->Typespecs())
+          if (declaredType(ts) && last(ts->VpiName()) == name) {
+            v.push_back(declName(ts));
+            if (const enum_typespec* e = any_cast<const enum_typespec*>(ts))
+              if (e->Enum_consts())
+                for (const enum_const* c : *e->Enum_consts())
+                  v.push_back(declName(c));
+            return v;
+          }
+      if (p->Parameters())
+        for (const any* a : *p->Parameters())
+          if (last(a->VpiName()) == name) {
+            v.push_back(declName(a));
+            return v;
+          }
+    }
+    return v;
+  }
+
   // The `use` clauses of a unit, as imports of the work packages.
   std::string imports(const scope* sc) {
     std::string s;
+    m_imported.clear();
+    m_unitPackage = any_cast<const package*>(sc)
+                        ? lower(unitName(sc->VpiName()))
+                        : std::string();
     if (sc->Typespecs() == nullptr) return s;
     for (const typespec* ts : *sc->Typespecs()) {
       const import_typespec* it = any_cast<const import_typespec*>(ts);
@@ -2675,8 +3190,24 @@ class VhdlToSv::Impl {
       const package* p = findPackage(pkg);
       if (p == nullptr) refuse(ts, "use of package " + n + " not found");
       std::string item(it->Item() ? it->Item()->VpiName() : "all");
+      // `use lib.pkg.t` makes t visible, and no other name of the package
+      // (a signal may be named as one of its constants): t, and the
+      // literals of an enumeration t, which the translation names bare.
+      std::vector<std::string> items;
+      if (item.empty() || item == "all")
+        items = packageItems(p, useItem(it, sc, n));
+      if (!items.empty()) {
+        for (const std::string& i : items) {
+          s += "  import " + declName(p) + "::" + i + ";\n";
+          m_imported.insert(lower(unitName(p->VpiName())) + "::" + lower(i));
+        }
+        continue;
+      }
       s += "  import " + declName(p) +
            "::" + (item.empty() || item == "all" ? "*" : item) + ";\n";
+      m_imported.insert(
+          lower(unitName(p->VpiName())) +
+          (item.empty() || item == "all" ? std::string() : "::" + lower(item)));
     }
     return s;
   }
@@ -2691,11 +3222,35 @@ class VhdlToSv::Impl {
   }
 
   const module_inst* findModule(std::string_view defName) {
-    if (m_design->AllModules())
+    if (m_design->AllModules()) {
+      // Of its library (lib@name), else by its name.
+      for (const module_inst* m : *m_design->AllModules())
+        if (lower(m->VpiDefName()) == lower(defName)) return m;
       for (const module_inst* m : *m_design->AllModules())
         if (lower(unitName(m->VpiDefName())) == lower(unitName(defName)))
           return m;
+    }
     return nullptr;
+  }
+
+  // A unit of the same name as `m` in another library: SystemVerilog has
+  // one name space of modules, where VHDL has one per library.
+  void refuseHomonym(const module_inst* m, const any* at) {
+    if (m_design->AllModules() == nullptr) return;
+    const std::string def = lower(m->VpiDefName());
+    const std::string name = lower(unitName(def));
+    for (const module_inst* o : *m_design->AllModules()) {
+      const std::string od = lower(o->VpiDefName());
+      if (od != def && lower(unitName(od)) == name)
+        refuse(at, std::string("entity ")
+                       .append(name)
+                       .append(" of two libraries (")
+                       .append(def)
+                       .append(", ")
+                       .append(od)
+                       .append("): SystemVerilog modules share one name "
+                               "space"));
+    }
   }
 
   // The name of a port or parameter of the unit `m` as `m` spells it.
@@ -2722,6 +3277,7 @@ class VhdlToSv::Impl {
     if (def == nullptr)
       refuse(rm, "instance of " + std::string(unitName(rm->VpiDefName())) +
                      ", a unit that is not in the design");
+    refuseHomonym(def, rm);
     std::string s = "  ";
     s += def->VpiLanguage() == vpiVhdlLanguage
              ? declName(def)
@@ -2748,7 +3304,7 @@ class VhdlToSv::Impl {
       for (const port* p : *rm->Ports()) {
         if (p->VpiName().empty()) refuse(rm, "positional port association");
         s += sep + "." + formalName(def, p->VpiName(), false, p) + "(" +
-             (p->High_conn() ? ex(p->High_conn()) : "") + ")";
+             (p->High_conn() ? lhsText(p->High_conn()) : "") + ")";
         sep = ", ";
       }
     // Outputs left open (`q => open`, or not associated): an empty
@@ -2779,10 +3335,74 @@ class VhdlToSv::Impl {
                : t.substr(0, u) + " " + declName(p) + " " + t.substr(u + 1);
     }
     if (pa && pa->Rhs()) {
+      // A constant of a signal's value (its initial value, at
+      // elaboration) is no SystemVerilog constant.
+      std::set<const any*> objs;
+      objectsRead(pa->Rhs(), objs);
+      if (!objs.empty())
+        refuse(p, "constant " + std::string(p->VpiName()) +
+                      " whose value reads the signal or variable " +
+                      declName(inSourceOrder(objs).front()));
       Ty t = tyOfTs(objTs(p), p);
       s += " = " + ex(pa->Rhs(), &t);
     }
     return s;
+  }
+
+  // The signals, ports and variables an expression reads.
+  // With `elems`, a bit select of a constant index is an element read
+  // (object, index) there, not a read of its object.
+  void objectsRead(const any* x, std::set<const any*>& r,
+                   std::set<std::pair<const any*, int64_t>>* elems = nullptr) {
+    if (x == nullptr) return;
+    auto obj = [&](const any* a) {
+      if (a && (any_cast<const nets*>(a) || any_cast<const ports*>(a) ||
+                any_cast<const variables*>(a)))
+        r.insert(a);
+    };
+    switch (x->UhdmType()) {
+      case uhdmref_obj:
+        obj(any_cast<const ref_obj*>(x)->Actual_group());
+        return;
+      case uhdmbit_select: {
+        const bit_select* b = any_cast<const bit_select*>(x);
+        int64_t i;
+        if (elems && b->Actual_group() && constEval(b->VpiIndex(), i))
+          elems->emplace(b->Actual_group(), i);
+        else
+          obj(b->Actual_group());
+        objectsRead(b->VpiIndex(), r, elems);
+        return;
+      }
+      case uhdmpart_select: {
+        const part_select* p = any_cast<const part_select*>(x);
+        obj(p->Actual_group());
+        objectsRead(p->Left_range(), r, elems);
+        objectsRead(p->Right_range(), r, elems);
+        return;
+      }
+      case uhdmhier_path: {
+        const hier_path* h = any_cast<const hier_path*>(x);
+        if (h->Path_elems() && !h->Path_elems()->empty())
+          objectsRead(h->Path_elems()->front(), r, elems);
+        return;
+      }
+      case uhdmoperation:
+        for (const any* o : operands(any_cast<const operation*>(x)))
+          objectsRead(o, r, elems);
+        return;
+      case uhdmtagged_pattern:
+        objectsRead(any_cast<const tagged_pattern*>(x)->Pattern(), r, elems);
+        return;
+      case uhdmfunc_call: {
+        const func_call* f = any_cast<const func_call*>(x);
+        if (f->Tf_call_args())
+          for (const any* a : *f->Tf_call_args()) objectsRead(a, r, elems);
+        return;
+      }
+      default:
+        return;
+    }
   }
 
   std::map<const parameter*, const param_assign*> paramAssigns(
@@ -2842,6 +3462,7 @@ class VhdlToSv::Impl {
     names(m->Array_nets());
     names(m->Variables());
     names(m->Parameters());
+    refuseHomonym(m, m);
     std::string out = "module " + declName(m);
     const std::string imp = imports(m);
     if (!imp.empty()) out += "\n" + imp;
@@ -2874,16 +3495,21 @@ class VhdlToSv::Impl {
     std::set<const any*> portNets;
     // The signals processes write: an output port among them is a variable,
     // which starts at T'left in VHDL.
-    std::set<const any*> procWritten;
+    // Those of a clocked process start at T'left; an always_comb writes
+    // the others at time 0, and a variable it writes takes no initializer
+    // of T'left (a second writer, to tools).
+    std::set<const any*> procWritten, clockWritten;
     if (m->Process())
       for (const process_stmt* p : *m->Process()) {
         const always* al = any_cast<const always*>(p);
         if (al == nullptr) continue;  // refused when it is printed
-        std::set<const any*> rd;
+        std::set<const any*> rd, wr;
         const any* body = al->Stmt();
         if (const event_control* ec = any_cast<const event_control*>(body))
           body = ec->Stmt();
-        stmtSignals(body, rd, procWritten);
+        stmtSignals(body, rd, wr);
+        procWritten.insert(wr.begin(), wr.end());
+        if (clocked(body)) clockWritten.insert(wr.begin(), wr.end());
       }
     out += " (\n";
     if (m->Ports())
@@ -2911,7 +3537,7 @@ class VhdlToSv::Impl {
           s += " = " + ex(n->Expr(), &t);
         } else if (n && p->VpiDirection() == vpiOutput &&
                    procWritten.count(n)) {
-          s += intLeft(p);
+          s += clockWritten.count(n) ? leftInit(p) : intLeftOf(objTs(p), p);
         }
         out += s + (i + 1 < m->Ports()->size() ? ",\n" : "\n");
       }
@@ -2951,7 +3577,16 @@ class VhdlToSv::Impl {
     auto netItem = [&](const nets* n) {
       Item i = at(n);
       const std::string d = "  " + decl(objTs(n), n, declName(n));
-      i.text = d + initializer(n, n->Expr()) + ";\n";
+      // (T'left of a signal an always_comb writes: none, but the left of
+      // an integer's 32-bit range the model gives.)
+      bool noLeft = false;
+      if (procWritten.count(n) && !clockWritten.count(n)) {
+        const Ty::K k = tyOfTs(objTs(n), n).k;
+        noLeft = n->Expr() == nullptr ||
+                 (!explicitInit(n) && (k == Ty::Bit || k == Ty::Vec ||
+                                       k == Ty::Rec || k == Ty::Arr));
+      }
+      i.text = d + (noLeft ? std::string() : initializer(n, n->Expr())) + ";\n";
       netItems[n] = {items.size(), d + ";\n"};
       items.push_back(i);
     };
@@ -3050,6 +3685,8 @@ class VhdlToSv::Impl {
     if (m->Cont_assigns())
       for (const cont_assign* ca : *m->Cont_assigns()) {
         if (ca->Delay()) refuse(ca, "signal assignment with a delay");
+        if (hasAfter(ca))
+          refuse(ca, "signal assignment with a delay or a waveform");
         if (!staticTarget(ca->Lhs()))
           refuse(ca, "concurrent assignment to an element of a signal index");
         Item i = at(ca);
@@ -3058,7 +3695,7 @@ class VhdlToSv::Impl {
         if (lt.rangedInt && tyOf(ca->Rhs()).k == Ty::Int &&
             !tyOf(ca->Rhs()).rangedInt && lt.hasWidth)
           rhs = sizeCast(lt.w, rhs);
-        i.text = "  assign " + ex(ca->Lhs()) + " = " + rhs + ";\n";
+        i.text = "  assign " + lhsText(ca->Lhs()) + " = " + rhs + ";\n";
         driveSel(ca->Lhs(), ca, false);
         items.push_back(i);
       }
@@ -3080,8 +3717,30 @@ class VhdlToSv::Impl {
     return out + "endmodule\n";
   }
 
+  // A package instance an entity declares (`package p is new q generic
+  // map (n => g)` among its generics or in its declarations): its values
+  // are of each instance of the entity, and SystemVerilog has no package
+  // local to a module.
+  [[noreturn]] void refuseLocalPackage(const package* p, const any* at) {
+    std::string n(unitName(p->VpiName()));
+    const size_t dot = n.find('.');
+    refuse(at, "package instance " + n.substr(dot + 1) +
+                   " declared in the unit " + n.substr(0, dot));
+  }
+
   std::string translate(const any* u) {
-    if (const package* p = any_cast<const package*>(u)) return package_(p);
+    if (const package* p = any_cast<const package*>(u)) {
+      if (unitName(p->VpiName()).find('.') != std::string_view::npos)
+        refuseLocalPackage(p, p);
+      return package_(p);
+    }
+    if (const module_inst* m = any_cast<const module_inst*>(u)) {
+      const std::string prefix = lower(m->VpiDefName()) + ".";
+      if (m_design->AllPackages())
+        for (const package* p : *m_design->AllPackages())
+          if (lower(p->VpiFullName()).rfind(prefix, 0) == 0)
+            refuseLocalPackage(p, m);
+    }
     if (const module_inst* m = any_cast<const module_inst*>(u))
       return module_(m);
     refuse(u, "design unit");
@@ -3112,6 +3771,11 @@ class VhdlToSv::Impl {
   std::map<std::string, std::vector<std::string>> m_lines;
   std::unordered_map<const typespec*, bool> m_declared;
   std::set<std::string> m_enumLiterals;
+  const any* m_target = nullptr;  // the assignment target being printed
+  // The packages the unit imports (pkg, or pkg::item), and its own name
+  // when it is a package.
+  std::set<std::string> m_imported;
+  std::string m_unitPackage;
 };
 
 VhdlToSv::VhdlToSv(const design* d) : m_impl(std::make_unique<Impl>(d)) {}
