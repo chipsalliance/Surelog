@@ -22,7 +22,10 @@ Usage:
   translate_check.py --surelog <bin> --work <dir> mixed <MixedLangCob dir>
   translate_check.py --surelog <bin> --work <dir> suite <cases.txt>
       (one case per line: "vhdl <top> <files...>" or "mixed <dir>",
-      relative to the file's directory)
+      relative to the file's directory; a "vhdl" line may name library
+      maps, "-map <file>", as --map does)
+  --map <file> (repeatable): a library map, `library <name> <files>;`,
+      given to Surelog; nvc analyzes those files into that library.
 
 Tools: --yosys (env UHDM2RTLIL_YOSYS, default `yosys` on the PATH),
 --plugin (env UHDM2RTLIL_PLUGIN, default `uhdm2rtlil`, which yosys looks up
@@ -714,8 +717,10 @@ def make_vectors(inputs, seed, ranges=None):
 
 
 def cosim(case_dir, ref_files, ref_top, ref_types, ctx, sv_filelist, sv_top,
-          ports, sv_ports):
-    """Runs both; returns (status, detail)."""
+          ports, sv_ports, libs=None):
+    """Runs both; returns (status, detail).  libs: the library of each
+    reference file not in work."""
+    libs = libs or {}
     ref_types = {pkey(k): v for k, v in ref_types.items()}
     # A VHDL extended identifier, read by yosys without its first backslash.
     ports = [("\\" + n if n.endswith("\\") and not n.startswith("\\")
@@ -862,9 +867,29 @@ end;
     nvcdir = os.path.join(case_dir, "nvc")
     shutil.rmtree(nvcdir, ignore_errors=True)
     os.makedirs(nvcdir)
-    rc, out = run([NVC, "--std=2019", f"--work=work:{nvcdir}/work", "-a"] +
-                  ref_files + [tbv, "-e", "tc_tb", "-r"], cwd=case_dir,
+    # A file of another library (libs, from -map) is analyzed into it, in
+    # its turn: nvc's --work is one per run.
+    work_files, pre = [], ""
+    for f in ref_files:
+        lib = libs.get(os.path.normpath(f))
+        if lib is None:
+            work_files.append(f)
+            continue
+        if work_files:
+            rc, o = run([NVC, "--std=2019", "-L", nvcdir,
+                         f"--work=work:{nvcdir}/work", "-a"] + work_files,
+                        cwd=case_dir, timeout=900)
+            pre += o
+            work_files = []
+        rc, o = run([NVC, "--std=2019", "-L", nvcdir,
+                     f"--work={lib}:{nvcdir}/{lib}", "-a", f],
+                    cwd=case_dir, timeout=900)
+        pre += o
+    rc, out = run([NVC, "--std=2019", "-L", nvcdir,
+                   f"--work=work:{nvcdir}/work", "-a"] +
+                  work_files + [tbv, "-e", "tc_tb", "-r"], cwd=case_dir,
                   timeout=900)
+    out = pre + out
     with open(os.path.join(case_dir, "nvc.log"), "w") as f:
         f.write(out)
     nvc_out = out
@@ -1160,6 +1185,27 @@ def _read_each(drive):
 
 
 # ------------------------------------------------------------------ cases
+def map_libraries(opts):
+    """The library of each file a library map (`-map`, `library <name>
+    <file>, ...;`) puts in a library other than work: {path: name}."""
+    libs = {}
+    for i, o in enumerate(opts[:-1]):
+        if o != "-map":
+            continue
+        m = opts[i + 1]
+        text = re.sub(r"//[^\n]*", "", open(m).read())
+        for name, paths in re.findall(r"\blibrary\s+(\w+)\s+([^;]*);",
+                                      text):
+            if name.lower() == "work":
+                continue
+            for f in paths.split(","):
+                f = f.strip()
+                if f:
+                    libs[os.path.normpath(os.path.join(
+                        os.path.dirname(m), f))] = name.lower()
+    return libs
+
+
 class Case:
     def __init__(self, name, files, top, opts=(), ref_files=None,
                  ref_top=None):
@@ -1169,6 +1215,8 @@ class Case:
         self.opts = list(opts)
         self.ref_files = ref_files or files
         self.ref_top = ref_top or top
+        # The library of each file not in work, from the -map options.
+        self.libs = map_libraries(self.opts)
 
 
 def mixed_case(d):
@@ -1337,7 +1385,7 @@ def check(case, surelog, work):
             return res
     st, det = cosim(cd, case.ref_files, case.ref_top, rtypes,
                     context_clause(prefix), flist, tt.name, ref_ports,
-                    sv_ports)
+                    sv_ports, case.libs)
     res["cosim"] = st
     res["detail"] = det
     return res
@@ -1464,6 +1512,7 @@ def main():
     ap.add_argument("--surelog", required=True)
     ap.add_argument("--work", required=True)
     ap.add_argument("--json")
+    ap.add_argument("--map", action="append", default=[])
     ap.add_argument("mode", choices=["vhdl", "sv", "mixed", "suite"])
     ap.add_argument("args", nargs="+")
     ap.add_argument("--yosys", default=YOSYS)
@@ -1488,7 +1537,8 @@ def main():
     if a.mode == "vhdl":
         top = a.args[0]
         files = [os.path.abspath(f) for f in a.args[1:]]
-        cases.append(Case(top, files, top))
+        cases.append(Case(top, files, top, [
+            x for m in a.map for x in ("-map", os.path.abspath(m))]))
     elif a.mode == "sv":
         top = a.args[0]
         files = [os.path.abspath(f) for f in a.args[1:]]
@@ -1514,8 +1564,16 @@ def main():
                     c.sv = True
                     cases.append(c)
                 else:
-                    files = [os.path.join(base, f) for f in w[2:]]
-                    cases.append(Case(w[1], files, w[1]))
+                    # `-map <file>` puts files in other libraries.
+                    files, opts, i = [], [], 2
+                    while i < len(w):
+                        if w[i] == "-map" and i + 1 < len(w):
+                            opts += ["-map", os.path.join(base, w[i + 1])]
+                            i += 2
+                            continue
+                        files.append(os.path.join(base, w[i]))
+                        i += 1
+                    cases.append(Case(w[1], files, w[1], opts))
     # One work directory per case: a second case of the same top gets a
     # suffix.
     seen = {}

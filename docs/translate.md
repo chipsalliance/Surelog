@@ -254,6 +254,12 @@ The modes are `vhdl <top> <files>`, `mixed <MixedLangCob case>` and
 `suite <list>`. tests/TranslateVhd2Sv is a project checked this way. Its
 expected outputs are compared by `src/Translate/Translator_test.cpp`.
 
+A VHDL design of more than one library is given its library maps
+(`library mylib lib01/and2.vhdl;`) with `--map <file>`, or `-map <file>`
+on a `vhdl` line of a suite. Surelog gets them as `-map`, and nvc
+analyzes each mapped file into its library, the others into work, in
+the order given.
+
 Each tool gets the top as the files declare it, found by name with case
 ignored: `entity TESTCASE` (given as `testcase`) is the translation's
 `module TESTCASE`, and `module ADD_SUB` its `entity ADD_SUB`, read by yosys
