@@ -253,10 +253,13 @@ while wildcard wire with within wor xnor xor""".split())
 
 
 def sv_ident(n):
-    """A port name as written in an instance connection."""
-    if n.startswith("\\") or n in SV_KEYWORDS:
-        return n if n.endswith(" ") else (n if n.startswith("\\") else
-                                            "\\" + n) + " "
+    """A port name as written in an instance connection: escaped (with the
+    blank that ends it) unless it is a simple identifier that is not a
+    keyword (`reset*`, `q~`, `module`)."""
+    if n.startswith("\\"):
+        return n if n.endswith(" ") else n + " "
+    if n in SV_KEYWORDS or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_$]*", n):
+        return "\\" + n + " "
     return n
 
 
