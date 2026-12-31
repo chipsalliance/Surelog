@@ -195,6 +195,320 @@ TEST(Translator, StandardSubtypeLeft) {
   EXPECT_NE(sv.find("output int p = 1"), std::string::npos) << sv << log;
 }
 
+namespace {
+
+// Translates the VHDL `text` (file `name` of a scratch directory, with the
+// extra surelog arguments `args`); returns the log, and the translation in
+// `sv` ("" when it is not written).
+std::string vhd2sv(const fs::path& d, const std::string& name,
+                   const std::string& text, std::string& sv,
+                   const std::string& args = "") {
+  {
+    std::ofstream f(d / name, std::ios::binary);
+    f << text;
+  }
+  std::string log;
+  run(d,
+      "-parse -vhd2sv " + args + " -o \"" + (d / "out").string() + "\" \"" +
+          (d / name).string() + "\"",
+      log);
+  fs::path out = d / "out" / name;
+  out.replace_extension(".sv");
+  sv = fs::exists(out) ? readFile(out) : "";
+  return generic(log);
+}
+
+}  // namespace
+
+// A variable of a combinational process: one never written is set to its
+// initial value at each run (a static initializer runs once), one written
+// before it is read takes none, and one that keeps its value from one run
+// to the next is refused (tools read an always_comb as logic).
+TEST(Translator, CombinationalProcessVariables) {
+  const fs::path d = scratch();
+  std::string sv;
+  std::string log = vhd2sv(
+      d, "pv.vhd",
+      "library ieee;\nuse ieee.std_logic_1164.all;\n"
+      "use ieee.numeric_std.all;\n"
+      "entity pv is\n  port (a : in unsigned(7 downto 0);\n"
+      "    d : out std_logic_vector(3 downto 0); e : out unsigned(7 downto "
+      "0));\nend entity;\n"
+      "architecture rtl of pv is\nbegin\n"
+      "  p1 : process (all)\n    variable n : integer := 2;\n"
+      "    variable u : unsigned(7 downto 0) := to_unsigned(100, 8);\n"
+      "  begin\n    d <= \"0000\";\n    d(n) <= '1';\n"
+      "    u := a / 3;\n    e <= u;\n  end process;\nend architecture;\n",
+      sv);
+  EXPECT_NE(sv.find("    int n;\n    logic [7:0] u;\n    n = 2;\n"),
+            std::string::npos)
+      << sv << log;
+  log = vhd2sv(d, "st.vhd",
+               "library ieee;\nuse ieee.std_logic_1164.all;\n"
+               "use ieee.numeric_std.all;\n"
+               "entity st is\n  port (a : in unsigned(7 downto 0);\n"
+               "    e : out unsigned(7 downto 0));\nend entity;\n"
+               "architecture rtl of st is\nbegin\n"
+               "  process (all)\n"
+               "    variable u : unsigned(7 downto 0) := to_unsigned(100, "
+               "8);\n  begin\n    u := u xor a;\n    e <= u;\n"
+               "  end process;\nend architecture;\n",
+               sv);
+  EXPECT_NE(log.find("st.vhd:11:14: Cannot translate into the target "
+                     "language: variable u of a combinational process that "
+                     "keeps its value from one run to the next"),
+            std::string::npos)
+      << log;
+  EXPECT_EQ(sv, "");
+}
+
+// An object declared without an initial value starts at T'left: the left
+// bound of a ranged integer, '0' for BIT, the first literal of an
+// enumeration, each element's of a record.
+TEST(Translator, ImplicitLeftInitialValue) {
+  const fs::path d = scratch();
+  std::string sv;
+  std::string log =
+      vhd2sv(d, "lf.vhd",
+             "entity lf is\n  port (o1, o2, o3 : out integer; o4 : out bit);\n"
+             "end entity;\narchitecture rtl of lf is\n"
+             "  type two is range 1 to 2;\n  type rec is record x1 : two; end "
+             "record;\n  type st is (s0, s1);\n"
+             "  signal c : integer range 3 to 9;\n"
+             "  signal d : integer range 9 downto 3;\n  signal b : bit;\n"
+             "  signal s : st;\nbegin\n  o1 <= c;\n  o2 <= d;\n"
+             "  o4 <= b when s = s0 else '1';\n"
+             "  p : process (all)\n    variable r : rec;\n  begin\n"
+             "    o3 <= integer(r.x1);\n  end process;\nend architecture;\n",
+             sv);
+  for (const char* s : {"logic [3:0] c = 3;", "logic [3:0] d = 9;",
+                        "logic b = 1'b0;", "st s = s0;", "r = '{x1: 1};"}) {
+    SCOPED_TRACE(s);
+    EXPECT_NE(sv.find(s), std::string::npos) << sv << log;
+  }
+}
+
+// A slice of a signed vector is signed: resize extends its sign bit.
+TEST(Translator, SignedSlice) {
+  const fs::path d = scratch();
+  std::string sv;
+  std::string log =
+      vhd2sv(d, "ss.vhd",
+             "library ieee;\nuse ieee.std_logic_1164.all;\n"
+             "use ieee.numeric_std.all;\n"
+             "entity ss is\n  port (t : in signed(4 downto 0); y : out "
+             "signed(7 downto 0));\nend entity;\n"
+             "architecture rtl of ss is\nbegin\n"
+             "  y <= resize(t(3 downto 0), 8);\nend architecture;\n",
+             sv);
+  EXPECT_NE(sv.find("assign y = $signed(8'($signed(t[3:0])));"),
+            std::string::npos)
+      << sv << log;
+}
+
+// A constant of an enumeration type (folded to its position) is written as
+// its literal.  `use work.q.st` makes st visible, not q's constant sel that
+// a signal is named as: the type and its literals are imported.
+TEST(Translator, EnumerationConstant) {
+  const fs::path d = scratch();
+  std::string sv;
+  std::string log =
+      vhd2sv(d, "ec.vhd",
+             "package q is\n  type st is (a0, a1, a2);\n"
+             "  constant sel : st := a2;\nend package q;\n"
+             "use work.q.st;\nentity ec is\n  port (s : in bit; h : out "
+             "bit);\nend entity;\narchitecture a of ec is\n"
+             "  signal sel : st;\nbegin\n"
+             "  sel <= work.q.a1 when s = '1' else work.q.a0;\n"
+             "  h <= '1' when sel = work.q.a2 else '0';\nend architecture;\n",
+             sv);
+  EXPECT_NE(sv.find("localparam st sel = a2;"), std::string::npos) << sv << log;
+  EXPECT_NE(sv.find("  import q::st;\n  import q::a0;\n  import q::a1;\n"
+                    "  import q::a2;\n"),
+            std::string::npos)
+      << sv << log;
+}
+
+// A string literal compared with a signed operand is signed.
+TEST(Translator, SignedLiteralCompare) {
+  const fs::path d = scratch();
+  std::string sv;
+  std::string log =
+      vhd2sv(d, "sl.vhd",
+             "library ieee;\nuse ieee.std_logic_1164.all;\n"
+             "use ieee.numeric_std.all;\n"
+             "entity sl is\n  port (v : in signed(2 downto 0); le, lt : out "
+             "boolean);\nend entity;\narchitecture rtl of sl is\nbegin\n"
+             "  le <= v <= \"010\";\n  lt <= \"101\" < v;\n"
+             "end architecture;\n",
+             sv);
+  EXPECT_NE(sv.find("assign le = (v <= $signed(3'b010));"), std::string::npos)
+      << sv << log;
+  EXPECT_NE(sv.find("assign lt = ($signed(3'b101) < v);"), std::string::npos)
+      << sv << log;
+}
+
+// A type of a package named by an expanded name, without a use clause:
+// pkg::t.
+TEST(Translator, ExpandedNameType) {
+  const fs::path d = scratch();
+  std::string sv;
+  std::string log =
+      vhd2sv(d, "en.vhd",
+             "package defs is\n  type st is (s0, s1);\nend package;\n"
+             "entity en is\n  port (o : out work.defs.st);\nend entity;\n"
+             "architecture a of en is\nbegin\n  o <= work.defs.s1;\n"
+             "end architecture;\n",
+             sv);
+  EXPECT_NE(sv.find("output defs::st o"), std::string::npos) << sv << log;
+  EXPECT_NE(sv.find("assign o = defs::s1;"), std::string::npos) << sv << log;
+}
+
+// Constructs the translation does not have, refused by name.
+TEST(Translator, Vhd2SvNamedRefusals) {
+  struct Case {
+    const char* file;
+    const char* text;
+    const char* error;
+  };
+  const Case cases[] = {
+      // The range of a for loop is evaluated once, on entry.
+      {"fr.vhd",
+       "entity fr is\n  port (y : out integer);\nend entity;\n"
+       "architecture rtl of fr is\nbegin\n  process (all)\n"
+       "    variable n, acc : integer;\n  begin\n    n := 5;\n    acc := 0;\n"
+       "    for i in 1 to n loop\n      n := 3;\n      acc := acc + 1;\n"
+       "    end loop;\n    y <= acc;\n  end process;\nend architecture;\n",
+       "fr.vhd:11:5: Cannot translate into the target language: loop whose "
+       "body writes n, a variable of its range"},
+      // A null slice of a BIT_VECTOR.
+      {"ns.vhd",
+       "entity ns is\n  port (x : in bit_vector(0 to 7); s : out integer);\n"
+       "end entity;\narchitecture rtl of ns is\nbegin\n"
+       "  s <= x(5 to 2)'length;\nend architecture;\n",
+       "ns.vhd:6:8: Cannot translate into the target language: null slice"},
+      // A waveform of more elements than one.
+      {"wf.vhd",
+       "entity wf is\n  port (a : out bit);\nend entity;\n"
+       "architecture rtl of wf is\nbegin\n"
+       "  a <= '0', '1' after 1 ns;\nend architecture;\n",
+       "wf.vhd:6:3: Cannot translate into the target language: signal "
+       "assignment with a delay or a waveform"},
+      // The declarations of a VHDL-2019 sequential block.
+      {"sb.vhd",
+       "entity sb is\n  port (d : in integer; y : out integer);\nend entity;\n"
+       "architecture a of sb is\nbegin\n  process (d) is\n"
+       "  begin\n    blk: block is\n      constant c : integer := d + 1;\n"
+       "    begin\n      y <= c;\n    end block blk;\n  end process;\n"
+       "end architecture;\n",
+       "sb.vhd:8:10: Cannot translate into the target language: "
+       "declarations in a nested block"},
+      // The ordering of arrays that are not vectors is lexicographic.
+      {"ao.vhd",
+       "entity ao is\n  port (a, b : in integer; lt : out boolean);\n"
+       "end entity;\narchitecture rtl of ao is\n"
+       "  signal v : integer_vector(1 to 2);\nbegin\n  v <= (b, a);\n"
+       "  lt <= integer_vector'(a, b) < v;\nend architecture;\n",
+       "ao.vhd:8:9: Cannot translate into the target language: ordering of "
+       "arrays that are not vectors"},
+      // SystemVerilog has no empty structure.
+      {"er.vhd",
+       "entity er is\nend er;\narchitecture arch of er is\n"
+       "  type t is record\n  end record;\nbegin\nend arch;\n",
+       "er.vhd:4:3: Cannot translate into the target language: record of no "
+       "element"},
+      // A constant of a signal's (initial) value is no SystemVerilog
+      // constant.
+      {"cs.vhd",
+       "entity cs is\nend entity;\narchitecture a0 of cs is\n"
+       "  signal s : bit_vector(3 downto 0) := x\"a\";\n"
+       "  constant c : bit_vector(3 downto 0) := s;\nbegin\n"
+       "end architecture;\n",
+       "cs.vhd:5:12: Cannot translate into the target language: constant c "
+       "whose value reads the signal or variable s"},
+  };
+  for (const Case& c : cases) {
+    SCOPED_TRACE(c.file);
+    const fs::path d = scratch();
+    std::string sv;
+    std::string log = vhd2sv(d, c.file, c.text, sv);
+    EXPECT_NE(log.find(c.error), std::string::npos) << log;
+    EXPECT_EQ(sv, "") << log;
+  }
+}
+
+// A package instance an entity declares among its generics, of the
+// entity's generics: refused, as is its entity.
+TEST(Translator, PackageInstanceOfAnEntity) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "pkg.vhd", std::ios::binary);
+    f << "package slv is\n  generic (N : integer);\n"
+         "  subtype slv_t is bit_vector(N - 1 downto 0);\nend package;\n";
+  }
+  {
+    std::ofstream f(d / "ent.vhd", std::ios::binary);
+    f << "entity ent is\n  generic (WIDTH : integer;\n"
+         "    package slv_pkg is new work.slv generic map (N => WIDTH));\n"
+         "  port (o : out slv_pkg.slv_t);\nend ent;\n"
+         "architecture beh of ent is\nbegin\n  o <= (others => '1');\n"
+         "end architecture beh;\n";
+  }
+  std::string log;
+  run(d,
+      "-parse -top ent -vhd2sv -o \"" + (d / "out").string() + "\" \"" +
+          (d / "pkg.vhd").string() + "\" \"" + (d / "ent.vhd").string() + "\"",
+      log);
+  log = generic(log);
+  EXPECT_NE(log.find("ent.vhd:1:1: Cannot translate into the target "
+                     "language: package instance slv_pkg declared in the "
+                     "unit ent"),
+            std::string::npos)
+      << log;
+  EXPECT_FALSE(fs::exists(d / "out" / "pkg.sv")) << log;
+  EXPECT_FALSE(fs::exists(d / "out" / "ent.sv")) << log;
+}
+
+// Two entities of one name in two libraries (-map): SystemVerilog has one
+// name space of modules, so their instances are refused.
+TEST(Translator, EntityOfTwoLibraries) {
+  const fs::path d = scratch();
+  fs::create_directories(d / "l1");
+  {
+    std::ofstream f(d / "c.vhd", std::ios::binary);
+    f << "entity c is port (a, b : in bit; y : out bit); end;\n"
+         "architecture rtl of c is begin y <= a xor b; end;\n";
+  }
+  {
+    std::ofstream f(d / "l1" / "c.vhd", std::ios::binary);
+    f << "entity c is port (a, b : in bit; y : out bit); end;\n"
+         "architecture rtl of c is begin y <= a and b; end;\n";
+  }
+  {
+    std::ofstream f(d / "libs.map", std::ios::binary);
+    f << "library lib1 l1/c.vhd;\n";
+  }
+  {
+    std::ofstream f(d / "top.vhd", std::ios::binary);
+    f << "library lib1;\nentity top is\n"
+         "  port (a, b : in bit; y0, y1 : out bit);\nend;\n"
+         "architecture rtl of top is\nbegin\n"
+         "  i0: entity work.c port map (a => a, b => b, y => y0);\n"
+         "  i1: entity lib1.c port map (a => a, b => b, y => y1);\nend;\n";
+  }
+  std::string log;
+  run(d,
+      "-parse -map libs.map -vhd2sv -o \"" + (d / "out").string() +
+          "\" c.vhd top.vhd",
+      log);
+  log = generic(log);
+  EXPECT_NE(log.find("top.vhd:7:3: Cannot translate into the target "
+                     "language: entity c of two libraries"),
+            std::string::npos)
+      << log;
+  EXPECT_FALSE(fs::exists(d / "out" / "top.sv")) << log;
+}
+
 // The options need an output directory, and -sv2vhd is not there yet.
 TEST(Translator, Refusals) {
   const fs::path d = scratch();

@@ -52,6 +52,8 @@ whose name keeps the backslashes, so it stays apart from the basic `name`.
 | package (types, constants) | package |
 | entity + architecture | module; generics are parameters, ports are ports |
 | `use work.p.all` | `import p::*;` in the module header |
+| `use work.p.t` | `import p::t;`, and `import p::l;` of each literal `l` of an enumeration `t` |
+| an expanded name `work.p.t` of a package the unit does not use | `p::t` |
 | `std_logic`, `std_logic_vector`, `unsigned`, `signed` | `logic`, `logic [h:l]`, `logic signed [h:l]` |
 | `boolean`, `bit` | `logic`; a generic of type `boolean` is a `bit` parameter |
 | `integer` | `int` |
@@ -90,7 +92,8 @@ translated approximately.
   of an `if` just as FALSE does. A `numeric_std` comparison of an
   `unsigned` with a `signed` or an `integer` compares the values: the
   unsigned operand is extended by a zero bit and compared signed (plain
-  SystemVerilog would compare both unsigned).
+  SystemVerilog would compare both unsigned). A string literal compared
+  with a `signed` operand is `signed` too (`$signed(3'b010)`).
 - **Logical operations of a bit and a vector** (VHDL-2008) apply the bit to
   each element, so the bit is replicated to the vector's width.
 - **Integers.** `integer` is `int`. An overflow is a run-time error in VHDL
@@ -99,11 +102,25 @@ translated approximately.
   SystemVerilog. An integer value or range beyond 32 bits is refused.
 - **Initial values.** An object declared without an initial value starts
   at `T'left` in VHDL. For a vector or std_logic object that is `'U'`, and
-  `x` in SystemVerilog. For an integer it is the left bound of its range.
+  `x` in SystemVerilog. For an integer it is the left bound of its range,
+  for BIT and BOOLEAN `'0'` and FALSE, for an enumeration its first
+  literal, for a record each element's: the translation writes it as the
+  object's initializer.
 - **Processes.** A combinational process must list every signal it reads,
   and must not read a signal it writes. Otherwise VHDL's semantics differ
   from `always_comb`, and the process is refused. A process with `wait`
   statements, or with a clocked template it does not recognize, is refused.
+- **Variables of a combinational process.** A VHDL variable keeps its value
+  from one run of its process to the next; tools read an `always_comb` as
+  logic, and the initializer of a variable declared in it runs once. So a
+  variable that a run may read before writing it whole, and that the
+  process writes, is refused. One the process never writes is set to its
+  initial value at the start of each run; one written before it is read
+  takes no initializer.
+- **Slices of `signed`.** A slice of a `signed` vector is `signed`; a
+  SystemVerilog part-select is unsigned, so the translation reads it
+  through `$signed()` (`resize(t(3 downto 0), 8)` is
+  `$signed(8'($signed(t[3:0])))`).
 - **`case`.** A VHDL case covers every value of its selector. When there is
   no `others` over an enumeration or an integer, the last alternative is
   the SystemVerilog `default`.
@@ -115,9 +132,23 @@ translated approximately.
   - string objects other than generics;
   - mode views; `inout` ports;
   - signal assignments with `after` or waveforms;
-  - declarations in nested blocks;
+  - declarations in nested blocks (the constants, variables and types of
+    a VHDL-2019 sequential block, elaborated at each run of the block);
+  - a for loop whose body writes a variable its range reads (VHDL
+    evaluates the range once, SystemVerilog the condition at each
+    iteration);
   - multi-dimensional vector types;
-  - null slices (bounds against the vector's direction);
+  - null slices (bounds against the vector's direction), of a
+    `std_logic_vector` or a `bit_vector`;
+  - the ordering (`<`, `>=`...) of arrays that are not vectors, which is
+    lexicographic in VHDL;
+  - a record of no element;
+  - a positional aggregate of more or fewer elements than its type has;
+  - a constant whose value reads a signal or a variable;
+  - a package instance declared in an entity (its generic map may read
+    the entity's generics), and its entity;
+  - two entities of one name in two libraries (`-map`): SystemVerilog
+    modules share one name space;
   - a concurrent assignment to an element of a signal index (`s(i) <= v`:
     in VHDL it drives the whole of `s`, the other elements keeping their value);
   - generics of a type, subprogram or package.
