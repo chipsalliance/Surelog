@@ -6342,9 +6342,21 @@ class VhdlUhdmBuilder::Impl {
         m_objectAttrs[{sy->obj, attr}] = &ua;
     };
     VP::Entity_name_listContext* nl = es->entity_name_list();
+    // An object the specification names is declared before it (LRM 7.2):
+    // nvc rejects `attribute a of no_such : signal is ...` of a name
+    // nothing declares ("no visible declaration for NO_SUCH").  A label is
+    // declared by a statement, after the specification, and a design unit
+    // is not a declaration of the region: neither is checked.
+    VP::Entity_classContext* cls = es->entity_class();
+    const bool objectClass =
+        cls && (cls->KW_SIGNAL() || cls->KW_VARIABLE() || cls->KW_CONSTANT());
     if (!nl->KW_OTHERS() && !nl->KW_ALL()) {
       for (VP::Entity_designatorContext* ed : nl->entity_designator()) {
         const std::string name = idOf(ed->entity_tag());
+        if (objectClass && ed->entity_tag()->identifier() &&
+            sc.find(name) == nullptr)
+          report(ed, ErrorDefinition::ELAB_ATTRIBUTE_ENTITY_UNDECLARED,
+                 ed->getText());
         const std::vector<Sym>* own = sc.own(name);
         record(name, signatureKey(ed->signature()),
                (own && !own->empty()) ? &own->front() : nullptr);
