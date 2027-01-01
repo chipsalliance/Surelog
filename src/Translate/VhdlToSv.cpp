@@ -3580,6 +3580,8 @@ class VhdlToSv::Impl {
                   .second) {
             Item i = at(ts);
             i.text = typedefOf(ts);
+            i.type = m_moduleTypes.count({ts->VpiLineNo(), ts->VpiColumnNo(),
+                                          lower(ts->VpiName())}) != 0;
             ds.push_back(i);
             declNames.push_back(lower(ts->VpiName()));
           }
@@ -3604,9 +3606,11 @@ class VhdlToSv::Impl {
           declNames.push_back(lower(v->VpiName()));
         }
       sortItems(ds);
+      // (A type the module's declarations hold is already a module item,
+      // put before the process.)
       for (const Item& i : ds) {
         decls += "    " + i.text;
-        hoisted += "  " + i.text;
+        if (!i.type) hoisted += "  " + i.text;
       }
       procDecls = ds;
     }
@@ -3949,6 +3953,7 @@ class VhdlToSv::Impl {
     std::string text;
     const variables* var = nullptr;  // a process variable's declaration
     std::string bare, init;          // its declaration and initializer
+    bool type = false;  // a type declaration the module already holds
   };
 
   void sortItems(std::vector<Item>& items) {
@@ -4410,6 +4415,7 @@ class VhdlToSv::Impl {
   std::string module_(const module_inst* m) {
     m_enumLiterals.clear();
     m_timedUnit = false;
+    m_moduleTypes.clear();
     // The names a module item of the unit may not take.
     m_unitNames.clear();
     auto names = [&](const auto* v) {
@@ -4550,6 +4556,7 @@ class VhdlToSv::Impl {
                            " declared twice in the unit (in two processes)");
           Item i = at(ts);
           i.text = "  " + typedefOf(ts);
+          m_moduleTypes.insert({ts->VpiLineNo(), ts->VpiColumnNo(), tn});
           typeItems.emplace_back(items.size(), ts);
           items.push_back(i);
         }
@@ -4804,6 +4811,8 @@ class VhdlToSv::Impl {
   bool m_timedUnit = false;
   int m_designTimed = -1;     // designTimed(), once known
   int m_designObserved = -1;  // designObserved(), once known
+  // The types the module being translated declares as module items.
+  std::set<std::tuple<uint32_t, uint32_t, std::string>> m_moduleTypes;
   int m_waits = 0;
   // The default values of the generics of the unit, by name.
   std::map<std::string, int64_t> m_genericDefaults;
