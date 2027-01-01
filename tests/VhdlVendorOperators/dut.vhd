@@ -4,6 +4,8 @@
 -- on the same std_logic_vector operands compares the arrays and is FALSE
 -- for operands of different lengths (LRM 9.2.3).  The overload is a call
 -- of the package function, the predefined operator an operation (#5033).
+-- Its forms with an INTEGER are UNSIGNED(L) op R, SIGNED(L) op R: those
+-- operations, the integer truncated as std_logic_arith does (`a = 7`).
 -- numeric_std_unsigned's, std_logic_arith's and std_logic_signed's
 -- arithmetic stay the operations for now (the reader does not read them
 -- right as calls: uhdm2rtlil#2576, #2577, #2568).
