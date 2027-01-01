@@ -4640,7 +4640,15 @@ bool CompileHelper::compileParameterDeclaration(
               case vpiUIntConst: {
                 int_typespec* its = s.MakeInt_typespec();
                 fC->populateCoreMembers(nodeId, nodeId, its);
-                its->VpiSigned(false);
+                // An untyped parameter takes the type of its final value
+                // (LRM 6.20.2).  An unbased unsized decimal (`5`, tagged
+                // UINT with no size of its own) is a signed 32-bit integer
+                // (5.7.1), so `A - B` with A = 5, B = 7 is -2; a based or
+                // sized literal (`8'd5`, `'hF`) stays unsigned.
+                const std::string_view deco = c->VpiDecompile();
+                its->VpiSigned(!deco.empty() &&
+                               deco.find('\'') == std::string_view::npos &&
+                               (c->VpiSize() <= 0 || c->VpiSize() == 64));
                 ts = its;
                 p->setTypespec(ts);
                 if (param->Typespec() == nullptr) {

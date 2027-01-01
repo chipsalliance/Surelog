@@ -261,7 +261,7 @@ design                                                 1
 gen_for                                                1
 gen_scope                                              1
 gen_scope_array                                        1
-int_typespec                                           8
+int_typespec                                           9
 int_var                                                1
 logic_net                                              2
 logic_typespec                                         6
@@ -274,7 +274,7 @@ parameter                                              7
 range                                                  6
 ref_module                                             2
 ref_obj                                                6
-ref_typespec                                          18
+ref_typespec                                          19
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
@@ -284,7 +284,7 @@ design                                                 1
 gen_for                                                1
 gen_scope                                              2
 gen_scope_array                                        2
-int_typespec                                           8
+int_typespec                                           9
 int_var                                                1
 logic_net                                              2
 logic_typespec                                         6
@@ -297,7 +297,7 @@ parameter                                              7
 range                                                  6
 ref_module                                             2
 ref_obj                                                6
-ref_typespec                                          20
+ref_typespec                                          21
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/DefParamLocalOverride/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/DefParamLocalOverride/slpp_all/checker/surelog.chk.html ...
@@ -750,7 +750,9 @@ design: (work@top)
     \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/DefParamLocalOverride/dut.sv, line:18:1, endln:24:10
 \_weaklyReferenced:
 \_int_typespec: , line:12:16, endln:12:31
+  |vpiSigned:1
 \_int_typespec: , line:13:3, endln:13:19
+  |vpiSigned:1
 \_int_typespec: , line:6:15, endln:6:16
 \_logic_typespec: , line:8:5, endln:8:16
   |vpiRange:
@@ -771,6 +773,7 @@ design: (work@top)
       |UINT:0
       |vpiConstType:9
 \_int_typespec: , line:7:5, endln:7:20
+  |vpiSigned:1
 \_param_assign: , line:7:15, endln:7:20
   |vpiParent:
   \_gen_scope: (work@top.g0.loop[0]), line:6:34, endln:9:6
@@ -792,6 +795,13 @@ design: (work@top)
       |vpiDecompile:0
       |vpiSize:32
       |UINT:0
+      |vpiTypespec:
+      \_ref_typespec: (work@top.g0.loop[0].r)
+        |vpiParent:
+        \_constant: , line:8:12, endln:8:13
+        |vpiFullName:work@top.g0.loop[0].r
+        |vpiActual:
+        \_int_typespec: 
       |vpiConstType:9
     |vpiRightRange:
     \_constant: , line:8:14, endln:8:15
@@ -801,6 +811,8 @@ design: (work@top)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_int_typespec: 
+  |vpiSigned:1
 \_logic_var: (work@top.g0.loop[0].r), line:8:17, endln:8:18
   |vpiParent:
   \_gen_scope: (work@top.g0.loop[0]), line:6:34, endln:9:6
@@ -948,6 +960,7 @@ design: (work@top)
 \_int_typespec: , line:7:5, endln:7:20
   |vpiParent:
   \_ref_typespec: (work@top.g0.loop[0].P)
+  |vpiSigned:1
 \_ref_typespec: (work@top.g0.loop[0].P)
   |vpiParent:
   \_parameter: (work@top.g0.loop[0].P), line:7:15, endln:7:16
@@ -958,9 +971,11 @@ design: (work@top)
 \_int_typespec: , line:12:16, endln:12:31
   |vpiParent:
   \_ref_typespec: (work@top.c.W)
+  |vpiSigned:1
 \_int_typespec: , line:13:3, endln:13:19
   |vpiParent:
   \_ref_typespec: (work@top.c.L)
+  |vpiSigned:1
 ===================
 [  FATAL] : 0
 [ SYNTAX] : 0

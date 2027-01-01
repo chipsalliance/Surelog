@@ -179,7 +179,7 @@ gen_if                                                 1
 gen_scope                                              3
 gen_scope_array                                        3
 hier_path                                              2
-int_typespec                                           7
+int_typespec                                           8
 int_var                                                1
 logic_net                                              5
 logic_typespec                                         3
@@ -191,7 +191,7 @@ parameter                                              5
 port                                                   2
 range                                                  3
 ref_obj                                               10
-ref_typespec                                          10
+ref_typespec                                          11
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
@@ -205,7 +205,7 @@ gen_if                                                 1
 gen_scope                                              6
 gen_scope_array                                        6
 hier_path                                              3
-int_typespec                                           7
+int_typespec                                           8
 int_var                                                1
 logic_net                                              5
 logic_typespec                                         3
@@ -217,7 +217,7 @@ parameter                                              5
 port                                                   2
 range                                                  3
 ref_obj                                               12
-ref_typespec                                          12
+ref_typespec                                          13
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/GenScopeShadow/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/GenScopeShadow/slpp_all/checker/surelog.chk.html ...
@@ -688,6 +688,7 @@ design: (work@gate)
       |UINT:0
       |vpiConstType:9
 \_int_typespec: , line:6:9, endln:6:25
+  |vpiSigned:1
 \_param_assign: , line:6:20, endln:6:25
   |vpiParent:
   \_gen_scope: (work@gate.blk[0]), line:5:36, endln:10:8
@@ -709,6 +710,13 @@ design: (work@gate)
       |vpiDecompile:0
       |vpiSize:32
       |UINT:0
+      |vpiTypespec:
+      \_ref_typespec: (work@gate.blk[0].sub.x)
+        |vpiParent:
+        \_constant: , line:8:19, endln:8:20
+        |vpiFullName:work@gate.blk[0].sub.x
+        |vpiActual:
+        \_int_typespec: 
       |vpiConstType:9
     |vpiRightRange:
     \_constant: , line:8:21, endln:8:22
@@ -718,7 +726,10 @@ design: (work@gate)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_int_typespec: 
+  |vpiSigned:1
 \_int_typespec: , line:6:9, endln:6:25
+  |vpiSigned:1
 \_param_assign: , line:6:20, endln:6:25
   |vpiParent:
   \_gen_scope: (work@gate.blk[1]), line:5:36, endln:10:8
@@ -809,6 +820,7 @@ design: (work@gate)
 \_int_typespec: , line:6:9, endln:6:25
   |vpiParent:
   \_ref_typespec: (work@gate.blk[0].w)
+  |vpiSigned:1
 \_ref_typespec: (work@gate.blk[0].w)
   |vpiParent:
   \_parameter: (work@gate.blk[0].w), line:6:20, endln:6:21
@@ -836,6 +848,7 @@ design: (work@gate)
 \_int_typespec: , line:6:9, endln:6:25
   |vpiParent:
   \_ref_typespec: (work@gate.blk[1].w)
+  |vpiSigned:1
 \_ref_typespec: (work@gate.blk[1].w)
   |vpiParent:
   \_parameter: (work@gate.blk[1].w), line:6:20, endln:6:21

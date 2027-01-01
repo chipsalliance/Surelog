@@ -83,7 +83,7 @@ if_else                                               16
 if_stmt                                               21
 include_file_info                                      1
 initial                                                1
-int_typespec                                          21
+int_typespec                                          22
 int_var                                                4
 integer_typespec                                      12
 integer_var                                           11
@@ -103,7 +103,7 @@ prim_term                                             62
 range                                                115
 ref_module                                             2
 ref_obj                                              607
-ref_typespec                                         332
+ref_typespec                                         333
 ref_var                                               11
 repeat                                                 8
 switch_tran                                            8
@@ -17029,9 +17029,13 @@ design: (work@dff_async_reset)
       |UINT:0
       |vpiConstType:9
 \_int_typespec: , line:7:2, endln:7:24
+  |vpiSigned:1
 \_int_typespec: , line:8:2, endln:8:28
+  |vpiSigned:1
 \_int_typespec: , line:22:1, endln:22:25
+  |vpiSigned:1
 \_int_typespec: , line:23:1, endln:23:25
+  |vpiSigned:1
 \_class_typespec: 
   |vpiClassDefn:
   \_class_defn: (work@mailbox), file:${SURELOG_DIR}/third_party/tests/SimpleParserTest/builtin.sv, line:1:3, endln:27:11
@@ -17652,6 +17656,13 @@ design: (work@dff_async_reset)
       |vpiDecompile:8
       |vpiSize:32
       |UINT:8
+      |vpiTypespec:
+      \_ref_typespec: (work@syn_fifo.status_cnt)
+        |vpiParent:
+        \_constant: , line:40:6, endln:40:16
+        |vpiFullName:work@syn_fifo.status_cnt
+        |vpiActual:
+        \_int_typespec: 
       |vpiConstType:9
     |vpiRightRange:
     \_constant: , line:40:18, endln:40:19
@@ -17661,6 +17672,8 @@ design: (work@dff_async_reset)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_int_typespec: 
+  |vpiSigned:1
 \_logic_typespec: , line:41:1, endln:41:21
   |vpiParent:
   \_logic_net: (work@syn_fifo.data_out), line:41:22, endln:41:30
@@ -19896,15 +19909,19 @@ design: (work@dff_async_reset)
 \_int_typespec: , line:22:1, endln:22:25
   |vpiParent:
   \_ref_typespec: (work@syn_fifo.DATA_WIDTH)
+  |vpiSigned:1
 \_int_typespec: , line:23:1, endln:23:25
   |vpiParent:
   \_ref_typespec: (work@syn_fifo.ADDR_WIDTH)
+  |vpiSigned:1
 \_int_typespec: , line:7:2, endln:7:24
   |vpiParent:
   \_ref_typespec: (work@top.U.NUMUNITS)
+  |vpiSigned:1
 \_int_typespec: , line:8:2, endln:8:28
   |vpiParent:
   \_ref_typespec: (work@top.U.ADDRESSWIDTH)
+  |vpiSigned:1
 \_int_typespec: , line:7:11, endln:7:16
   |vpiParent:
   \_ref_typespec: (work@LFSR_TASK.Chain1)
