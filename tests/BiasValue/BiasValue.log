@@ -426,7 +426,7 @@ enum_const                                             5
 enum_typespec                                          1
 enum_var                                               1
 function                                              10
-int_typespec                                          13
+int_typespec                                          15
 int_var                                                4
 io_decl                                               11
 logic_net                                              4
@@ -439,7 +439,7 @@ param_assign                                           6
 parameter                                              6
 range                                                  5
 ref_obj                                                6
-ref_typespec                                          26
+ref_typespec                                          28
 task                                                   8
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
@@ -454,7 +454,7 @@ enum_const                                            10
 enum_typespec                                          2
 enum_var                                               1
 function                                              19
-int_typespec                                          13
+int_typespec                                          15
 int_var                                                4
 io_decl                                               17
 logic_net                                              4
@@ -467,7 +467,7 @@ param_assign                                           6
 parameter                                              6
 range                                                  5
 ref_obj                                                6
-ref_typespec                                          29
+ref_typespec                                          31
 task                                                   8
 === UHDM Object Stats End ===
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/BiasValue/slpp_all/surelog.uhdm ...
@@ -1305,7 +1305,9 @@ design: (work@bp_be_rec_to_fp)
     \_logic_net: (work@bp_be_rec_to_fp.adjusted_exp), line:6:28, endln:6:40
 \_weaklyReferenced:
 \_int_typespec: , line:2:3, endln:2:35
+  |vpiSigned:1
 \_int_typespec: , line:3:3, endln:3:36
+  |vpiSigned:1
 \_function: (work@mailbox::new), line:3:5, endln:4:16
   |vpiParent:
   \_class_defn: (work@mailbox), file:${SURELOG_DIR}/tests/BiasValue/builtin.sv, line:1:3, endln:27:11
@@ -1533,6 +1535,13 @@ design: (work@bp_be_rec_to_fp)
       |vpiDecompile:8
       |vpiSize:32
       |UINT:8
+      |vpiTypespec:
+      \_ref_typespec: (work@bp_be_rec_to_fp.adjusted_exp)
+        |vpiParent:
+        \_constant: , line:6:9, endln:6:24
+        |vpiFullName:work@bp_be_rec_to_fp.adjusted_exp
+        |vpiActual:
+        \_int_typespec: 
       |vpiConstType:9
     |vpiRightRange:
     \_constant: , line:6:25, endln:6:26
@@ -1542,6 +1551,8 @@ design: (work@bp_be_rec_to_fp)
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
+\_int_typespec: 
+  |vpiSigned:1
 \_logic_typespec: , line:8:3, endln:8:25
   |vpiParent:
   \_logic_var: (work@bp_be_rec_to_fp.wrong_range), line:8:26, endln:8:37
@@ -1608,9 +1619,11 @@ design: (work@bp_be_rec_to_fp)
 \_int_typespec: , line:2:3, endln:2:35
   |vpiParent:
   \_ref_typespec: (work@bp_be_rec_to_fp.sp_exp_width_gp)
+  |vpiSigned:1
 \_int_typespec: , line:3:3, endln:3:36
   |vpiParent:
   \_ref_typespec: (work@bp_be_rec_to_fp.dp_exp_width_gp)
+  |vpiSigned:1
 ===================
 [  FATAL] : 0
 [ SYNTAX] : 0
