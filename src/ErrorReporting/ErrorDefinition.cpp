@@ -441,6 +441,11 @@ bool ErrorDefinition::init() {
   rec(COMP_VHDL_DUPLICATE_DECLARATION, ERROR, COMP,
       "\"%s\" is already declared in this declarative region",
       "%exloc previous declaration");
+  // expression ::= condition_operator primary | logical_expression (LRM
+  // 2008 9.1): `?? x` is a whole expression, never an operand.
+  rec(COMP_VHDL_CONDITION_OPERAND, ERROR, COMP,
+      "The condition operator ?? applies to a whole expression, not to an "
+      "operand of \"%s\"");
   // VHDL-2000 on (LRM 2008 6.4.2.4); VHDL-93 allows any type.  An error
   // under an explicit --std=00/02/08/19 (nvc: "shared variable X must have
   // protected type"); a warning under the default standard, which designs
