@@ -901,6 +901,166 @@ class CallBeforeBody {
   }
 };
 
+// An object of a protected type declared in the region of the type
+// before its protected body (LRM 2008 14.4.2: the body is elaborated
+// where it stands): a shared variable in the package declaration of its
+// type, or before the body in a package body, architecture, block or
+// process.  Only a type mark that is the type's simple name, in the
+// region that declares the type (a local declaration hides a homograph a
+// use clause makes visible); a generic package is left alone.
+class ProtectedBeforeBody {
+ public:
+  ProtectedBeforeBody(ErrorContainer* errors, SymbolTable* symbols)
+      : m_errors(errors), m_symbols(symbols) {}
+
+  void run(const std::vector<VhdlParseFile*>& files) {
+    // The protected types of each (non-generic) package declaration, by
+    // library and name: those its body must elaborate.
+    std::map<std::string, std::set<std::string>> declared;
+    for (VhdlParseFile* f : files)
+      if (auto* df = dynamic_cast<P::Design_fileContext*>(f->getTree()))
+        for (P::Design_unitContext* du : df->design_unit())
+          if (P::Library_unitContext* lu = du->library_unit())
+            if (P::Primary_unitContext* pu = lu->primary_unit())
+              if (P::Package_declarationContext* pd = pu->package_declaration();
+                  pd && !pd->identifier().empty() && !pd->generic_clause()) {
+                std::set<std::string> pending;
+                region(f, pd->children, pending);
+                std::string key = keyOf(f->getLibrary());
+                key += ".";
+                key += keyOf(pd->identifier(0)->getText());
+                declared[key] = pending;
+              }
+    for (VhdlParseFile* f : files) {
+      auto* df = dynamic_cast<P::Design_fileContext*>(f->getTree());
+      if (df == nullptr) continue;
+      for (P::Design_unitContext* du : df->design_unit()) {
+        P::Library_unitContext* lu = du->library_unit();
+        if (lu == nullptr) continue;
+        std::set<std::string> pending;
+        if (P::Secondary_unitContext* su = lu->secondary_unit())
+          if (P::Package_bodyContext* b = su->package_body();
+              b && !b->identifier().empty()) {
+            std::string key = keyOf(f->getLibrary());
+            key += ".";
+            key += keyOf(b->identifier(0)->getText());
+            auto d = declared.find(key);
+            if (d == declared.end()) continue;  // generic, or not found
+            pending = d->second;
+          }
+        nested(f, lu, pending);
+      }
+    }
+  }
+
+ private:
+  ErrorContainer* const m_errors;
+  SymbolTable* const m_symbols;
+
+  static P::Process_or_package_declarative_itemContext* item(
+      antlr4::tree::ParseTree* t) {
+    if (auto* x = dynamic_cast<P::Package_declarative_itemContext*>(t))
+      return x->process_or_package_declarative_item();
+    if (auto* x = dynamic_cast<P::Process_declarative_itemContext*>(t))
+      return x->process_or_package_declarative_item();
+    auto* e = dynamic_cast<P::Entity_declarative_itemContext*>(t);
+    if (auto* x = dynamic_cast<P::Block_declarative_itemContext*>(t))
+      e = x->entity_declarative_item();
+    if (e && e->process_declarative_item())
+      return e->process_declarative_item()
+          ->process_or_package_declarative_item();
+    return nullptr;
+  }
+
+  static bool declarative(antlr4::tree::ParseTree* t) {
+    return dynamic_cast<P::Package_declarative_itemContext*>(t) ||
+           dynamic_cast<P::Process_declarative_itemContext*>(t) ||
+           dynamic_cast<P::Entity_declarative_itemContext*>(t) ||
+           dynamic_cast<P::Block_declarative_itemContext*>(t);
+  }
+
+  // The name of a type mark that is a simple name, else "".
+  static std::string simpleName(P::Subtype_indicationContext* si) {
+    if (si == nullptr || si->resolution_indication() || si->constraint() ||
+        si->type_mark() == nullptr)
+      return "";
+    P::NameContext* n = si->type_mark()->name();
+    if (n == nullptr || n->children.size() != 1 || !n->name_literal() ||
+        !n->name_literal()->identifier())
+      return "";
+    return keyOf(n->name_literal()->identifier()->getText());
+  }
+
+  // The items of one declarative region, in order.
+  void region(VhdlParseFile* f,
+              const std::vector<antlr4::tree::ParseTree*>& children,
+              std::set<std::string>& pending) {
+    for (antlr4::tree::ParseTree* c : children) {
+      P::Process_or_package_declarative_itemContext* q = item(c);
+      if (q == nullptr) continue;
+      if (P::Type_declarationContext* t = q->type_declaration()) {
+        P::Full_type_declarationContext* ft = t->full_type_declaration();
+        if (ft && ft->identifier() && ft->type_definition())
+          if (auto* pt = ft->type_definition()->protected_type_definition()) {
+            const std::string name = keyOf(ft->identifier()->getText());
+            if (pt->protected_type_body())
+              pending.erase(name);
+            else
+              pending.insert(name);
+          }
+      } else if (P::Variable_declarationContext* v =
+                     q->variable_declaration()) {
+        const std::string name = simpleName(v->subtype_indication());
+        if (!name.empty() && pending.count(name) && v->identifier_list() &&
+            !v->identifier_list()->identifier().empty())
+          report(f, v->identifier_list()->identifier(0),
+                 v->subtype_indication()->getText());
+      }
+    }
+  }
+
+  // Each declarative region under `t`, from `pending` (what the region
+  // already declared: the package declaration of a body) for `t`'s own.
+  void nested(VhdlParseFile* f, antlr4::tree::ParseTree* t,
+              const std::set<std::string>& pending) {
+    std::vector<antlr4::tree::ParseTree*> todo{t};
+    while (!todo.empty()) {
+      antlr4::tree::ParseTree* n = todo.back();
+      todo.pop_back();
+      if (n == nullptr) continue;
+      if (auto* pd = dynamic_cast<P::Package_declarationContext*>(n);
+          pd && pd->generic_clause())
+        continue;
+      bool items = false;
+      for (antlr4::tree::ParseTree* c : n->children)
+        if (declarative(c)) items = true;
+      if (items) {
+        std::set<std::string> own;
+        if (dynamic_cast<P::Package_bodyContext*>(n) &&
+            dynamic_cast<P::Secondary_unitContext*>(n->parent))
+          own = pending;
+        // A package declaration of a design unit: run() went through it.
+        if (!(dynamic_cast<P::Package_declarationContext*>(n) &&
+              dynamic_cast<P::Primary_unitContext*>(n->parent)))
+          region(f, n->children, own);
+      }
+      // The regions nested in its items: subprogram bodies, protected
+      // bodies, local packages, processes, blocks.
+      for (antlr4::tree::ParseTree* c : n->children) todo.push_back(c);
+    }
+  }
+
+  void report(VhdlParseFile* f, P::IdentifierContext* at,
+              const std::string& type) {
+    antlr4::Token* t = at->getStart();
+    Location loc(f->getFileId(), static_cast<uint32_t>(t->getLine()),
+                 static_cast<uint32_t>(t->getCharPositionInLine() + 1),
+                 m_symbols->registerSymbol(type));
+    Error err(ErrorDefinition::COMP_VHDL_PROTECTED_BEFORE_BODY, loc);
+    m_errors->addError(err);
+  }
+};
+
 }  // namespace
 
 void VhdlParseFile::checkDeclarations(const std::vector<VhdlParseFile*>& files,
@@ -911,6 +1071,7 @@ void VhdlParseFile::checkDeclarations(const std::vector<VhdlParseFile*>& files,
   for (VhdlParseFile* f : files) checker.file(f);
   for (VhdlParseFile* f : files) checkConditionOperands(f, errors, symbols);
   CallBeforeBody(files, checker, errors, symbols).run();
+  ProtectedBeforeBody(errors, symbols).run(files);
 }
 
 }  // namespace SURELOG
