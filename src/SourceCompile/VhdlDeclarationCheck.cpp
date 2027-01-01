@@ -45,10 +45,13 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstddef>
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "Surelog/Common/PathId.h"
@@ -113,6 +116,13 @@ class Checker {
  public:
   explicit Checker(ErrorContainer* errors, SymbolTable* symbols)
       : m_errors(errors), m_symbols(symbols) {}
+
+  // How many declarations of the design's files, in any region, have this
+  // name (keyOf).
+  int declCount(const std::string& key) const {
+    auto it = m_declCount.find(key);
+    return it == m_declCount.end() ? 0 : it->second;
+  }
 
   // The regions of the entities and packages of a file, kept where none
   // of that name is yet: those an architecture or a package body extends
@@ -208,6 +218,7 @@ class Checker {
   std::map<std::string, Region> m_laterEntities;
   std::map<std::string, Region> m_laterPackages;
   bool m_quiet = false;  // primaryUnits: report nothing
+  std::map<std::string, int> m_declCount;
 
   static bool completes(const Decl& first, const Decl& second) {
     if (first.completed) return false;
@@ -238,6 +249,7 @@ class Checker {
       d.line = static_cast<uint32_t>(t->getLine());
       d.column = static_cast<uint32_t>(t->getCharPositionInLine() + 1);
     }
+    if (!m_quiet) m_declCount[keyOf(text)]++;
     std::vector<Decl>& same = r.decls[keyOf(text)];
     const Decl* clash = nullptr;
     bool completion = false;
@@ -630,6 +642,267 @@ static void checkConditionOperands(VhdlParseFile* f, ErrorContainer* errors,
   }
 }
 
+// A subprogram is not called during elaboration before its body is
+// elaborated (LRM 2008 14.4.2.1): nvc rejects `constant c : natural := f;`
+// in a package that declares f, whose body the package body elaborates
+// later ("subprogram F called before its body has been elaborated", GhdlGna
+// bug081).  Reported for a call, in an object, subtype or type declaration
+// or an attribute specification of a package or of its body, to a function
+// of that package whose body is later (in the body), when the name is sure
+// to denote it: no other declaration of the design has that name, it is
+// none of STD.STANDARD's, and every package the package and its body use is
+// one of the design's.  A call in a subprogram body, and the formal default
+// of a subprogram, are not elaborated there, and are not checked.
+namespace {
+
+bool standardSubprogram(const std::string& key) {
+  static const std::set<std::string> kNames = {"now",
+                                               "to_string",
+                                               "to_hstring",
+                                               "to_ostring",
+                                               "to_bstring",
+                                               "to_binary_string",
+                                               "to_octal_string",
+                                               "to_hex_string",
+                                               "minimum",
+                                               "maximum",
+                                               "rising_edge",
+                                               "falling_edge",
+                                               "deallocate",
+                                               "file_open",
+                                               "file_close",
+                                               "file_rewind",
+                                               "file_seek",
+                                               "file_tell",
+                                               "file_state",
+                                               "file_mode",
+                                               "file_truncate",
+                                               "file_size",
+                                               "file_canseek",
+                                               "read",
+                                               "write",
+                                               "endfile",
+                                               "flush"};
+  return kNames.count(key) != 0;
+}
+
+struct UnitFile {
+  VhdlParseFile* file = nullptr;
+  P::Design_unitContext* unit = nullptr;
+};
+
+// The calls to `key` in `t`: a name that is just the identifier, as a
+// primary or with its actuals.
+void callsIn(antlr4::tree::ParseTree* t, const std::string& key,
+             std::vector<P::NameContext*>& out) {
+  std::vector<antlr4::tree::ParseTree*> todo{t};
+  while (!todo.empty()) {
+    antlr4::tree::ParseTree* n = todo.back();
+    todo.pop_back();
+    if (n == nullptr) continue;
+    if (auto* x = dynamic_cast<P::NameContext*>(n);
+        x && x->name_literal() && x->name_literal()->identifier() &&
+        keyOf(x->name_literal()->identifier()->getText()) == key) {
+      antlr4::tree::ParseTree* up = x->parent;
+      if (auto* nl = dynamic_cast<P::Numeric_literalContext*>(up);
+          nl && nl->DECIMAL_LITERAL() == nullptr &&
+          nl->BASED_LITERAL() == nullptr)
+        out.push_back(x);
+      else if (auto* pn = dynamic_cast<P::NameContext*>(up);
+               pn && pn->name() == x && pn->association_list())
+        out.push_back(x);
+    }
+    for (antlr4::tree::ParseTree* c : n->children) todo.push_back(c);
+  }
+}
+
+// An item whose expressions are evaluated when the region is elaborated.
+bool elaborated(P::Process_or_package_declarative_itemContext* q) {
+  if (q == nullptr) return false;
+  if (P::Type_declarationContext* t = q->type_declaration()) {
+    P::Full_type_declarationContext* f = t->full_type_declaration();
+    return f && f->type_definition() &&
+           f->type_definition()->protected_type_definition() == nullptr;
+  }
+  return q->constant_declaration() || q->variable_declaration() ||
+         q->file_declaration() || q->subtype_declaration() ||
+         q->attribute_specification();
+}
+
+P::DesignatorContext* designator(P::Subprogram_specificationContext* spec) {
+  if (spec == nullptr) return nullptr;
+  if (auto* p = spec->procedure_specification()) return p->designator();
+  if (auto* f = spec->function_specification()) return f->designator();
+  return nullptr;
+}
+
+class CallBeforeBody {
+ public:
+  CallBeforeBody(const std::vector<VhdlParseFile*>& files,
+                 const Checker& checker, ErrorContainer* errors,
+                 SymbolTable* symbols)
+      : m_checker(checker), m_errors(errors), m_symbols(symbols) {
+    for (VhdlParseFile* f : files) {
+      auto* df = dynamic_cast<P::Design_fileContext*>(f->getTree());
+      if (df == nullptr) continue;
+      const std::string lib = keyOf(f->getLibrary());
+      for (P::Design_unitContext* du : df->design_unit()) {
+        P::Library_unitContext* lu = du->library_unit();
+        if (lu == nullptr) continue;
+        if (P::Primary_unitContext* pu = lu->primary_unit()) {
+          if (P::Package_declarationContext* p = pu->package_declaration();
+              p && !p->identifier().empty()) {
+            const std::string name = keyOf(p->identifier(0)->getText());
+            m_packageNames.insert(name);
+            std::string key = lib;
+            key += ".";
+            key += name;
+            m_decls.emplace_back(std::move(key), UnitFile{f, du});
+          }
+        } else if (P::Secondary_unitContext* su = lu->secondary_unit()) {
+          if (P::Package_bodyContext* b = su->package_body();
+              b && !b->identifier().empty()) {
+            std::string key = lib;
+            key += ".";
+            key += keyOf(b->identifier(0)->getText());
+            m_bodies[key] = UnitFile{f, du};
+          }
+        }
+      }
+    }
+  }
+
+  void run() {
+    for (auto& [key, d] : m_decls) {
+      auto b = m_bodies.find(key);
+      if (b != m_bodies.end()) package(d, b->second);
+    }
+  }
+
+ private:
+  const Checker& m_checker;
+  ErrorContainer* const m_errors;
+  SymbolTable* const m_symbols;
+  std::set<std::string> m_packageNames;
+  std::vector<std::pair<std::string, UnitFile>> m_decls;
+  std::map<std::string, UnitFile> m_bodies;
+
+  // Each package a use clause names is one of the design's.
+  bool designUse(P::Use_clauseContext* u) const {
+    for (P::Selected_nameContext* sn : u->selected_name()) {
+      if (sn->identifier() == nullptr || sn->suffix().empty()) return false;
+      const std::string first = keyOf(sn->identifier()->getText());
+      const std::string second = keyOf(sn->suffix(0)->getText());
+      if (!m_packageNames.count(second) && !m_packageNames.count(first))
+        return false;
+    }
+    return true;
+  }
+  bool designContext(P::Context_clauseContext* c) const {
+    if (c == nullptr) return true;
+    for (P::Context_itemContext* ci : c->context_item()) {
+      if (ci->context_reference()) return false;
+      if (ci->use_clause() && !designUse(ci->use_clause())) return false;
+    }
+    return true;
+  }
+
+  // The name surely denotes the package's subprogram.
+  bool sure(const std::string& key) const {
+    return !standardSubprogram(key) && m_checker.declCount(key) == 2;
+  }
+
+  void report(VhdlParseFile* f, P::NameContext* at) {
+    antlr4::Token* t = at->getStart();
+    Location loc(f->getFileId(), static_cast<uint32_t>(t->getLine()),
+                 static_cast<uint32_t>(t->getCharPositionInLine() + 1),
+                 m_symbols->registerSymbol(at->getText()));
+    Error err(ErrorDefinition::COMP_VHDL_CALL_BEFORE_BODY, loc);
+    m_errors->addError(err);
+  }
+
+  void package(const UnitFile& d, const UnitFile& b) {
+    P::Package_declarationContext* pd =
+        d.unit->library_unit()->primary_unit()->package_declaration();
+    P::Package_bodyContext* pb =
+        b.unit->library_unit()->secondary_unit()->package_body();
+    if (pd->generic_clause() || !designContext(d.unit->context_clause()) ||
+        !designContext(b.unit->context_clause()))
+      return;
+    std::vector<P::Package_declarative_itemContext*> items =
+        pd->package_declarative_item();
+    std::vector<P::Process_declarative_itemContext*> bitems =
+        pb->process_declarative_item();
+    for (auto* it : items)
+      if (auto* q = it->process_or_package_declarative_item();
+          q && q->use_clause() && !designUse(q->use_clause()))
+        return;
+    for (auto* it : bitems)
+      if (auto* q = it->process_or_package_declarative_item();
+          q && q->use_clause() && !designUse(q->use_clause()))
+        return;
+    // The functions of the package, by name: where declared (in the
+    // declaration: -1 in the body), where their body is.
+    struct Fn {
+      int declItem = -1;  // index in the declaration's items
+      int bodyDecl = -1;  // index of a declaration in the body's items
+      int bodyItem = -1;  // index of the body in the body's items
+      int count = 0;
+    };
+    std::map<std::string, Fn> fns;
+    for (size_t i = 0; i < items.size(); i++)
+      if (auto* q = items[i]->process_or_package_declarative_item())
+        if (auto* sd = q->subprogram_declaration())
+          if (P::DesignatorContext* dn =
+                  designator(sd->subprogram_specification())) {
+            Fn& fn = fns[keyOf(dn->getText())];
+            fn.declItem = static_cast<int>(i);
+            fn.count++;
+          }
+    for (size_t i = 0; i < bitems.size(); i++) {
+      if (auto* sb = bitems[i]->subprogram_body()) {
+        if (P::DesignatorContext* dn =
+                designator(sb->subprogram_specification())) {
+          Fn& fn = fns[keyOf(dn->getText())];
+          if (fn.bodyItem < 0) fn.bodyItem = static_cast<int>(i);
+          fn.count++;
+        }
+      } else if (auto* q = bitems[i]->process_or_package_declarative_item()) {
+        if (auto* sd = q->subprogram_declaration())
+          if (P::DesignatorContext* dn =
+                  designator(sd->subprogram_specification())) {
+            Fn& fn = fns[keyOf(dn->getText())];
+            fn.bodyDecl = static_cast<int>(i);
+            fn.count++;
+          }
+      }
+    }
+    for (auto& [key, fn] : fns) {
+      // Declared once, with its body once, and no other declaration.
+      if (fn.count != 2 || fn.bodyItem < 0 || !sure(key)) continue;
+      std::vector<P::NameContext*> calls;
+      if (fn.declItem >= 0) {
+        for (size_t i = fn.declItem + 1; i < items.size(); i++) {
+          P::Package_declarative_itemContext* it = items[i];
+          if (it->signal_declaration() ||
+              elaborated(it->process_or_package_declarative_item()))
+            callsIn(it, key, calls);
+        }
+        for (P::NameContext* c : calls) report(d.file, c);
+        calls.clear();
+      }
+      const int from = fn.declItem >= 0 ? 0 : fn.bodyDecl + 1;
+      if (fn.declItem < 0 && fn.bodyDecl < 0) continue;
+      for (int i = from; i < fn.bodyItem; i++)
+        if (elaborated(bitems[i]->process_or_package_declarative_item()))
+          callsIn(bitems[i], key, calls);
+      for (P::NameContext* c : calls) report(b.file, c);
+    }
+  }
+};
+
+}  // namespace
+
 void VhdlParseFile::checkDeclarations(const std::vector<VhdlParseFile*>& files,
                                       ErrorContainer* errors,
                                       SymbolTable* symbols) {
@@ -637,6 +910,7 @@ void VhdlParseFile::checkDeclarations(const std::vector<VhdlParseFile*>& files,
   for (VhdlParseFile* f : files) checker.primaryUnits(f);
   for (VhdlParseFile* f : files) checker.file(f);
   for (VhdlParseFile* f : files) checkConditionOperands(f, errors, symbols);
+  CallBeforeBody(files, checker, errors, symbols).run();
 }
 
 }  // namespace SURELOG
