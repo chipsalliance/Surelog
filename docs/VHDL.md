@@ -109,7 +109,9 @@ The main shapes:
 | package | `package` named `<library>@<name>` |
 | function / procedure | `function` / `task`, overloads bound by signature |
 | process | `always`, with the sensitivity list as its event control |
-| concurrent / conditional / selected assignment | `cont_assign` |
+| concurrent / conditional assignment | `cont_assign`, with the delay of a single `after` |
+| selected assignment; conditional assignment without a final else | `always_comb` |
+| concurrent assignment of a waveform of several elements, `transport`, `reject`, or branches of different delays | its process (LRM 11.6), as `process (the signals it reads)`: an `always` of that event control, an `initial` when it reads none |
 | `for` / `if` / `case` generate | `gen_scope_array` + `gen_scope`, elaborated per instance |
 | component / entity instantiation | `module_inst` with `port` high connections |
 | enumeration, record, array types | `enum_typespec`, `struct_typespec`, `array_typespec` / packed ranges |

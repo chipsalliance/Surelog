@@ -21750,6 +21750,78 @@ class VhdlUhdmBuilder::Impl {
     }
   }
 
+  // The process of LRM 11.6 of the concurrent signal assignment `ca` whose
+  // sequential statement is `stmt`: as `process (the signals it reads)`
+  // is built, an always of that event control, or with no signal read an
+  // initial, as `process begin stmt; wait; end process` is.  The target
+  // is not read, the expressions of its indices are.
+  process_stmt* equivalentProcess(any* stmt, antlr4::ParserRuleContext* ca,
+                                  VP::TargetContext* t, VScope& sc) {
+    std::vector<VP::NameContext*> sigs;
+    for (antlr4::tree::ParseTree* c : ca->children)
+      if (c != t) signalsRead(c, sc, sigs);
+    if (t && t->name()) {
+      std::vector<VP::NameContext*> chain, idx;
+      nameChain(t->name(), chain);
+      signalsRead(t->name(), sc, idx);
+      for (VP::NameContext* n : idx)
+        if (std::find(chain.begin(), chain.end(), n) == chain.end() &&
+            std::none_of(sigs.begin(), sigs.end(), [&](VP::NameContext* o) {
+              return lower(o->getText()) == lower(n->getText());
+            }))
+          sigs.push_back(n);
+    }
+    if (sigs.empty()) {
+      initial* in = loc(s.MakeInitial(), ca);
+      stmt->VpiParent(in);
+      in->Stmt(stmt);
+      return in;
+    }
+    always* a = makeAlways(vpiAlways, ca);
+    event_control* ec = loc(s.MakeEvent_control(), ca);
+    if (sigs.size() == 1) {
+      expr* x = buildName(sigs[0], sc);
+      if (x) x->VpiParent(ec);
+      ec->VpiCondition(x);
+    } else {
+      operation* op = makeOp(vpiEventOrOp, ca);
+      for (VP::NameContext* n : sigs) addOperand(op, buildName(n, sc));
+      op->VpiParent(ec);
+      ec->VpiCondition(op);
+    }
+    stmt->VpiParent(ec);
+    ec->Stmt(stmt);
+    ec->VpiParent(a);
+    a->Stmt(ec);
+    return a;
+  }
+
+  // Whether a concurrent assignment of these waveforms is its process of
+  // LRM 11.6 (equivalentProcess) rather than a
+  // cont_assign, which keeps the value and delay of a first element only:
+  // a delay mechanism that is `transport` or has a `reject`, a waveform of
+  // more elements than one, or waveforms of different delays (#5059).
+  static bool waveformNeedsProcess(const std::vector<VP::WaveformContext*>& ws,
+                                   VP::Delay_mechanismContext* dm) {
+    if (dm &&
+        (dm->KW_REJECT() || lower(dm->getStart()->getText()) == "transport"))
+      return true;
+    std::optional<std::string> delay;
+    for (VP::WaveformContext* w : ws) {
+      if (w->waveform_element().size() > 1) return true;
+      std::string d;
+      if (!w->waveform_element().empty()) {
+        VP::Waveform_elementContext* el = w->waveform_element(0);
+        const size_t nv = el->KW_NULL() ? 0 : 1;
+        if (el->KW_AFTER() && el->expression().size() > nv)
+          d = lower(el->expression(nv)->getText());
+      }
+      if (delay && *delay != d) return true;
+      delay = d;
+    }
+    return false;
+  }
+
   template <class C>
   void buildConcurrentSignalAssign(
       VP::Concurrent_signal_assignment_statementContext* cs, VScope& sc,
@@ -21882,6 +21954,13 @@ class VhdlUhdmBuilder::Impl {
     }
     if (VP::WaveformContext* w = ca->waveform()) {
       if (waveformIsNull(w)) return;
+      if (waveformNeedsProcess({w}, ca->delay_mechanism())) {
+        addProcess(cont, equivalentProcess(
+                             waveformAssign(ca->target(), w,
+                                            ca->delay_mechanism(), w, sc),
+                             ca, ca->target(), sc));
+        return;
+      }
       expr* lhs = buildTarget(ca->target(), sc);
       expr* rhs = waveformValue(w, sc, exprFamily(lhs));
       if (rhs == nullptr) return;
@@ -21908,7 +21987,9 @@ class VhdlUhdmBuilder::Impl {
         break;
       }
     }
-    if (hasElse) {
+    const bool lossy =
+        waveformNeedsProcess(cw->waveform(), ca->delay_mechanism());
+    if (hasElse && !lossy) {
       // a <= x when c0 else y when c1 else z: a conditional operator chain.
       for (VP::WaveformContext* w : cw->waveform())
         values.push_back(waveformValue(w, sc));
@@ -21930,7 +22011,8 @@ class VhdlUhdmBuilder::Impl {
       addContAssign(cont, a);
       return;
     }
-    // No final else, or an unaffected arm: a process that may hold a value.
+    // No final else, an unaffected arm, or waveforms a cont_assign does not
+    // hold: a process.
     std::vector<expr*> conds;
     std::vector<any*> bodies;
     for (size_t k = 0; k < nc; k++) {
@@ -21943,7 +22025,9 @@ class VhdlUhdmBuilder::Impl {
     if (cw->waveform().size() > nc)
       els = waveformAssign(ca->target(), cw->waveform().back(),
                            ca->delay_mechanism(), cw->waveform().back(), sc);
-    addProcess(cont, combProcess(ifChain(conds, bodies, els, ca), ca));
+    any* body = ifChain(conds, bodies, els, ca);
+    addProcess(cont, lossy ? equivalentProcess(body, ca, ca->target(), sc)
+                           : combProcess(body, ca));
   }
 
   // --------------------------------------------------------- declarations

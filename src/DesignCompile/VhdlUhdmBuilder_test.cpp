@@ -18291,6 +18291,115 @@ end architecture;
   EXPECT_EQ(w.assigns["u"]->Reject_time(), nullptr);
 }
 
+TEST(VhdlUhdmBuilder, ConcurrentWaveformIsItsProcess) {
+  // A concurrent assignment a cont_assign cannot hold -- a waveform of
+  // several elements, `transport`, a reject time, waveforms of different
+  // delays -- is its process of LRM 11.6, which keeps them (#5059), built
+  // as `process (the signals it reads)` is: an always of that event
+  // control; with no signal read, an initial, as a process ending in
+  // `wait;` is.  A value, with one delay or none, stays a cont_assign with
+  // its delay.
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity cw is
+  port (e, p : in bit; a, b, c, f, g, h, k : out bit);
+end entity;
+architecture rtl of cw is
+  signal clk : bit;
+begin
+  clk <= not clk after 5 ns;
+  a <= '1', '0' after 20 ns;
+  b <= transport p after 2 ns;
+  c <= reject 1 ns inertial p after 3 ns;
+  f <= '1' after 4 ns when e = '1' else '0' after 6 ns;
+  g <= '1' after 4 ns when e = '1' else '0' after 4 ns;
+  h <= inertial p after 3 ns;
+  k <= p;
+end architecture;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@cw");
+  ASSERT_NE(m, nullptr);
+  // The target of each cont_assign, and of each process's assignments.
+  std::map<std::string, const cont_assign*> conts;
+  if (m->Cont_assigns())
+    for (const cont_assign* ca : *m->Cont_assigns())
+      if (const ref_obj* r = any_cast<const ref_obj*>(ca->Lhs()))
+        conts[std::string(r->VpiName())] = ca;
+  struct Walk : public UhdmListener {
+    std::map<std::string, std::vector<const assignment*>> assigns;
+    void enterAssignment(const assignment* a) override {
+      if (const ref_obj* r = any_cast<const ref_obj*>(a->Lhs()))
+        assigns[std::string(r->VpiName())].push_back(a);
+    }
+  };
+  // The assignments of the processes, one by source position (the
+  // listener may reach one again, or a copy of it), and the shape of the
+  // process of each target: "initial", or "always @" and the signal of
+  // its event control.
+  std::map<std::string, std::vector<const assignment*>> procs;
+  std::map<std::string, std::string> shapes;
+  Walk w;
+  w.listenAny(m);
+  for (auto& [n, as] : w.assigns) {
+    std::map<std::pair<uint32_t, uint32_t>, const assignment*> u;
+    for (const assignment* a : as) {
+      const any* up = a->VpiParent();
+      while (up && up->UhdmType() != uhdmalways &&
+             up->UhdmType() != uhdminitial)
+        up = up->VpiParent();
+      if (up == nullptr) continue;  // (not in a process)
+      std::string shape = "initial";
+      if (const always* al = any_cast<const always*>(up)) {
+        EXPECT_EQ(al->VpiAlwaysType(), vpiAlways);
+        const event_control* ec = any_cast<const event_control*>(al->Stmt());
+        const ref_obj* r =
+            ec ? any_cast<const ref_obj*>(ec->VpiCondition()) : nullptr;
+        shape = "always @" + (r ? std::string(r->VpiName()) : "?");
+      }
+      shapes[n] = shape;
+      u.emplace(std::make_pair(a->VpiLineNo(), a->VpiColumnNo()), a);
+    }
+    for (auto& [k, a] : u) procs[n].push_back(a);
+  }
+  for (const char* n : {"clk", "g", "h", "k"}) {
+    SCOPED_TRACE(n);
+    EXPECT_EQ(conts.count(n), 1u);
+    EXPECT_EQ(procs.count(n), 0u);
+  }
+  EXPECT_NE(conts["clk"]->Delay(), nullptr);
+  EXPECT_NE(conts["g"]->Delay(), nullptr);
+  EXPECT_EQ(conts["k"]->Delay(), nullptr);
+  for (const char* n : {"a", "b", "c", "f"}) {
+    SCOPED_TRACE(n);
+    EXPECT_EQ(conts.count(n), 0u);
+    ASSERT_EQ(procs.count(n), 1u);
+  }
+  EXPECT_EQ(shapes, (std::map<std::string, std::string>{{"a", "initial"},
+                                                        {"b", "always @p"},
+                                                        {"c", "always @p"},
+                                                        {"f", "always @e"}}));
+  ASSERT_EQ(procs["a"].size(), 1u);
+  ASSERT_NE(procs["a"][0]->Waveform_elems(), nullptr);
+  EXPECT_EQ(procs["a"][0]->Waveform_elems()->size(), 2u);
+  ASSERT_EQ(procs["b"].size(), 1u);
+  EXPECT_TRUE(procs["b"][0]->VhpiIsTransportP());
+  ASSERT_EQ(procs["c"].size(), 1u);
+  EXPECT_NE(procs["c"][0]->Reject_time(), nullptr);
+  // Each branch of f with its own delay.
+  ASSERT_EQ(procs["f"].size(), 2u);
+  std::set<std::string> delays;
+  for (const assignment* a : procs["f"]) {
+    ASSERT_NE(a->Waveform_elems(), nullptr);
+    ASSERT_EQ(a->Waveform_elems()->size(), 1u);
+    const constant* t =
+        any_cast<const constant*>(a->Waveform_elems()->at(0)->Time());
+    ASSERT_NE(t, nullptr);
+    delays.insert(std::string(t->VpiDecompile()));
+  }
+  EXPECT_EQ(delays, (std::set<std::string>{"4ns", "6ns"}));
+}
+
 TEST(VhdlUhdmBuilder, BooleanOperatorsAreLogical) {
   // and / or / not / nand / nor / xor on BOOLEAN operands are the logical
   // operations: a bitwise one folds to a 64-bit value whose `not` is
