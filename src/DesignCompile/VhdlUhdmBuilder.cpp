@@ -18130,6 +18130,40 @@ class VhdlUhdmBuilder::Impl {
            library + "." + unit, unit);
   }
 
+  // A package that declares a subprogram, a deferred constant or a
+  // protected type has a body (LRM 4.8): nvc elaborates no design that uses
+  // one without it ("missing body for package WORK.P").  Only a package of
+  // the design's own sources: a precompiled library, or one read from the
+  // standard sources, provides its body.  An uninstantiated generic package,
+  // an instance, and a package whose subprograms are foreign are not
+  // checked.
+  bool bodyMissing(const PackageInfo& p) const {
+    if (p.body || p.precompiled || p.decl == nullptr || p.inst || p.formal ||
+        p.decl->generic_clause() ||
+        (!m_precompiledDir.empty() &&
+         p.file.rfind(m_precompiledDir.string(), 0) == 0))
+      return false;
+    bool needs = false;
+    for (VP::Package_declarative_itemContext* it :
+         p.decl->package_declarative_item()) {
+      VP::Process_or_package_declarative_itemContext* q =
+          it->process_or_package_declarative_item();
+      if (q == nullptr) continue;
+      if (VP::Attribute_specificationContext* as = q->attribute_specification();
+          as && idOf(as->attribute_designator()) == "foreign")
+        return false;
+      if (q->subprogram_declaration()) needs = true;
+      if (VP::Constant_declarationContext* cd = q->constant_declaration();
+          cd && cd->conditional_expression() == nullptr)
+        needs = true;
+      if (VP::Type_declarationContext* td = q->type_declaration())
+        if (VP::Full_type_declarationContext* ft = td->full_type_declaration();
+            ft && ft->type_definition()->protected_type_definition())
+          needs = true;
+    }
+    return needs;
+  }
+
   void applyUse(VP::Use_clauseContext* u, VScope& sc) {
     for (VP::Selected_nameContext* sn : u->selected_name()) {
       // lib.pkg.all, lib.pkg.item or pkg.all
@@ -18139,11 +18173,17 @@ class VhdlUhdmBuilder::Impl {
       // lib.pkg names the package of that library; otherwise the first
       // part that is a package (work's first).
       PackageInfo* pkg = nullptr;
+      // Only a package found in the library the clause names is checked:
+      // the by-name fallback below may stand in for a library the design
+      // does not provide (`use math.math_real.sqrt`).
+      bool named = false;
       if (const Sym* sy = sc.find(parts[0]);
-          sy && sy->kind == Sym::Package && sy->pkg)
+          sy && sy->kind == Sym::Package && sy->pkg) {
         pkg = sy->pkg;
-      else if (parts.size() > 1 && isLibrary(parts[0]))
+      } else if (parts.size() > 1 && isLibrary(parts[0])) {
         pkg = findPackage(parts[0], parts[1]);
+        named = pkg != nullptr;
+      }
       for (size_t k = 0; pkg == nullptr && k < parts.size(); k++)
         pkg = findPackage("", parts[k]);
       if (pkg == nullptr) {
@@ -18151,6 +18191,9 @@ class VhdlUhdmBuilder::Impl {
         sc.opaqueUse = true;
         continue;
       }
+      if (m_elab && named && bodyMissing(*pkg))
+        report(sn, ErrorDefinition::ELAB_PACKAGE_BODY_MISSING,
+               StrCat(pkg->library, ".", pkg->name));
       ensurePackage(*pkg);
       if (std::find(sc.used.begin(), sc.used.end(), pkg) == sc.used.end())
         sc.used.push_back(pkg);

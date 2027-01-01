@@ -2329,15 +2329,17 @@ Processing: -cd gna/issue1384 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1387 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro1.cob.vhdl -l repro1.cob.vhdl.log
+[ERR:EL0591] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/issue1387/repro1.cob.vhdl:8:4: Package has no body, which its declarations require: work.support_pkg.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1387 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro2.cob.vhdl -l repro2.cob.vhdl.log
+[ERR:EL0591] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/issue1387/repro2.cob.vhdl:8:4: Package has no body, which its declarations require: work.support_pkg2.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue1387 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm repro3.cob.vhdl -l repro3.cob.vhdl.log
@@ -5662,9 +5664,10 @@ Processing: -cd gna/issue2837 -parse -nocache -nobuiltin -nonote -noinfo -elabuh
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2851 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm circuit.cob.vhdl -l circuit.cob.vhdl.log
+[ERR:EL0591] ${SURELOG_DIR}/third_party/tests/GhdlGnaCob/gna/issue2851/circuit.cob.vhdl:13:4: Package has no body, which its declarations require: work.numeric_std.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/issue2854 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm mwe-orig.cob.vhdl -l mwe-orig.cob.vhdl.log
@@ -10410,6 +10413,6 @@ Processing: -cd gna/ticket98 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 Processed 1480 tests.
 [  FATAL] : 0
 [ SYNTAX] : 25
-[  ERROR] : 46
+[  ERROR] : 49
 [WARNING] : 1162
 [   NOTE] : 0

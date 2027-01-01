@@ -633,6 +633,8 @@ bool ErrorDefinition::init() {
       "Value given by more than one choice: %s");
   rec(ELAB_PORT_LENGTH_MISMATCH, ERROR, ELAB,
       "Actual is not of the length of its port: %s");
+  rec(ELAB_PACKAGE_BODY_MISSING, ERROR, ELAB,
+      "Package has no body, which its declarations require: %s");
   rec(ELAB_ATTRIBUTE_ENTITY_UNDECLARED, ERROR, ELAB,
       "Attribute specification names no visible declaration: \"%s\"");
   rec(ELAB_SYSTEM_FATAL, FATAL, ELAB, "Fatal elaboration %s");
