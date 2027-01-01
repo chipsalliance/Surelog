@@ -599,12 +599,44 @@ class Checker {
 
 }  // namespace
 
+// expression ::= condition_operator primary | logical_expression (LRM 2008
+// 9.1): `?? primary` is an expression of its own, which no binary operator
+// takes as an operand.  nvc rejects `?? falling_edge(clk) and tg` ("unexpected
+// and") and `a and ?? b` ("unexpected ??"); `(?? b)` is a primary.  The
+// grammar reads an operand as an expression: checked here.
+static void checkConditionOperands(VhdlParseFile* f, ErrorContainer* errors,
+                                   SymbolTable* symbols) {
+  std::vector<antlr4::tree::ParseTree*> todo{f->getTree()};
+  while (!todo.empty()) {
+    antlr4::tree::ParseTree* t = todo.back();
+    todo.pop_back();
+    if (t == nullptr) continue;
+    if (auto* e = dynamic_cast<P::ExpressionContext*>(t);
+        e && e->expression().size() == 2) {
+      antlr4::tree::ParseTree* op =
+          e->children.size() == 3 ? e->children[1] : nullptr;
+      for (P::ExpressionContext* x : e->expression()) {
+        if (x->COND_OP() == nullptr) continue;
+        antlr4::Token* at = x->getStart();
+        const std::string text = op ? op->getText() : std::string();
+        Location loc(f->getFileId(), static_cast<uint32_t>(at->getLine()),
+                     static_cast<uint32_t>(at->getCharPositionInLine() + 1),
+                     symbols->registerSymbol(text));
+        Error err(ErrorDefinition::COMP_VHDL_CONDITION_OPERAND, loc);
+        errors->addError(err);
+      }
+    }
+    for (antlr4::tree::ParseTree* c : t->children) todo.push_back(c);
+  }
+}
+
 void VhdlParseFile::checkDeclarations(const std::vector<VhdlParseFile*>& files,
                                       ErrorContainer* errors,
                                       SymbolTable* symbols) {
   Checker checker(errors, symbols);
   for (VhdlParseFile* f : files) checker.primaryUnits(f);
   for (VhdlParseFile* f : files) checker.file(f);
+  for (VhdlParseFile* f : files) checkConditionOperands(f, errors, symbols);
 }
 
 }  // namespace SURELOG
