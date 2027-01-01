@@ -4690,10 +4690,20 @@ class VhdlToSv::Impl {
           std::string ev;
           for (const any* x : inSourceOrder(rd))
             ev += (ev.empty() ? "" : " or ") + declName(x);
-          const std::string a = lhsText(ca->Lhs()) + " <= " + rhs + ";\n";
-          i.text = ev.empty() ? "  initial " + a
-                              : "  always begin\n    " + a + "    @(" + ev +
-                                    ");\n  end\n";
+          std::string a = lhsText(ca->Lhs());
+          a += " <= ";
+          a += rhs;
+          a += ";\n";
+          if (ev.empty()) {
+            i.text = "  initial ";
+            i.text += a;
+          } else {
+            i.text = "  always begin\n    ";
+            i.text += a;
+            i.text += "    @(";
+            i.text += ev;
+            i.text += ");\n  end\n";
+          }
           driveSel(ca->Lhs(), ca, false, true);
           items.push_back(i);
           continue;
