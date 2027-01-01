@@ -13034,6 +13034,101 @@ class VhdlUhdmBuilder::Impl {
            StrCat(vectorNameText(v), " is of length ", got, ", ",
                   vectorNameText(t->name()), " of length ", want));
   }
+  // A decimal integer literal, as written: `7`, not `W - 1`.
+  static bool intLiteral(VP::Simple_expressionContext* e, int64_t& v) {
+    if (e == nullptr) return false;
+    std::string t = e->getText();
+    t.erase(std::remove(t.begin(), t.end(), '_'), t.end());
+    if (t.empty() || t.size() > 18 ||
+        !std::all_of(t.begin(), t.end(),
+                     [](char c) { return c >= '0' && c <= '9'; }))
+      return false;
+    v = std::stoll(t);
+    return true;
+  }
+  // The length of a port declared with one index range of integer literals
+  // (`std_logic_vector (7 downto 0)`): locally static wherever the unit is
+  // instantiated.  False for any other subtype, and for a null range.
+  static bool literalPortLength(VP::Port_clauseContext* pc,
+                                const std::string& port, int64_t& n) {
+    if (pc == nullptr || pc->port_list() == nullptr) return false;
+    for (VP::Interface_elementContext* ie :
+         pc->port_list()->interface_list()->interface_element()) {
+      const std::vector<VP::IdentifierContext*> ids = interfaceIds(ie);
+      if (std::none_of(ids.begin(), ids.end(), [&](VP::IdentifierContext* id) {
+            return idOf(id) == port;
+          }))
+        continue;
+      PortDecl pd;
+      if (!portDeclOf(
+              ie->interface_declaration()->interface_object_declaration(),
+              pd) ||
+          pd.interface_type_indication == nullptr)
+        return false;
+      VP::Subtype_indicationContext* si =
+          pd.interface_type_indication->subtype_indication();
+      if (si == nullptr || si->resolution_indication()) return false;
+      VP::NameContext* mark = si->type_mark()->name();
+      VP::Explicit_rangeContext* er = nullptr;
+      if (si->constraint() == nullptr) {
+        if (mark->name() && mark->name()->name() == nullptr &&
+            mark->name_slice_part())
+          er = mark->name_slice_part()->explicit_range();
+      } else if (VP::Element_constraintContext* ec =
+                     si->constraint()->element_constraint()) {
+        VP::Array_constraintContext* ac = ec->array_constraint();
+        VP::Index_constraintContext* ic = ac ? ac->index_constraint() : nullptr;
+        if (ac && !ac->array_element_constraint() && ic &&
+            ic->discrete_range().size() == 1 && ic->discrete_range(0)->range())
+          er = ic->discrete_range(0)->range()->explicit_range();
+      }
+      int64_t l = 0, r = 0;
+      if (er == nullptr || er->simple_expression().size() != 2 ||
+          !intLiteral(er->simple_expression(0), l) ||
+          !intLiteral(er->simple_expression(1), r))
+        return false;
+      n = er->direction()->KW_TO() ? r - l + 1 : l - r + 1;
+      return n > 0;
+    }
+    return false;
+  }
+  // An actual is of the length of its port (LRM 6.5.7.1): nvc rejects a
+  // 7-bit signal associated with an 8-bit port ("length of value 7 does not
+  // match length of target 8").  Checked when the port is declared with
+  // literal bounds and the actual names an object, or a slice of one, of a
+  // locally static length; a generic's width is known only at elaboration.
+  void checkPortLengths(VP::Association_listContext* al,
+                        VP::Port_clauseContext* pc,
+                        const std::vector<std::string>& ports, VScope& sc) {
+    if (al == nullptr || pc == nullptr) return;
+    const std::vector<VP::Association_elementContext*> els =
+        al->association_element();
+    for (size_t i = 0; i < els.size(); ++i) {
+      VP::Association_elementContext* ae = els[i];
+      std::string port;
+      if (VP::Formal_partContext* fp = ae->formal_part()) {
+        if (fp->name().size() != 1 || fp->signature() ||
+            fp->name(0)->name_literal() == nullptr ||
+            fp->name(0)->name_literal()->identifier() == nullptr)
+          continue;
+        port = idOf(fp->name(0));
+      } else if (i < ports.size()) {
+        port = ports[i];
+      }
+      VP::Actual_partContext* ap = ae->actual_part();
+      VP::Actual_designatorContext* ad =
+          ap && ap->name() == nullptr ? ap->actual_designator() : nullptr;
+      VP::NameContext* v =
+          ad && ad->expression() ? bareName(ad->expression()) : nullptr;
+      int64_t want = 0, got = 0;
+      if (port.empty() || v == nullptr || !literalPortLength(pc, port, want) ||
+          !vectorNameLength(v, sc, got) || got == want)
+        continue;
+      report(ad->expression(), ErrorDefinition::ELAB_PORT_LENGTH_MISMATCH,
+             StrCat(vectorNameText(v), " is of length ", got, ", port ", port,
+                    " of length ", want));
+    }
+  }
   void checkAggregateInit(const typespec* ts,
                           VP::Conditional_expressionContext* init, VScope& sc) {
     if (init && init->expression().size() == 1)
@@ -25537,6 +25632,10 @@ class VhdlUhdmBuilder::Impl {
 
     // Generic actuals: folded in the instantiating scope.
     const bool unknownUnit = ent == nullptr && comp == nullptr;
+    if (ci->port_map_aspect() && (comp || entityKnown))
+      checkPortLengths(ci->port_map_aspect()->association_list(),
+                       comp ? comp->port_clause() : ent->ctx->port_clause(),
+                       f.ports, sc);
     std::map<std::string, GenericActual> generics;
     VP::Interface_listContext* const genericIl =
         genericList(ent ? ent->ctx->generic_clause()
