@@ -5683,7 +5683,13 @@ class VhdlUhdmBuilder::Impl {
       // compares the values (#4915): the unsigned operand is extended by a
       // zero bit and compared signed.  A plain relation of the two would
       // be unsigned, as SystemVerilog reads a mixed one.
-      const std::string fa = exprFamily(a), fb = exprFamily(b);
+      std::string fa = exprFamily(a), fb = exprFamily(b);
+      if (arithRelational(sc)) {
+        a = arithInteger(a, fa, b, fb, c);
+        b = arithInteger(b, fb, a, fa, c);
+        fa = exprFamily(a);
+        fb = exprFamily(b);
+      }
       // (An integer literal that is not negative compares the same both
       // ways: it is left alone.)
       auto isSignedValue = [](const std::string& f, const expr* x) {
@@ -5695,6 +5701,73 @@ class VhdlUhdmBuilder::Impl {
       if (fb == "unsigned" && isSignedValue(fa, a)) b = widenedSigned(b, c);
     }
     return b ? binOp(type, a, b, c) : unOp(type, a, c);
+  }
+
+  // The Synopsys ieee.std_logic_arith compares an UNSIGNED or a SIGNED
+  // with an INTEGER after converting the integer to the vector's type:
+  // CONV_SIGNED(R, L'length + 1) against an UNSIGNED L, CONV_SIGNED(R,
+  // L'length) against a SIGNED one -- the integer is truncated to that many
+  // bits, in two's complement, as the package's bodies do (nvc, running
+  // them: unsigned("0100") >= 16 is TRUE, 16 reading "10000" = -16;
+  // chipsalliance/uhdm2rtlil#2576).  numeric_std compares the numbers.
+  // Whether std_logic_arith's relational operators are the visible ones.
+  static bool arithRelational(const VScope& sc) {
+    bool arith = false;
+    for (const VScope* p = &sc; p; p = p->parent)
+      for (const PackageInfo* u : p->used) {
+        if (u->library != "ieee") continue;
+        if (u->name == "numeric_std" || u->name == "numeric_bit") return false;
+        if (u->name == "std_logic_arith") arith = true;
+      }
+    return arith;
+  }
+
+  // The length of a vector operand, when it is known here: of its type, or
+  // of the object or the operand a conversion names.
+  static bool arithLength(const any* x, int64_t& n) {
+    for (int depth = 0; x != nullptr && depth < 8; depth++) {
+      if (scalarVectorLength(exprType(x), n)) return true;
+      if (const ref_obj* r = any_cast<const ref_obj*>(x))
+        return scalarVectorLength(objectType(r->Actual_group()), n);
+      const operation* op = any_cast<const operation*>(x);
+      if (op == nullptr || op->VpiOpType() != vpiCastOp ||
+          op->Operands() == nullptr || op->Operands()->size() != 1)
+        return false;
+      x = op->Operands()->front();
+    }
+    return false;
+  }
+
+  // The integer operand `i` of std_logic_arith's relational operator with
+  // the vector `v`: its value truncated to the bits CONV_SIGNED keeps, as a
+  // signed operand (a conversion to SIGNED of that length).  An integer
+  // literal the bits hold is left as it is.
+  expr* arithInteger(expr* i, const std::string& fi, const expr* v,
+                     const std::string& fv, Ctx* c) {
+    if ((fi != "integer" && fi != "#int") ||
+        (fv != "unsigned" && fv != "signed"))
+      return i;
+    int64_t len = 0;
+    if (!arithLength(v, len) || len <= 0 || len > 62) return i;
+    const int64_t n = fv == "unsigned" ? len + 1 : len;
+    int64_t k = 0;
+    if (constValue(i, k) && k >= -(int64_t{1} << (n - 1)) &&
+        k < (int64_t{1} << (n - 1)))
+      return i;
+    logic_typespec* t = loc(s.MakeLogic_typespec(), c);
+    t->VpiName("signed");
+    t->VpiVector(true);
+    t->VpiSigned(true);
+    range* rg = makeRange(intConst(n - 1, c), intConst(0, c), c);
+    rg->VpiParent(t);
+    VectorOfrange* rs = s.MakeRangeVec();
+    rs->push_back(rg);
+    t->Ranges(rs);
+    m_tsFamily[t] = "signed";
+    operation* op = makeOp(vpiCastOp, c);
+    op->Typespec(refTs(t, op));
+    addOperand(op, i);
+    return op;
   }
 
   // signed('0' & x): the value of the unsigned x, as a signed operand.

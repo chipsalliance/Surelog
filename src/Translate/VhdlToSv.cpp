@@ -2078,6 +2078,12 @@ class VhdlToSv::Impl {
           return "$unsigned(" + ex(ops.at(0)) + ")";
         }
         if (tt.k == Ty::Int && inner.k == Ty::Int) return intOperand(ops.at(0));
+        // An integer as a numeric vector of a known length: its low bits,
+        // as std_logic_arith's comparison with an integer reads it
+        // (CONV_SIGNED(R, L'length + 1), the builder's conversion).
+        if (tt.k == Ty::Vec && tt.numeric && tt.hasWidth && inner.k == Ty::Int)
+          return (tt.sign ? "$signed(" : "$unsigned(") +
+                 sizeCast(tt.w, intOperand(ops.at(0))) + ")";
         if (tt.k == Ty::Rec && inner.k == Ty::Rec && tt.ts != inner.ts)
           return recordConversion(o, tt, inner, ops.at(0));
         if (tt.k == inner.k && tt.k != Ty::Unknown) return ex(ops.at(0), &tt);

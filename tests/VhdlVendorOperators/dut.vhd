@@ -48,7 +48,7 @@ end;
 
 -- std_logic_arith: UNSIGNED >= INTEGER compares CONV_SIGNED(R, L'length + 1),
 -- the integer truncated (unsigned("0100") >= 16#59903498# holds, nvc):
--- still the operation.
+-- still the operation, ri truncated as the package truncates it.
 library ieee; use ieee.std_logic_1164.all; use ieee.std_logic_arith.all;
 entity rel_a is
   port (ri : in integer; l4 : in std_logic_vector(3 downto 0); ge, lt : out boolean);
