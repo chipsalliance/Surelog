@@ -2603,7 +2603,8 @@ class VhdlToSv::Impl {
 
   // ----------------------------------------------------------- statements
   struct ProcCtx {
-    bool comb = false;  // signals assigned with `=`
+    bool comb = false;   // signals assigned with `=`
+    bool timed = false;  // a process of wait statements
   };
 
   void ind(std::string& out, int n) { out.append(2 * n, ' '); }
@@ -2764,6 +2765,76 @@ class VhdlToSv::Impl {
                ex(inc->Rhs()) + ")\n";
         stmt(f->VpiStmt(), depth + 1, out, pc);
         return;
+      }
+      case uhdmwait_stmt: {
+        if (!pc.timed)
+          refuse(s, "wait statement in a process of a sensitivity list");
+        wait(any_cast<const wait_stmt*>(s), depth, out);
+        return;
+      }
+      case uhdmwhile_stmt: {
+        const while_stmt* w = any_cast<const while_stmt*>(s);
+        if (!w->VpiName().empty()) refuse(s, "labelled loop");
+        ind(out, depth);
+        out += "while (" + condition(w->VpiCondition()) + ")\n";
+        stmt(w->VpiStmt(), depth + 1, out, pc);
+        return;
+      }
+      case uhdmforever_stmt: {
+        const forever_stmt* f = any_cast<const forever_stmt*>(s);
+        if (!f->VpiName().empty()) refuse(s, "labelled loop");
+        ind(out, depth);
+        out += "forever\n";
+        stmt(f->VpiStmt(), depth + 1, out, pc);
+        return;
+      }
+      case uhdmbreak_stmt:
+      case uhdmcontinue_stmt: {
+        const bool brk = s->UhdmType() == uhdmbreak_stmt;
+        const expr* cond = brk ? any_cast<const break_stmt*>(s)->Condition()
+                               : any_cast<const continue_stmt*>(s)->Condition();
+        const std::string_view label =
+            brk ? any_cast<const break_stmt*>(s)->VhpiLoopLabelNameP()
+                : any_cast<const continue_stmt*>(s)->VhpiLoopLabelNameP();
+        if (!label.empty())
+          refuse(s, std::string(brk ? "exit" : "next") + " of a named loop");
+        ind(out, depth);
+        if (cond) out += "if (" + condition(cond) + ") ";
+        out += brk ? "break;\n" : "continue;\n";
+        return;
+      }
+      case uhdmsys_func_call:
+      case uhdmsys_task_call: {
+        ind(out, depth);
+        out += sysCall(any_cast<const tf_call*>(s)) + ";\n";
+        return;
+      }
+      case uhdmimmediate_assert: {
+        // VHDL reports when the condition is false; an assertion of
+        // SystemVerilog depends on the tool's assertion control.
+        const immediate_assert* a = any_cast<const immediate_assert*>(s);
+        if (a->Stmt()) refuse(s, "assertion with a pass statement");
+        ind(out, depth);
+        out += "if (!(" + condition(a->Expr()) + "))\n";
+        const any* fail = a->Else_stmt();
+        if (fail == nullptr) {
+          ind(out, depth + 1);
+          out += "$error(\"Assertion violation.\");\n";
+        } else {
+          stmt(fail, depth + 1, out, pc);
+        }
+        return;
+      }
+      case uhdmtask_call: {
+        const task_call* t = any_cast<const task_call*>(s);
+        const std::string fn =
+            t->Task() ? std::string(t->Task()->VpiFullName()) : std::string();
+        if (fn == "std@env.finish" || fn == "std@env.stop") {
+          ind(out, depth);
+          out += fn == "std@env.finish" ? "$finish;\n" : "$stop;\n";
+          return;
+        }
+        refuse(s, "procedure call (subprograms are not translated yet)");
       }
       case uhdmnull_stmt:
         ind(out, depth);
@@ -3087,6 +3158,15 @@ class VhdlToSv::Impl {
         stmtSignals(f->VpiStmt(), rd, wr);
         return;
       }
+      case uhdmwhile_stmt: {
+        const while_stmt* w = any_cast<const while_stmt*>(s);
+        reads(w->VpiCondition(), rd);
+        stmtSignals(w->VpiStmt(), rd, wr);
+        return;
+      }
+      case uhdmforever_stmt:
+        stmtSignals(any_cast<const forever_stmt*>(s)->VpiStmt(), rd, wr);
+        return;
       default:
         return;
     }
@@ -3154,10 +3234,280 @@ class VhdlToSv::Impl {
 
   std::set<std::string> m_unitNames;
 
+  // A string literal of SystemVerilog.
+  static std::string svString(std::string_view v) {
+    std::string s = "\"";
+    for (char c : v) {
+      if (c == '"' || c == '\\') s += '\\';
+      if (c == '\n') {
+        s += "\\n";
+        continue;
+      }
+      s += c;
+    }
+    return s + "\"";
+  }
+
+  // A report or the message of an assertion: $display, $info, $warning,
+  // $error or $fatal of a format string and its values.
+  std::string sysCall(const tf_call* c) {
+    const std::string n(c->VpiName());
+    if (n != "$display" && n != "$write" && n != "$info" && n != "$warning" &&
+        n != "$error" && n != "$fatal")
+      refuse(c, "call of " + n);
+    std::vector<const any*> args;
+    if (c->Tf_call_args())
+      for (const any* a : *c->Tf_call_args()) args.push_back(a);
+    std::string fmt;
+    std::string s = n + "(";
+    // $fatal's first argument is its finish number (the model's, else 1).
+    if (n == "$fatal") {
+      const constant* k =
+          args.empty() ? nullptr : any_cast<const constant*>(args.front());
+      if (k && k->VpiConstType() != vpiStringConst) {
+        s += ex(k);
+        args.erase(args.begin());
+      } else {
+        s += "1";
+      }
+    }
+    size_t next = 0;
+    if (!args.empty()) {
+      const constant* f = any_cast<const constant*>(args.front());
+      if (f == nullptr || f->VpiConstType() != vpiStringConst)
+        refuse(c, "report of a message that is not a string");
+      fmt = constString(f);
+      s += (n == "$fatal" ? ", " : "") + svString(fmt);
+      next = 1;
+    }
+    // Each value takes the conversion its specifier names.
+    for (size_t i = 0; i < fmt.size(); i++) {
+      if (fmt[i] != '%') continue;
+      size_t j = i + 1;
+      while (j < fmt.size() &&
+             (std::isdigit(static_cast<unsigned char>(fmt[j])) != 0))
+        j++;
+      if (j >= fmt.size()) break;
+      if (fmt[j] == '%') {
+        i = j;
+        continue;
+      }
+      if (next >= args.size())
+        refuse(c, "report of fewer values than its format");
+      const any* a = args[next++];
+      Ty t = tyOf(a);
+      if (fmt[j] == 'd' && t.k == Ty::Int) {
+        s += ", " + ex(a);
+      } else if (fmt[j] == 's' && a->UhdmType() == uhdmconstant &&
+                 any_cast<const constant*>(a)->VpiConstType() ==
+                     vpiStringConst) {
+        s += ", " + svString(constString(any_cast<const constant*>(a)));
+      } else {
+        refuse(a, "image of a value in a report (not translated yet)");
+      }
+      i = j;
+    }
+    if (next != args.size()) refuse(c, "report of more values than its format");
+    return s + ")";
+  }
+
+  // The value of a string constant.
+  static std::string constString(const constant* c) {
+    std::string_view v = c->VpiValue();
+    if (v.rfind("STRING:", 0) == 0) v.remove_prefix(7);
+    return std::string(v);
+  }
+
+  // A time literal (12 ns) as a SystemVerilog one.
+  std::string timeLiteral(const any* x) {
+    const constant* c = any_cast<const constant*>(x);
+    if (c != nullptr) {
+      std::string d;
+      for (char ch : c->VpiDecompile())
+        if (!std::isspace(static_cast<unsigned char>(ch)))
+          d += static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+      size_t u = 0;
+      while (u < d.size() &&
+             (std::isdigit(static_cast<unsigned char>(d[u])) || d[u] == '.'))
+        u++;
+      const std::string num = d.substr(0, u), unit = d.substr(u);
+      if (!num.empty() && num.find_first_of("0123456789") == 0) {
+        if (unit == "fs" || unit == "ps" || unit == "ns" || unit == "us" ||
+            unit == "ms")
+          return num + unit;
+        if (unit == "sec") return num + "s";
+        if ((unit == "min" || unit == "hr") &&
+            num.find('.') == std::string::npos)
+          return std::to_string(std::stoll(num) * (unit == "min" ? 60 : 3600)) +
+                 "s";
+      }
+    }
+    refuse(x,
+           "delay that is not a time literal (time objects are not "
+           "translated yet)");
+  }
+
+  // A wait statement: wait on s; wait until c; wait for t; wait.
+  void wait(const wait_stmt* w, int depth, std::string& out) {
+    const any* cond = w->VpiCondition();
+    const any* tmo = w->Timeout();
+    const bool sens = w->Sensitivities() && !w->Sensitivities()->empty();
+    if (tmo && (cond || sens))
+      refuse(w, "wait with a timeout and a condition or a sensitivity list");
+    ind(out, depth);
+    if (tmo) {
+      const std::string t = timeLiteral(tmo);
+      // wait for 0 ns: a delta cycle.  SystemVerilog's regions do not
+      // count them (a continuous assignment settles in the same region, a
+      // concurrent one of VHDL a delta later), so what it reads after may
+      // differ.
+      if (t.find_first_of("123456789") == std::string::npos)
+        refuse(w,
+               "wait for 0 ns (a delta cycle, which SystemVerilog does "
+               "not count)");
+      out += "#(" + t + ");\n";
+      return;
+    }
+    // The signals whose events wake it.
+    std::vector<const any*> events;
+    if (sens) {
+      for (const any* e : *w->Sensitivities()) {
+        const ref_obj* r = any_cast<const ref_obj*>(e);
+        if (r == nullptr || r->Actual_group() == nullptr ||
+            isVariable(r->Actual_group()))
+          refuse(e, "wait on an element that is not a signal");
+        events.push_back(r->Actual_group());
+      }
+    } else if (cond) {
+      std::set<const any*> rd;
+      reads(cond, rd);
+      events = inSourceOrder(rd);
+    }
+    std::string ev;
+    for (const any* e : events) ev += (ev.empty() ? "" : " or ") + declName(e);
+    if (cond == nullptr) {
+      out += sens ? "@(" + ev + ");\n" : "wait (1'b0);\n";
+      return;
+    }
+    if (events.empty()) {
+      // No signal wakes it: it waits for ever.
+      out += "wait (1'b0);\n";
+      return;
+    }
+    // wait until rising_edge(clk): of a bit, the SystemVerilog edge; of a
+    // std_logic, a change from '0' to '1' (not from 'X').
+    bool rising = true;
+    if (const any* clk = edgeOf(cond, rising); clk && !sens) {
+      const typespec* ts = objTs(clk);
+      if (bitType(ts)) {
+        out += std::string("@(") + (rising ? "posedge " : "negedge ") +
+               declName(clk) + ");\n";
+        return;
+      }
+      const std::string n = declName(clk);
+      const std::string b = "vhd2sv_wait_" + std::to_string(++m_waits);
+      out += "begin : " + b + "\n";
+      ind(out, depth + 1);
+      out += "logic last;\n";
+      ind(out, depth + 1);
+      out += "do begin\n";
+      ind(out, depth + 2);
+      out += "last = " + n + ";\n";
+      ind(out, depth + 2);
+      out += "@(" + n + ");\n";
+      ind(out, depth + 1);
+      out += std::string("end while (!(last === 1'b") + (rising ? "0" : "1") +
+             " && " + n + " === 1'b" + (rising ? "1" : "0") + "));\n";
+      ind(out, depth);
+      out += "end\n";
+      return;
+    }
+    // VHDL waits for an event first, then tests the condition.
+    out += "do @(" + ev + "); while (!(" + condition(cond) + "));\n";
+  }
+
+  // Whether a unit of the design has a process of wait statements.
+  bool designTimed() {
+    if (m_designTimed < 0) {
+      m_designTimed = 0;
+      if (m_design->AllModules())
+        for (const module_inst* m : *m_design->AllModules())
+          if (m->VpiLanguage() == vpiVhdlLanguage && m->Process())
+            for (const process_stmt* p : *m->Process())
+              if (timedProcess(p)) m_designTimed = 1;
+    }
+    return m_designTimed == 1;
+  }
+
+  // Whether a process has no sensitivity list: it runs until its waits.
+  static bool timedProcess(const process_stmt* p) {
+    if (p->UhdmType() == uhdminitial) return true;
+    const always* al = any_cast<const always*>(p);
+    return al && al->VpiAlwaysType() != vpiAlwaysComb &&
+           any_cast<const event_control*>(al->Stmt()) == nullptr;
+  }
+
+  // Whether a statement may wait.
+  bool hasWait(const any* s) {
+    return contains(
+        s, [](const any* x) { return x->UhdmType() == uhdmwait_stmt; });
+  }
+
+  // Whether a statement reports: a report, an assertion, a finish.
+  bool hasReport(const any* s) {
+    return contains(s, [](const any* x) {
+      return x->UhdmType() == uhdmsys_func_call ||
+             x->UhdmType() == uhdmsys_task_call ||
+             x->UhdmType() == uhdmimmediate_assert ||
+             x->UhdmType() == uhdmtask_call;
+    });
+  }
+
+  // Whether a statement holds one of which `pred` holds.
+  bool contains(const any* s, const std::function<bool(const any*)>& pred) {
+    if (s == nullptr) return false;
+    if (pred(s)) return true;
+    auto sub = [&](const any* x) { return contains(x, pred); };
+    switch (s->UhdmType()) {
+      case uhdmbegin:
+      case uhdmnamed_begin: {
+        const VectorOfany* stmts =
+            s->UhdmType() == uhdmbegin
+                ? any_cast<const begin*>(s)->Stmts()
+                : any_cast<const named_begin*>(s)->Stmts();
+        if (stmts)
+          for (const any* c : *stmts)
+            if (sub(c)) return true;
+        return false;
+      }
+      case uhdmif_stmt:
+        return sub(any_cast<const if_stmt*>(s)->VpiStmt());
+      case uhdmif_else:
+        return sub(any_cast<const if_else*>(s)->VpiStmt()) ||
+               sub(any_cast<const if_else*>(s)->VpiElseStmt());
+      case uhdmcase_stmt: {
+        const case_stmt* c = any_cast<const case_stmt*>(s);
+        if (c->Case_items())
+          for (const case_item* ci : *c->Case_items())
+            if (sub(ci->Stmt())) return true;
+        return false;
+      }
+      case uhdmfor_stmt:
+        return sub(any_cast<const for_stmt*>(s)->VpiStmt());
+      case uhdmwhile_stmt:
+        return sub(any_cast<const while_stmt*>(s)->VpiStmt());
+      case uhdmforever_stmt:
+        return sub(any_cast<const forever_stmt*>(s)->VpiStmt());
+      default:
+        return false;
+    }
+  }
+
   void process(const process_stmt* p, std::string& out) {
     const always* al = any_cast<const always*>(p);
-    if (al == nullptr) refuse(p, "process that is not an always");
-    const any* body = al->Stmt();
+    const bool timed = timedProcess(p);
+    if (al == nullptr && !timed) refuse(p, "process that is not an always");
+    const any* body = p->Stmt();
     std::set<const any*> sens;
     bool all = false;
     if (const event_control* ec = any_cast<const event_control*>(body)) {
@@ -3178,9 +3528,9 @@ class VhdlToSv::Impl {
       };
       list(ec->VpiCondition());
       body = ec->Stmt();
-    } else if (al->VpiAlwaysType() == vpiAlwaysComb) {
+    } else if (al && al->VpiAlwaysType() == vpiAlwaysComb) {
       all = true;
-    } else {
+    } else if (!timed) {
       refuse(p, "process without a sensitivity list (wait statements)");
     }
     // The declarations of the process.
@@ -3241,6 +3591,42 @@ class VhdlToSv::Impl {
                                           : " begin : " + label + "\n";
       o += decls;
     };
+    // A process of wait statements: an initial one when it ends with a wait
+    // for ever (the model's initial), else an always that runs it again.
+    // Its variables keep their values between runs: module variables, as
+    // those of a clocked process.  `tail` is the wait of a sensitivity list
+    // (LRM 11.3: process (s) is ... wait on s; at its end).
+    auto emitTimed = [&](const std::string& tail) {
+      for (const std::string& n : declNames)
+        if (!m_unitNames.insert(n).second)
+          refuse(p, "declaration " + n +
+                        " of a process named as another one of the unit");
+      out += hoisted;
+      decls.clear();
+      m_timedUnit = true;
+      ProcCtx pc;
+      pc.timed = true;
+      out += p->UhdmType() == uhdminitial ? "  initial" : "  always";
+      openBlock(out);
+      const VectorOfany* stmts =
+          body && body->UhdmType() == uhdmbegin
+              ? any_cast<const begin*>(body)->Stmts()
+          : body && body->UhdmType() == uhdmnamed_begin
+              ? any_cast<const named_begin*>(body)->Stmts()
+              : nullptr;
+      if (stmts)
+        for (const any* c : *stmts) stmt(c, 2, out, pc);
+      else if (body)
+        stmt(body, 2, out, pc);
+      out += tail;
+      out += "  end\n";
+    };
+    if (timed) {
+      if (p->UhdmType() != uhdminitial && !hasWait(body))
+        refuse(p, "process without a sensitivity list or a wait statement");
+      emitTimed("");
+      return;
+    }
     // Clocked: if edge(clk) then .. end if; or if rst = v then .. elsif
     // edge(clk) then .. end if;
     const any* top = only(body);
@@ -3305,6 +3691,18 @@ class VhdlToSv::Impl {
     // writes (so that `=` is `<=`).
     std::set<const any*> rd, wr;
     stmtSignals(body, rd, wr);
+    // One that reports runs as VHDL defines it: once at time 0, then at
+    // each event of its list.  An always_comb would run again for the
+    // initial values (and tools read it as logic).
+    if (hasReport(body)) {
+      if (hasWait(body))
+        refuse(p, "wait statement in a process of a sensitivity list");
+      std::string ev;
+      for (const any* x : inSourceOrder(all ? rd : sens))
+        ev += (ev.empty() ? "" : " or ") + declName(x);
+      emitTimed(ev.empty() ? "    wait (1'b0);\n" : "    @(" + ev + ");\n");
+      return;
+    }
     if (!all)
       for (const any* r : inSourceOrder(rd))
         if (!sens.count(r))
@@ -3963,6 +4361,17 @@ class VhdlToSv::Impl {
       refuse(p->Task_funcs()->front(), "subprogram (not supported yet)");
     if (p->Variables() && !p->Variables()->empty())
       refuse(p->Variables()->front(), "shared variable");
+    // A signal of a package: a variable of the package (a package has no
+    // nets), of its initial value.
+    if (p->Nets())
+      for (const nets* n : *p->Nets()) {
+        Item i = at(n);
+        i.text = "  " + decl(objTs(n), n, declName(n)) +
+                 initializer(n, n->Expr()) + ";\n";
+        items.push_back(i);
+      }
+    if (p->Array_nets() && !p->Array_nets()->empty())
+      refuse(p->Array_nets()->front(), "signal of an array type in a package");
     sortItems(items);
     for (const Item& i : items) out += i.text;
     return out + "endpackage\n";
@@ -3970,6 +4379,7 @@ class VhdlToSv::Impl {
 
   std::string module_(const module_inst* m) {
     m_enumLiterals.clear();
+    m_timedUnit = false;
     // The names a module item of the unit may not take.
     m_unitNames.clear();
     auto names = [&](const auto* v) {
@@ -4026,15 +4436,16 @@ class VhdlToSv::Impl {
     std::set<const any*> procWritten, clockWritten;
     if (m->Process())
       for (const process_stmt* p : *m->Process()) {
-        const always* al = any_cast<const always*>(p);
-        if (al == nullptr) continue;  // refused when it is printed
         std::set<const any*> rd, wr;
-        const any* body = al->Stmt();
+        const any* body = p->Stmt();
         if (const event_control* ec = any_cast<const event_control*>(body))
           body = ec->Stmt();
         stmtSignals(body, rd, wr);
         procWritten.insert(wr.begin(), wr.end());
-        if (clocked(body)) clockWritten.insert(wr.begin(), wr.end());
+        // (A process of waits starts at the initial values, as a clocked
+        // one.)
+        if (clocked(body) || timedProcess(p) || hasReport(body))
+          clockWritten.insert(wr.begin(), wr.end());
       }
     out += " (\n";
     if (m->Ports())
@@ -4188,7 +4599,7 @@ class VhdlToSv::Impl {
         Item i = at(p);
         process(p, i.text);
         std::set<const any*> rd, wr;
-        const any* body = any_cast<const always*>(p)->Stmt();
+        const any* body = p->Stmt();
         if (const event_control* ec = any_cast<const event_control*>(body))
           body = ec->Stmt();
         stmtSignals(body, rd, wr);
@@ -4238,6 +4649,10 @@ class VhdlToSv::Impl {
         items.push_back(i);
       }
     sortItems(items);
+    // The unit of a delay: VHDL's resolution (nvc, GHDL: fs), one for the
+    // whole design: of every module when one has a delay.
+    if (m_timedUnit || designTimed())
+      out += "  timeunit 1fs;\n  timeprecision 1fs;\n";
     for (const Item& i : items) out += i.text;
     return out + "endmodule\n";
   }
@@ -4307,6 +4722,11 @@ class VhdlToSv::Impl {
   // an unsigned one), truncating it; a std_logic_vector is signed under
   // std_logic_signed, else unsigned.
   enum class Arith { None, Unsigned, Signed };
+  // Whether the unit has a process of wait statements (its delays need a
+  // time unit), and the count of the blocks its waits declared.
+  bool m_timedUnit = false;
+  int m_designTimed = -1;  // designTimed(), once known
+  int m_waits = 0;
   // The default values of the generics of the unit, by name.
   std::map<std::string, int64_t> m_genericDefaults;
   Arith m_arith = Arith::None;
