@@ -3445,6 +3445,29 @@ class VhdlToSv::Impl {
     return m_designTimed == 1;
   }
 
+  // Whether a process of the design reads signals at time 0 where that is
+  // seen: one of waits, or one that reports.  VHDL runs every process once
+  // at time 0 with the initial values of the signals; a concurrent
+  // assignment's new value is an event a delta later (LRM 14.7.5).  In
+  // such a design the concurrent statements are the processes they are,
+  // of signal assignments (the NBA region), so that the signals they drive
+  // keep their initial values until then.
+  bool designObserved() {
+    if (m_designObserved < 0) {
+      m_designObserved = designTimed() ? 1 : 0;
+      if (m_design->AllModules())
+        for (const module_inst* m : *m_design->AllModules())
+          if (m->VpiLanguage() == vpiVhdlLanguage && m->Process())
+            for (const process_stmt* p : *m->Process()) {
+              const any* b = p->Stmt();
+              if (const event_control* ec = any_cast<const event_control*>(b))
+                b = ec->Stmt();
+              if (hasReport(b)) m_designObserved = 1;
+            }
+    }
+    return m_designObserved == 1;
+  }
+
   // Whether a process has no sensitivity list: it runs until its waits.
   static bool timedProcess(const process_stmt* p) {
     if (p->UhdmType() == uhdminitial) return true;
@@ -3699,8 +3722,9 @@ class VhdlToSv::Impl {
     stmtSignals(body, rd, wr);
     // One that reports runs as VHDL defines it: once at time 0, then at
     // each event of its list.  An always_comb would run again for the
-    // initial values (and tools read it as logic).
-    if (hasReport(body)) {
+    // initial values (and tools read it as logic).  So does each one of a
+    // design whose processes see the values at time 0 (designObserved).
+    if (hasReport(body) || designObserved()) {
       if (hasWait(body))
         refuse(p, "wait statement in a process of a sensitivity list");
       std::string ev;
@@ -4450,8 +4474,26 @@ class VhdlToSv::Impl {
         procWritten.insert(wr.begin(), wr.end());
         // (A process of waits starts at the initial values, as a clocked
         // one.)
-        if (clocked(body) || timedProcess(p) || hasReport(body))
+        if (clocked(body) || timedProcess(p) || hasReport(body) ||
+            designObserved())
           clockWritten.insert(wr.begin(), wr.end());
+      }
+    // A concurrent assignment of a design whose processes see the values at
+    // time 0 is its process: its signal starts at its initial value.
+    if (designObserved() && m->Cont_assigns())
+      for (const cont_assign* ca : *m->Cont_assigns()) {
+        const any* sig = nullptr;
+        std::vector<Elem> path;
+        if (prefixOf(ca->Lhs(), sig, path) && sig) {
+          // (An output port: its signal, by name.)
+          const any* n = sig;
+          if (any_cast<const port*>(sig))
+            if (auto it = netOf.find(std::string(sig->VpiName()));
+                it != netOf.end())
+              n = it->second;
+          procWritten.insert(n);
+          clockWritten.insert(n);
+        }
       }
     out += " (\n";
     if (m->Ports())
@@ -4514,7 +4556,9 @@ class VhdlToSv::Impl {
     // A signal's declaration, and the same without its initial value: a
     // signal a concurrent statement drives has none in SystemVerilog (a
     // continuously assigned variable takes no initializer), the driver's
-    // value replaces it in VHDL before time advances.
+    // value replaces it in VHDL before time advances.  (In a design whose
+    // processes see time 0, designObserved, the statement is a process and
+    // the signal keeps it.)
     std::map<const any*, std::pair<size_t, std::string>> netItems;
     auto netItem = [&](const nets* n) {
       Item i = at(n);
@@ -4564,7 +4608,8 @@ class VhdlToSv::Impl {
       const any* by = nullptr;
     };
     std::map<const any*, std::vector<Driver>> drivers;
-    auto driveSel = [&](const any* lhs, const any* by, bool proc) {
+    auto driveSel = [&](const any* lhs, const any* by, bool proc,
+                        bool keepInit = false) {
       const any* sig = nullptr;
       std::vector<Elem> path;
       if (!prefixOf(lhs, sig, path)) return;
@@ -4579,7 +4624,7 @@ class VhdlToSv::Impl {
                               : " (VHDL resolution has no SystemVerilog "
                                 "form)"));
       drivers[sig].push_back({path, proc, by});
-      if (!proc)
+      if (!proc && !keepInit)
         if (auto it = netItems.find(sig); it != netItems.end()) {
           // The parts no statement drives keep the initial value in VHDL.
           if (!path.empty() && any_cast<const nets*>(sig)->Expr() &&
@@ -4637,6 +4682,22 @@ class VhdlToSv::Impl {
         if (lt.rangedInt && tyOf(ca->Rhs()).k == Ty::Int &&
             !tyOf(ca->Rhs()).rangedInt && lt.hasWidth)
           rhs = sizeCast(lt.w, rhs);
+        if (designObserved()) {
+          // Its process (LRM 11.6): once at time 0, then at each event of
+          // the signals it reads; a signal assignment, in the NBA region.
+          std::set<const any*> rd;
+          reads(ca->Rhs(), rd);
+          std::string ev;
+          for (const any* x : inSourceOrder(rd))
+            ev += (ev.empty() ? "" : " or ") + declName(x);
+          const std::string a = lhsText(ca->Lhs()) + " <= " + rhs + ";\n";
+          i.text = ev.empty() ? "  initial " + a
+                              : "  always begin\n    " + a + "    @(" + ev +
+                                    ");\n  end\n";
+          driveSel(ca->Lhs(), ca, false, true);
+          items.push_back(i);
+          continue;
+        }
         i.text = "  assign " + lhsText(ca->Lhs()) + " = " + rhs + ";\n";
         driveSel(ca->Lhs(), ca, false);
         items.push_back(i);
@@ -4731,7 +4792,8 @@ class VhdlToSv::Impl {
   // Whether the unit has a process of wait statements (its delays need a
   // time unit), and the count of the blocks its waits declared.
   bool m_timedUnit = false;
-  int m_designTimed = -1;  // designTimed(), once known
+  int m_designTimed = -1;     // designTimed(), once known
+  int m_designObserved = -1;  // designObserved(), once known
   int m_waits = 0;
   // The default values of the generics of the unit, by name.
   std::map<std::string, int64_t> m_genericDefaults;
