@@ -3051,15 +3051,17 @@ Processing: -cd gna/bug080 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm 
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug081 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm dummy.vhdl -l dummy.vhdl.log
+[ERR:CP0392] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug081/dummy.vhdl:4:55: Subprogram is called before its body is elaborated: STICKS.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug081 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm elab_func.vhdl -l elab_func.vhdl.log
+[ERR:CP0392] ${SURELOG_DIR}/third_party/tests/GhdlGna/gna/bug081/elab_func.vhdl:6:27: Subprogram is called before its body is elaborated: f.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 1
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd gna/bug081 -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm elab_prot.vhdl -l elab_prot.vhdl.log
@@ -20804,6 +20806,6 @@ Processing: -cd gna/ticket98 -parse -nocache -nobuiltin -nonote -noinfo -elabuhd
 Processed 3203 tests.
 [  FATAL] : 0
 [ SYNTAX] : 432
-[  ERROR] : 267
+[  ERROR] : 269
 [WARNING] : 283
 [   NOTE] : 0

@@ -434,15 +434,6 @@ TEST(Translator, Vhd2SvNamedRefusals) {
        "end architecture;\n",
        "uc.vhd:2:9: Cannot translate into the target language: object of "
        "an unconstrained array type"},
-      // std_logic_arith truncates the integer of a comparison.
-      {"sa.vhd",
-       "library ieee;\nuse ieee.std_logic_1164.all;\n"
-       "use ieee.std_logic_arith.all;\nentity sa is\n"
-       "  port (ri : in integer; l4 : in std_logic_vector(3 downto 0);\n"
-       "        ge : out boolean);\nend entity;\narchitecture rtl of sa is\n"
-       "begin\n  ge <= unsigned(l4) >= ri;\nend architecture;\n",
-       "sa.vhd:10:9: Cannot translate into the target language: comparison "
-       "of a vector with an integer under ieee.std_logic_arith"},
       // SystemVerilog has no empty vector.
       {"nr.vhd",
        "entity nr is\n  port (z : out bit);\nend entity;\n"
@@ -4209,6 +4200,37 @@ TEST(Translator, MaximumMinimum) {
   EXPECT_FALSE(fs::exists(d / "out2" / "mu.sv")) << log;
 }
 
+// std_logic_arith compares a vector with an integer after CONV_SIGNED(R,
+// L'length + 1) (UNSIGNED), CONV_SIGNED(R, L'length) (SIGNED): the
+// integer's low bits, as a signed number.
+TEST(Translator, ArithIntegerCompare) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "sa.vhd", std::ios::binary);
+    f << "library ieee;\n";
+    f << "use ieee.std_logic_1164.all;\n";
+    f << "use ieee.std_logic_arith.all;\n";
+    f << "entity sa is\n";
+    f << "  port (ri : in integer; l4 : in std_logic_vector(3 downto 0);\n";
+    f << "        ge, le, ek : out boolean);\n";
+    f << "end entity;\n";
+    f << "architecture rtl of sa is\n";
+    f << "begin\n";
+    f << "  ge <= unsigned(l4) >= ri;\n";
+    f << "  le <= ri <= signed(l4);\n";
+    f << "  ek <= unsigned(l4) = 16;\n";
+    f << "end architecture;\n";
+  }
+  std::string log;
+  run(d, "-parse -vhd2sv -o out sa.vhd", log);
+  const std::string sv = readFile(d / "out" / "sa.sv");
+  for (const char* a :
+       {"assign ge = ($signed({1'b0, $unsigned(l4)}) >= $signed(5'(ri)));",
+        "assign le = ($signed(4'(ri)) <= $signed(l4));",
+        "assign ek = ($signed({1'b0, $unsigned(l4)}) == $signed(5'(16)));"})
+    EXPECT_NE(sv.find(a), std::string::npos) << a << "\n" << sv << log;
+}
+
 // Without the options nothing is translated: the run writes no translated.f.
 TEST(Translator, OffByDefault) {
   const fs::path d = scratch();
@@ -4448,4 +4470,36 @@ TEST(Translator, Vhd2SvTestbench) {
     ASSERT_TRUE(fs::exists(out / f)) << log;
     EXPECT_EQ(readFile(out / f), readFile(src / "expected" / f));
   }
+}
+
+// VHDL runs every process once at time 0 with the initial values of the
+// signals; a concurrent assignment's value is an event a delta later
+// (GHDL bug16287: a process that reports reads a signal a constant drives,
+// and an alias of part of another one a concurrent waveform drives).  In a
+// design whose processes see that, a concurrent assignment is its process
+// of a signal assignment, and its signal keeps its initial value.
+TEST(Translator, ConcurrentAssignmentAfterTimeZero) {
+  const fs::path d = scratch();
+  std::string sv;
+  std::string log = vhd2sv(
+      d, "ci.vhd",
+      "library ieee;\nuse ieee.std_logic_1164.all;\n"
+      "use ieee.numeric_std.all;\nentity ci is\n"
+      "  port (o : out integer);\nend;\narchitecture a of ci is\n"
+      "  signal s64 : std_logic_vector(63 downto 0) := (others => '0');\n"
+      "  alias a32 : std_logic_vector(31 downto 0) is s64(31 downto 0);\n"
+      "  signal n : integer := 3;\nbegin\n"
+      "  s64 <= X\"fedcba9876543210\";\n  o <= n + 1;\n"
+      "  process (a32, o)\n  begin\n"
+      "    report \"A32 = \" & integer'image(to_integer(unsigned(a32)));\n"
+      "    report \"o = \" & integer'image(o);\n  end process;\nend;\n",
+      sv);
+  for (const char* want :
+       {"  output int o = -2147483648\n", "  logic [63:0] s64 = '0;\n",
+        "  initial s64 <= "
+        "64'b1111111011011100101110101001100001110110010101000011001000010000;"
+        "\n",
+        "  always begin\n    o <= (n + 1);\n    @(n);\n  end\n"})
+    EXPECT_NE(sv.find(want), std::string::npos) << want << "\n" << sv << log;
+  EXPECT_EQ(sv.find("assign "), std::string::npos) << sv;
 }

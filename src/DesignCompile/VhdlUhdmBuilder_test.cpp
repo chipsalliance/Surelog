@@ -4041,10 +4041,15 @@ architecture r of rel_p is begin y <= '1' when a = b else '0'; end;
   };
   std::map<std::string, std::string> u = comparisons("work@rel_u");
   const std::vector<std::pair<std::string, std::string>> expectU = {
-      {"y0", "ieee@std_logic_unsigned.="}, {"y1", "ieee@std_logic_unsigned./="},
-      {"y2", "ieee@std_logic_unsigned.<"}, {"y3", "ieee@std_logic_unsigned.<="},
-      {"y4", "ieee@std_logic_unsigned.>"}, {"y5", "ieee@std_logic_unsigned.>="},
-      {"y6", "ieee@std_logic_unsigned.="}};
+      {"y0", "ieee@std_logic_unsigned.="},
+      {"y1", "ieee@std_logic_unsigned./="},
+      {"y2", "ieee@std_logic_unsigned.<"},
+      {"y3", "ieee@std_logic_unsigned.<="},
+      {"y4", "ieee@std_logic_unsigned.>"},
+      {"y5", "ieee@std_logic_unsigned.>="},
+      // With an INTEGER: UNSIGNED(a) = 7, the operation, the integer
+      // truncated as std_logic_arith does.
+      {"y6", "vpiEqOp"}};
   for (const auto& [lhs, fn] : expectU) EXPECT_EQ(u[lhs], fn) << lhs;
   EXPECT_EQ(comparisons("work@rel_s")["y"], "ieee@std_logic_signed.<");
   EXPECT_EQ(comparisons("work@rel_nsu")["y"], "vpiEqOp");

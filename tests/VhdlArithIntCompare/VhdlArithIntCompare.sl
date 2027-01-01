@@ -1,0 +1,1 @@
+-parse -elabuhdm dut.vhd

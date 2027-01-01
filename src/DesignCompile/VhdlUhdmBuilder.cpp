@@ -5430,7 +5430,8 @@ class VhdlUhdmBuilder::Impl {
         if ((f->VpiFullName().rfind("ieee@", 0) == 0 ||
              f->VpiFullName().rfind("std@", 0) == 0) &&
             !recordFormal(f) && !fixedFloatOperator(f) &&
-            !vendorOperator(f, symbol) && !noPredefined(symbol, types)) {
+            !(vendorOperator(f, symbol) && !vendorIntegerForm(f, sy)) &&
+            !noPredefined(symbol, types)) {
           if (fits) fitCount++;
           continue;
         }
@@ -5548,6 +5549,38 @@ class VhdlUhdmBuilder::Impl {
         [n](std::string_view p) { return n.substr(0, p.size()) == p; });
   }
 
+  // std_logic_signed's and std_logic_unsigned's relational operators of a
+  // std_logic_vector and an INTEGER are SIGNED(L) op R, resp. UNSIGNED(L)
+  // op R, of std_logic_arith: they are emitted as that operation
+  // (vendorInteger()), which truncates R as the package does.  Bound, the
+  // body's SIGNED(L) has the length of an unconstrained formal, known per
+  // call only (GhdlSynth snsuns01).  Their operators of two vectors stay
+  // the calls (#5037).
+  bool vendorIntegerForm(const function* f, const Sym& sy) const {
+    const std::string_view n = f->VpiFullName();
+    if (n.rfind("ieee@std_logic_unsigned.", 0) != 0 &&
+        n.rfind("ieee@std_logic_signed.", 0) != 0)
+      return false;
+    return std::any_of(
+        sy.formalTypes.begin(), sy.formalTypes.end(),
+        [this](const std::string& t) { return family(t) == "integer"; });
+  }
+
+  // The package whose (std_logic_vector, INTEGER) relational operators are
+  // visible: "signed" (std_logic_signed), "unsigned" (std_logic_unsigned),
+  // else "" (neither, or both: ambiguous).
+  static std::string vendorInteger(const VScope& sc) {
+    bool sgn = false, uns = false;
+    for (const VScope* p = &sc; p; p = p->parent)
+      for (const PackageInfo* u : p->used) {
+        if (u->library != "ieee") continue;
+        if (u->name == "std_logic_signed") sgn = true;
+        if (u->name == "std_logic_unsigned") uns = true;
+      }
+    if (sgn == uns) return "";
+    return sgn ? "signed" : "unsigned";
+  }
+
   // Whether a formal of `f` is a record.  The operators libraries ieee and
   // std declare on other types (numeric_std's "+", std_logic_1164's "and")
   // are emitted as the operations; those on a record (math_complex's "+"
@@ -5649,6 +5682,9 @@ class VhdlUhdmBuilder::Impl {
           return fc;
         }
     }
+    // The operands' families as written: a std_logic_vector stays one for
+    // vendorInteger() below, after std_logic_signed made it SIGNED.
+    const std::string fa0 = exprFamily(a), fb0 = b ? exprFamily(b) : "";
     if (synopsysSigned(symbol, sc)) {
       a = asSigned(a, c);
       if (b) b = asSigned(b, c);
@@ -5683,7 +5719,30 @@ class VhdlUhdmBuilder::Impl {
       // compares the values (#4915): the unsigned operand is extended by a
       // zero bit and compared signed.  A plain relation of the two would
       // be unsigned, as SystemVerilog reads a mixed one.
-      const std::string fa = exprFamily(a), fb = exprFamily(b);
+      std::string fa = exprFamily(a), fb = exprFamily(b);
+      bool arith = arithRelational(sc);
+      if (const std::string v = vendorInteger(sc); !v.empty()) {
+        // SIGNED(L) op R, UNSIGNED(L) op R, L a std_logic_vector (under
+        // std_logic_signed, SIGNED already: synopsysSigned()).  A
+        // numeric_std SIGNED or UNSIGNED L is numeric_std's comparison.
+        auto isInt = [](const std::string& f) {
+          return f == "integer" || f == "#int";
+        };
+        const std::string slv = "std_ulogic_vector";
+        if ((fa0 == slv && isInt(fb)) || (isInt(fa) && fb0 == slv)) {
+          if (fa == "std_ulogic_vector") a = asVector(a, v, c);
+          if (fb == "std_ulogic_vector") b = asVector(b, v, c);
+          fa = exprFamily(a);
+          fb = exprFamily(b);
+          arith = true;
+        }
+      }
+      if (arith) {
+        a = arithInteger(a, fa, b, fb, c);
+        b = arithInteger(b, fb, a, fa, c);
+        fa = exprFamily(a);
+        fb = exprFamily(b);
+      }
       // (An integer literal that is not negative compares the same both
       // ways: it is left alone.)
       auto isSignedValue = [](const std::string& f, const expr* x) {
@@ -5695,6 +5754,73 @@ class VhdlUhdmBuilder::Impl {
       if (fb == "unsigned" && isSignedValue(fa, a)) b = widenedSigned(b, c);
     }
     return b ? binOp(type, a, b, c) : unOp(type, a, c);
+  }
+
+  // The Synopsys ieee.std_logic_arith compares an UNSIGNED or a SIGNED
+  // with an INTEGER after converting the integer to the vector's type:
+  // CONV_SIGNED(R, L'length + 1) against an UNSIGNED L, CONV_SIGNED(R,
+  // L'length) against a SIGNED one -- the integer is truncated to that many
+  // bits, in two's complement, as the package's bodies do (nvc, running
+  // them: unsigned("0100") >= 16 is TRUE, 16 reading "10000" = -16;
+  // chipsalliance/uhdm2rtlil#2576).  numeric_std compares the numbers.
+  // Whether std_logic_arith's relational operators are the visible ones.
+  static bool arithRelational(const VScope& sc) {
+    bool arith = false;
+    for (const VScope* p = &sc; p; p = p->parent)
+      for (const PackageInfo* u : p->used) {
+        if (u->library != "ieee") continue;
+        if (u->name == "numeric_std" || u->name == "numeric_bit") return false;
+        if (u->name == "std_logic_arith") arith = true;
+      }
+    return arith;
+  }
+
+  // The length of a vector operand, when it is known here: of its type, or
+  // of the object or the operand a conversion names.
+  static bool arithLength(const any* x, int64_t& n) {
+    for (int depth = 0; x != nullptr && depth < 8; depth++) {
+      if (scalarVectorLength(exprType(x), n)) return true;
+      if (const ref_obj* r = any_cast<const ref_obj*>(x))
+        return scalarVectorLength(objectType(r->Actual_group()), n);
+      const operation* op = any_cast<const operation*>(x);
+      if (op == nullptr || op->VpiOpType() != vpiCastOp ||
+          op->Operands() == nullptr || op->Operands()->size() != 1)
+        return false;
+      x = op->Operands()->front();
+    }
+    return false;
+  }
+
+  // The integer operand `i` of std_logic_arith's relational operator with
+  // the vector `v`: its value truncated to the bits CONV_SIGNED keeps, as a
+  // signed operand (a conversion to SIGNED of that length).  An integer
+  // literal the bits hold is left as it is.
+  expr* arithInteger(expr* i, const std::string& fi, const expr* v,
+                     const std::string& fv, Ctx* c) {
+    if ((fi != "integer" && fi != "#int") ||
+        (fv != "unsigned" && fv != "signed"))
+      return i;
+    int64_t len = 0;
+    if (!arithLength(v, len) || len <= 0 || len > 62) return i;
+    const int64_t n = fv == "unsigned" ? len + 1 : len;
+    int64_t k = 0;
+    if (constValue(i, k) && k >= -(int64_t{1} << (n - 1)) &&
+        k < (int64_t{1} << (n - 1)))
+      return i;
+    logic_typespec* t = loc(s.MakeLogic_typespec(), c);
+    t->VpiName("signed");
+    t->VpiVector(true);
+    t->VpiSigned(true);
+    range* rg = makeRange(intConst(n - 1, c), intConst(0, c), c);
+    rg->VpiParent(t);
+    VectorOfrange* rs = s.MakeRangeVec();
+    rs->push_back(rg);
+    t->Ranges(rs);
+    m_tsFamily[t] = "signed";
+    operation* op = makeOp(vpiCastOp, c);
+    op->Typespec(refTs(t, op));
+    addOperand(op, i);
+    return op;
   }
 
   // signed('0' & x): the value of the unsigned x, as a signed operand.
@@ -5726,6 +5852,15 @@ class VhdlUhdmBuilder::Impl {
         if (u->name == "std_logic_signed") found = true;
       }
     return found;
+  }
+
+  // A std_logic_vector operand as SIGNED or UNSIGNED (`type`): a
+  // conversion, which keeps its width.
+  expr* asVector(expr* x, const std::string& type, Ctx* c) {
+    operation* op = makeOp(vpiCastOp, c);
+    op->Typespec(refTs(builtinType(type), op));
+    addOperand(op, x);
+    return op;
   }
 
   // A std_logic_vector operand as std_logic_signed reads it: a conversion
