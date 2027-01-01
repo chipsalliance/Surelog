@@ -141,6 +141,16 @@ refusal of that unit ("internal error of the translator"), not a crash.
   or a sensitivity list, `exit` or `next` of a named loop, a process of no
   wait and no sensitivity list, and the `'image` of a value other than an
   integer in a message.
+- **Time 0 of a design whose processes see it.** VHDL runs every process
+  once at time 0 with the initial values of the signals; the value a
+  concurrent assignment computes is an event a delta later (LRM 14.7.5).
+  So in a design with a process of wait statements or one that reports,
+  each concurrent statement is its process of LRM 11.6, of a nonblocking
+  assignment: `y <= f(a);` is `always begin y <= f(a); @(a); end`, one of
+  no signal read an `initial`, and a combinational process runs once at
+  time 0, then at each event of its list. The signals they drive keep
+  their initial values until then (`logic [63:0] s = '0;` and
+  `initial s <= 64'hfedcba9876543210;`).
 - **Variables of a combinational process.** A VHDL variable keeps its value
   from one run of its process to the next; tools read an `always_comb` as
   logic, and the initializer of a variable declared in it runs once. So a

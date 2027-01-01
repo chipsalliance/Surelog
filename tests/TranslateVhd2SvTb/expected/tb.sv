@@ -18,7 +18,10 @@ module counter (
         r <= 4'((r + 1));
       end
   end
-  assign q = r;
+  always begin
+    q <= r;
+    @(r);
+  end
 endmodule
 
 module tb (

@@ -4470,3 +4470,35 @@ TEST(Translator, Vhd2SvTestbench) {
     EXPECT_EQ(readFile(out / f), readFile(src / "expected" / f));
   }
 }
+
+// VHDL runs every process once at time 0 with the initial values of the
+// signals; a concurrent assignment's value is an event a delta later
+// (GHDL bug16287: a process that reports reads a signal a constant drives,
+// and an alias of part of another one a concurrent waveform drives).  In a
+// design whose processes see that, a concurrent assignment is its process
+// of a signal assignment, and its signal keeps its initial value.
+TEST(Translator, ConcurrentAssignmentAfterTimeZero) {
+  const fs::path d = scratch();
+  std::string sv;
+  std::string log = vhd2sv(
+      d, "ci.vhd",
+      "library ieee;\nuse ieee.std_logic_1164.all;\n"
+      "use ieee.numeric_std.all;\nentity ci is\n"
+      "  port (o : out integer);\nend;\narchitecture a of ci is\n"
+      "  signal s64 : std_logic_vector(63 downto 0) := (others => '0');\n"
+      "  alias a32 : std_logic_vector(31 downto 0) is s64(31 downto 0);\n"
+      "  signal n : integer := 3;\nbegin\n"
+      "  s64 <= X\"fedcba9876543210\";\n  o <= n + 1;\n"
+      "  process (a32, o)\n  begin\n"
+      "    report \"A32 = \" & integer'image(to_integer(unsigned(a32)));\n"
+      "    report \"o = \" & integer'image(o);\n  end process;\nend;\n",
+      sv);
+  for (const char* want :
+       {"  output int o = -2147483648\n", "  logic [63:0] s64 = '0;\n",
+        "  initial s64 <= "
+        "64'b1111111011011100101110101001100001110110010101000011001000010000;"
+        "\n",
+        "  always begin\n    o <= (n + 1);\n    @(n);\n  end\n"})
+    EXPECT_NE(sv.find(want), std::string::npos) << want << "\n" << sv << log;
+  EXPECT_EQ(sv.find("assign "), std::string::npos) << sv;
+}
