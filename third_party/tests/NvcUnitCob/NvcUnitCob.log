@@ -526,9 +526,12 @@ Processing: -cd eopt -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm arrayr
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd eopt -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm buffer1.cob.vhd -l buffer1.cob.vhd.log
+[ERR:EL0591] ${SURELOG_DIR}/third_party/tests/NvcUnitCob/eopt/buffer1.cob.vhd:23:4: Package has no body, which its declarations require: work.pack.
+[ERR:EL0591] ${SURELOG_DIR}/third_party/tests/NvcUnitCob/eopt/buffer1.cob.vhd:30:4: Package has no body, which its declarations require: work.pack.
+[ERR:EL0591] ${SURELOG_DIR}/third_party/tests/NvcUnitCob/eopt/buffer1.cob.vhd:9:4: Package has no body, which its declarations require: work.pack.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 3
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd eopt -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm issue250.cob.vhd -l issue250.cob.vhd.log
@@ -1224,9 +1227,10 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../..
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../NvcUnit/parse/issue1535.vhd error13.cob.vhd -l error13.cob.vhd.log
 [ERR:UH0703] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue1535.vhd:28:8: "work.pack" does not designate a procedure or a component.
+[ERR:EL0591] ${SURELOG_DIR}/third_party/tests/NvcUnit/parse/issue1535.vhd:23:4: Package has no body, which its declarations require: work.pack.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm expr.cob.vhd -l expr.cob.vhd.log
@@ -1401,10 +1405,12 @@ Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm names
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/NvcUnitCob/parse/names6.cob.vhd:92:9: Cannot find a module definition for "c5".
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/NvcUnitCob/parse/names6.cob.vhd:95:9: Cannot find a module definition for "c3".
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/NvcUnitCob/parse/names6.cob.vhd:98:9: Cannot find a module definition for "c1".
+[ERR:EL0591] ${SURELOG_DIR}/third_party/tests/NvcUnitCob/parse/names6.cob.vhd:14:4: Package has no body, which its declarations require: work.pack.
+[ERR:EL0591] ${SURELOG_DIR}/third_party/tests/NvcUnitCob/parse/names6.cob.vhd:23:4: Package has no body, which its declarations require: work.pack.
 [ERR:UH0701] ${SURELOG_DIR}/third_party/tests/NvcUnitCob/parse/names6.cob.vhd:62:19: Unsupported statement "x.x=>x".
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 1
+[  ERROR] : 3
 [WARNING] : 15
 [   NOTE] : 0
 Processing: -cd parse -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm osvvm7.cob.vhd -l osvvm7.cob.vhd.log
@@ -1806,15 +1812,20 @@ Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../N
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm lcs2016_47.cob.vhd -l lcs2016_47.cob.vhd.log
 [WRN:EL0500] ${SURELOG_DIR}/third_party/tests/NvcUnitCob/sem/lcs2016_47.cob.vhd:51:8: Cannot find a module definition for "c1".
+[ERR:EL0591] ${SURELOG_DIR}/third_party/tests/NvcUnitCob/sem/lcs2016_47.cob.vhd:29:4: Package has no body, which its declarations require: work.pack.
+[ERR:EL0591] ${SURELOG_DIR}/third_party/tests/NvcUnitCob/sem/lcs2016_47.cob.vhd:36:4: Package has no body, which its declarations require: work.pack.
+[ERR:EL0591] ${SURELOG_DIR}/third_party/tests/NvcUnitCob/sem/lcs2016_47.cob.vhd:12:4: Package has no body, which its declarations require: work.pack.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 3
 [WARNING] : 1
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm murax.cob.vhd -l murax.cob.vhd.log
+[ERR:EL0591] ${SURELOG_DIR}/third_party/tests/NvcUnitCob/sem/murax.cob.vhd:109:4: Package has no body, which its declarations require: work.pkg_scala2hdl.
+[ERR:EL0591] ${SURELOG_DIR}/third_party/tests/NvcUnitCob/sem/murax.cob.vhd:111:4: Package has no body, which its declarations require: work.pkg_enum.
 [  FATAL] : 0
 [ SYNTAX] : 0
-[  ERROR] : 0
+[  ERROR] : 2
 [WARNING] : 0
 [   NOTE] : 0
 Processing: -cd sem -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../NvcUnit/sem/osvvm2.vhd osvvm2.use.vhd -l osvvm2.use.vhd.log
@@ -2143,6 +2154,6 @@ Processing: -cd simp -parse -nocache -nobuiltin -nonote -noinfo -elabuhdm ../../
 Processed 336 tests.
 [  FATAL] : 0
 [ SYNTAX] : 36
-[  ERROR] : 46
+[  ERROR] : 57
 [WARNING] : 40
 [   NOTE] : 0
