@@ -147,8 +147,8 @@ TEST(Translator, Vhd2SvProject) {
             readFile(project() / "util" / "parity.sv"));
 }
 
-// A process that runs once (`wait;`) is not an always: a named refusal, not
-// a crash (the ports of its unit are read first).
+// A process that runs once (`wait;`) is the model's initial: an initial
+// block.
 TEST(Translator, RunOnceProcess) {
   const fs::path d = scratch();
   {
@@ -165,11 +165,11 @@ TEST(Translator, RunOnceProcess) {
           (d / "once.vhd").string() + "\"",
       log);
   log = generic(log);
-  EXPECT_NE(log.find("once.vhd:8:3: Cannot translate into the target "
-                     "language: process that is not an always"),
+  ASSERT_TRUE(fs::exists(d / "out" / "once.sv")) << log;
+  EXPECT_NE(readFile(d / "out" / "once.sv")
+                .find("  initial begin\n    q <= 1'b0;\n  end\n"),
             std::string::npos)
       << log;
-  EXPECT_FALSE(fs::exists(d / "out" / "once.sv"));
 }
 
 // An integer output port that a process writes starts at T'left: nothing
@@ -459,6 +459,35 @@ TEST(Translator, Vhd2SvNamedRefusals) {
       {"dc.vhd", "package dc is\n  constant c1 : integer;\nend package;\n",
        "dc.vhd:2:12: Cannot translate into the target language: deferred "
        "constant c1 whose value is not known"},
+      // A process of no wait statement and no sensitivity list runs for
+      // ever at time 0.
+      {"nw.vhd",
+       "entity nw is\nend;\narchitecture t of nw is\nbegin\n  process\n"
+       "    variable k : integer := 0;\n  begin\n    k := k + 1;\n"
+       "  end process;\nend;\n",
+       "nw.vhd:5:3: Cannot translate into the target language: process "
+       "without a sensitivity list or a wait statement"},
+      // wait until .. for ..: a timeout and a condition.
+      {"wt.vhd",
+       "entity wt is\nend;\narchitecture t of wt is\n"
+       "  signal a : bit := '0';\nbegin\n  process\n  begin\n"
+       "    wait until a = '1' for 4 ns;\n    wait;\n  end process;\nend;\n",
+       "wt.vhd:8:5: Cannot translate into the target language: wait with a "
+       "timeout and a condition or a sensitivity list"},
+      // A delta cycle: SystemVerilog's regions do not count them.
+      {"wz.vhd",
+       "entity wz is\nend;\narchitecture t of wz is\n"
+       "  signal a : bit := '0';\nbegin\n  process\n  begin\n"
+       "    a <= '1';\n    wait for 0 ns;\n    wait;\n  end process;\nend;\n",
+       "wz.vhd:9:5: Cannot translate into the target language: wait for 0 ns"},
+      // exit of an outer loop.
+      {"nl.vhd",
+       "entity nl is\nend;\narchitecture t of nl is\nbegin\n  process\n"
+       "  begin\n    outer: for i in 0 to 3 loop\n"
+       "      for j in 0 to 3 loop\n        exit outer when j = i;\n"
+       "      end loop;\n    end loop;\n    wait;\n  end process;\nend;\n",
+       "nl.vhd:9:9: Cannot translate into the target language: exit of a "
+       "named loop"},
   };
   for (const Case& c : cases) {
     SCOPED_TRACE(c.file);
@@ -4313,4 +4342,109 @@ TEST(Translator, NvcLibraryRefused) {
             std::string::npos)
       << log;
   EXPECT_EQ(sv, "") << log;
+}
+
+// A process of wait statements (a testbench's): an always that runs it
+// again, or an initial when it ends with a wait for ever.  Its signal
+// assignments are nonblocking, so that a signal read after its assignment
+// keeps the old value until the next wait; its variables are blocking and
+// keep their values (module variables).
+TEST(Translator, TimedProcesses) {
+  const fs::path d = scratch();
+  std::string sv;
+  std::string log = vhd2sv(
+      d, "tp.vhd",
+      "library ieee;\nuse ieee.std_logic_1164.all;\nentity tp is\nend;\n"
+      "architecture t of tp is\n  signal c : std_logic := '0';\n"
+      "  signal b : bit := '0';\n  signal n, s : integer := 0;\nbegin\n"
+      "  process\n  begin\n    c <= '1';\n    b <= '1';\n"
+      "    wait for 5 ns;\n    c <= '0';\n    b <= '0';\n"
+      "    wait for 5 ns;\n  end process;\n"
+      "  process (c)\n  begin\n    if rising_edge(c) then\n"
+      "      n <= n + 1;\n    end if;\n  end process;\n"
+      "  process\n    variable v : integer := 10;\n  begin\n"
+      "    s <= 7;\n    v := v + 1;\n"
+      "    report \"s = \" & integer'image(s) & \" v = \" & "
+      "integer'image(v);\n"
+      "    wait for 1 ns;\n    wait until rising_edge(c);\n"
+      "    wait until rising_edge(b);\n    wait on n;\n"
+      "    wait until n = 5;\n"
+      "    assert n = 4 report \"n is not 4\" severity warning;\n"
+      "    assert n = 5;\n    while v < 14 loop\n      v := v + 1;\n"
+      "    end loop;\n    loop\n      exit when v = 16;\n      v := v + 1;\n"
+      "    end loop;\n    std.env.finish;\n    wait;\n  end process;\n"
+      "end;\n",
+      sv);
+  for (const char* want :
+       {"  timeunit 1fs;\n  timeprecision 1fs;\n",
+        "  always begin\n    c <= 1'b1;\n    b <= 1'b1;\n    #(5ns);\n",
+        "  int v = 10;\n", "    s <= 7;\n    v = (v + 1);\n",
+        "    $display(\"s = %0d v = %0d\", s, v);\n", "    #(1ns);\n",
+        "      do begin\n        last = c;\n        @(c);\n",
+        "      end while (!(last === 1'b0 && c === 1'b1));\n",
+        "    @(posedge b);\n", "    @(n);\n",
+        "    do @(n); while (!((n == 5)));\n",
+        "    if (!((n == 4)))\n      $warning(\"n is not 4\");\n",
+        "    if (!((n == 5)))\n      $error(\"Assertion violation.\");\n",
+        "    while ((v < 14))\n",
+        "    forever\n      begin\n        if ((v == 16)) break;\n",
+        "    $finish;\n    wait (1'b0);\n  end\n"})
+    EXPECT_NE(sv.find(want), std::string::npos) << want << "\n" << sv << log;
+}
+
+// A process of a sensitivity list that reports runs as VHDL defines it:
+// once at time 0, then at each event of its list (an always_comb would
+// run again for the initial values).
+TEST(Translator, ReportingProcess) {
+  const fs::path d = scratch();
+  std::string sv;
+  std::string log =
+      vhd2sv(d, "rp.vhd",
+             "entity rp is\n  port (a : in integer := 1);\nend;\n"
+             "architecture t of rp is\nbegin\n  process (a)\n  begin\n"
+             "    report \"a = \" & integer'image(a);\n"
+             "    assert a > 0 report \"a is negative\" severity failure;\n"
+             "  end process;\nend;\n",
+             sv);
+  EXPECT_NE(sv.find("  always begin\n    $display(\"a = %0d\", a);\n"
+                    "    if (!((a > 0)))\n"
+                    "      $fatal(1, \"a is negative\");\n    @(a);\n  end\n"),
+            std::string::npos)
+      << sv << log;
+}
+
+// A signal of a package: a variable of the package.
+TEST(Translator, PackageSignal) {
+  const fs::path d = scratch();
+  std::string sv;
+  std::string log = vhd2sv(d, "ps.vhd",
+                           "package ps is\n  signal g : bit := '1';\n"
+                           "end package;\n",
+                           sv);
+  EXPECT_NE(sv.find("package ps;\n  logic g = 1'b1;\nendpackage\n"),
+            std::string::npos)
+      << sv << log;
+}
+
+// tests/TranslateVhd2SvTb: a testbench (Surelog #5056) -- a clock and a
+// reset of wait statements, a counter under test, a checker of reports,
+// assertions and a finish.  Its expected/ files were written by the
+// translator and checked by simulation: nvc 1.23.1 on tb.vhd and Verilator
+// 5.054 --timing on expected/tb.sv print the same messages at the same
+// times and finish at 61 ns.
+TEST(Translator, Vhd2SvTestbench) {
+  const fs::path d = scratch();
+  const fs::path out = d / "out";
+  const fs::path src =
+      fs::path(SURELOG_SOURCE_DIR) / "tests" / "TranslateVhd2SvTb";
+  std::string log;
+  run(d,
+      "-parse -vhd2sv -o \"" + out.string() + "\" \"" +
+          (src / "tb.vhd").string() + "\"",
+      log);
+  for (const char* f : {"tb.sv", "translated.f"}) {
+    SCOPED_TRACE(f);
+    ASSERT_TRUE(fs::exists(out / f)) << log;
+    EXPECT_EQ(readFile(out / f), readFile(src / "expected" / f));
+  }
 }

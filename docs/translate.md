@@ -71,6 +71,15 @@ units.
 | concurrent assignment, selected and conditional assignment | `assign`, `always_comb` with `case`, `?:` |
 | a process with the clocked template (`if rst ... elsif rising_edge(clk)`) | `always_ff @(posedge clk or posedge rst)` with `<=` |
 | a combinational process | `always_comb` with `=` |
+| a process of `wait` statements (a testbench's) | `always begin ... end`; `initial` when it ends with `wait;` |
+| a process of a sensitivity list that reports or asserts | `always begin ... @(list); end`, the process LRM 11.3 defines |
+| `wait for 10 ns`, `wait on a, b`, `wait` | `#(10ns)`, `@(a or b)`, `wait (1'b0)` |
+| `wait until c` | `do @(signals of c); while (!(c));` (VHDL waits for an event first) |
+| `wait until rising_edge(clk)` | `@(posedge clk)` of a `bit`; of a `std_logic`, a wait for a change from 0 to 1 |
+| `while`, `loop`, `exit [when]`, `next [when]` | `while`, `forever`, `[if (...)] break;`, `continue;` |
+| `report m [severity s]`, `assert c report m severity s` | `$display` / `$info` / `$warning` / `$error` / `$fatal(1, ...)`, under `if (!(c))` |
+| `std.env.finish`, `std.env.stop` | `$finish`, `$stop` |
+| a signal of a package | a variable of the package |
 | component or entity instance | instance, `#(...)` from the generic map, an open output left empty |
 | a component instance under default binding | the generics it does not map take the defaults of the component declaration, not of the entity (as the elaboration gives them) |
 | `numeric_std` `+ - *`, `resize`, `to_unsigned`, `to_signed`, `to_integer`, `shift_left/right` | the operation in a size cast to the VHDL result width |
@@ -117,8 +126,21 @@ refusal of that unit ("internal error of the translator"), not a crash.
   object's initializer.
 - **Processes.** A combinational process must list every signal it reads,
   and must not read a signal it writes. Otherwise VHDL's semantics differ
-  from `always_comb`, and the process is refused. A process with `wait`
-  statements, or with a clocked template it does not recognize, is refused.
+  from `always_comb`, and the process is refused. A process with a clocked
+  template it does not recognize is refused.
+- **Processes of wait statements** (testbenches, Surelog #5056). A signal
+  assignment is nonblocking, so a signal read after it keeps its old value
+  until the next wait, as in VHDL; a variable assignment is blocking, and
+  the process's variables are module variables, which keep their values
+  between runs. A module of such a design declares `timeunit 1fs;
+  timeprecision 1fs;` (VHDL's resolution). An assertion is an `if` of its
+  message, not a SystemVerilog assertion, whose checking depends on the
+  tool. Refused: `wait for 0 ns` (a delta cycle: SystemVerilog's regions do
+  not count them, and a concurrent assignment of VHDL settles one delta
+  later than a continuous one), a wait with both a timeout and a condition
+  or a sensitivity list, `exit` or `next` of a named loop, a process of no
+  wait and no sensitivity list, and the `'image` of a value other than an
+  integer in a message.
 - **Variables of a combinational process.** A VHDL variable keeps its value
   from one run of its process to the next; tools read an `always_comb` as
   logic, and the initializer of a variable declared in it runs once. So a
