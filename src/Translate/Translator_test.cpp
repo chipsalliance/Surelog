@@ -555,6 +555,24 @@ TEST(Translator, Vhd2SvNamedRefusals) {
        "      end loop;\n    end loop;\n    wait;\n  end process;\nend;\n",
        "nl.vhd:9:9: Cannot translate into the target language: exit of a "
        "named loop"},
+      // A return of a process (VHDL allows it in a subprogram only).
+      {"rp.vhd",
+       "entity rp is\nend;\narchitecture t of rp is\nbegin\n  process\n"
+       "  begin\n    wait for 1 ns;\n    return;\n  end process;\nend;\n",
+       "rp.vhd:8:5: Cannot translate into the target language: return "
+       "statement outside a subprogram"},
+      // A slice actual of an unconstrained formal: the model holds no type
+      // of the slice's range, that the specialization would take.
+      {"ua.vhd",
+       "entity ua is\nend;\narchitecture t of ua is\n"
+       "  signal a : bit_vector(7 downto 0);\n"
+       "  function n(x : bit_vector) return integer is\n  begin\n"
+       "    return x'length;\n  end;\nbegin\n  process\n  begin\n"
+       "    report integer'image(n(a(3 downto 0)));\n    wait;\n"
+       "  end process;\nend;\n",
+       "ua.vhd:12:28: Cannot translate into the target language: actual of "
+       "an unconstrained formal that is not the name of an object of a "
+       "constrained type"},
   };
   for (const Case& c : cases) {
     SCOPED_TRACE(c.file);
@@ -4213,7 +4231,10 @@ TEST(Translator, SupportPackageReadBack) {
   }
   std::string changed;
   run(d / "vhd", "-parse -vhd2sv -o ../sv2 sv2vhd_pkg.vhd fns.vhd", changed);
-  EXPECT_NE(changed.find("subprogram (not supported yet)"), std::string::npos)
+  // (Its subprograms are then those of any package: a call of a slice of
+  // an unconstrained formal is refused.)
+  EXPECT_NE(changed.find("actual of an unconstrained formal"),
+            std::string::npos)
       << changed;
 }
 
@@ -4739,4 +4760,99 @@ TEST(Translator, DelayedValueAtItsTime) {
                     "    @(vhd2sv_tick);\n    if (!((x == 15)))\n"),
             std::string::npos)
       << sv << log;
+}
+
+// Subprograms (Surelog #5056): an automatic function of each, of a unique
+// name among overloads (add__1, add__2); a recursive call; a procedure
+// that neither waits nor drives a signal a void function, its out
+// formals outputs (copied out at the return, as VHDL copies a scalar).
+TEST(Translator, Subprograms) {
+  const fs::path d = scratch();
+  std::string sv;
+  std::string log = vhd2sv(
+      d, "sp.vhd",
+      "entity sp is\nend;\narchitecture t of sp is\n"
+      "  function add(a, b : integer) return integer is\n  begin\n"
+      "    return a + b;\n  end;\n"
+      "  function add(a : bit_vector(3 downto 0); b : integer) return "
+      "integer is\n  begin\n    return b + 1;\n  end;\n"
+      "  function fact(n : integer) return integer is\n  begin\n"
+      "    if n <= 1 then\n      return 1;\n    end if;\n"
+      "    return n * fact(n - 1);\n  end;\n"
+      "  procedure split(v : integer; q, r : out integer) is\n  begin\n"
+      "    q := v / 10;\n    r := v rem 10;\n  end;\n"
+      "  signal s : bit_vector(3 downto 0) := \"0011\";\nbegin\n  process\n"
+      "    variable q, r : integer;\n  begin\n"
+      "    split(fact(3) + 41, q, r);\n"
+      "    report integer'image(add(q, r)) & integer'image(add(s, q));\n"
+      "    wait;\n  end process;\nend;\n",
+      sv);
+  for (const char* want :
+       {"  function automatic int add__1(input int a, input int b);\n"
+        "    return (a + b);\n  endfunction\n",
+        "  function automatic int add__2(input logic [3:0] a, input int b);\n",
+        "    return (n * fact((n - 1)));\n",
+        "  function automatic void split(input int v, output int q, output "
+        "int r);\n    q = (v / 10);\n    r = (v % 10);\n  endfunction\n",
+        "    split((fact(3) + 41), q, r);\n",
+        R"($display("%0d%0d", add__1(q, r), add__2(s, q));)"})
+    EXPECT_NE(sv.find(want), std::string::npos) << want << "\n" << sv << log;
+}
+
+// A procedure of a signal formal it drives or waits on is inlined at each
+// call, in a block of automatic variables, the formal its actual (a task
+// takes no signal: a ref argument takes no nonblocking assignment); a
+// function of an unconstrained formal is translated for the type of each
+// actual, the attributes of the formal those of that type.
+TEST(Translator, SubprogramsOfSignalsAndUnconstrainedFormals) {
+  const fs::path d = scratch();
+  std::string sv;
+  std::string log = vhd2sv(
+      d, "ss.vhd",
+      "entity ss is\nend;\narchitecture t of ss is\n"
+      "  signal c : bit := '0';\n"
+      "  signal a : bit_vector(3 downto 0) := \"0011\";\n"
+      "  signal y : bit_vector(3 downto 0);\n"
+      "  function inv(x : bit_vector) return bit_vector is\n"
+      "    variable r : bit_vector(x'range);\n  begin\n"
+      "    for i in x'range loop\n      r(i) := not x(i);\n    end loop;\n"
+      "    return r;\n  end;\n"
+      "  procedure tick(signal s : out bit; constant d : in time) is\n"
+      "  begin\n    s <= '1';\n    wait for d;\n    s <= '0';\n  end;\n"
+      "begin\n  process\n  begin\n    y <= inv(a);\n    tick(c, 2 ns);\n"
+      "    wait;\n  end process;\nend;\n",
+      sv);
+  for (const char* want :
+       {"    y <= inv__1(a);\n",
+        "    begin : vhd2sv_tick_1\n"
+        "      automatic longint vhd2sv_tick_1_d = 64'sd2000000;\n"
+        "      begin : vhd2sv_tick_1_body\n        c <= 1'b1;\n"
+        "        #(vhd2sv_tick_1_d);\n        c <= 1'b0;\n      end\n    end\n",
+        "  function automatic logic [3:0] inv__1(input logic [3:0] x);\n"
+        "    logic [3:0] r = '0;\n"
+        "    for (int i = 3; ((i >= 0) && (i <= 3)); i = (i + (1'b0 ? 1 : "
+        "-1)))\n"})
+    EXPECT_NE(sv.find(want), std::string::npos) << want << "\n" << sv << log;
+  EXPECT_EQ(sv.find("tick("), std::string::npos) << sv;
+}
+
+// tests/TranslateVhd2SvSubprog: a testbench of subprograms (Surelog
+// #5056).  Its expected/ files were written by the translator and checked
+// by simulation: nvc 1.23.1 on tb.vhd and Verilator 5.054 --timing on
+// expected/tb.sv print the same messages at the same times.
+TEST(Translator, Vhd2SvSubprogTestbench) {
+  const fs::path d = scratch();
+  const fs::path out = d / "out";
+  const fs::path src =
+      fs::path(SURELOG_SOURCE_DIR) / "tests" / "TranslateVhd2SvSubprog";
+  std::string log;
+  run(d,
+      "-parse -vhd2sv -o \"" + out.string() + "\" \"" +
+          (src / "tb.vhd").string() + "\"",
+      log);
+  for (const char* f : {"tb.sv", "translated.f"}) {
+    SCOPED_TRACE(f);
+    ASSERT_TRUE(fs::exists(out / f)) << log;
+    EXPECT_EQ(readFile(out / f), readFile(src / "expected" / f));
+  }
 }
