@@ -4534,6 +4534,269 @@ class SvToVhdl::Impl {
     return static_cast<int64_t>(seen.size()) == (int64_t{1} << w);
   }
 
+  // The characters of a string literal (IEEE 1800-2023 5.9.1): \n, \t,
+  // \\, \", \v, \f, \a, an octal code of 1 to 3 digits, \x of 1 or 2
+  // hex digits, and a \ at the end of a line, which continues it.  Another
+  // escape is refused.
+  std::string stringText(const any* at) {
+    std::string_view v = any_cast<const constant*>(at)->VpiValue();
+    v.remove_prefix(std::string_view("STRING:").size());
+    std::string t;
+    for (size_t i = 0; i < v.size(); ++i) {
+      if (v[i] != '\\') {
+        t += v[i];
+        continue;
+      }
+      if (++i == v.size()) refuse(at, "string literal that ends in an escape");
+      const char c = v[i];
+      switch (c) {
+        case 'n':
+          t += '\n';
+          break;
+        case 't':
+          t += '\t';
+          break;
+        case 'v':
+          t += '\v';
+          break;
+        case 'f':
+          t += '\f';
+          break;
+        case 'a':
+          t += '\a';
+          break;
+        case '\\':
+        case '"':
+          t += c;
+          break;
+        case '\r':
+          // \ and a new line continue the string on the next line (5.9).
+          if (i + 1 < v.size() && v[i + 1] == '\n') ++i;
+          break;
+        case '\n':
+          break;
+        case 'x': {
+          int n = 0;
+          int k = 0;
+          while (k < 2 && i + 1 < v.size() &&
+                 std::isxdigit(static_cast<unsigned char>(v[i + 1]))) {
+            const char h = static_cast<char>(
+                std::tolower(static_cast<unsigned char>(v[++i])));
+            n = n * 16 + (h <= '9' ? h - '0' : h - 'a' + 10);
+            ++k;
+          }
+          if (k == 0)
+            refuse(at, "string literal with an escape \\x of no digit");
+          t += static_cast<char>(n);
+          break;
+        }
+        default: {
+          if (c < '0' || c > '7')
+            refuse(at, std::string("string literal with the escape \\") + c);
+          int n = c - '0';
+          for (int k = 1;
+               k < 3 && i + 1 < v.size() && v[i + 1] >= '0' && v[i + 1] <= '7';
+               ++k)
+            n = n * 8 + (v[++i] - '0');
+          t += static_cast<char>(n & 0xFF);
+        }
+      }
+    }
+    return t;
+  }
+
+  // A text as a VHDL string expression: its printable characters in
+  // string literals, the others character'val(n).
+  static std::string vhdlText(const std::string& t) {
+    std::vector<std::string> pieces;
+    std::string run;
+    for (const char c : t) {
+      const auto u = static_cast<unsigned char>(c);
+      if (u >= 0x20 && u <= 0x7e) {
+        run += c;
+        if (c == '"') run += '"';
+        continue;
+      }
+      if (!run.empty()) pieces.push_back("\"" + run + "\"");
+      run.clear();
+      pieces.push_back("character'val(" + std::to_string(u) + ")");
+    }
+    if (!run.empty() || pieces.empty()) pieces.push_back("\"" + run + "\"");
+    // The first a string, of which the others are characters or strings.
+    std::string r = pieces.front().front() == '"'
+                        ? "string'(" + pieces.front() + ")"
+                        : "string'(\"\") & " + pieces.front();
+    for (size_t k = 1; k < pieces.size(); ++k) r += " & " + pieces[k];
+    return r;
+  }
+
+  // An empty argument of a task call, `$display(a,,b)`: the folded model
+  // has an integer 0 of no parent and no width in the source.
+  static bool emptyArg(const any* a) {
+    const constant* k = any_cast<const constant*>(a);
+    return k != nullptr && k->VpiParent() == nullptr &&
+           k->VpiValue() == "INT:0" && k->VpiLineNo() == k->VpiEndLineNo() &&
+           k->VpiColumnNo() == k->VpiEndColumnNo();
+  }
+
+  // The value of an argument of a display task, a VHDL string: `spec` of
+  // d, h, o, b, c; `w` its field width, -1 of none given.
+  std::string displayValue(const any* a, char spec, int w) {
+    if (isString(a))
+      refuse(a, std::string("string literal displayed by %") + spec);
+    if (const sys_func_call* f = any_cast<const sys_func_call*>(a))
+      refuse(a, "display of the system function " + std::string(f->VpiName()));
+    const std::string v = ex(a, width(a));
+    const std::string ws = std::to_string(w);
+    switch (spec) {
+      case 'd':
+        return "sv_fmt_d(" + v + ", " + (sgn(a) ? "true" : "false") + ", " +
+               ws + ")";
+      case 'h':
+        return "sv_fmt_r(" + v + ", 4, " + ws + ")";
+      case 'o':
+        return "sv_fmt_r(" + v + ", 3, " + ws + ")";
+      case 'b':
+        return "sv_fmt_r(" + v + ", 1, " + ws + ")";
+      default:
+        return "sv_fmt_c(" + v + ")";
+    }
+  }
+
+  // What a display or severity task prints of its arguments, a VHDL
+  // string expression (IEEE 1800-2023 21.2.1): a string literal is a
+  // format, its specifiers each taking the next argument; another argument
+  // is its value in the task's radix `radix` (d, h, o, b).  Refused: the
+  // specifiers of time (%t), of reals (%f, %e, %g), of hierarchy (%m, %l)
+  // and the others the translation does not write, a field width but of
+  // %d (or 0), and a value that is not a literal for %s.
+  std::string displayText(const any* call, const std::vector<const any*>& args,
+                          char radix) {
+    std::string r;
+    std::string lit;
+    const auto flush = [&]() {
+      if (lit.empty()) return;
+      r += (r.empty() ? "" : " & ") + vhdlText(lit);
+      lit.clear();
+    };
+    const auto add = [&](const std::string& x) {
+      flush();
+      r += (r.empty() ? "" : " & ") + x;
+    };
+    for (size_t i = 0; i < args.size();) {
+      const any* a = args[i++];
+      // An empty argument prints a space (IEEE 1800-2023 21.2.1.1).
+      if (a == nullptr || emptyArg(a)) {
+        lit += ' ';
+        continue;
+      }
+      if (!isString(a)) {
+        add(displayValue(a, radix, -1));
+        continue;
+      }
+      const std::string f = stringText(a);
+      for (size_t k = 0; k < f.size(); ++k) {
+        if (f[k] != '%') {
+          lit += f[k];
+          continue;
+        }
+        size_t j = k + 1;
+        int w = -1;
+        while (j < f.size() && f[j] >= '0' && f[j] <= '9') {
+          w = (w < 0 ? 0 : w * 10) + (f[j] - '0');
+          ++j;
+        }
+        if (j == f.size()) refuse(a, "format that ends in %");
+        const char c =
+            static_cast<char>(std::tolower(static_cast<unsigned char>(f[j])));
+        k = j;
+        if (c == '%') {
+          lit += '%';
+          continue;
+        }
+        if (c == 't') refuse(a, "format specifier %t (time)");
+        if (c == 'f' || c == 'e' || c == 'g' || f[j] == '.')
+          refuse(a, "format specifier of a real value (%f, %e, %g)");
+        if (c == 'm' || c == 'l')
+          refuse(a, std::string("format specifier %") + c +
+                        " (the hierarchical name of the scope)");
+        char spec = c;
+        if (c == 'x') spec = 'h';
+        if (spec != 'd' && spec != 'h' && spec != 'o' && spec != 'b' &&
+            spec != 'c' && spec != 's')
+          refuse(a, std::string("format specifier %") + f[j]);
+        if (w > 0 && spec != 'd')
+          refuse(a, std::string("format field width of %") + f[j]);
+        if (i == args.size() || args[i] == nullptr || emptyArg(args[i]))
+          refuse(a,
+                 std::string("format specifier %") + f[j] + " of no argument");
+        const any* v = args[i++];
+        if (spec == 's') {
+          if (!isString(v))
+            refuse(v, "%s of a value that is not a string literal");
+          lit += stringText(v);
+          continue;
+        }
+        add(displayValue(v, spec, w));
+      }
+    }
+    flush();
+    return r.empty() ? "string'(\"\")" : r;
+  }
+
+  // A system task as a statement: $display, $write (and their b, o, h
+  // forms) write their text to `std.textio.output`; $info, $warning,
+  // $error, $fatal are reports of severity note, warning, error, failure
+  // (IEEE 1800-2023 20.10), their text a format.  Refused: in a function or
+  // a task; in a combinational process (a VHDL process also runs at time
+  // 0 and on each delta cycle, printing where the SV one does not);
+  // $monitor and $strobe, which print at the end of a time step; the
+  // other system tasks.
+  void sysTask(const sys_func_call* f, int d, std::string& out) {
+    const std::string n(f->VpiName());
+    static const std::map<std::string, std::pair<char, bool>> display = {
+        {"$display", {'d', true}},  {"$displayb", {'b', true}},
+        {"$displayo", {'o', true}}, {"$displayh", {'h', true}},
+        {"$write", {'d', false}},   {"$writeb", {'b', false}},
+        {"$writeo", {'o', false}},  {"$writeh", {'h', false}}};
+    static const std::map<std::string, std::string> severity = {
+        {"$info", "note"},
+        {"$warning", "warning"},
+        {"$error", "error"},
+        {"$fatal", "failure"}};
+    const auto di = display.find(n);
+    const auto si = severity.find(n);
+    if (di == display.end() && si == severity.end()) {
+      if (n.rfind("$monitor", 0) == 0 || n.rfind("$strobe", 0) == 0)
+        refuse(f,
+               "system task " + n + " (it prints at the end of a time step)");
+      refuse(f, "system task " + n);
+    }
+    if (m_fnCur != nullptr)
+      refuse(f, "system task " + n + " in a function or a task");
+    if (m_combAssert)
+      refuse(f, "system task " + n + " in a combinational process");
+    std::vector<const any*> args;
+    if (f->Tf_call_args())
+      for (const any* x : *f->Tf_call_args()) args.push_back(x);
+    if (di != display.end()) {
+      std::string t = displayText(f, args, di->second.first);
+      if (di->second.second)
+        t += " & LF";
+      else if (t == "string'(\"\")") {
+        out += ind(d) + "null;\n";
+        return;
+      }
+      out += ind(d) + "std.textio.write(std.textio.output, " + t + ");\n";
+      return;
+    }
+    // $fatal's first argument, the finish number, is not printed.
+    if (n == "$fatal" && !args.empty() && !isString(args.front()))
+      args.erase(args.begin());
+    out += ind(d) + "report " + displayText(f, args, 'd') + " severity " +
+           si->second + ";\n";
+  }
+
   // `blocking`: the process is combinational (its assignments blocking);
   // otherwise clocked (non-blocking).
   // An immediate assertion: `assert C;` and `assert C else $error(...)`
@@ -5022,6 +5285,9 @@ class SvToVhdl::Impl {
         out += ind(d) + "end if;\n";
         return;
       }
+      case uhdmsys_func_call:
+        sysTask(any_cast<const sys_func_call*>(s), d, out);
+        return;
       default:
         refuse(s, "statement " + std::string(UhdmName(s->UhdmType())));
     }
@@ -5744,6 +6010,17 @@ class SvToVhdl::Impl {
   // m_initDone.  An object one sets is written by no other process but a
   // clocked one (which does not run at time 0) and no continuous
   // assignment: its value at time 0 is the one of its declaration.
+  // Whether a refusal of the constant form is of a system task that the
+  // process form translates.
+  static bool displayTask(const std::string& what) {
+    static const std::string_view pre = "initial process with a system task: ";
+    if (what.rfind(pre, 0) != 0) return false;
+    static const std::set<std::string, std::less<>> tasks = {
+        "$display", "$displayb", "$displayo", "$displayh", "$write", "$writeb",
+        "$writeo",  "$writeh",   "$info",     "$warning",  "$error", "$fatal"};
+    return tasks.count(std::string_view(what).substr(pre.size())) != 0;
+  }
+
   void initials(const module_inst* m) {
     m_inits.clear();
     m_initDone.clear();
@@ -5770,7 +6047,8 @@ class SvToVhdl::Impl {
         // What a process does but the declarations' values cannot hold: a
         // process run once (initialText).
         if (r.what != "initial value that reads a signal" &&
-            r.what != "initial process that declares a variable")
+            r.what != "initial process that declares a variable" &&
+            !displayTask(r.what))
           throw;
         for (auto it = m_inits.begin(); it != m_inits.end();)
           it = it->second.by == p ? m_inits.erase(it) : std::next(it);
@@ -6365,6 +6643,63 @@ class SvToVhdl::Impl {
       return nullptr;
     }
     return nullptr;
+  }
+
+  // Whether an output port of a net of the wire type may be driven by
+  // nothing: no hierarchical path of the design ends in its name, and the
+  // module has no generate block (zDriven then looks at its statements).  Such
+  // a net is Z (IEEE 1800-2023 6.6.1), and so is its VHDL port.
+  bool undrivenNet(const module_inst* m, const port* p) {
+    const std::string name(p->VpiName());
+    const logic_net* ln =
+        any_cast<const logic_net*>(varByName(m, nullptr, name));
+    if (ln == nullptr) return false;
+    const int nt = ln->VpiNetType();
+    if (nt != 0 && nt != vpiWire && nt != vpiTri && nt != vpiUwire)
+      return false;
+    if ((m->Gen_scope_arrays() && !m->Gen_scope_arrays()->empty()) ||
+        (m->Gen_stmts() && !m->Gen_stmts()->empty()))
+      return false;
+    if (!m_pathTailsDone) {
+      m_pathTailsDone = true;
+      class Tails : public UhdmListener {
+       public:
+        explicit Tails(std::set<std::string>* out) : m_out(out) {}
+        void enterHier_path(const hier_path* h) final {
+          if (h->Path_elems() && !h->Path_elems()->empty())
+            m_out->insert(std::string(h->Path_elems()->back()->VpiName()));
+        }
+
+       private:
+        std::set<std::string>* m_out;
+      } tails(&m_pathTails);
+      if (m_design->AllModules())
+        for (const module_inst* x : *m_design->AllModules()) tails.listenAny(x);
+    }
+    if (m_pathTails.count(name)) return false;
+    return true;
+  }
+
+  // An output port undrivenNet may give Z: its default is a mark in the
+  // port text until the module's drivers are known (zPorts).
+  struct ZPort {
+    std::string mark;
+    std::string name;
+    bool bit;
+  };
+  // Whether a ZPort is driven: by a writer of the module's statements or
+  // an instance connection that names it.
+  bool zDriven(const module_inst* m, const ZPort& z,
+               const std::map<const any*, int>& drivers) {
+    for (const auto& [x, n] : drivers)
+      if (n > 0 && x != nullptr && x->VpiName() == z.name) return true;
+    std::set<std::string> rd;
+    for (const ref_module* rm : allRefs(m))
+      if (rm->Ports())
+        for (const port* pt : *rm->Ports()) reads(pt->High_conn(), rd);
+    const auto o = m_objByName.find(z.name);
+    return rd.count(z.name) != 0 ||
+           (o != m_objByName.end() && rd.count(o->second.name) != 0);
   }
 
   // The objects that each module reads by a path through an instance
@@ -9747,6 +10082,7 @@ class SvToVhdl::Impl {
     // Ports.  The types of the array ports are in a package of their own:
     // an entity cannot use the types its architecture declares.
     std::string ports, portTypes;
+    std::vector<ZPort> zPorts;
     if (m->Ports())
       for (const port* p : *m->Ports()) {
         if (any_cast<const interface_typespec*>(actualTs(p->Typespec()))) {
@@ -9820,6 +10156,11 @@ class SvToVhdl::Impl {
                      initValue(ini->second, ts, sh.k == Shape::Bit, nullptr);
           else if (mode == "out" && twoState(ts))
             ports += sh.k == Shape::Bit ? " := '0'" : " := (others => '0')";
+          else if (mode == "out" && undrivenNet(m, p)) {
+            zPorts.push_back({"\x01" + std::to_string(zPorts.size()) + "\x01",
+                              std::string(p->VpiName()), sh.k == Shape::Bit});
+            ports += zPorts.back().mark;
+          }
           addObj(p, n, sh, t, ts);
         }
         if (const ref_obj* lc = any_cast<const ref_obj*>(p->Low_conn()))
@@ -9987,6 +10328,12 @@ class SvToVhdl::Impl {
         if (!m_ifcs.count(std::string(rm->VpiName())) ||
             defOf(rm->VpiDefName()) != nullptr)
           body += instance(m, rm);
+    for (const ZPort& z : zPorts) {
+      std::string d;
+      if (!zDriven(m, z, drivers))
+        d = z.bit ? " := 'Z'" : " := (others => 'Z')";
+      ports.replace(ports.find(z.mark), z.mark.size(), d);
+    }
     // A shared object: of no writer but those planShared saw (none in a
     // generate scope).
     for (const any* x : m_shared)
@@ -10214,6 +10561,8 @@ class SvToVhdl::Impl {
   }
   bool m_pkgsDone = false;
   bool m_xmrsDone = false;
+  bool m_pathTailsDone = false;
+  std::set<std::string> m_pathTails;  // the last names of the paths
   // The objects of a module that a module reads by a path through an
   // instance of it (`u.n`), by its definition's name: an output port of
   // the entity, `sv_xmr_<n>`, of the object's value (their types).
@@ -10312,6 +10661,7 @@ const std::vector<SvToVhdl::Note>& SvToVhdl::notes() const {
 }
 
 std::string SvToVhdl::supportPackage() {
+  // In pieces: MSVC caps one string literal at 16380 characters.
   return R"(-- Written by Surelog -sv2vhd: the functions its translations call.
 library ieee;
 use ieee.std_logic_1164.all;
@@ -10368,6 +10718,9 @@ package sv2vhd_pkg is
   function sv_known(a : unsigned) return boolean;
   function sv_clog2(v : integer) return integer;
   function sv_2s(x : unsigned) return unsigned;
+  function sv_fmt_d(x : unsigned; s : boolean; w : integer) return string;
+  function sv_fmt_r(x : unsigned; b : positive; w : integer) return string;
+  function sv_fmt_c(x : unsigned) return string;
 end package sv2vhd_pkg;
 
 package body sv2vhd_pkg is
@@ -10580,7 +10933,8 @@ package body sv2vhd_pkg is
 
   function sv_les(a, b : unsigned) return unsigned is
   begin
-    if not sv_known(a, b) then
+)"
+         R"(    if not sv_known(a, b) then
       return "X";
     end if;
     return sv_u(signed(a) <= signed(b));
@@ -10809,6 +11163,150 @@ package body sv2vhd_pkg is
       r := r + 1;
     end loop;
     return r;
+  end function;
+
+  -- The decimal digits of a known value.
+  function sv_dec(x : unsigned) return string is
+    variable v : unsigned(x'length - 1 downto 0) := x;
+    variable r : string(1 to x'length / 3 + 2);
+    variable k : natural := r'high;
+  begin
+    loop
+      r(k) := character'val(character'pos('0') + to_integer(v mod 10));
+      k := k - 1;
+      v := v / 10;
+      exit when v = 0;
+    end loop;
+    return r(k + 1 to r'high);
+  end function;
+
+  -- The number of decimal digits of a known value.
+  function sv_ndig(x : unsigned) return natural is
+    variable v : unsigned(x'length - 1 downto 0) := x;
+    variable k : natural := 0;
+  begin
+    loop
+      k := k + 1;
+      v := v / 10;
+      exit when v = 0;
+    end loop;
+    return k;
+  end function;
+
+  function sv_pad(t : string; w : natural; c : character) return string is
+  begin
+    if t'length >= w then
+      return t;
+    end if;
+    return (1 to w - t'length => c) & t;
+  end function;
+
+  -- $display's %d of x (IEEE 1800-2023 21.2.1.3): right-justified in w
+  -- characters, of w < 0 the width of the largest value of its bits (and
+  -- a sign if signed); x if all its bits are X, X if some, z and Z of Z.
+  function sv_fmt_d(x : unsigned; s : boolean; w : integer) return string is
+    constant n : natural := x'length;
+    variable v : unsigned(n - 1 downto 0);
+    variable nx, nz : natural := 0;
+    variable width : natural;
+  begin
+    if n = 0 then
+      return "0";
+    end if;
+    for i in x'range loop
+      case x(i) is
+        when '0' | '1' | 'L' | 'H' => null;
+        when 'Z' => nz := nz + 1;
+        when others => nx := nx + 1;
+      end case;
+    end loop;
+    if w >= 0 then
+      width := w;
+    elsif s then
+      width := sv_ndig(shift_left(to_unsigned(1, n), n - 1)) + 1;
+    else
+      width := sv_ndig((n - 1 downto 0 => '1'));
+    end if;
+    if nx = n then
+      return sv_pad("x", width, ' ');
+    elsif nx > 0 then
+      return sv_pad("X", width, ' ');
+    elsif nz = n then
+      return sv_pad("z", width, ' ');
+    elsif nz > 0 then
+      return sv_pad("Z", width, ' ');
+    end if;
+    v := unsigned(to_x01(std_logic_vector(x)));
+    if s and v(n - 1) = '1' then
+      return sv_pad("-" & sv_dec((not v) + 1), width, ' ');
+    end if;
+    return sv_pad(sv_dec(v), width, ' ');
+  end function;
+
+  -- %b, %o, %h of x, b bits a digit: all its digits, or of w = 0 without
+  -- the leading zeros; a digit x if all its bits are X, X if some, z and Z
+  -- of Z (IEEE 1800-2023 21.2.1.3).
+  function sv_fmt_r(x : unsigned; b : positive; w : integer) return string is
+)"
+         R"(    constant n : natural := x'length;
+    constant nd : natural := (n + b - 1) / b;
+    constant hex : string(1 to 16) := "0123456789abcdef";
+    variable v : std_logic_vector(nd * b - 1 downto 0) := (others => '0');
+    variable r : string(1 to nd);
+    variable nx, nz, m, d : natural;
+  begin
+    if n = 0 then
+      return "0";
+    end if;
+    v(n - 1 downto 0) := std_logic_vector(x);
+    for i in 0 to nd - 1 loop
+      nx := 0;
+      nz := 0;
+      d := 0;
+      m := b;
+      if i = 0 and n mod b /= 0 then
+        m := n mod b;
+      end if;
+      for j in 0 to m - 1 loop
+        case v((nd - 1 - i) * b + j) is
+          when '0' | 'L' => null;
+          when '1' | 'H' => d := d + 2 ** j;
+          when 'Z' => nz := nz + 1;
+          when others => nx := nx + 1;
+        end case;
+      end loop;
+      if nx = m then
+        r(i + 1) := 'x';
+      elsif nx > 0 then
+        r(i + 1) := 'X';
+      elsif nz = m then
+        r(i + 1) := 'z';
+      elsif nz > 0 then
+        r(i + 1) := 'Z';
+      else
+        r(i + 1) := hex(d + 1);
+      end if;
+    end loop;
+    if w = 0 then
+      for i in 1 to nd - 1 loop
+        if r(i) /= '0' then
+          return r(i to nd);
+        end if;
+      end loop;
+      return r(nd to nd);
+    end if;
+    return r;
+  end function;
+
+  -- %c of x: the character of its low 8 bits.
+  function sv_fmt_c(x : unsigned) return string is
+    variable v : unsigned(7 downto 0) := (others => '0');
+  begin
+    if not sv_known(x) then
+      return "x";
+    end if;
+    v := resize(unsigned(to_x01(std_logic_vector(x))), 8);
+    return (1 => character'val(to_integer(v)));
   end function;
 end package body sv2vhd_pkg;
 )";

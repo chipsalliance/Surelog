@@ -898,6 +898,122 @@ TEST(Translator, InitialProcessOnce) {
       << log;
 }
 
+// $display, $write and their radix forms write their text to
+// std.textio.output, its specifiers and escapes translated (#5056); $info,
+// $warning, $error, $fatal are reports of their severity.  An initial
+// process of them runs once.  Refused, each by its reason: $monitor and
+// $strobe, a display in a combinational process, %t, %m, a field width of
+// %h, and %s of a value that is not a literal.
+TEST(Translator, DisplayTasks) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "p.sv");
+    f << "module p(input logic c, input logic [7:0] a);\n"
+         "  logic signed [7:0] s = -8'sd5;\n"
+         "  initial begin\n"
+         "    $display(\"[%d] [%0d] [%5d] [%h] [%0x] [%b] [%o] [%c] [%s] "
+         "%%\",\n"
+         "             a, a, a, a, a, a, a, 8'h41, \"str\");\n"
+         "    $display(a, \" and \", s);\n"
+         "    $displayh(a);\n"
+         "    $write(\"t\\tq\\n\");\n"
+         "    $display();\n"
+         "    $info(\"i %0d\", a);\n"
+         "    $fatal(1, \"f\");\n"
+         "  end\n"
+         "  always_ff @(posedge c) $warning(\"w %h\", a);\n"
+         "endmodule\n";
+  }
+  const char* bad[][2] = {
+      {"mo", "  initial $monitor(a);\n"},
+      {"st", "  always_ff @(posedge c) $strobe(a);\n"},
+      {"cb", "  always_comb $display(a);\n"},
+      {"tt", "  initial $display(\"%t\", a);\n"},
+      {"mm", "  initial $display(\"%m\");\n"},
+      {"hw", "  initial $display(\"%4h\", a);\n"},
+      {"sv", "  initial $display(\"%s\", a);\n"},
+  };
+  std::string files;
+  for (const auto& b : bad) {
+    std::ofstream f(d / (std::string(b[0]) + ".sv"));
+    f << "module " << b[0] << "(input logic c, input logic [7:0] a);\n"
+      << b[1] << "endmodule\n";
+    files += std::string(" ") + b[0] + ".sv";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out p.sv", log);
+  EXPECT_EQ(log.find("Cannot translate"), std::string::npos) << log;
+  const std::string vhd = readFile(d / "out" / "p.vhd");
+  for (const char* x : {
+           "std.textio.write(std.textio.output, string'(\"[\") & "
+           "sv_fmt_d(sv_u(a), false, -1) & string'(\"] [\") & "
+           "sv_fmt_d(sv_u(a), false, 0) & string'(\"] [\") & "
+           "sv_fmt_d(sv_u(a), false, 5) & string'(\"] [\") & "
+           "sv_fmt_r(sv_u(a), 4, -1) & string'(\"] [\") & "
+           "sv_fmt_r(sv_u(a), 4, 0) & string'(\"] [\") & "
+           "sv_fmt_r(sv_u(a), 1, -1) & string'(\"] [\") & "
+           "sv_fmt_r(sv_u(a), 3, -1) & string'(\"] [\") & "
+           "sv_fmt_c(unsigned'(\"01000001\")) & string'(\"] [str] %\") & "
+           "LF);",
+           "sv_fmt_d(sv_u(a), false, -1) & string'(\" and \") & "
+           "sv_fmt_d(sv_u(s), true, -1) & LF);",
+           "std.textio.write(std.textio.output, sv_fmt_r(sv_u(a), 4, -1) & "
+           "LF);",
+           "std.textio.write(std.textio.output, string'(\"t\") & "
+           "character'val(9) & \"q\" & character'val(10));",
+           "std.textio.write(std.textio.output, string'(\"\") & LF);",
+           "report string'(\"i \") & sv_fmt_d(sv_u(a), false, 0) severity "
+           "note;",
+           "report string'(\"f\") severity failure;",
+           "report string'(\"w \") & sv_fmt_r(sv_u(a), 4, -1) severity "
+           "warning;",
+           "    wait;\n  end process;",
+       })
+    EXPECT_NE(vhd.find(x), std::string::npos) << x << "\n" << vhd;
+  run(d, "-parse -sv2vhd -o out2" + files, log);
+  log = generic(log);
+  for (const char* x : {
+           "mo.sv:2:11: Cannot translate into the target language: initial "
+           "process with a system task: $monitor",
+           "st.sv:2:26: Cannot translate into the target language: system "
+           "task $strobe (it prints at the end of a time step)",
+           "cb.sv:2:15: Cannot translate into the target language: system "
+           "task $display in a combinational process",
+           "tt.sv:2:20: Cannot translate into the target language: format "
+           "specifier %t (time)",
+           "mm.sv:2:20: Cannot translate into the target language: format "
+           "specifier %m (the hierarchical name of the scope)",
+           "hw.sv:2:20: Cannot translate into the target language: format "
+           "field width of %h",
+           "sv.sv:2:26: Cannot translate into the target language: %s of a "
+           "value that is not a string literal",
+       })
+    EXPECT_NE(log.find(x), std::string::npos) << x << "\n" << log;
+}
+
+// An output port of a wire that nothing drives is Z (IEEE 1800-2023
+// 6.6.1): its VHDL port too.  One an assignment drives, or of a variable,
+// has no default.
+TEST(Translator, UndrivenOutputNet) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "z.sv");
+    f << "module z(input logic a, output wire y, output wire w,\n"
+         "    output wire [3:0] v, output logic [3:0] u);\n"
+         "  assign y = a;\n"
+         "endmodule\n";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out z.sv", log);
+  EXPECT_EQ(log.find("Cannot translate"), std::string::npos) << log;
+  const std::string vhd = readFile(d / "out" / "z.vhd");
+  for (const char* x :
+       {"    y : out std_logic;\n", "    w : out std_logic := 'Z';\n",
+        "    v : out std_logic_vector(3 downto 0) := (others => 'Z');\n",
+        "    u : out std_logic_vector(3 downto 0));\n"})
+    EXPECT_NE(vhd.find(x), std::string::npos) << x << "\n" << vhd;
+}
+
 // An unpacked array of one dimension is a signal of its own array type.  A
 // signal index is translated only when every value of it is an element:
 // `r[a]` with `a` of 2 bits over 4 elements, not `s[b]` with `b` of 3 bits.
@@ -1733,7 +1849,7 @@ TEST(Translator, InitialProcesses) {
   const char* bad[][2] = {
       {"id", "  logic a;\n  initial #1 a = 1;\n  assign o = a;\n"},
       {"is",
-       "  logic a;\n  initial begin a = 1; $display(a); end\n"
+       "  logic a;\n  initial begin a = 1; $monitor(a); end\n"
        "  assign o = a;\n"},
       {"ic",
        "  logic a;\n  initial a = 1;\n  always @(i) a = i;\n"
@@ -1767,7 +1883,7 @@ TEST(Translator, InitialProcesses) {
            "id.sv:3:11: Cannot translate into the target language: initial "
            "process with a delay or an event control",
            "is.sv:3:24: Cannot translate into the target language: initial "
-           "process with a system task: $display",
+           "process with a system task: $monitor",
            "Cannot translate into the target language: object that an "
            "initial process and a process that is not clocked or a "
            "continuous assignment write: a",

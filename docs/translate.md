@@ -607,6 +607,47 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   initial process (uhdm2rtlil #2520), so `translate_check.py`'s formal
   check can fail where the values at time 0 differ only on the SV side;
   cosim checks them.
+- **Undriven output nets.** An output port of a `wire` (or `tri`) net
+  that nothing drives is Z (IEEE 1800-2023 6.6.1), where a VHDL `out`
+  port starts at `'U'`; its port takes the default `'Z'` (`(others =>
+  'Z')`). A net is undriven when no continuous assignment, process or
+  instance connection of its module writes it, no hierarchical path of the
+  design ends in its name, and the module has no generate block. An output
+  variable (`output logic`) with no value stays `'U'`, the X it is in
+  SystemVerilog.
+- **Display and severity tasks.** `$display` and `$write`, and their
+  `b`, `o` and `h` forms, write their text to `std.textio.output`
+  (`$display` ends it with `LF`); `$info`, `$warning`, `$error` and
+  `$fatal` are `report` statements of severity `note`, `warning`, `error`
+  and `failure` (IEEE 1800-2023 20.10), `$fatal`'s finish number left
+  out. Their arguments are formatted as in 21.2.1: a string literal is a
+  format whose specifiers take the next arguments, and any other argument
+  is its value in the task's radix. `%d` is right-justified in the width
+  of the largest value of the argument's bits (with a sign column if
+  signed), `%0d` has no padding, `%Nd` pads to N. `%h`/`%x`, `%o` and `%b`
+  give every digit, and with `0` drop the leading zeros. A digit is `x`
+  when all its bits are X, `X` when only some are, and `z`/`Z` the same
+  way for Z. `%c` is the character of the low 8 bits, `%s` a string
+  literal's text, `%%` a `%`. The escapes `\n`, `\t`, `\\`, `\"`, `\v`,
+  `\f`, `\a`, an octal code and `\x` are their characters. The functions
+  are `sv_fmt_d`, `sv_fmt_r` and `sv_fmt_c` of `sv2vhd_pkg`. An initial
+  process with one of these tasks is a process that runs once (Initial
+  processes). Refused, each by its reason:
+  - a task in a function or a task;
+  - a task in a combinational process: a VHDL process also runs at time 0
+    and on each delta cycle, so it would print where the SV process does
+    not;
+  - `$monitor` and `$strobe`, which print at the end of a time step;
+  - `%t` and values of `$time` (family 4, with time);
+  - `%f`, `%e`, `%g` (reals, family 4);
+  - `%m` and `%l` (the hierarchical name of the scope);
+  - a field width other than `0` on anything but `%d`;
+  - `%s` of anything but a string literal (strings, family 4);
+  - the other system tasks.
+
+  `$error` does not stop the simulation (20.10), and nvc goes on after
+  one too. Verilator stops at its first `$error` unless it is run with
+  `+verilator+error+limit+N`, so the cosimulation passes that.
 - **X and Z.** A literal of X or Z bits (`1'bz`, `4'b1x0z`, `'z`) is an
   `unsigned` of `'X'` and `'Z'` bits (`unsigned'("1X0Z")`, of an unsized
   fill `unsigned'((w) - 1 downto 0 => 'Z')`); a leftmost X or Z extends a
