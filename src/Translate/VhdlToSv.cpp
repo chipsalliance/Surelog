@@ -389,7 +389,20 @@ struct Lin {
 
 // The VHDL type of an expression, as far as its SystemVerilog form needs.
 struct Ty {
-  enum K { Unknown, Bit, Bool, Int, Vec, Enum, Rec, Arr, Str, Time, Real };
+  enum K {
+    Unknown,
+    Bit,
+    Bool,
+    Int,
+    Vec,
+    Enum,
+    Rec,
+    Arr,
+    Str,
+    Time,
+    Real,
+    File
+  };
   K k = Unknown;
   bool numeric = false;  // numeric_std unsigned / signed
   bool sign = false;
@@ -656,6 +669,12 @@ class VhdlToSv::Impl {
   }
 
   std::string initializer(const any* o, const expr* init) {
+    // A line starts empty (null), a file closed (0) unless it is opened.
+    if (const typespec* ots = objTs(o); lineTs(ots) || textTs(ots)) {
+      if (init == nullptr) return "";
+      if (textTs(ots)) return " = " + fileOpen(init);
+      refuse(o, "line of an initial value (not translated yet)");
+    }
     if (init == nullptr) return leftInit(o);
     Ty t = tyOfTs(objTs(o), o);
     if (!explicitInit(o)) {
@@ -1084,6 +1103,14 @@ class VhdlToSv::Impl {
       case uhdmreal_typespec:
         t.k = Ty::Real;
         return t;
+      // std.textio's LINE, a string; a file of strings (TEXT), the
+      // descriptor of $fopen.
+      case uhdmaccess_typespec:
+        if (lineTs(ts)) t.k = Ty::Str;
+        return t;
+      case uhdmfile_typespec:
+        t.k = Ty::File;
+        return t;
       default:
         return t;
     }
@@ -1161,6 +1188,7 @@ class VhdlToSv::Impl {
         const part_select* p = any_cast<const part_select*>(x);
         const any* base = p->Actual_group();
         Ty t = tyOfTs(objTs(base), x);
+        if (t.k == Ty::Str) return t;  // a string's slice, a string
         if (t.k != Ty::Vec) refuse(x, "slice of a value that is not a vector");
         Lin L = lin(p->Left_range()), R = lin(p->Right_range());
         Lin d = L - R;
@@ -1238,6 +1266,15 @@ class VhdlToSv::Impl {
       }
       case uhdmoperation: {
         const operation* o = any_cast<const operation*>(x);
+        if (o->VpiOpType() == vpiVhdlDerefOp ||
+            o->VpiOpType() == vpiVhdlNewOp) {
+          const std::vector<const any*> v = operands(o);
+          Ty t;
+          if (o->VpiOpType() == vpiVhdlNewOp ||
+              (v.size() == 1 && lineTs(objTs(target(v[0])))))
+            t.k = Ty::Str;
+          return t;
+        }
         return tyOfOp(o);
       }
       case uhdmfunc_call: {
@@ -1786,6 +1823,11 @@ class VhdlToSv::Impl {
 
   Ty tyOfCall(const func_call* f) {
     if (!supportFunction(f).empty()) return supportTy(f);
+    if (f->Function() == nullptr && lower(f->VpiName()) == "endfile") {
+      Ty t;
+      t.k = Ty::Bool;
+      return t;
+    }
     if (userSub(f->Function())) {
       const function* fn = f->Function();
       const typespec* rts = objTs(fn->Return());
@@ -1902,6 +1944,8 @@ class VhdlToSv::Impl {
   // A literal or character as a SystemVerilog value.
   std::string literal(const constant* c, const Ty* want = nullptr) {
     std::string_view d = c->VpiDecompile();
+    // l := null of a line: the empty string.
+    if (want && want->k == Ty::Str && lower(d) == "null") return "\"\"";
     if (want && want->k == Ty::Str && d.size() >= 2 && d.front() == '"' &&
         d.back() == '"') {
       std::string r = "\"";
@@ -2250,6 +2294,13 @@ class VhdlToSv::Impl {
     switch (op) {
       case vpiEqOp:
       case vpiNeqOp: {
+        // Of strings (a line's): of their characters (of two lengths,
+        // unequal, as in VHDL).
+        if ((strValue(ops.at(0)) && strValue(ops.at(1))) ||
+            tyOrUnknown(ops.at(0)).k == Ty::Str ||
+            tyOrUnknown(ops.at(1)).k == Ty::Str)
+          return "(" + strExpr(ops.at(0)) + (op == vpiEqOp ? " == " : " != ") +
+                 strExpr(ops.at(1)) + ")";
         Ty a = tyOf(ops.at(0)), b = tyOf(ops.at(1));
         if (a.k == Ty::Vec && b.k == Ty::Vec && !a.numeric && !b.numeric &&
             a.hasWidth && b.hasWidth && !(a.w == b.w)) {
@@ -2726,6 +2777,10 @@ class VhdlToSv::Impl {
       return "((" + a + (mm == "maximum" ? ") > (" : ") < (") + b + ") ? (" +
              a + ") : (" + b + "))";
     }
+    if (f->Function() == nullptr && lower(f->VpiName()) == "endfile") {
+      m_textio = true;
+      return "vhd2sv_endfile(" + fileArg(oneArg(f)) + ")";
+    }
     if (userSub(f->Function())) {
       const function* fn = f->Function();
       const std::string n = specialized(fn) ? specialize(fn, f) : qualName(fn);
@@ -2862,6 +2917,11 @@ class VhdlToSv::Impl {
         const part_select* p = any_cast<const part_select*>(x);
         const any* a = p->Actual_group();
         if (a == nullptr) refuse(x, "slice of an unresolved name");
+        if (tyOfTs(objTs(a), x).k == Ty::Str) {
+          if (x == m_target)
+            refuse(x, "assignment to a slice of a string (not translated yet)");
+          return strSlice(p, a);
+        }
         return signedSlice(x, objTs(a), declName(a) + slice(p, objTs(a)));
       }
       case uhdmhier_path: {
@@ -2899,8 +2959,24 @@ class VhdlToSv::Impl {
           }
         return s;
       }
-      case uhdmoperation:
-        return exOp(any_cast<const operation*>(x), want);
+      case uhdmoperation: {
+        // Of a LINE: l.all is the string itself, new string'(v) the value.
+        const operation* o = any_cast<const operation*>(x);
+        if (o->VpiOpType() == vpiVhdlDerefOp) {
+          const std::vector<const any*> v = operands(o);
+          if (v.size() == 1 && lineTs(objTs(target(v[0])))) return ex(v[0]);
+          refuse(x, "dereference of an access value that is not a line");
+        }
+        if (o->VpiOpType() == vpiVhdlNewOp) {
+          const std::vector<const any*> v = operands(o);
+          const typespec* ts = actualTs(o->Typespec());
+          if (v.size() == 1 && ts &&
+              (tyOfTs(ts, x).k == Ty::Str || named(ts, {"string"})))
+            return strExpr(v[0]);
+          refuse(x, "allocator of a value that is not a string");
+        }
+        return exOp(o, want);
+      }
       case uhdmfunc_call:
         return exCall(any_cast<const func_call*>(x));
       case uhdmattribute_name: {
@@ -2912,6 +2988,10 @@ class VhdlToSv::Impl {
         if (p == nullptr || any_cast<const ref_typespec*>(p))
           refuse(x, "attribute of a type");
         if (std::string v; boundAttribute(an, v)) return v;
+        if (lineTs(objTs(p)) || lineTs(objTs(target(p)))) {
+          if (n == "length") return "int'(" + ex(p) + ".len())";
+          refuse(x, "attribute '" + n + " of a line");
+        }
         const std::string ps = ex(p);
         if (n == "length") return "$size(" + ps + ")";
         if (n == "high") return "$high(" + ps + ")";
@@ -3092,6 +3172,12 @@ class VhdlToSv::Impl {
         return "longint";
       case uhdmreal_typespec:
         return "real";
+      case uhdmaccess_typespec:
+        if (lineTs(ts)) return "string";
+        break;
+      case uhdmfile_typespec:
+        if (textTs(ts)) return "int";
+        refuse(at, "file of a type other than string (not translated yet)");
       default:
         break;
     }
@@ -3112,7 +3198,9 @@ class VhdlToSv::Impl {
         mt = actualTs(a->Elem_typespec());
       }
       if (mt == nullptr) continue;
-      if (mt->UhdmType() == uhdmreal_typespec) return true;
+      if (mt->UhdmType() == uhdmreal_typespec ||
+          mt->UhdmType() == uhdmstring_typespec)
+        return true;
       if (unpackedRec(mt, depth + 1)) return true;
     }
     return false;
@@ -3448,6 +3536,12 @@ class VhdlToSv::Impl {
           out += fn == "std@env.finish" ? "$finish;\n" : "$stop;\n";
           return;
         }
+        // std.textio's (predefined, no declaration in the model), and
+        // std_logic_1164's of std_ulogic values.
+        if ((t->Task() == nullptr ||
+             fn.rfind("ieee@std_logic_1164.", 0) == 0) &&
+            textioCall(t, depth, out))
+          return;
         if (t->Task() == nullptr)
           refuse(s, "call of procedure " + std::string(t->VpiName()) +
                         " that is not resolved");
@@ -4100,6 +4194,11 @@ class VhdlToSv::Impl {
       case Ty::Enum:
         if (conv != 's') break;
         return enumImage(x, t, v);
+      // A string (a line): its characters.
+      case Ty::Str:
+        if (conv != 's') break;
+        v = ex(x);
+        return "%s";
       default:
         break;
     }
@@ -5169,6 +5268,513 @@ class VhdlToSv::Impl {
     return out;
   }
 
+  // ------------------------------------------------------------ textio
+  // std.textio (Surelog #5056): a LINE is a string, a TEXT file the
+  // descriptor $fopen gives; WRITE appends the image of a value to the
+  // line, WRITELINE writes it and a new line, READLINE reads a line (its
+  // end removed), READ takes a value from the front of the line.  The
+  // images are nvc's: an integer in decimal, a bit or a vector in bits, a
+  // boolean true or false, a real %e (or %.Nf of DIGITS N), a time in the
+  // unit given (ns by default) with the digits of a fraction.
+  static bool lineTs(const typespec* ts) {
+    return ts && ts->UhdmType() == uhdmaccess_typespec &&
+           lower(ts->VpiName()) == "line";
+  }
+  static bool textTs(const typespec* ts) {
+    const file_typespec* f = any_cast<const file_typespec*>(ts);
+    if (f == nullptr) return false;
+    const typespec* e = actualTs(f->Elem_typespec());
+    return lower(ts->VpiName()) == "text" ||
+           (e && e->UhdmType() == uhdmstring_typespec);
+  }
+
+  const any* oneArg(const tf_call* c) {
+    if (c->Tf_call_args() == nullptr || c->Tf_call_args()->size() != 1)
+      refuse(c, "call of " + std::string(c->VpiName()) + " of no file");
+    return c->Tf_call_args()->front();
+  }
+
+  // The name an unresolved reference of std.textio names: OUTPUT, INPUT,
+  // RIGHT, READ_MODE...
+  static std::string predefined(const any* x) {
+    const ref_obj* r = any_cast<const ref_obj*>(x);
+    if (r == nullptr || r->UhdmType() != uhdmref_obj) return "";
+    // A default of std_logic_1164's WRITE, RIGHT of std.textio's SIDE, is
+    // resolved to the enumeration literal.
+    if (const any* act = r->Actual_group()) {
+      if (act->UhdmType() != uhdmenum_const) return "";
+      const std::string n = lower(r->VpiName());
+      return n == "left" || n == "right" ? n : "";
+    }
+    return lower(r->VpiName());
+  }
+
+  // A file: OUTPUT and INPUT are the standard streams.
+  std::string fileArg(const any* x) {
+    const std::string p = predefined(x);
+    if (p == "output") return "32'h8000_0001";
+    if (p == "input") return "32'h8000_0000";
+    if (tyOf(x).k != Ty::File) refuse(x, "file that is not a text file");
+    return ex(x);
+  }
+
+  // The mode of FILE_OPEN: of fopen.
+  std::string openMode(const any* x) {
+    if (x == nullptr) return "\"r\"";
+    const std::string p = predefined(x);
+    if (p == "read_mode") return "\"r\"";
+    if (p == "write_mode") return "\"w\"";
+    if (p == "append_mode") return "\"a\"";
+    refuse(x, "file open mode that is not a literal");
+  }
+
+  // file f : text open mode is "name": the model's $fopen(name, mode).
+  std::string fileOpen(const any* init) {
+    const sys_func_call* c = any_cast<const sys_func_call*>(init);
+    if (c == nullptr || c->VpiName() != "$fopen" ||
+        c->Tf_call_args() == nullptr || c->Tf_call_args()->empty())
+      refuse(init, "file of an initial value that is not an open");
+    const VectorOfany& a = *c->Tf_call_args();
+    m_textio = true;
+    return "vhd2sv_fopen(" + strExpr(a[0]) + ", " +
+           openMode(a.size() > 1 ? a[1] : nullptr) + ")";
+  }
+
+  // A value of type STRING (or a character) as a SystemVerilog string.
+  std::string strExpr(const any* x) {
+    if (const constant* k = any_cast<const constant*>(x)) {
+      if (k->VpiConstType() == vpiStringConst)
+        return "string'(" + svString(constString(k)) + ")";
+      // A null line: SystemVerilog's empty string.
+      if (lower(k->VpiDecompile()) == "null") return "string'(\"\")";
+      // (A string literal the model read as a bit string: its text.)
+      if (const std::string_view d = k->VpiDecompile();
+          d.size() >= 2 && d.front() == '"' && d.back() == '"') {
+        std::string body;
+        for (size_t i = 1; i + 1 < d.size(); i++) {
+          body += d[i];
+          if (d[i] == '"') i++;  // "" is one "
+        }
+        return "string'(" + svString(body) + ")";
+      }
+      const std::string_view d = k->VpiDecompile();
+      if (d.size() == 3 && d.front() == '\'' && d.back() == '\'')
+        return "string'(" + svString(std::string(1, d[1])) + ")";
+      refuse(x, "string value of a literal that is not a string");
+    }
+    if (const operation* o = any_cast<const operation*>(x)) {
+      std::vector<const any*> v = operands(o);
+      // A qualified expression, string'(...), character'(...).
+      if (o->VpiOpType() == vpiCastOp && v.size() == 1) return strExpr(v[0]);
+      if (o->VpiOpType() == vpiConcatOp) {
+        std::string r;
+        for (const any* y : v) r += (r.empty() ? "{" : ", ") + strExpr(y);
+        return r + "}";
+      }
+      // l.all, new string'(...).
+      if (o->VpiOpType() == vpiVhdlDerefOp || o->VpiOpType() == vpiVhdlNewOp)
+        return ex(x);
+      refuse(x, "string value of an operation");
+    }
+    const func_call* f = any_cast<const func_call*>(x);
+    const std::string fn = f ? lower(f->VpiName()) : "";
+    if (fn == "to_hstring" || fn == "to_ostring") {
+      std::string v;
+      const std::string fmt = imageFormat(oneArg(f), fn[3], v);
+      return "$sformatf(\"" + fmt + "\", " + v + ")";
+    }
+    if (fn == "to_string" || (x->UhdmType() == uhdmattribute_name &&
+                              lower(x->VpiName()) == "image")) {
+      std::string v;
+      const std::string fmt = imageFormat(x, 's', v);
+      return "$sformatf(\"" + fmt + "\", " + v + ")";
+    }
+    if (tyOf(x).k == Ty::Str) return ex(x);
+    refuse(x, "string value of class " + std::string(UhdmName(x->UhdmType())));
+  }
+
+  // The image WRITE appends of a value: `just`, `field`, `extra` its
+  // JUSTIFIED, FIELD and DIGITS (of a real) or UNIT (of a time).
+  std::string writeImage(const any* v, const any* just, const any* field,
+                         const any* extra, int digitsOf) {
+    std::string img;
+    Ty t = tyOf(v);
+    // A qualified literal, bit_vector'("1010"): the literal of that type.
+    if (const operation* o = any_cast<const operation*>(v);
+        o && digitsOf == 0 && o->VpiOpType() == vpiCastOp &&
+        operands(o).size() == 1 && operands(o)[0]->UhdmType() == uhdmconstant) {
+      const Ty q = tyOfTs(actualTs(o->Typespec()), v);
+      if (q.k == Ty::Vec || q.k == Ty::Bit) {
+        if (q.numeric)
+          refuse(v, "write of a value of unsigned or signed (no textio WRITE)");
+        img = bitType(q.ts)
+                  ? "$sformatf(\"%b\", " + ex(operands(o)[0], &q) + ")"
+                  : upper("%b", ex(operands(o)[0], &q));
+      }
+    }
+    const constant* k = any_cast<const constant*>(v);
+    if (k && (lower(k->VpiDecompile()) == "true" ||
+              lower(k->VpiDecompile()) == "false"))
+      t.k = Ty::Bool;
+    bool chr =
+        k && k->VpiDecompile().size() == 3 && k->VpiDecompile().front() == '\'';
+    if (k && k->VpiConstType() == vpiStringConst) chr = true;
+    // An image, TO_STRING, TO_HSTRING: a string.
+    if (const func_call* f = any_cast<const func_call*>(v)) {
+      const std::string fn = lower(f->VpiName());
+      if (fn == "to_string" || fn == "to_hstring" || fn == "to_ostring")
+        chr = true;
+    }
+    if (v->UhdmType() == uhdmattribute_name && lower(v->VpiName()) == "image")
+      chr = true;
+    if (img.empty() && (digitsOf == 1 || digitsOf == 2)) {
+      // HWRITE / OWRITE: the digits of a vector, in upper case (of a
+      // BIT_VECTOR, padded with 0 to a whole digit, as %h and %o pad).
+      const char* conv = digitsOf == 1 ? "%h" : "%o";
+      if (const operation* o = any_cast<const operation*>(v);
+          o && o->VpiOpType() == vpiCastOp && operands(o).size() == 1) {
+        const Ty q = tyOfTs(actualTs(o->Typespec()), v);
+        // (Of an unconstrained BIT_VECTOR mark: the literal's length.)
+        if ((q.k != Ty::Vec && q.k != Ty::Bit) || !bitType(q.ts) || q.numeric)
+          refuse(v, "hwrite of a value that is not a bit_vector");
+        img = upper(conv, ex(operands(o)[0], &q));
+      }
+    }
+    if (!img.empty()) {
+      // (Above.)
+    } else if (digitsOf == 1 || digitsOf == 2) {
+      if (t.k != Ty::Vec) refuse(v, "hwrite of a value that is not a vector");
+      std::string val;
+      const std::string fmt = imageFormat(v, digitsOf == 1 ? 'h' : 'o', val);
+      img = "$sformatf(\"" + fmt + "\", " + val + ")";
+    } else if (chr || t.k == Ty::Str || digitsOf == 3) {
+      img = strExpr(v);
+    } else if (t.k == Ty::Int) {
+      img = "$sformatf(\"%0d\", " + intOperand(v) + ")";
+    } else if (t.k == Ty::Bool) {
+      img = "(" + ex(v) + R"( ? string'("true") : string'("false")))";
+    } else if (t.k == Ty::Bit || t.k == Ty::Vec) {
+      // Of std_ulogic: x and z as X and Z ('U', 'W' and '-' are x, as in
+      // a report).
+      if (t.numeric)
+        refuse(v, "write of a value of unsigned or signed (no textio WRITE)");
+      img = bitType(t.ts) ? "$sformatf(\"%b\", " + ex(v) + ")"
+                          : upper("%b", ex(v));
+    } else if (t.k == Ty::Real) {
+      int64_t d = 0;
+      if (extra && !constInt(extra, d))
+        refuse(extra, "write of a real of digits that are not a constant");
+      img = "$sformatf(\"" +
+            (d == 0 ? std::string("%e") : "%." + std::to_string(d) + "f") +
+            "\", " + ex(v) + ")";
+    } else if (t.k == Ty::Time) {
+      int64_t u = 1000000;
+      std::string un = "ns";
+      if (extra) {
+        const constant* uk = any_cast<const constant*>(extra);
+        if (uk == nullptr || !timeFs(uk, u) || u <= 0)
+          refuse(extra, "write of a time of a unit that is not a literal");
+        std::string d(uk->VpiDecompile());
+        size_t sp = d.find_last_of(" 0123456789");
+        un = lower(d.substr(sp == std::string::npos ? 0 : sp + 1));
+      }
+      img = "vhd2sv_time(" + ex(v) + ", 64'sd" + std::to_string(u) + ", " +
+            svString(un) + ")";
+    } else {
+      refuse(v, "write of a value of this type (not translated yet)");
+    }
+    // (Of no field, or of the default 0, the image is not padded.)
+    if (field && intOperand(field) != "0") {
+      const std::string p = predefined(just);
+      if (just && p != "left" && p != "right")
+        refuse(just, "write justified by a value that is not a literal");
+      img = "vhd2sv_justify(" + img + ", " + (p == "left" ? "1'b0" : "1'b1") +
+            ", " + intOperand(field) + ")";
+    }
+    return img;
+  }
+
+  // s(i to j) of a string of a type s(L to R): substr(i - L, j - L) (a
+  // SystemVerilog string counts from 0).
+  std::string strSlice(const part_select* p, const any* a) {
+    const string_typespec* st = any_cast<const string_typespec*>(objTs(a));
+    int64_t lo = 0, hi = 0;
+    if (st == nullptr || st->Ranges() == nullptr || st->Ranges()->size() != 1 ||
+        !constInt(st->Ranges()->front()->Left_expr(), lo) ||
+        !constInt(st->Ranges()->front()->Right_expr(), hi) || lo > hi)
+      refuse(p, "slice of a string of no ascending range");
+    const std::string off = std::to_string(lo);
+    return declName(a) + ".substr((" + intOperand(p->Left_range()) + ") - " +
+           off + ", (" + intOperand(p->Right_range()) + ") - " + off + ")";
+  }
+
+  // A value of type STRING: of an object, a literal, an image.
+  bool strValue(const any* x) {
+    if (tyOrUnknown(x).k == Ty::Str) return true;
+    if (const constant* k = any_cast<const constant*>(x))
+      return k->VpiConstType() == vpiStringConst;
+    if (x->UhdmType() == uhdmattribute_name)
+      return lower(x->VpiName()) == "image";
+    if (const func_call* f = any_cast<const func_call*>(x)) {
+      const std::string n = lower(f->VpiName());
+      return n == "to_string" || n == "to_hstring" || n == "to_ostring";
+    }
+    return false;
+  }
+
+  // The length of a string object's type.
+  int64_t strLength(const any* v) {
+    const string_typespec* st =
+        any_cast<const string_typespec*>(objTs(target(v)));
+    int64_t lo = 0, hi = 0;
+    if (st == nullptr || st->Ranges() == nullptr || st->Ranges()->size() != 1 ||
+        !constInt(st->Ranges()->front()->Left_expr(), lo) ||
+        !constInt(st->Ranges()->front()->Right_expr(), hi))
+      refuse(v, "read of a string of no known length");
+    return (lo > hi ? lo - hi : hi - lo) + 1;
+  }
+
+  // A call of a procedure of std.textio; false of another.
+  bool textioCall(const task_call* c, int depth, std::string& out) {
+    const std::string n = lower(c->VpiName());
+    static const std::set<std::string> kProcs = {
+        "write",  "writeline", "read",       "readline", "swrite",     "hwrite",
+        "owrite", "file_open", "file_close", "flush",    "deallocate", "sread"};
+    if (!kProcs.count(n)) return false;
+    std::vector<const any*> a;
+    if (c->Tf_call_args())
+      for (const any* x : *c->Tf_call_args()) a.push_back(x);
+    auto arg = [&](size_t i) { return i < a.size() ? a[i] : nullptr; };
+    if (a.empty()) refuse(c, "call of " + n + " of no argument");
+    m_textio = true;
+    ind(out, depth);
+    if (n == "file_open") {
+      if (a.size() < 2 || a.size() > 4 ||
+          (a.size() == 4 || tyOf(a[0]).k != Ty::File))
+        refuse(c, "file_open with a status (not translated yet)");
+      out += ex(a[0]) + " = vhd2sv_fopen(" + strExpr(a[1]) + ", " +
+             openMode(arg(2)) + ");\n";
+      return true;
+    }
+    if (n == "file_close" || n == "flush") {
+      out += std::string(n == "flush" ? "$fflush(" : "$fclose(") +
+             fileArg(a[0]) + ");\n";
+      return true;
+    }
+    if (n == "deallocate") {
+      out += lhsText(a[0]) + " = \"\";\n";
+      return true;
+    }
+    if (n == "writeline" || n == "readline") {
+      if (a.size() != 2 || !lineTs(objTs(target(a[1]))))
+        refuse(c, n + " of no line");
+      const std::string l = lhsText(a[1]);
+      if (n == "writeline") {
+        const std::string f = fileArg(a[0]);
+        out += (f == "32'h8000_0001"
+                    ? R"($write("%s\n", )" + l + ");\n"
+                    : "$fwrite(" + f + R"(, "%s\n", )" + l + ");\n");
+        ind(out, depth);
+        out += l + " = \"\";\n";
+      } else {
+        out += "vhd2sv_readline(" + fileArg(a[0]) + ", " + l + ");\n";
+      }
+      return true;
+    }
+    // WRITE(f, string) of a file: the string, no new line.
+    if (n == "write" && !lineTs(objTs(target(a[0])))) {
+      const std::string f = fileArg(a[0]);
+      if (a.size() != 2) refuse(c, "write to a file of more than a value");
+      out += (f == "32'h8000_0001"
+                  ? "$write(\"%s\", " + strExpr(a[1]) + ");\n"
+                  : "$fwrite(" + f + ", \"%s\", " + strExpr(a[1]) + ");\n");
+      return true;
+    }
+    if (!lineTs(objTs(target(a[0])))) refuse(c, n + " of no line");
+    const std::string l = lhsText(a[0]);
+    if (n == "write" || n == "swrite" || n == "hwrite" || n == "owrite") {
+      if (a.size() < 2 || a.size() > 5) refuse(c, n + " of no value");
+      out += l + " = {" + l + ", " +
+             writeImage(a[1], arg(2), arg(3), arg(4),
+                        n == "hwrite"   ? 1
+                        : n == "owrite" ? 2
+                        : n == "swrite" ? 3
+                                        : 0) +
+             "};\n";
+      return true;
+    }
+    // SREAD(l, value, strlen): the next word, of at most value'length
+    // characters, in the first of value.
+    if (n == "sread") {
+      if (a.size() != 3 || tyOf(a[1]).k != Ty::Str)
+        refuse(c, "sread of no string and length");
+      out += "vhd2sv_sread(" + l + ", " + std::to_string(strLength(a[1])) +
+             ", " + lhsText(a[1]) + ", " + lhsText(a[2]) + ");\n";
+      return true;
+    }
+    // READ(l, value[, good]).
+    if (a.size() < 2 || a.size() > 3) refuse(c, "read of no value");
+    const any* v = a[1];
+    const Ty t = tyOf(v);
+    const std::string dst = lhsText(v);
+    const std::string ok = a.size() == 3 ? lhsText(a[2]) : "vhd2sv_ok";
+    if (t.k == Ty::Int) {
+      out += "vhd2sv_read_int(" + l + ", " + dst + ", " + ok + ");\n";
+    } else if (t.k == Ty::Bool) {
+      out += "vhd2sv_read_bool(" + l + ", " + dst + ", " + ok + ");\n";
+    } else if (t.k == Ty::Real) {
+      out += "vhd2sv_read_real(" + l + ", " + dst + ", " + ok + ");\n";
+    } else if ((t.k == Ty::Bit || t.k == Ty::Vec) && !t.numeric) {
+      if (t.k == Ty::Vec && (!t.hasWidth || !t.w.isConst() || t.w.c > 4096))
+        refuse(v, "read of a vector of no known length");
+      const int64_t w = t.k == Ty::Bit ? 1 : t.w.c;
+      out += dst + " = vhd2sv_read_bits(" + l + ", " + std::to_string(w) +
+             ", " + dst + ", " + (bitType(t.ts) ? "1'b0" : "1'b1") + ", " + ok +
+             ");\n";
+    } else if (t.k == Ty::Str) {
+      // Of the length of its type: READ takes that many characters.
+      out += "vhd2sv_read_str(" + l + ", " + std::to_string(strLength(v)) +
+             ", " + dst + ", " + ok + ");\n";
+    } else {
+      refuse(v, "read of a value of this type (not translated yet)");
+    }
+    // Of no GOOD: a read that fails is an error (nvc's).
+    if (a.size() == 2) {
+      ind(out, depth);
+      out +=
+          "if (!vhd2sv_ok) $error(\"" + std::string("read failed") + "\");\n";
+    }
+    return true;
+  }
+
+  // (An open of no status that fails is an error of the simulation, LRM
+  // 5.5.2: $fopen's 0 a $fatal.)
+  static constexpr const char* kTextioFns = R"(  bit vhd2sv_ok;
+  function automatic int vhd2sv_fopen(input string name, input string mode);
+    int fd = $fopen(name, mode);
+    if (fd == 0) $fatal(1, "cannot open file %s", name);
+    return fd;
+  endfunction
+  function automatic void vhd2sv_readline(input int fd, inout string l);
+    l = "";
+    void'($fgets(l, fd));
+    if (l.len() > 0 && l[l.len() - 1] == "\n") l = l.substr(0, l.len() - 2);
+  endfunction
+  function automatic bit vhd2sv_endfile(input int fd);
+    int c = $fgetc(fd);
+    if (c == -1) return 1'b1;
+    void'($ungetc(c, fd));
+    return 1'b0;
+  endfunction
+  function automatic string vhd2sv_justify(string s, bit right, int field);
+    while (s.len() < field) s = right ? {" ", s} : {s, " "};
+    return s;
+  endfunction
+  function automatic string vhd2sv_time(longint v, longint u, string un);
+    longint q = v / u;
+    longint r = v % u;
+    int k = 0;
+    string f;
+    if (r == 0) return $sformatf("%0d %s", q, un);
+    for (longint t = u; t > 1; t = t / 10) k++;
+    f = $sformatf("%0d", r < 0 ? -r : r);
+    while (f.len() < k) f = {"0", f};
+    while (f[f.len() - 1] == "0") f = f.substr(0, f.len() - 2);
+    return $sformatf("%s%0d.%s %s", v < 0 && q == 0 ? string'("-") : string'(""), q, f, un);
+  endfunction
+  function automatic void vhd2sv_skip(inout string l);
+    int k = 0;
+    while (k < l.len() && (l[k] == " " || l[k] == "\t" || l[k] == 8'ha0)) k++;
+    l = l.substr(k, l.len() - 1);
+  endfunction
+  function automatic void vhd2sv_read_int(inout string l, inout int v, output bit ok);
+    int k = 0;
+    longint n = 0;
+    bit neg = 1'b0;
+    vhd2sv_skip(l);
+    ok = 1'b0;
+    if (k < l.len() && (l[k] == "-" || l[k] == "+")) begin
+      neg = l[k] == "-";
+      k++;
+    end
+    while (k < l.len() && ((l[k] >= "0" && l[k] <= "9") || (ok && l[k] == "_"))) begin
+      if (l[k] != "_") n = n * 10 + (l[k] - "0");
+      ok = 1'b1;
+      k++;
+    end
+    if (!ok) return;
+    v = int'(neg ? -n : n);
+    l = l.substr(k, l.len() - 1);
+  endfunction
+  function automatic logic vhd2sv_bit(byte c, bit sl, output bit ok);
+    ok = 1'b1;
+    if (c == "0" || (sl && c == "L")) return 1'b0;
+    if (c == "1" || (sl && c == "H")) return 1'b1;
+    if (sl && c == "Z") return 1'bz;
+    if (sl && (c == "U" || c == "X" || c == "W" || c == "-")) return 1'bx;
+    ok = 1'b0;
+    return 1'b0;
+  endfunction
+  function automatic logic [4095:0] vhd2sv_read_bits(inout string l, input int n, input logic [4095:0] v, input bit sl, output bit ok);
+    logic [4095:0] r = '0;
+    int k = 0;
+    int got = 0;
+    bit one;
+    logic b;
+    vhd2sv_skip(l);
+    while (got < n && k < l.len()) begin
+      if (got > 0 && l[k] == "_") begin
+        k++;
+        continue;
+      end
+      b = vhd2sv_bit(l[k], sl, one);
+      if (!one) break;
+      r = {r[4094:0], b};
+      got++;
+      k++;
+    end
+    ok = got == n;
+    if (!ok) return v;
+    l = l.substr(k, l.len() - 1);
+    return r;
+  endfunction
+  function automatic void vhd2sv_read_bool(inout string l, inout bit v, output bit ok);
+    string w;
+    int k = 0;
+    vhd2sv_skip(l);
+    while (k < l.len() && l[k] != " " && l[k] != "\t") k++;
+    w = l.substr(0, k - 1);
+    ok = w.tolower() == "true" || w.tolower() == "false";
+    if (!ok) return;
+    v = w.tolower() == "true";
+    l = l.substr(k, l.len() - 1);
+  endfunction
+  function automatic void vhd2sv_read_real(inout string l, inout real v, output bit ok);
+    string w;
+    int k = 0;
+    vhd2sv_skip(l);
+    while (k < l.len() && ((l[k] >= "0" && l[k] <= "9") || l[k] == "." || l[k] == "-" ||
+                           l[k] == "+" || l[k] == "e" || l[k] == "E")) k++;
+    w = l.substr(0, k - 1);
+    ok = k > 0 && $sscanf(w, "%f", v) == 1;
+    if (ok) l = l.substr(k, l.len() - 1);
+  endfunction
+  function automatic void vhd2sv_sread(inout string l, input int n, inout string v, output int len);
+    int k = 0;
+    vhd2sv_skip(l);
+    while (k < n && k < l.len() && l[k] != " " && l[k] != "\t") k++;
+    len = k;
+    v = k == 0 ? v : v.len() > k ? {l.substr(0, k - 1), v.substr(k, v.len() - 1)} : l.substr(0, k - 1);
+    l = l.substr(k, l.len() - 1);
+  endfunction
+  function automatic void vhd2sv_read_str(inout string l, input int n, inout string v, output bit ok);
+    ok = l.len() >= n;
+    if (!ok) return;
+    v = l.substr(0, n - 1);
+    l = l.substr(n, l.len() - 1);
+  endfunction
+)";
+
   // --------------------------------------------------------------- units
   // A declared type, as a typedef.
   std::string typedefOf(const typespec* ts) {
@@ -5751,6 +6357,7 @@ class VhdlToSv::Impl {
     m_inPackage = true;
     m_module = nullptr;
     m_upper = false;
+    m_textio = false;
     m_specs.clear();
     m_specNames.clear();
     struct Reset {
@@ -5807,6 +6414,7 @@ class VhdlToSv::Impl {
       refuse(p->Array_nets()->front(), "signal of an array type in a package");
     sortItems(items);
     if (m_upper) out += kUpperFn;
+    if (m_textio) out += kTextioFns;
     for (const Item& i : items) out += i.text;
     for (const std::string& sp : m_specs) out += sp;
     return out + "endpackage\n";
@@ -5817,6 +6425,7 @@ class VhdlToSv::Impl {
     m_enumLiterals.clear();
     m_timedUnit = false;
     m_upper = false;
+    m_textio = false;
     m_specs.clear();
     m_specNames.clear();
     m_moduleTypes.clear();
@@ -6187,6 +6796,7 @@ class VhdlToSv::Impl {
       out += "  timeunit 1fs;\n  timeprecision 1fs;\n";
     if (m_tick) out += "  logic vhd2sv_tick = 1'b0;\n";
     if (m_upper) out += kUpperFn;
+    if (m_textio) out += kTextioFns;
     for (const Item& i : items) out += i.text;
     for (const std::string& sp : m_specs) out += sp;
     return out + "endmodule\n";
@@ -6263,6 +6873,7 @@ class VhdlToSv::Impl {
   bool m_inPackage = false;               // translating a package
   const module_inst* m_module = nullptr;  // the module being translated
   bool m_upper = false;                   // the unit declares vhd2sv_upper
+  bool m_textio = false;                  // the unit declares kTextioFns
   // The image of a std_logic value in VHDL's letters: %b's x and z in upper
   // case.
   static constexpr const char* kUpperFn =

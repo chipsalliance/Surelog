@@ -20986,8 +20986,63 @@ class VhdlUhdmBuilder::Impl {
       return methodAliasCall(*sy, actuals, methodAliasPrefix(*sy, pc, sc), pc);
     if (sy) tc->Task(any_cast<task*>(sy->obj));
     if (sy && sy->obj == nullptr && !sy->alias.empty()) tc->VpiName(sy->alias);
-    tc->Tf_call_args(orderArgs(actuals, sy));
+    // (Of no declaration that matches: std.textio's, though a package
+    // such as std_logic_1164 declares others of the name.)
+    if (sy == nullptr && (id == "write" || id == "read" || id == "writeline" ||
+                          id == "readline"))
+      tc->Tf_call_args(orderTextioArgs(id, actuals, pc));
+    else
+      tc->Tf_call_args(orderArgs(actuals, sy));
     return tc;
+  }
+
+  // The actuals of a call of a procedure of std.textio, which no
+  // declaration of the model holds: in the order of its formals (LRM
+  // 16.4), named ones too, and of a formal left out before one given, its
+  // default (JUSTIFIED => RIGHT, FIELD => 0, DIGITS => 0).  WRITE's fifth
+  // formal is DIGITS of a real, UNIT of a time.
+  VectorOfany* orderTextioArgs(const std::string& name,
+                               const std::vector<Actual>& actuals, Ctx* c) {
+    std::vector<std::string> formals;
+    if (name == "write")
+      formals = {"l", "value", "justified", "field", "digits"};
+    else if (name == "read")
+      formals = {"l", "value", "good"};
+    else
+      formals = {"f", "l"};
+    std::vector<expr*> byPos(formals.size(), nullptr);
+    std::vector<expr*> positional;
+    for (const Actual& a : actuals) {
+      std::string f = a.formal;
+      if (name == "write" && f == "unit") f = "digits";
+      auto it = std::find(formals.begin(), formals.end(), f);
+      if (!f.empty() && it != formals.end()) {
+        byPos[it - formals.begin()] = a.x;
+        continue;
+      }
+      positional.push_back(a.x);
+    }
+    size_t p = 0;
+    for (size_t k = 0; k < byPos.size() && p < positional.size(); k++)
+      if (byPos[k] == nullptr) byPos[k] = positional[p++];
+    for (; p < positional.size(); p++) byPos.push_back(positional[p]);
+    size_t last = byPos.size();
+    while (last > 0 && byPos[last - 1] == nullptr) last--;
+    for (size_t k = 0; k < last; k++) {
+      if (byPos[k] != nullptr) continue;
+      if (k < formals.size() && formals[k] == "justified") {
+        ref_obj* r = loc(s.MakeRef_obj(), c);
+        r->VpiName("right");
+        byPos[k] = r;
+      } else if (k < formals.size() &&
+                 (formals[k] == "field" || formals[k] == "digits")) {
+        byPos[k] = intConst(0, c);
+      }
+    }
+    VectorOfany* args = s.MakeAnyVec();
+    for (expr* x : byPos)
+      if (x) args->push_back(x);
+    return args;
   }
 
   any* buildStmt(VP::Sequential_statementContext* st, VScope& sc) {
