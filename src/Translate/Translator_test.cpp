@@ -584,18 +584,6 @@ TEST(Translator, Vhd2SvNamedRefusals) {
        "  begin\n    wait for 1 ns;\n    return;\n  end process;\nend;\n",
        "rp.vhd:8:5: Cannot translate into the target language: return "
        "statement outside a subprogram"},
-      // A slice actual of an unconstrained formal: the model holds no type
-      // of the slice's range, that the specialization would take.
-      {"ua.vhd",
-       "entity ua is\nend;\narchitecture t of ua is\n"
-       "  signal a : bit_vector(7 downto 0);\n"
-       "  function n(x : bit_vector) return integer is\n  begin\n"
-       "    return x'length;\n  end;\nbegin\n  process\n  begin\n"
-       "    report integer'image(n(a(3 downto 0)));\n    wait;\n"
-       "  end process;\nend;\n",
-       "ua.vhd:12:28: Cannot translate into the target language: actual of "
-       "an unconstrained formal that is not the name of an object of a "
-       "constrained type"},
   };
   for (const Case& c : cases) {
     SCOPED_TRACE(c.file);
@@ -4347,6 +4335,57 @@ TEST(Translator, ArithIntegerCompare) {
        {"assign ge = ($signed({1'b0, $unsigned(l4)}) >= $signed(5'(ri)));",
         "assign le = ($signed(4'(ri)) <= $signed(l4));",
         "assign ek = ($signed({1'b0, $unsigned(l4)}) == $signed(5'(16)));"})
+    EXPECT_NE(sv.find(a), std::string::npos) << a << "\n" << sv << log;
+}
+
+// A slice passed to an unconstrained formal: the formal takes the slice's
+// range (LRM 8.5), which the slice's typespec holds, descending or
+// ascending.
+TEST(Translator, SliceActualOfUnconstrainedFormal) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "sl.vhd", std::ios::binary);
+    f << "library ieee;\n";
+    f << "use ieee.std_logic_1164.all;\n";
+    f << "use ieee.numeric_std.all;\n";
+    f << "entity sl is\n";
+    f << "  port (a : in std_logic_vector(7 downto 0);\n";
+    f << "        b : in unsigned(0 to 7); c : in bit_vector(7 downto 0);\n";
+    f << "        y : out std_logic; z : out unsigned(3 downto 0);\n";
+    f << "        w : out integer);\n";
+    f << "end entity;\n";
+    f << "architecture rtl of sl is\n";
+    f << "  function par(v : std_logic_vector) return std_logic is\n";
+    f << "    variable r : std_logic := '0';\n";
+    f << "  begin\n";
+    f << "    for i in v'range loop\n";
+    f << "      r := r xor v(i);\n";
+    f << "    end loop;\n";
+    f << "    return r;\n";
+    f << "  end function;\n";
+    f << "  function inc(v : unsigned) return unsigned is\n";
+    f << "  begin\n";
+    f << "    return v + 1;\n";
+    f << "  end function;\n";
+    f << "  function n(x : bit_vector) return integer is\n";
+    f << "  begin\n";
+    f << "    return x'length;\n";
+    f << "  end function;\n";
+    f << "begin\n";
+    f << "  y <= par(a(5 downto 2));\n";
+    f << "  z <= inc(b(2 to 5));\n";
+    f << "  w <= n(c(3 downto 0));\n";
+    f << "end architecture;\n";
+  }
+  std::string log;
+  run(d, "-parse -vhd2sv -o out sl.vhd", log);
+  const std::string sv = readFile(d / "out" / "sl.sv");
+  for (const char* a :
+       {"assign y = par__1(a[5:2]);", "assign z = inc__1(b[2:5]);",
+        "function automatic logic par__1(input logic [5:2] v);",
+        "function automatic logic [3:0] inc__1(input logic [2:5] v);",
+        "assign w = n__1(c[3:0]);",
+        "function automatic int n__1(input logic [3:0] x);"})
     EXPECT_NE(sv.find(a), std::string::npos) << a << "\n" << sv << log;
 }
 

@@ -22,7 +22,7 @@ chandle_var                                            4
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                             231
+constant                                             232
 cont_assign                                           18
 design                                                 1
 enum_const                                            34
@@ -47,13 +47,13 @@ param_assign                                          20
 parameter                                             20
 part_select                                            1
 port                                                  18
-range                                                 14
+range                                                 15
 real_typespec                                          1
 real_var                                               5
-ref_obj                                              405
-ref_typespec                                         292
+ref_obj                                              406
+ref_typespec                                         293
 return_stmt                                           16
-string_typespec                                        1
+string_typespec                                        2
 struct_typespec                                        3
 struct_var                                            13
 task                                                  28
@@ -73,7 +73,7 @@ chandle_var                                            4
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                             231
+constant                                             232
 cont_assign                                           18
 design                                                 1
 enum_const                                            39
@@ -98,13 +98,13 @@ param_assign                                          25
 parameter                                             30
 part_select                                            2
 port                                                  18
-range                                                 14
+range                                                 15
 real_typespec                                          1
 real_var                                               7
-ref_obj                                              757
-ref_typespec                                         446
+ref_obj                                              758
+ref_typespec                                         448
 return_stmt                                           36
-string_typespec                                        1
+string_typespec                                        2
 struct_typespec                                        3
 struct_var                                            15
 task                                                  31
@@ -997,6 +997,32 @@ design: (dut)
         |vpiSize:64
         |UINT:6
         |vpiConstType:9
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_string_typespec: (string), line:199:30, endln:199:54
+    |vpiParent:
+    \_package: std@env (std@env), file:${SURELOG_DIR}/build/bin/pkg/std/env.vhdl, line:42:1, endln:307:17
+    |vpiName:string
+    |vpiRange:
+    \_range: , line:199:37, endln:199:53
+      |vpiParent:
+      \_string_typespec: (string), line:199:30, endln:199:54
+      |vpiLeftRange:
+      \_constant: , line:199:37, endln:199:38
+        |vpiParent:
+        \_range: , line:199:37, endln:199:53
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiRightRange:
+      \_ref_obj: (std@env.to_string.frac_digits), line:199:42, endln:199:53
+        |vpiParent:
+        \_range: , line:199:37, endln:199:53
+        |vpiName:frac_digits
+        |vpiFullName:std@env.to_string.frac_digits
+        |vpiActual:
+        \_io_decl: (frac_digits), line:188:23, endln:188:34
       |vhpiIsUpP:1
   |vpiDefName:std@env
   |vpiLibrary:std
@@ -6394,6 +6420,14 @@ design: (dut)
           \_part_select: (std@env.to_string.micros), line:199:30, endln:199:54
             |vpiParent:
             \_operation: , line:199:12, endln:199:54
+            |vpiTypespec:
+            \_ref_typespec: (env::to_string::micros::string)
+              |vpiParent:
+              \_part_select: (std@env.to_string.micros), line:199:30, endln:199:54
+              |vpiName:string
+              |vpiFullName:env::to_string::micros::string
+              |vpiActual:
+              \_string_typespec: (string), line:199:30, endln:199:54
             |vpiName:micros
             |vpiFullName:std@env.to_string.micros
             |vpiActual:
@@ -18366,6 +18400,14 @@ design: (dut)
         \_part_select: (std@env.to_string.micros), line:199:30, endln:199:54
           |vpiParent:
           \_operation: , line:199:12, endln:199:54
+          |vpiTypespec:
+          \_ref_typespec: (env::to_string::micros::string)
+            |vpiParent:
+            \_part_select: (std@env.to_string.micros), line:199:30, endln:199:54
+            |vpiName:string
+            |vpiFullName:env::to_string::micros::string
+            |vpiActual:
+            \_string_typespec: (string), line:199:30, endln:199:54
           |vpiName:micros
           |vpiFullName:std@env.to_string.micros
           |vpiActual:

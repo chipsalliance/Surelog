@@ -3932,6 +3932,18 @@ class VhdlUhdmBuilder::Impl {
     return it == m_arrayIndex.end() ? nullptr : it->second;
   }
 
+  // The type of a slice (LRM 8.5): that of its prefix, of the slice's range
+  // as written, which an unconstrained formal takes from the actual.
+  void sliceType(part_select* ps, const typespec* prefix,
+                 VP::Explicit_rangeContext* er, VScope& sc, Ctx* c) {
+    if (prefix == nullptr) return;
+    range* rg = buildExplicitRange(er, sc);
+    if (rg == nullptr) return;
+    typespec* const base = const_cast<typespec*>(prefix);
+    typespec* const st = constrain(base, {rg}, c);
+    if (st != base) ps->Typespec(refTs(st, ps));
+  }
+
   // A new typespec of the class of `base`, with `ranges`.
   // `valueRange`: `ranges` is a range constraint (LRM 5.2.1), which
   // constrains the values of a scalar type, not an index.
@@ -15849,6 +15861,7 @@ class VhdlUhdmBuilder::Impl {
         ps->Right_range(r);
         int64_t dl, dr;
         ps->VpiConstantSelect(constValue(l, dl) && constValue(r, dr));
+        sliceType(ps, hadTs, er, *rsc, part);
         if (indexed) {
           // f(x)(i)(hi downto lo): the slice is the select's last expression.
           var_select* vs = loc(s.MakeVar_select(), part);
@@ -16323,6 +16336,7 @@ class VhdlUhdmBuilder::Impl {
         ps->Right_range(r);
         int64_t dl, dr;
         ps->VpiConstantSelect(constValue(l, dl) && constValue(r, dr));
+        sliceType(ps, hadTs, er, *rsc, part);
         if (findexed) {
           var_select* vs = loc(s.MakeVar_select(), part);
           vs->VpiName(field->VpiName());

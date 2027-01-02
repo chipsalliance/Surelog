@@ -14,20 +14,20 @@
 access_typespec                                        1
 always                                                 2
 array_net                                              4
-array_typespec                                        97
+array_typespec                                       118
 array_var                                            214
 assignment                                           211
-attribute_name                                       465
+attribute_name                                       488
 begin                                                575
 bit_select                                            82
-bit_typespec                                          44
+bit_typespec                                          75
 bit_var                                              127
 break_stmt                                             1
 byte_typespec                                          2
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                             974
+constant                                            1015
 cont_assign                                           14
 design                                                 1
 enum_const                                            11
@@ -49,16 +49,16 @@ logic_net                                             22
 logic_typespec                                         8
 logic_var                                              5
 module_inst                                            2
-operation                                           1124
+operation                                           1154
 package                                                3
 param_assign                                          84
 parameter                                             84
 part_select                                           52
 port                                                  14
-range                                                142
+range                                                194
 real_typespec                                          1
-ref_obj                                             1878
-ref_typespec                                        1399
+ref_obj                                             1971
+ref_typespec                                        1472
 return_stmt                                          401
 string_typespec                                       28
 sys_func_call                                         56
@@ -73,20 +73,20 @@ while_stmt                                             2
 access_typespec                                        1
 always                                                 2
 array_net                                              4
-array_typespec                                        97
+array_typespec                                       118
 array_var                                            298
 assignment                                           414
-attribute_name                                       902
+attribute_name                                       925
 begin                                               1148
 bit_select                                           164
-bit_typespec                                          44
+bit_typespec                                          75
 bit_var                                              159
 break_stmt                                             2
 byte_typespec                                          2
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                             974
+constant                                            1015
 cont_assign                                           14
 design                                                 1
 enum_const                                            16
@@ -108,16 +108,16 @@ logic_net                                             22
 logic_typespec                                         8
 logic_var                                              5
 module_inst                                            2
-operation                                           2141
+operation                                           2171
 package                                                3
 param_assign                                         164
 parameter                                            244
 part_select                                          104
 port                                                  14
-range                                                236
+range                                                288
 real_typespec                                          1
-ref_obj                                             3652
-ref_typespec                                        2415
+ref_obj                                             3745
+ref_typespec                                        2540
 return_stmt                                          802
 string_typespec                                       28
 sys_func_call                                        112
@@ -805,6 +805,254 @@ design: (top)
       |vpiActual:
       \_bit_typespec: (bit)
   |vpiTypedef:
+  \_array_typespec: (unsigned), line:160:10, endln:160:35
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:unsigned
+    |vpiArrayType:1
+    |vpiRange:
+    \_range: , line:160:15, endln:160:34
+      |vpiParent:
+      \_array_typespec: (unsigned), line:160:10, endln:160:35
+      |vpiLeftRange:
+      \_operation: , line:160:15, endln:160:25
+        |vpiParent:
+        \_range: , line:160:15, endln:160:34
+        |vpiOpType:24
+        |vpiOperand:
+        \_operation: , line:160:15, endln:160:23
+          |vpiParent:
+          \_operation: , line:160:15, endln:160:25
+          |vpiOpType:24
+          |vpiOperand:
+          \_ref_obj: (ieee@numeric_bit.divmod.topbit), line:160:15, endln:160:21
+            |vpiParent:
+            \_operation: , line:160:15, endln:160:23
+            |vpiName:topbit
+            |vpiFullName:ieee@numeric_bit.divmod.topbit
+            |vpiActual:
+            \_int_var: (ieee@numeric_bit.divmod.topbit), line:145:14, endln:145:20
+          |vpiOperand:
+          \_ref_obj: (ieee@numeric_bit.divmod.j), line:160:22, endln:160:23
+            |vpiParent:
+            \_operation: , line:160:15, endln:160:23
+            |vpiName:j
+            |vpiFullName:ieee@numeric_bit.divmod.j
+            |vpiActual:
+            \_int_var: (ieee@numeric_bit.divmod.j), line:159:9, endln:159:10
+        |vpiOperand:
+        \_constant: , line:160:24, endln:160:25
+          |vpiParent:
+          \_operation: , line:160:15, endln:160:25
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vpiRightRange:
+      \_ref_obj: (ieee@numeric_bit.divmod.j), line:160:33, endln:160:34
+        |vpiParent:
+        \_range: , line:160:15, endln:160:34
+        |vpiName:j
+        |vpiFullName:ieee@numeric_bit.divmod.j
+        |vpiActual:
+        \_int_var: (ieee@numeric_bit.divmod.j), line:159:9, endln:159:10
+    |vpiElemTypespec:
+    \_ref_typespec: (numeric_bit::unsigned::bit)
+      |vpiParent:
+      \_array_typespec: (unsigned), line:160:10, endln:160:35
+      |vpiName:bit
+      |vpiFullName:numeric_bit::unsigned::bit
+      |vpiActual:
+      \_bit_typespec: (bit)
+  |vpiTypedef:
+  \_array_typespec: (unsigned), line:160:43, endln:160:65
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:unsigned
+    |vpiArrayType:1
+    |vpiRange:
+    \_range: , line:160:49, endln:160:64
+      |vpiParent:
+      \_array_typespec: (unsigned), line:160:43, endln:160:65
+      |vpiLeftRange:
+      \_ref_obj: (ieee@numeric_bit.divmod.topbit), line:160:49, endln:160:55
+        |vpiParent:
+        \_range: , line:160:49, endln:160:64
+        |vpiName:topbit
+        |vpiFullName:ieee@numeric_bit.divmod.topbit
+        |vpiActual:
+        \_int_var: (ieee@numeric_bit.divmod.topbit), line:145:14, endln:145:20
+      |vpiRightRange:
+      \_constant: , line:160:63, endln:160:64
+        |vpiParent:
+        \_range: , line:160:49, endln:160:64
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+    |vpiElemTypespec:
+    \_ref_typespec: (numeric_bit::unsigned::bit)
+      |vpiParent:
+      \_array_typespec: (unsigned), line:160:43, endln:160:65
+      |vpiName:bit
+      |vpiFullName:numeric_bit::unsigned::bit
+      |vpiActual:
+      \_bit_typespec: (bit)
+  |vpiTypedef:
+  \_array_typespec: (unsigned), line:161:9, endln:161:34
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:unsigned
+    |vpiArrayType:1
+    |vpiRange:
+    \_range: , line:161:14, endln:161:33
+      |vpiParent:
+      \_array_typespec: (unsigned), line:161:9, endln:161:34
+      |vpiLeftRange:
+      \_operation: , line:161:14, endln:161:24
+        |vpiParent:
+        \_range: , line:161:14, endln:161:33
+        |vpiOpType:24
+        |vpiOperand:
+        \_operation: , line:161:14, endln:161:22
+          |vpiParent:
+          \_operation: , line:161:14, endln:161:24
+          |vpiOpType:24
+          |vpiOperand:
+          \_ref_obj: (ieee@numeric_bit.divmod.topbit), line:161:14, endln:161:20
+            |vpiParent:
+            \_operation: , line:161:14, endln:161:22
+            |vpiName:topbit
+            |vpiFullName:ieee@numeric_bit.divmod.topbit
+            |vpiActual:
+            \_int_var: (ieee@numeric_bit.divmod.topbit), line:145:14, endln:145:20
+          |vpiOperand:
+          \_ref_obj: (ieee@numeric_bit.divmod.j), line:161:21, endln:161:22
+            |vpiParent:
+            \_operation: , line:161:14, endln:161:22
+            |vpiName:j
+            |vpiFullName:ieee@numeric_bit.divmod.j
+            |vpiActual:
+            \_int_var: (ieee@numeric_bit.divmod.j), line:159:9, endln:159:10
+        |vpiOperand:
+        \_constant: , line:161:23, endln:161:24
+          |vpiParent:
+          \_operation: , line:161:14, endln:161:24
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vpiRightRange:
+      \_ref_obj: (ieee@numeric_bit.divmod.j), line:161:32, endln:161:33
+        |vpiParent:
+        \_range: , line:161:14, endln:161:33
+        |vpiName:j
+        |vpiFullName:ieee@numeric_bit.divmod.j
+        |vpiActual:
+        \_int_var: (ieee@numeric_bit.divmod.j), line:159:9, endln:159:10
+    |vpiElemTypespec:
+    \_ref_typespec: (numeric_bit::unsigned::bit)
+      |vpiParent:
+      \_array_typespec: (unsigned), line:161:9, endln:161:34
+      |vpiName:bit
+      |vpiFullName:numeric_bit::unsigned::bit
+      |vpiActual:
+      \_bit_typespec: (bit)
+  |vpiTypedef:
+  \_array_typespec: (unsigned), line:161:39, endln:161:64
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:unsigned
+    |vpiArrayType:1
+    |vpiRange:
+    \_range: , line:161:44, endln:161:63
+      |vpiParent:
+      \_array_typespec: (unsigned), line:161:39, endln:161:64
+      |vpiLeftRange:
+      \_operation: , line:161:44, endln:161:54
+        |vpiParent:
+        \_range: , line:161:44, endln:161:63
+        |vpiOpType:24
+        |vpiOperand:
+        \_operation: , line:161:44, endln:161:52
+          |vpiParent:
+          \_operation: , line:161:44, endln:161:54
+          |vpiOpType:24
+          |vpiOperand:
+          \_ref_obj: (ieee@numeric_bit.divmod.topbit), line:161:44, endln:161:50
+            |vpiParent:
+            \_operation: , line:161:44, endln:161:52
+            |vpiName:topbit
+            |vpiFullName:ieee@numeric_bit.divmod.topbit
+            |vpiActual:
+            \_int_var: (ieee@numeric_bit.divmod.topbit), line:145:14, endln:145:20
+          |vpiOperand:
+          \_ref_obj: (ieee@numeric_bit.divmod.j), line:161:51, endln:161:52
+            |vpiParent:
+            \_operation: , line:161:44, endln:161:52
+            |vpiName:j
+            |vpiFullName:ieee@numeric_bit.divmod.j
+            |vpiActual:
+            \_int_var: (ieee@numeric_bit.divmod.j), line:159:9, endln:159:10
+        |vpiOperand:
+        \_constant: , line:161:53, endln:161:54
+          |vpiParent:
+          \_operation: , line:161:44, endln:161:54
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vpiRightRange:
+      \_ref_obj: (ieee@numeric_bit.divmod.j), line:161:62, endln:161:63
+        |vpiParent:
+        \_range: , line:161:44, endln:161:63
+        |vpiName:j
+        |vpiFullName:ieee@numeric_bit.divmod.j
+        |vpiActual:
+        \_int_var: (ieee@numeric_bit.divmod.j), line:159:9, endln:159:10
+    |vpiElemTypespec:
+    \_ref_typespec: (numeric_bit::unsigned::bit)
+      |vpiParent:
+      \_array_typespec: (unsigned), line:161:39, endln:161:64
+      |vpiName:bit
+      |vpiFullName:numeric_bit::unsigned::bit
+      |vpiActual:
+      \_bit_typespec: (bit)
+  |vpiTypedef:
+  \_array_typespec: (unsigned), line:162:44, endln:162:66
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:unsigned
+    |vpiArrayType:1
+    |vpiRange:
+    \_range: , line:162:50, endln:162:65
+      |vpiParent:
+      \_array_typespec: (unsigned), line:162:44, endln:162:66
+      |vpiLeftRange:
+      \_ref_obj: (ieee@numeric_bit.divmod.topbit), line:162:50, endln:162:56
+        |vpiParent:
+        \_range: , line:162:50, endln:162:65
+        |vpiName:topbit
+        |vpiFullName:ieee@numeric_bit.divmod.topbit
+        |vpiActual:
+        \_int_var: (ieee@numeric_bit.divmod.topbit), line:145:14, endln:145:20
+      |vpiRightRange:
+      \_constant: , line:162:64, endln:162:65
+        |vpiParent:
+        \_range: , line:162:50, endln:162:65
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+    |vpiElemTypespec:
+    \_ref_typespec: (numeric_bit::unsigned::bit)
+      |vpiParent:
+      \_array_typespec: (unsigned), line:162:44, endln:162:66
+      |vpiName:bit
+      |vpiFullName:numeric_bit::unsigned::bit
+      |vpiActual:
+      \_bit_typespec: (bit)
+  |vpiTypedef:
   \_bit_typespec: (bit_vector), line:177:23, endln:177:49
     |vpiParent:
     \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
@@ -852,6 +1100,71 @@ design: (top)
       \_constant: , line:178:47, endln:178:48
         |vpiParent:
         \_range: , line:178:34, endln:178:48
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:181:7, endln:181:33
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:181:14, endln:181:32
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:181:7, endln:181:33
+      |vpiLeftRange:
+      \_ref_obj: (ieee@numeric_bit.xsll.arg_l), line:181:14, endln:181:19
+        |vpiParent:
+        \_range: , line:181:14, endln:181:32
+        |vpiName:arg_l
+        |vpiFullName:ieee@numeric_bit.xsll.arg_l
+        |vpiActual:
+        \_parameter: (ieee@numeric_bit.xsll.arg_l), line:176:14, endln:176:19
+      |vpiRightRange:
+      \_ref_obj: (ieee@numeric_bit.xsll.count), line:181:27, endln:181:32
+        |vpiParent:
+        \_range: , line:181:14, endln:181:32
+        |vpiName:count
+        |vpiFullName:ieee@numeric_bit.xsll.count
+        |vpiActual:
+        \_io_decl: (count), line:175:36, endln:175:41
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:181:37, endln:181:63
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:181:42, endln:181:62
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:181:37, endln:181:63
+      |vpiLeftRange:
+      \_operation: , line:181:42, endln:181:53
+        |vpiParent:
+        \_range: , line:181:42, endln:181:62
+        |vpiOpType:11
+        |vpiOperand:
+        \_ref_obj: (ieee@numeric_bit.xsll.arg_l), line:181:42, endln:181:47
+          |vpiParent:
+          \_operation: , line:181:42, endln:181:53
+          |vpiName:arg_l
+          |vpiFullName:ieee@numeric_bit.xsll.arg_l
+          |vpiActual:
+          \_parameter: (ieee@numeric_bit.xsll.arg_l), line:176:14, endln:176:19
+        |vpiOperand:
+        \_ref_obj: (ieee@numeric_bit.xsll.count), line:181:48, endln:181:53
+          |vpiParent:
+          \_operation: , line:181:42, endln:181:53
+          |vpiName:count
+          |vpiFullName:ieee@numeric_bit.xsll.count
+          |vpiActual:
+          \_io_decl: (count), line:175:36, endln:175:41
+      |vpiRightRange:
+      \_constant: , line:181:61, endln:181:62
+        |vpiParent:
+        \_range: , line:181:42, endln:181:62
         |vpiDecompile:0
         |vpiSize:64
         |UINT:0
@@ -909,6 +1222,71 @@ design: (top)
         |UINT:0
         |vpiConstType:9
   |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:192:7, endln:192:35
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:192:14, endln:192:34
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:192:7, endln:192:35
+      |vpiLeftRange:
+      \_operation: , line:192:14, endln:192:25
+        |vpiParent:
+        \_range: , line:192:14, endln:192:34
+        |vpiOpType:11
+        |vpiOperand:
+        \_ref_obj: (ieee@numeric_bit.xsrl.arg_l), line:192:14, endln:192:19
+          |vpiParent:
+          \_operation: , line:192:14, endln:192:25
+          |vpiName:arg_l
+          |vpiFullName:ieee@numeric_bit.xsrl.arg_l
+          |vpiActual:
+          \_parameter: (ieee@numeric_bit.xsrl.arg_l), line:187:14, endln:187:19
+        |vpiOperand:
+        \_ref_obj: (ieee@numeric_bit.xsrl.count), line:192:20, endln:192:25
+          |vpiParent:
+          \_operation: , line:192:14, endln:192:25
+          |vpiName:count
+          |vpiFullName:ieee@numeric_bit.xsrl.count
+          |vpiActual:
+          \_io_decl: (count), line:186:36, endln:186:41
+      |vpiRightRange:
+      \_constant: , line:192:33, endln:192:34
+        |vpiParent:
+        \_range: , line:192:14, endln:192:34
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:192:39, endln:192:63
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:192:44, endln:192:62
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:192:39, endln:192:63
+      |vpiLeftRange:
+      \_ref_obj: (ieee@numeric_bit.xsrl.arg_l), line:192:44, endln:192:49
+        |vpiParent:
+        \_range: , line:192:44, endln:192:62
+        |vpiName:arg_l
+        |vpiFullName:ieee@numeric_bit.xsrl.arg_l
+        |vpiActual:
+        \_parameter: (ieee@numeric_bit.xsrl.arg_l), line:187:14, endln:187:19
+      |vpiRightRange:
+      \_ref_obj: (ieee@numeric_bit.xsrl.count), line:192:57, endln:192:62
+        |vpiParent:
+        \_range: , line:192:44, endln:192:62
+        |vpiName:count
+        |vpiFullName:ieee@numeric_bit.xsrl.count
+        |vpiActual:
+        \_io_decl: (count), line:186:36, endln:186:41
+  |vpiTypedef:
   \_bit_typespec: (bit_vector), line:199:23, endln:199:49
     |vpiParent:
     \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
@@ -960,6 +1338,123 @@ design: (top)
         |vpiSize:64
         |UINT:0
         |vpiConstType:9
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:207:7, endln:207:36
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:207:14, endln:207:35
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:207:7, endln:207:36
+      |vpiLeftRange:
+      \_operation: , line:207:14, endln:207:26
+        |vpiParent:
+        \_range: , line:207:14, endln:207:35
+        |vpiOpType:11
+        |vpiOperand:
+        \_ref_obj: (ieee@numeric_bit.xsra.arg_l), line:207:14, endln:207:19
+          |vpiParent:
+          \_operation: , line:207:14, endln:207:26
+          |vpiName:arg_l
+          |vpiFullName:ieee@numeric_bit.xsra.arg_l
+          |vpiActual:
+          \_parameter: (ieee@numeric_bit.xsra.arg_l), line:198:14, endln:198:19
+        |vpiOperand:
+        \_ref_obj: (ieee@numeric_bit.xsra.xcount), line:207:20, endln:207:26
+          |vpiParent:
+          \_operation: , line:207:14, endln:207:26
+          |vpiName:xcount
+          |vpiFullName:ieee@numeric_bit.xsra.xcount
+          |vpiActual:
+          \_int_var: (ieee@numeric_bit.xsra.xcount), line:201:14, endln:201:20
+      |vpiRightRange:
+      \_constant: , line:207:34, endln:207:35
+        |vpiParent:
+        \_range: , line:207:14, endln:207:35
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:207:52, endln:207:77
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:207:57, endln:207:76
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:207:52, endln:207:77
+      |vpiLeftRange:
+      \_ref_obj: (ieee@numeric_bit.xsra.arg_l), line:207:57, endln:207:62
+        |vpiParent:
+        \_range: , line:207:57, endln:207:76
+        |vpiName:arg_l
+        |vpiFullName:ieee@numeric_bit.xsra.arg_l
+        |vpiActual:
+        \_parameter: (ieee@numeric_bit.xsra.arg_l), line:198:14, endln:198:19
+      |vpiRightRange:
+      \_ref_obj: (ieee@numeric_bit.xsra.xcount), line:207:70, endln:207:76
+        |vpiParent:
+        \_range: , line:207:57, endln:207:76
+        |vpiName:xcount
+        |vpiFullName:ieee@numeric_bit.xsra.xcount
+        |vpiActual:
+        \_int_var: (ieee@numeric_bit.xsra.xcount), line:201:14, endln:201:20
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:208:7, endln:208:48
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:208:14, endln:208:47
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:208:7, endln:208:48
+      |vpiLeftRange:
+      \_ref_obj: (ieee@numeric_bit.xsra.arg_l), line:208:14, endln:208:19
+        |vpiParent:
+        \_range: , line:208:14, endln:208:47
+        |vpiName:arg_l
+        |vpiFullName:ieee@numeric_bit.xsra.arg_l
+        |vpiActual:
+        \_parameter: (ieee@numeric_bit.xsra.arg_l), line:198:14, endln:198:19
+      |vpiRightRange:
+      \_operation: , line:208:28, endln:208:46
+        |vpiParent:
+        \_range: , line:208:14, endln:208:47
+        |vpiOpType:24
+        |vpiOperand:
+        \_operation: , line:208:28, endln:208:42
+          |vpiParent:
+          \_operation: , line:208:28, endln:208:46
+          |vpiOpType:11
+          |vpiOperand:
+          \_ref_obj: (ieee@numeric_bit.xsra.arg_l), line:208:28, endln:208:33
+            |vpiParent:
+            \_operation: , line:208:28, endln:208:42
+            |vpiName:arg_l
+            |vpiFullName:ieee@numeric_bit.xsra.arg_l
+            |vpiActual:
+            \_parameter: (ieee@numeric_bit.xsra.arg_l), line:198:14, endln:198:19
+          |vpiOperand:
+          \_ref_obj: (ieee@numeric_bit.xsra.xcount), line:208:36, endln:208:42
+            |vpiParent:
+            \_operation: , line:208:28, endln:208:42
+            |vpiName:xcount
+            |vpiFullName:ieee@numeric_bit.xsra.xcount
+            |vpiActual:
+            \_int_var: (ieee@numeric_bit.xsra.xcount), line:201:14, endln:201:20
+        |vpiOperand:
+        \_constant: , line:208:45, endln:208:46
+          |vpiParent:
+          \_operation: , line:208:28, endln:208:46
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
   |vpiTypedef:
   \_bit_typespec: (bit_vector), line:215:23, endln:215:49
     |vpiParent:
@@ -1013,6 +1508,162 @@ design: (top)
         |UINT:0
         |vpiConstType:9
   |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:221:7, endln:221:34
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:221:14, endln:221:33
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:221:7, endln:221:34
+      |vpiLeftRange:
+      \_ref_obj: (ieee@numeric_bit.xrol.arg_l), line:221:14, endln:221:19
+        |vpiParent:
+        \_range: , line:221:14, endln:221:33
+        |vpiName:arg_l
+        |vpiFullName:ieee@numeric_bit.xrol.arg_l
+        |vpiActual:
+        \_parameter: (ieee@numeric_bit.xrol.arg_l), line:214:14, endln:214:19
+      |vpiRightRange:
+      \_ref_obj: (ieee@numeric_bit.xrol.countm), line:221:27, endln:221:33
+        |vpiParent:
+        \_range: , line:221:14, endln:221:33
+        |vpiName:countm
+        |vpiFullName:ieee@numeric_bit.xrol.countm
+        |vpiActual:
+        \_int_var: (ieee@numeric_bit.xrol.countm), line:217:14, endln:217:20
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:221:38, endln:221:65
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:221:43, endln:221:64
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:221:38, endln:221:65
+      |vpiLeftRange:
+      \_operation: , line:221:43, endln:221:55
+        |vpiParent:
+        \_range: , line:221:43, endln:221:64
+        |vpiOpType:11
+        |vpiOperand:
+        \_ref_obj: (ieee@numeric_bit.xrol.arg_l), line:221:43, endln:221:48
+          |vpiParent:
+          \_operation: , line:221:43, endln:221:55
+          |vpiName:arg_l
+          |vpiFullName:ieee@numeric_bit.xrol.arg_l
+          |vpiActual:
+          \_parameter: (ieee@numeric_bit.xrol.arg_l), line:214:14, endln:214:19
+        |vpiOperand:
+        \_ref_obj: (ieee@numeric_bit.xrol.countm), line:221:49, endln:221:55
+          |vpiParent:
+          \_operation: , line:221:43, endln:221:55
+          |vpiName:countm
+          |vpiFullName:ieee@numeric_bit.xrol.countm
+          |vpiActual:
+          \_int_var: (ieee@numeric_bit.xrol.countm), line:217:14, endln:217:20
+      |vpiRightRange:
+      \_constant: , line:221:63, endln:221:64
+        |vpiParent:
+        \_range: , line:221:43, endln:221:64
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:222:7, endln:222:32
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:222:14, endln:222:31
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:222:7, endln:222:32
+      |vpiLeftRange:
+      \_operation: , line:222:14, endln:222:22
+        |vpiParent:
+        \_range: , line:222:14, endln:222:31
+        |vpiOpType:11
+        |vpiOperand:
+        \_ref_obj: (ieee@numeric_bit.xrol.countm), line:222:14, endln:222:20
+          |vpiParent:
+          \_operation: , line:222:14, endln:222:22
+          |vpiName:countm
+          |vpiFullName:ieee@numeric_bit.xrol.countm
+          |vpiActual:
+          \_int_var: (ieee@numeric_bit.xrol.countm), line:217:14, endln:217:20
+        |vpiOperand:
+        \_constant: , line:222:21, endln:222:22
+          |vpiParent:
+          \_operation: , line:222:14, endln:222:22
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:222:30, endln:222:31
+        |vpiParent:
+        \_range: , line:222:14, endln:222:31
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:222:38, endln:222:71
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:222:43, endln:222:70
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:222:38, endln:222:71
+      |vpiLeftRange:
+      \_ref_obj: (ieee@numeric_bit.xrol.arg_l), line:222:43, endln:222:48
+        |vpiParent:
+        \_range: , line:222:43, endln:222:70
+        |vpiName:arg_l
+        |vpiFullName:ieee@numeric_bit.xrol.arg_l
+        |vpiActual:
+        \_parameter: (ieee@numeric_bit.xrol.arg_l), line:214:14, endln:214:19
+      |vpiRightRange:
+      \_operation: , line:222:56, endln:222:70
+        |vpiParent:
+        \_range: , line:222:43, endln:222:70
+        |vpiOpType:24
+        |vpiOperand:
+        \_operation: , line:222:56, endln:222:68
+          |vpiParent:
+          \_operation: , line:222:56, endln:222:70
+          |vpiOpType:11
+          |vpiOperand:
+          \_ref_obj: (ieee@numeric_bit.xrol.arg_l), line:222:56, endln:222:61
+            |vpiParent:
+            \_operation: , line:222:56, endln:222:68
+            |vpiName:arg_l
+            |vpiFullName:ieee@numeric_bit.xrol.arg_l
+            |vpiActual:
+            \_parameter: (ieee@numeric_bit.xrol.arg_l), line:214:14, endln:214:19
+          |vpiOperand:
+          \_ref_obj: (ieee@numeric_bit.xrol.countm), line:222:62, endln:222:68
+            |vpiParent:
+            \_operation: , line:222:56, endln:222:68
+            |vpiName:countm
+            |vpiFullName:ieee@numeric_bit.xrol.countm
+            |vpiActual:
+            \_int_var: (ieee@numeric_bit.xrol.countm), line:217:14, endln:217:20
+        |vpiOperand:
+        \_constant: , line:222:69, endln:222:70
+          |vpiParent:
+          \_operation: , line:222:56, endln:222:70
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+  |vpiTypedef:
   \_bit_typespec: (bit_vector), line:229:23, endln:229:49
     |vpiParent:
     \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
@@ -1060,6 +1711,162 @@ design: (top)
       \_constant: , line:230:47, endln:230:48
         |vpiParent:
         \_range: , line:230:34, endln:230:48
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:235:7, endln:235:36
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:235:14, endln:235:35
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:235:7, endln:235:36
+      |vpiLeftRange:
+      \_operation: , line:235:14, endln:235:26
+        |vpiParent:
+        \_range: , line:235:14, endln:235:35
+        |vpiOpType:11
+        |vpiOperand:
+        \_ref_obj: (ieee@numeric_bit.xror.arg_l), line:235:14, endln:235:19
+          |vpiParent:
+          \_operation: , line:235:14, endln:235:26
+          |vpiName:arg_l
+          |vpiFullName:ieee@numeric_bit.xror.arg_l
+          |vpiActual:
+          \_parameter: (ieee@numeric_bit.xror.arg_l), line:228:14, endln:228:19
+        |vpiOperand:
+        \_ref_obj: (ieee@numeric_bit.xror.countm), line:235:20, endln:235:26
+          |vpiParent:
+          \_operation: , line:235:14, endln:235:26
+          |vpiName:countm
+          |vpiFullName:ieee@numeric_bit.xror.countm
+          |vpiActual:
+          \_int_var: (ieee@numeric_bit.xror.countm), line:231:14, endln:231:20
+      |vpiRightRange:
+      \_constant: , line:235:34, endln:235:35
+        |vpiParent:
+        \_range: , line:235:14, endln:235:35
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:235:46, endln:235:71
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:235:51, endln:235:70
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:235:46, endln:235:71
+      |vpiLeftRange:
+      \_ref_obj: (ieee@numeric_bit.xror.arg_l), line:235:51, endln:235:56
+        |vpiParent:
+        \_range: , line:235:51, endln:235:70
+        |vpiName:arg_l
+        |vpiFullName:ieee@numeric_bit.xror.arg_l
+        |vpiActual:
+        \_parameter: (ieee@numeric_bit.xror.arg_l), line:228:14, endln:228:19
+      |vpiRightRange:
+      \_ref_obj: (ieee@numeric_bit.xror.countm), line:235:64, endln:235:70
+        |vpiParent:
+        \_range: , line:235:51, endln:235:70
+        |vpiName:countm
+        |vpiFullName:ieee@numeric_bit.xror.countm
+        |vpiActual:
+        \_int_var: (ieee@numeric_bit.xror.countm), line:231:14, endln:231:20
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:236:7, endln:236:42
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:236:14, endln:236:41
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:236:7, endln:236:42
+      |vpiLeftRange:
+      \_ref_obj: (ieee@numeric_bit.xror.arg_l), line:236:14, endln:236:19
+        |vpiParent:
+        \_range: , line:236:14, endln:236:41
+        |vpiName:arg_l
+        |vpiFullName:ieee@numeric_bit.xror.arg_l
+        |vpiActual:
+        \_parameter: (ieee@numeric_bit.xror.arg_l), line:228:14, endln:228:19
+      |vpiRightRange:
+      \_operation: , line:236:27, endln:236:41
+        |vpiParent:
+        \_range: , line:236:14, endln:236:41
+        |vpiOpType:24
+        |vpiOperand:
+        \_operation: , line:236:27, endln:236:39
+          |vpiParent:
+          \_operation: , line:236:27, endln:236:41
+          |vpiOpType:11
+          |vpiOperand:
+          \_ref_obj: (ieee@numeric_bit.xror.arg_l), line:236:27, endln:236:32
+            |vpiParent:
+            \_operation: , line:236:27, endln:236:39
+            |vpiName:arg_l
+            |vpiFullName:ieee@numeric_bit.xror.arg_l
+            |vpiActual:
+            \_parameter: (ieee@numeric_bit.xror.arg_l), line:228:14, endln:228:19
+          |vpiOperand:
+          \_ref_obj: (ieee@numeric_bit.xror.countm), line:236:33, endln:236:39
+            |vpiParent:
+            \_operation: , line:236:27, endln:236:39
+            |vpiName:countm
+            |vpiFullName:ieee@numeric_bit.xror.countm
+            |vpiActual:
+            \_int_var: (ieee@numeric_bit.xror.countm), line:231:14, endln:231:20
+        |vpiOperand:
+        \_constant: , line:236:40, endln:236:41
+          |vpiParent:
+          \_operation: , line:236:27, endln:236:41
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:236:46, endln:236:69
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:236:51, endln:236:68
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:236:46, endln:236:69
+      |vpiLeftRange:
+      \_operation: , line:236:51, endln:236:59
+        |vpiParent:
+        \_range: , line:236:51, endln:236:68
+        |vpiOpType:11
+        |vpiOperand:
+        \_ref_obj: (ieee@numeric_bit.xror.countm), line:236:51, endln:236:57
+          |vpiParent:
+          \_operation: , line:236:51, endln:236:59
+          |vpiName:countm
+          |vpiFullName:ieee@numeric_bit.xror.countm
+          |vpiActual:
+          \_int_var: (ieee@numeric_bit.xror.countm), line:231:14, endln:231:20
+        |vpiOperand:
+        \_constant: , line:236:58, endln:236:59
+          |vpiParent:
+          \_operation: , line:236:51, endln:236:59
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:236:67, endln:236:68
+        |vpiParent:
+        \_range: , line:236:51, endln:236:68
         |vpiDecompile:0
         |vpiSize:64
         |UINT:0
@@ -2597,6 +3404,58 @@ design: (top)
       |vpiActual:
       \_bit_typespec: (bit)
   |vpiTypedef:
+  \_array_typespec: (unsigned), line:631:11, endln:631:43
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:unsigned
+    |vpiArrayType:1
+    |vpiRange:
+    \_range: , line:631:16, endln:631:42
+      |vpiParent:
+      \_array_typespec: (unsigned), line:631:11, endln:631:43
+      |vpiLeftRange:
+      \_operation: , line:631:16, endln:631:26
+        |vpiParent:
+        \_range: , line:631:16, endln:631:42
+        |vpiOpType:11
+        |vpiOperand:
+        \_ref_obj: (ieee@numeric_bit./.l_length), line:631:16, endln:631:24
+          |vpiParent:
+          \_operation: , line:631:16, endln:631:26
+          |vpiName:l_length
+          |vpiFullName:ieee@numeric_bit./.l_length
+          |vpiActual:
+          \_parameter: (ieee@numeric_bit./.l_length), line:623:14, endln:623:22
+        |vpiOperand:
+        \_constant: , line:631:25, endln:631:26
+          |vpiParent:
+          \_operation: , line:631:16, endln:631:26
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vpiRightRange:
+      \_attribute_name: (length), line:631:34, endln:631:42
+        |vpiParent:
+        \_range: , line:631:16, endln:631:42
+        |vpiName:length
+        |vpiPrefix:
+        \_ref_obj: (ieee@numeric_bit./.r), line:631:34, endln:631:35
+          |vpiParent:
+          \_attribute_name: (length), line:631:34, endln:631:42
+          |vpiName:r
+          |vpiFullName:ieee@numeric_bit./.r
+          |vpiActual:
+          \_io_decl: (r), line:622:30, endln:622:31
+    |vpiElemTypespec:
+    \_ref_typespec: (numeric_bit::unsigned::bit)
+      |vpiParent:
+      \_array_typespec: (unsigned), line:631:11, endln:631:43
+      |vpiName:bit
+      |vpiFullName:numeric_bit::unsigned::bit
+      |vpiActual:
+      \_bit_typespec: (bit)
+  |vpiTypedef:
   \_array_typespec: (signed), line:643:25, endln:643:52
     |vpiParent:
     \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
@@ -2686,6 +3545,58 @@ design: (top)
     \_ref_typespec: (numeric_bit::signed::bit)
       |vpiParent:
       \_array_typespec: (signed), line:659:25, endln:659:52
+      |vpiName:bit
+      |vpiFullName:numeric_bit::signed::bit
+      |vpiActual:
+      \_bit_typespec: (bit)
+  |vpiTypedef:
+  \_array_typespec: (signed), line:665:32, endln:665:64
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:signed
+    |vpiArrayType:1
+    |vpiRange:
+    \_range: , line:665:37, endln:665:63
+      |vpiParent:
+      \_array_typespec: (signed), line:665:32, endln:665:64
+      |vpiLeftRange:
+      \_operation: , line:665:37, endln:665:47
+        |vpiParent:
+        \_range: , line:665:37, endln:665:63
+        |vpiOpType:11
+        |vpiOperand:
+        \_ref_obj: (ieee@numeric_bit./.l_length), line:665:37, endln:665:45
+          |vpiParent:
+          \_operation: , line:665:37, endln:665:47
+          |vpiName:l_length
+          |vpiFullName:ieee@numeric_bit./.l_length
+          |vpiActual:
+          \_parameter: (ieee@numeric_bit./.l_length), line:658:14, endln:658:22
+        |vpiOperand:
+        \_constant: , line:665:46, endln:665:47
+          |vpiParent:
+          \_operation: , line:665:37, endln:665:47
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vpiRightRange:
+      \_attribute_name: (length), line:665:55, endln:665:63
+        |vpiParent:
+        \_range: , line:665:37, endln:665:63
+        |vpiName:length
+        |vpiPrefix:
+        \_ref_obj: (ieee@numeric_bit./.r), line:665:55, endln:665:56
+          |vpiParent:
+          \_attribute_name: (length), line:665:55, endln:665:63
+          |vpiName:r
+          |vpiFullName:ieee@numeric_bit./.r
+          |vpiActual:
+          \_io_decl: (r), line:657:30, endln:657:31
+    |vpiElemTypespec:
+    \_ref_typespec: (numeric_bit::signed::bit)
+      |vpiParent:
+      \_array_typespec: (signed), line:665:32, endln:665:64
       |vpiName:bit
       |vpiFullName:numeric_bit::signed::bit
       |vpiActual:
@@ -3050,6 +3961,58 @@ design: (top)
       |vpiActual:
       \_bit_typespec: (bit)
   |vpiTypedef:
+  \_array_typespec: (unsigned), line:724:32, endln:724:64
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:unsigned
+    |vpiArrayType:1
+    |vpiRange:
+    \_range: , line:724:37, endln:724:63
+      |vpiParent:
+      \_array_typespec: (unsigned), line:724:32, endln:724:64
+      |vpiLeftRange:
+      \_operation: , line:724:37, endln:724:47
+        |vpiParent:
+        \_range: , line:724:37, endln:724:63
+        |vpiOpType:11
+        |vpiOperand:
+        \_ref_obj: (ieee@numeric_bit.rem.r_length), line:724:37, endln:724:45
+          |vpiParent:
+          \_operation: , line:724:37, endln:724:47
+          |vpiName:r_length
+          |vpiFullName:ieee@numeric_bit.rem.r_length
+          |vpiActual:
+          \_parameter: (ieee@numeric_bit.rem.r_length), line:717:14, endln:717:22
+        |vpiOperand:
+        \_constant: , line:724:46, endln:724:47
+          |vpiParent:
+          \_operation: , line:724:37, endln:724:47
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vpiRightRange:
+      \_attribute_name: (length), line:724:55, endln:724:63
+        |vpiParent:
+        \_range: , line:724:37, endln:724:63
+        |vpiName:length
+        |vpiPrefix:
+        \_ref_obj: (ieee@numeric_bit.rem.l), line:724:55, endln:724:56
+          |vpiParent:
+          \_attribute_name: (length), line:724:55, endln:724:63
+          |vpiName:l
+          |vpiFullName:ieee@numeric_bit.rem.l
+          |vpiActual:
+          \_io_decl: (l), line:716:19, endln:716:20
+    |vpiElemTypespec:
+    \_ref_typespec: (numeric_bit::unsigned::bit)
+      |vpiParent:
+      \_array_typespec: (unsigned), line:724:32, endln:724:64
+      |vpiName:bit
+      |vpiFullName:numeric_bit::unsigned::bit
+      |vpiActual:
+      \_bit_typespec: (bit)
+  |vpiTypedef:
   \_array_typespec: (unsigned), line:736:25, endln:736:54
     |vpiParent:
     \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
@@ -3092,6 +4055,58 @@ design: (top)
     \_ref_typespec: (numeric_bit::unsigned::bit)
       |vpiParent:
       \_array_typespec: (unsigned), line:736:25, endln:736:54
+      |vpiName:bit
+      |vpiFullName:numeric_bit::unsigned::bit
+      |vpiActual:
+      \_bit_typespec: (bit)
+  |vpiTypedef:
+  \_array_typespec: (unsigned), line:742:32, endln:742:64
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:unsigned
+    |vpiArrayType:1
+    |vpiRange:
+    \_range: , line:742:37, endln:742:63
+      |vpiParent:
+      \_array_typespec: (unsigned), line:742:32, endln:742:64
+      |vpiLeftRange:
+      \_operation: , line:742:37, endln:742:47
+        |vpiParent:
+        \_range: , line:742:37, endln:742:63
+        |vpiOpType:11
+        |vpiOperand:
+        \_ref_obj: (ieee@numeric_bit.rem.l_length), line:742:37, endln:742:45
+          |vpiParent:
+          \_operation: , line:742:37, endln:742:47
+          |vpiName:l_length
+          |vpiFullName:ieee@numeric_bit.rem.l_length
+          |vpiActual:
+          \_parameter: (ieee@numeric_bit.rem.l_length), line:735:14, endln:735:22
+        |vpiOperand:
+        \_constant: , line:742:46, endln:742:47
+          |vpiParent:
+          \_operation: , line:742:37, endln:742:47
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vpiRightRange:
+      \_attribute_name: (length), line:742:55, endln:742:63
+        |vpiParent:
+        \_range: , line:742:37, endln:742:63
+        |vpiName:length
+        |vpiPrefix:
+        \_ref_obj: (ieee@numeric_bit.rem.r), line:742:55, endln:742:56
+          |vpiParent:
+          \_attribute_name: (length), line:742:55, endln:742:63
+          |vpiName:r
+          |vpiFullName:ieee@numeric_bit.rem.r
+          |vpiActual:
+          \_io_decl: (r), line:734:32, endln:734:33
+    |vpiElemTypespec:
+    \_ref_typespec: (numeric_bit::unsigned::bit)
+      |vpiParent:
+      \_array_typespec: (unsigned), line:742:32, endln:742:64
       |vpiName:bit
       |vpiFullName:numeric_bit::unsigned::bit
       |vpiActual:
@@ -3144,6 +4159,58 @@ design: (top)
       |vpiActual:
       \_bit_typespec: (bit)
   |vpiTypedef:
+  \_array_typespec: (signed), line:760:32, endln:760:64
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:signed
+    |vpiArrayType:1
+    |vpiRange:
+    \_range: , line:760:37, endln:760:63
+      |vpiParent:
+      \_array_typespec: (signed), line:760:32, endln:760:64
+      |vpiLeftRange:
+      \_operation: , line:760:37, endln:760:47
+        |vpiParent:
+        \_range: , line:760:37, endln:760:63
+        |vpiOpType:11
+        |vpiOperand:
+        \_ref_obj: (ieee@numeric_bit.rem.r_length), line:760:37, endln:760:45
+          |vpiParent:
+          \_operation: , line:760:37, endln:760:47
+          |vpiName:r_length
+          |vpiFullName:ieee@numeric_bit.rem.r_length
+          |vpiActual:
+          \_parameter: (ieee@numeric_bit.rem.r_length), line:753:14, endln:753:22
+        |vpiOperand:
+        \_constant: , line:760:46, endln:760:47
+          |vpiParent:
+          \_operation: , line:760:37, endln:760:47
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vpiRightRange:
+      \_attribute_name: (length), line:760:55, endln:760:63
+        |vpiParent:
+        \_range: , line:760:37, endln:760:63
+        |vpiName:length
+        |vpiPrefix:
+        \_ref_obj: (ieee@numeric_bit.rem.l), line:760:55, endln:760:56
+          |vpiParent:
+          \_attribute_name: (length), line:760:55, endln:760:63
+          |vpiName:l
+          |vpiFullName:ieee@numeric_bit.rem.l
+          |vpiActual:
+          \_io_decl: (l), line:752:19, endln:752:20
+    |vpiElemTypespec:
+    \_ref_typespec: (numeric_bit::signed::bit)
+      |vpiParent:
+      \_array_typespec: (signed), line:760:32, endln:760:64
+      |vpiName:bit
+      |vpiFullName:numeric_bit::signed::bit
+      |vpiActual:
+      \_bit_typespec: (bit)
+  |vpiTypedef:
   \_array_typespec: (signed), line:772:25, endln:772:52
     |vpiParent:
     \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
@@ -3186,6 +4253,58 @@ design: (top)
     \_ref_typespec: (numeric_bit::signed::bit)
       |vpiParent:
       \_array_typespec: (signed), line:772:25, endln:772:52
+      |vpiName:bit
+      |vpiFullName:numeric_bit::signed::bit
+      |vpiActual:
+      \_bit_typespec: (bit)
+  |vpiTypedef:
+  \_array_typespec: (signed), line:778:32, endln:778:64
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:signed
+    |vpiArrayType:1
+    |vpiRange:
+    \_range: , line:778:37, endln:778:63
+      |vpiParent:
+      \_array_typespec: (signed), line:778:32, endln:778:64
+      |vpiLeftRange:
+      \_operation: , line:778:37, endln:778:47
+        |vpiParent:
+        \_range: , line:778:37, endln:778:63
+        |vpiOpType:11
+        |vpiOperand:
+        \_ref_obj: (ieee@numeric_bit.rem.l_length), line:778:37, endln:778:45
+          |vpiParent:
+          \_operation: , line:778:37, endln:778:47
+          |vpiName:l_length
+          |vpiFullName:ieee@numeric_bit.rem.l_length
+          |vpiActual:
+          \_parameter: (ieee@numeric_bit.rem.l_length), line:771:14, endln:771:22
+        |vpiOperand:
+        \_constant: , line:778:46, endln:778:47
+          |vpiParent:
+          \_operation: , line:778:37, endln:778:47
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vpiRightRange:
+      \_attribute_name: (length), line:778:55, endln:778:63
+        |vpiParent:
+        \_range: , line:778:37, endln:778:63
+        |vpiName:length
+        |vpiPrefix:
+        \_ref_obj: (ieee@numeric_bit.rem.r), line:778:55, endln:778:56
+          |vpiParent:
+          \_attribute_name: (length), line:778:55, endln:778:63
+          |vpiName:r
+          |vpiFullName:ieee@numeric_bit.rem.r
+          |vpiActual:
+          \_io_decl: (r), line:770:32, endln:770:33
+    |vpiElemTypespec:
+    \_ref_typespec: (numeric_bit::signed::bit)
+      |vpiParent:
+      \_array_typespec: (signed), line:778:32, endln:778:64
       |vpiName:bit
       |vpiFullName:numeric_bit::signed::bit
       |vpiActual:
@@ -3550,6 +4669,58 @@ design: (top)
       |vpiActual:
       \_bit_typespec: (bit)
   |vpiTypedef:
+  \_array_typespec: (unsigned), line:841:32, endln:841:64
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:unsigned
+    |vpiArrayType:1
+    |vpiRange:
+    \_range: , line:841:37, endln:841:63
+      |vpiParent:
+      \_array_typespec: (unsigned), line:841:32, endln:841:64
+      |vpiLeftRange:
+      \_operation: , line:841:37, endln:841:47
+        |vpiParent:
+        \_range: , line:841:37, endln:841:63
+        |vpiOpType:11
+        |vpiOperand:
+        \_ref_obj: (ieee@numeric_bit.mod.r_length), line:841:37, endln:841:45
+          |vpiParent:
+          \_operation: , line:841:37, endln:841:47
+          |vpiName:r_length
+          |vpiFullName:ieee@numeric_bit.mod.r_length
+          |vpiActual:
+          \_parameter: (ieee@numeric_bit.mod.r_length), line:834:14, endln:834:22
+        |vpiOperand:
+        \_constant: , line:841:46, endln:841:47
+          |vpiParent:
+          \_operation: , line:841:37, endln:841:47
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vpiRightRange:
+      \_attribute_name: (length), line:841:55, endln:841:63
+        |vpiParent:
+        \_range: , line:841:37, endln:841:63
+        |vpiName:length
+        |vpiPrefix:
+        \_ref_obj: (ieee@numeric_bit.mod.l), line:841:55, endln:841:56
+          |vpiParent:
+          \_attribute_name: (length), line:841:55, endln:841:63
+          |vpiName:l
+          |vpiFullName:ieee@numeric_bit.mod.l
+          |vpiActual:
+          \_io_decl: (l), line:833:19, endln:833:20
+    |vpiElemTypespec:
+    \_ref_typespec: (numeric_bit::unsigned::bit)
+      |vpiParent:
+      \_array_typespec: (unsigned), line:841:32, endln:841:64
+      |vpiName:bit
+      |vpiFullName:numeric_bit::unsigned::bit
+      |vpiActual:
+      \_bit_typespec: (bit)
+  |vpiTypedef:
   \_array_typespec: (unsigned), line:853:25, endln:853:54
     |vpiParent:
     \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
@@ -3592,6 +4763,58 @@ design: (top)
     \_ref_typespec: (numeric_bit::unsigned::bit)
       |vpiParent:
       \_array_typespec: (unsigned), line:853:25, endln:853:54
+      |vpiName:bit
+      |vpiFullName:numeric_bit::unsigned::bit
+      |vpiActual:
+      \_bit_typespec: (bit)
+  |vpiTypedef:
+  \_array_typespec: (unsigned), line:859:32, endln:859:64
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:unsigned
+    |vpiArrayType:1
+    |vpiRange:
+    \_range: , line:859:37, endln:859:63
+      |vpiParent:
+      \_array_typespec: (unsigned), line:859:32, endln:859:64
+      |vpiLeftRange:
+      \_operation: , line:859:37, endln:859:47
+        |vpiParent:
+        \_range: , line:859:37, endln:859:63
+        |vpiOpType:11
+        |vpiOperand:
+        \_ref_obj: (ieee@numeric_bit.mod.l_length), line:859:37, endln:859:45
+          |vpiParent:
+          \_operation: , line:859:37, endln:859:47
+          |vpiName:l_length
+          |vpiFullName:ieee@numeric_bit.mod.l_length
+          |vpiActual:
+          \_parameter: (ieee@numeric_bit.mod.l_length), line:852:14, endln:852:22
+        |vpiOperand:
+        \_constant: , line:859:46, endln:859:47
+          |vpiParent:
+          \_operation: , line:859:37, endln:859:47
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vpiRightRange:
+      \_attribute_name: (length), line:859:55, endln:859:63
+        |vpiParent:
+        \_range: , line:859:37, endln:859:63
+        |vpiName:length
+        |vpiPrefix:
+        \_ref_obj: (ieee@numeric_bit.mod.r), line:859:55, endln:859:56
+          |vpiParent:
+          \_attribute_name: (length), line:859:55, endln:859:63
+          |vpiName:r
+          |vpiFullName:ieee@numeric_bit.mod.r
+          |vpiActual:
+          \_io_decl: (r), line:851:32, endln:851:33
+    |vpiElemTypespec:
+    \_ref_typespec: (numeric_bit::unsigned::bit)
+      |vpiParent:
+      \_array_typespec: (unsigned), line:859:32, endln:859:64
       |vpiName:bit
       |vpiFullName:numeric_bit::unsigned::bit
       |vpiActual:
@@ -3644,6 +4867,58 @@ design: (top)
       |vpiActual:
       \_bit_typespec: (bit)
   |vpiTypedef:
+  \_array_typespec: (signed), line:877:32, endln:877:64
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:signed
+    |vpiArrayType:1
+    |vpiRange:
+    \_range: , line:877:37, endln:877:63
+      |vpiParent:
+      \_array_typespec: (signed), line:877:32, endln:877:64
+      |vpiLeftRange:
+      \_operation: , line:877:37, endln:877:47
+        |vpiParent:
+        \_range: , line:877:37, endln:877:63
+        |vpiOpType:11
+        |vpiOperand:
+        \_ref_obj: (ieee@numeric_bit.mod.r_length), line:877:37, endln:877:45
+          |vpiParent:
+          \_operation: , line:877:37, endln:877:47
+          |vpiName:r_length
+          |vpiFullName:ieee@numeric_bit.mod.r_length
+          |vpiActual:
+          \_parameter: (ieee@numeric_bit.mod.r_length), line:870:14, endln:870:22
+        |vpiOperand:
+        \_constant: , line:877:46, endln:877:47
+          |vpiParent:
+          \_operation: , line:877:37, endln:877:47
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vpiRightRange:
+      \_attribute_name: (length), line:877:55, endln:877:63
+        |vpiParent:
+        \_range: , line:877:37, endln:877:63
+        |vpiName:length
+        |vpiPrefix:
+        \_ref_obj: (ieee@numeric_bit.mod.l), line:877:55, endln:877:56
+          |vpiParent:
+          \_attribute_name: (length), line:877:55, endln:877:63
+          |vpiName:l
+          |vpiFullName:ieee@numeric_bit.mod.l
+          |vpiActual:
+          \_io_decl: (l), line:869:19, endln:869:20
+    |vpiElemTypespec:
+    \_ref_typespec: (numeric_bit::signed::bit)
+      |vpiParent:
+      \_array_typespec: (signed), line:877:32, endln:877:64
+      |vpiName:bit
+      |vpiFullName:numeric_bit::signed::bit
+      |vpiActual:
+      \_bit_typespec: (bit)
+  |vpiTypedef:
   \_array_typespec: (signed), line:889:25, endln:889:52
     |vpiParent:
     \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
@@ -3686,6 +4961,58 @@ design: (top)
     \_ref_typespec: (numeric_bit::signed::bit)
       |vpiParent:
       \_array_typespec: (signed), line:889:25, endln:889:52
+      |vpiName:bit
+      |vpiFullName:numeric_bit::signed::bit
+      |vpiActual:
+      \_bit_typespec: (bit)
+  |vpiTypedef:
+  \_array_typespec: (signed), line:895:32, endln:895:64
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:signed
+    |vpiArrayType:1
+    |vpiRange:
+    \_range: , line:895:37, endln:895:63
+      |vpiParent:
+      \_array_typespec: (signed), line:895:32, endln:895:64
+      |vpiLeftRange:
+      \_operation: , line:895:37, endln:895:47
+        |vpiParent:
+        \_range: , line:895:37, endln:895:63
+        |vpiOpType:11
+        |vpiOperand:
+        \_ref_obj: (ieee@numeric_bit.mod.l_length), line:895:37, endln:895:45
+          |vpiParent:
+          \_operation: , line:895:37, endln:895:47
+          |vpiName:l_length
+          |vpiFullName:ieee@numeric_bit.mod.l_length
+          |vpiActual:
+          \_parameter: (ieee@numeric_bit.mod.l_length), line:888:14, endln:888:22
+        |vpiOperand:
+        \_constant: , line:895:46, endln:895:47
+          |vpiParent:
+          \_operation: , line:895:37, endln:895:47
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vpiRightRange:
+      \_attribute_name: (length), line:895:55, endln:895:63
+        |vpiParent:
+        \_range: , line:895:37, endln:895:63
+        |vpiName:length
+        |vpiPrefix:
+        \_ref_obj: (ieee@numeric_bit.mod.r), line:895:55, endln:895:56
+          |vpiParent:
+          \_attribute_name: (length), line:895:55, endln:895:63
+          |vpiName:r
+          |vpiFullName:ieee@numeric_bit.mod.r
+          |vpiActual:
+          \_io_decl: (r), line:887:32, endln:887:33
+    |vpiElemTypespec:
+    \_ref_typespec: (numeric_bit::signed::bit)
+      |vpiParent:
+      \_array_typespec: (signed), line:895:32, endln:895:64
       |vpiName:bit
       |vpiFullName:numeric_bit::signed::bit
       |vpiActual:
@@ -3918,6 +5245,74 @@ design: (top)
       |vpiActual:
       \_bit_typespec: (bit)
   |vpiTypedef:
+  \_array_typespec: (signed), line:2285:7, endln:2285:29
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:signed
+    |vpiArrayType:1
+    |vpiRange:
+    \_range: , line:2285:14, endln:2285:28
+      |vpiParent:
+      \_array_typespec: (signed), line:2285:7, endln:2285:29
+      |vpiLeftRange:
+      \_ref_obj: (ieee@numeric_bit.resize.bound), line:2285:14, endln:2285:19
+        |vpiParent:
+        \_range: , line:2285:14, endln:2285:28
+        |vpiName:bound
+        |vpiFullName:ieee@numeric_bit.resize.bound
+        |vpiActual:
+        \_parameter: (ieee@numeric_bit.resize.bound), line:2277:14, endln:2277:19
+      |vpiRightRange:
+      \_constant: , line:2285:27, endln:2285:28
+        |vpiParent:
+        \_range: , line:2285:14, endln:2285:28
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+    |vpiElemTypespec:
+    \_ref_typespec: (numeric_bit::signed::bit)
+      |vpiParent:
+      \_array_typespec: (signed), line:2285:7, endln:2285:29
+      |vpiName:bit
+      |vpiFullName:numeric_bit::signed::bit
+      |vpiActual:
+      \_bit_typespec: (bit)
+  |vpiTypedef:
+  \_array_typespec: (signed), line:2285:33, endln:2285:54
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:signed
+    |vpiArrayType:1
+    |vpiRange:
+    \_range: , line:2285:39, endln:2285:53
+      |vpiParent:
+      \_array_typespec: (signed), line:2285:33, endln:2285:54
+      |vpiLeftRange:
+      \_ref_obj: (ieee@numeric_bit.resize.bound), line:2285:39, endln:2285:44
+        |vpiParent:
+        \_range: , line:2285:39, endln:2285:53
+        |vpiName:bound
+        |vpiFullName:ieee@numeric_bit.resize.bound
+        |vpiActual:
+        \_parameter: (ieee@numeric_bit.resize.bound), line:2277:14, endln:2277:19
+      |vpiRightRange:
+      \_constant: , line:2285:52, endln:2285:53
+        |vpiParent:
+        \_range: , line:2285:39, endln:2285:53
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+    |vpiElemTypespec:
+    \_ref_typespec: (numeric_bit::signed::bit)
+      |vpiParent:
+      \_array_typespec: (signed), line:2285:33, endln:2285:54
+      |vpiName:bit
+      |vpiFullName:numeric_bit::signed::bit
+      |vpiActual:
+      \_bit_typespec: (bit)
+  |vpiTypedef:
   \_array_typespec: (unsigned), line:2293:25, endln:2293:52
     |vpiParent:
     \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
@@ -3994,6 +5389,180 @@ design: (top)
     \_ref_typespec: (numeric_bit::unsigned::bit)
       |vpiParent:
       \_array_typespec: (unsigned), line:2294:25, endln:2294:54
+      |vpiName:bit
+      |vpiFullName:numeric_bit::unsigned::bit
+      |vpiActual:
+      \_bit_typespec: (bit)
+  |vpiTypedef:
+  \_array_typespec: (unsigned), line:2301:7, endln:2301:35
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:unsigned
+    |vpiArrayType:1
+    |vpiRange:
+    \_range: , line:2301:14, endln:2301:34
+      |vpiParent:
+      \_array_typespec: (unsigned), line:2301:7, endln:2301:35
+      |vpiLeftRange:
+      \_attribute_name: (left), line:2301:14, endln:2301:25
+        |vpiParent:
+        \_range: , line:2301:14, endln:2301:34
+        |vpiName:left
+        |vpiPrefix:
+        \_ref_obj: (ieee@numeric_bit.resize.result), line:2301:14, endln:2301:20
+          |vpiParent:
+          \_attribute_name: (left), line:2301:14, endln:2301:25
+          |vpiName:result
+          |vpiFullName:ieee@numeric_bit.resize.result
+          |vpiActual:
+          \_array_var: (ieee@numeric_bit.resize.result), line:2294:14, endln:2294:20
+      |vpiRightRange:
+      \_constant: , line:2301:33, endln:2301:34
+        |vpiParent:
+        \_range: , line:2301:14, endln:2301:34
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+    |vpiElemTypespec:
+    \_ref_typespec: (numeric_bit::unsigned::bit)
+      |vpiParent:
+      \_array_typespec: (unsigned), line:2301:7, endln:2301:35
+      |vpiName:bit
+      |vpiFullName:numeric_bit::unsigned::bit
+      |vpiActual:
+      \_bit_typespec: (bit)
+  |vpiTypedef:
+  \_array_typespec: (unsigned), line:2301:39, endln:2301:65
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:unsigned
+    |vpiArrayType:1
+    |vpiRange:
+    \_range: , line:2301:44, endln:2301:64
+      |vpiParent:
+      \_array_typespec: (unsigned), line:2301:39, endln:2301:65
+      |vpiLeftRange:
+      \_attribute_name: (left), line:2301:44, endln:2301:55
+        |vpiParent:
+        \_range: , line:2301:44, endln:2301:64
+        |vpiName:left
+        |vpiPrefix:
+        \_ref_obj: (ieee@numeric_bit.resize.result), line:2301:44, endln:2301:50
+          |vpiParent:
+          \_attribute_name: (left), line:2301:44, endln:2301:55
+          |vpiName:result
+          |vpiFullName:ieee@numeric_bit.resize.result
+          |vpiActual:
+          \_array_var: (ieee@numeric_bit.resize.result), line:2294:14, endln:2294:20
+      |vpiRightRange:
+      \_constant: , line:2301:63, endln:2301:64
+        |vpiParent:
+        \_range: , line:2301:44, endln:2301:64
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+    |vpiElemTypespec:
+    \_ref_typespec: (numeric_bit::unsigned::bit)
+      |vpiParent:
+      \_array_typespec: (unsigned), line:2301:39, endln:2301:65
+      |vpiName:bit
+      |vpiFullName:numeric_bit::unsigned::bit
+      |vpiActual:
+      \_bit_typespec: (bit)
+  |vpiTypedef:
+  \_array_typespec: (unsigned), line:2303:7, endln:2303:45
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:unsigned
+    |vpiArrayType:1
+    |vpiRange:
+    \_range: , line:2303:14, endln:2303:44
+      |vpiParent:
+      \_array_typespec: (unsigned), line:2303:7, endln:2303:45
+      |vpiLeftRange:
+      \_attribute_name: (left), line:2303:14, endln:2303:25
+        |vpiParent:
+        \_range: , line:2303:14, endln:2303:44
+        |vpiName:left
+        |vpiPrefix:
+        \_ref_obj: (ieee@numeric_bit.resize.result), line:2303:14, endln:2303:20
+          |vpiParent:
+          \_attribute_name: (left), line:2303:14, endln:2303:25
+          |vpiName:result
+          |vpiFullName:ieee@numeric_bit.resize.result
+          |vpiActual:
+          \_array_var: (ieee@numeric_bit.resize.result), line:2294:14, endln:2294:20
+      |vpiRightRange:
+      \_operation: , line:2303:33, endln:2303:44
+        |vpiParent:
+        \_range: , line:2303:14, endln:2303:44
+        |vpiOpType:24
+        |vpiOperand:
+        \_attribute_name: (left), line:2303:33, endln:2303:42
+          |vpiParent:
+          \_operation: , line:2303:33, endln:2303:44
+          |vpiName:left
+          |vpiPrefix:
+          \_ref_obj: (ieee@numeric_bit.resize.xarg), line:2303:33, endln:2303:37
+            |vpiParent:
+            \_attribute_name: (left), line:2303:33, endln:2303:42
+            |vpiName:xarg
+            |vpiFullName:ieee@numeric_bit.resize.xarg
+            |vpiActual:
+            \_parameter: (ieee@numeric_bit.resize.xarg), line:2293:5, endln:2293:60
+        |vpiOperand:
+        \_constant: , line:2303:43, endln:2303:44
+          |vpiParent:
+          \_operation: , line:2303:33, endln:2303:44
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+    |vpiElemTypespec:
+    \_ref_typespec: (numeric_bit::unsigned::bit)
+      |vpiParent:
+      \_array_typespec: (unsigned), line:2303:7, endln:2303:45
+      |vpiName:bit
+      |vpiFullName:numeric_bit::unsigned::bit
+      |vpiActual:
+      \_bit_typespec: (bit)
+  |vpiTypedef:
+  \_array_typespec: (unsigned), line:2304:7, endln:2304:33
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:unsigned
+    |vpiArrayType:1
+    |vpiRange:
+    \_range: , line:2304:14, endln:2304:32
+      |vpiParent:
+      \_array_typespec: (unsigned), line:2304:7, endln:2304:33
+      |vpiLeftRange:
+      \_attribute_name: (left), line:2304:14, endln:2304:23
+        |vpiParent:
+        \_range: , line:2304:14, endln:2304:32
+        |vpiName:left
+        |vpiPrefix:
+        \_ref_obj: (ieee@numeric_bit.resize.xarg), line:2304:14, endln:2304:18
+          |vpiParent:
+          \_attribute_name: (left), line:2304:14, endln:2304:23
+          |vpiName:xarg
+          |vpiFullName:ieee@numeric_bit.resize.xarg
+          |vpiActual:
+          \_parameter: (ieee@numeric_bit.resize.xarg), line:2293:5, endln:2293:60
+      |vpiRightRange:
+      \_constant: , line:2304:31, endln:2304:32
+        |vpiParent:
+        \_range: , line:2304:14, endln:2304:32
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+    |vpiElemTypespec:
+    \_ref_typespec: (numeric_bit::unsigned::bit)
+      |vpiParent:
+      \_array_typespec: (unsigned), line:2304:7, endln:2304:33
       |vpiName:bit
       |vpiFullName:numeric_bit::unsigned::bit
       |vpiActual:
@@ -5148,6 +6717,124 @@ design: (top)
           |vpiConstType:9
       |vhpiIsUpP:1
   |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:2847:28, endln:2847:44
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:2847:35, endln:2847:43
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:2847:28, endln:2847:44
+      |vpiLeftRange:
+      \_constant: , line:2847:35, endln:2847:36
+        |vpiParent:
+        \_range: , line:2847:35, endln:2847:43
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiRightRange:
+      \_ref_obj: (ieee@numeric_bit.oread.pad), line:2847:40, endln:2847:43
+        |vpiParent:
+        \_range: , line:2847:35, endln:2847:43
+        |vpiName:pad
+        |vpiFullName:ieee@numeric_bit.oread.pad
+        |vpiActual:
+        \_parameter: (ieee@numeric_bit.oread.pad), line:2833:14, endln:2833:17
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:2848:28, endln:2848:55
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:2848:36, endln:2848:54
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:2848:28, endln:2848:55
+      |vpiLeftRange:
+      \_ref_obj: (ieee@numeric_bit.oread.pad), line:2848:36, endln:2848:39
+        |vpiParent:
+        \_range: , line:2848:36, endln:2848:54
+        |vpiName:pad
+        |vpiFullName:ieee@numeric_bit.oread.pad
+        |vpiActual:
+        \_parameter: (ieee@numeric_bit.oread.pad), line:2833:14, endln:2833:17
+      |vpiRightRange:
+      \_attribute_name: (high), line:2848:43, endln:2848:54
+        |vpiParent:
+        \_range: , line:2848:36, endln:2848:54
+        |vpiName:high
+        |vpiPrefix:
+        \_ref_obj: (ieee@numeric_bit.oread.ivalue), line:2848:43, endln:2848:49
+          |vpiParent:
+          \_attribute_name: (high), line:2848:43, endln:2848:54
+          |vpiName:ivalue
+          |vpiFullName:ieee@numeric_bit.oread.ivalue
+          |vpiActual:
+          \_bit_var: (ieee@numeric_bit.oread.ivalue), line:2834:14, endln:2834:20
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:2854:29, endln:2854:45
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:2854:36, endln:2854:44
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:2854:29, endln:2854:45
+      |vpiLeftRange:
+      \_constant: , line:2854:36, endln:2854:37
+        |vpiParent:
+        \_range: , line:2854:36, endln:2854:44
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiRightRange:
+      \_ref_obj: (ieee@numeric_bit.oread.pad), line:2854:41, endln:2854:44
+        |vpiParent:
+        \_range: , line:2854:36, endln:2854:44
+        |vpiName:pad
+        |vpiFullName:ieee@numeric_bit.oread.pad
+        |vpiActual:
+        \_parameter: (ieee@numeric_bit.oread.pad), line:2833:14, endln:2833:17
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:2855:28, endln:2855:55
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:2855:36, endln:2855:54
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:2855:28, endln:2855:55
+      |vpiLeftRange:
+      \_ref_obj: (ieee@numeric_bit.oread.pad), line:2855:36, endln:2855:39
+        |vpiParent:
+        \_range: , line:2855:36, endln:2855:54
+        |vpiName:pad
+        |vpiFullName:ieee@numeric_bit.oread.pad
+        |vpiActual:
+        \_parameter: (ieee@numeric_bit.oread.pad), line:2833:14, endln:2833:17
+      |vpiRightRange:
+      \_attribute_name: (high), line:2855:43, endln:2855:54
+        |vpiParent:
+        \_range: , line:2855:36, endln:2855:54
+        |vpiName:high
+        |vpiPrefix:
+        \_ref_obj: (ieee@numeric_bit.oread.ivalue), line:2855:43, endln:2855:49
+          |vpiParent:
+          \_attribute_name: (high), line:2855:43, endln:2855:54
+          |vpiName:ivalue
+          |vpiFullName:ieee@numeric_bit.oread.ivalue
+          |vpiActual:
+          \_bit_var: (ieee@numeric_bit.oread.ivalue), line:2834:14, endln:2834:20
+      |vhpiIsUpP:1
+  |vpiTypedef:
   \_bit_typespec: (bit_vector), line:2868:23, endln:2868:46
     |vpiParent:
     \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
@@ -5235,6 +6922,124 @@ design: (top)
           |vpiSize:64
           |UINT:1
           |vpiConstType:9
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:2884:28, endln:2884:44
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:2884:35, endln:2884:43
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:2884:28, endln:2884:44
+      |vpiLeftRange:
+      \_constant: , line:2884:35, endln:2884:36
+        |vpiParent:
+        \_range: , line:2884:35, endln:2884:43
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiRightRange:
+      \_ref_obj: (ieee@numeric_bit.oread.pad), line:2884:40, endln:2884:43
+        |vpiParent:
+        \_range: , line:2884:35, endln:2884:43
+        |vpiName:pad
+        |vpiFullName:ieee@numeric_bit.oread.pad
+        |vpiActual:
+        \_parameter: (ieee@numeric_bit.oread.pad), line:2877:14, endln:2877:17
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:2885:28, endln:2885:55
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:2885:36, endln:2885:54
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:2885:28, endln:2885:55
+      |vpiLeftRange:
+      \_ref_obj: (ieee@numeric_bit.oread.pad), line:2885:36, endln:2885:39
+        |vpiParent:
+        \_range: , line:2885:36, endln:2885:54
+        |vpiName:pad
+        |vpiFullName:ieee@numeric_bit.oread.pad
+        |vpiActual:
+        \_parameter: (ieee@numeric_bit.oread.pad), line:2877:14, endln:2877:17
+      |vpiRightRange:
+      \_attribute_name: (high), line:2885:43, endln:2885:54
+        |vpiParent:
+        \_range: , line:2885:36, endln:2885:54
+        |vpiName:high
+        |vpiPrefix:
+        \_ref_obj: (ieee@numeric_bit.oread.ivalue), line:2885:43, endln:2885:49
+          |vpiParent:
+          \_attribute_name: (high), line:2885:43, endln:2885:54
+          |vpiName:ivalue
+          |vpiFullName:ieee@numeric_bit.oread.ivalue
+          |vpiActual:
+          \_bit_var: (ieee@numeric_bit.oread.ivalue), line:2878:14, endln:2878:20
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:2892:29, endln:2892:45
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:2892:36, endln:2892:44
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:2892:29, endln:2892:45
+      |vpiLeftRange:
+      \_constant: , line:2892:36, endln:2892:37
+        |vpiParent:
+        \_range: , line:2892:36, endln:2892:44
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiRightRange:
+      \_ref_obj: (ieee@numeric_bit.oread.pad), line:2892:41, endln:2892:44
+        |vpiParent:
+        \_range: , line:2892:36, endln:2892:44
+        |vpiName:pad
+        |vpiFullName:ieee@numeric_bit.oread.pad
+        |vpiActual:
+        \_parameter: (ieee@numeric_bit.oread.pad), line:2877:14, endln:2877:17
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:2893:28, endln:2893:55
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:2893:36, endln:2893:54
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:2893:28, endln:2893:55
+      |vpiLeftRange:
+      \_ref_obj: (ieee@numeric_bit.oread.pad), line:2893:36, endln:2893:39
+        |vpiParent:
+        \_range: , line:2893:36, endln:2893:54
+        |vpiName:pad
+        |vpiFullName:ieee@numeric_bit.oread.pad
+        |vpiActual:
+        \_parameter: (ieee@numeric_bit.oread.pad), line:2877:14, endln:2877:17
+      |vpiRightRange:
+      \_attribute_name: (high), line:2893:43, endln:2893:54
+        |vpiParent:
+        \_range: , line:2893:36, endln:2893:54
+        |vpiName:high
+        |vpiPrefix:
+        \_ref_obj: (ieee@numeric_bit.oread.ivalue), line:2893:43, endln:2893:49
+          |vpiParent:
+          \_attribute_name: (high), line:2893:43, endln:2893:54
+          |vpiName:ivalue
+          |vpiFullName:ieee@numeric_bit.oread.ivalue
+          |vpiActual:
+          \_bit_var: (ieee@numeric_bit.oread.ivalue), line:2878:14, endln:2878:20
       |vhpiIsUpP:1
   |vpiTypedef:
   \_bit_typespec: (bit_vector), line:2906:23, endln:2906:46
@@ -5326,6 +7131,124 @@ design: (top)
           |vpiConstType:9
       |vhpiIsUpP:1
   |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:2929:28, endln:2929:44
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:2929:35, endln:2929:43
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:2929:28, endln:2929:44
+      |vpiLeftRange:
+      \_constant: , line:2929:35, endln:2929:36
+        |vpiParent:
+        \_range: , line:2929:35, endln:2929:43
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiRightRange:
+      \_ref_obj: (ieee@numeric_bit.hread.pad), line:2929:40, endln:2929:43
+        |vpiParent:
+        \_range: , line:2929:35, endln:2929:43
+        |vpiName:pad
+        |vpiFullName:ieee@numeric_bit.hread.pad
+        |vpiActual:
+        \_parameter: (ieee@numeric_bit.hread.pad), line:2916:14, endln:2916:17
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:2931:28, endln:2931:55
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:2931:36, endln:2931:54
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:2931:28, endln:2931:55
+      |vpiLeftRange:
+      \_ref_obj: (ieee@numeric_bit.hread.pad), line:2931:36, endln:2931:39
+        |vpiParent:
+        \_range: , line:2931:36, endln:2931:54
+        |vpiName:pad
+        |vpiFullName:ieee@numeric_bit.hread.pad
+        |vpiActual:
+        \_parameter: (ieee@numeric_bit.hread.pad), line:2916:14, endln:2916:17
+      |vpiRightRange:
+      \_attribute_name: (high), line:2931:43, endln:2931:54
+        |vpiParent:
+        \_range: , line:2931:36, endln:2931:54
+        |vpiName:high
+        |vpiPrefix:
+        \_ref_obj: (ieee@numeric_bit.hread.ivalue), line:2931:43, endln:2931:49
+          |vpiParent:
+          \_attribute_name: (high), line:2931:43, endln:2931:54
+          |vpiName:ivalue
+          |vpiFullName:ieee@numeric_bit.hread.ivalue
+          |vpiActual:
+          \_bit_var: (ieee@numeric_bit.hread.ivalue), line:2917:14, endln:2917:20
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:2936:29, endln:2936:45
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:2936:36, endln:2936:44
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:2936:29, endln:2936:45
+      |vpiLeftRange:
+      \_constant: , line:2936:36, endln:2936:37
+        |vpiParent:
+        \_range: , line:2936:36, endln:2936:44
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiRightRange:
+      \_ref_obj: (ieee@numeric_bit.hread.pad), line:2936:41, endln:2936:44
+        |vpiParent:
+        \_range: , line:2936:36, endln:2936:44
+        |vpiName:pad
+        |vpiFullName:ieee@numeric_bit.hread.pad
+        |vpiActual:
+        \_parameter: (ieee@numeric_bit.hread.pad), line:2916:14, endln:2916:17
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:2938:28, endln:2938:55
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:2938:36, endln:2938:54
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:2938:28, endln:2938:55
+      |vpiLeftRange:
+      \_ref_obj: (ieee@numeric_bit.hread.pad), line:2938:36, endln:2938:39
+        |vpiParent:
+        \_range: , line:2938:36, endln:2938:54
+        |vpiName:pad
+        |vpiFullName:ieee@numeric_bit.hread.pad
+        |vpiActual:
+        \_parameter: (ieee@numeric_bit.hread.pad), line:2916:14, endln:2916:17
+      |vpiRightRange:
+      \_attribute_name: (high), line:2938:43, endln:2938:54
+        |vpiParent:
+        \_range: , line:2938:36, endln:2938:54
+        |vpiName:high
+        |vpiPrefix:
+        \_ref_obj: (ieee@numeric_bit.hread.ivalue), line:2938:43, endln:2938:49
+          |vpiParent:
+          \_attribute_name: (high), line:2938:43, endln:2938:54
+          |vpiName:ivalue
+          |vpiFullName:ieee@numeric_bit.hread.ivalue
+          |vpiActual:
+          \_bit_var: (ieee@numeric_bit.hread.ivalue), line:2917:14, endln:2917:20
+      |vhpiIsUpP:1
+  |vpiTypedef:
   \_bit_typespec: (bit_vector), line:2950:23, endln:2950:46
     |vpiParent:
     \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
@@ -5413,6 +7336,124 @@ design: (top)
           |vpiSize:64
           |UINT:1
           |vpiConstType:9
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:2966:28, endln:2966:44
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:2966:35, endln:2966:43
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:2966:28, endln:2966:44
+      |vpiLeftRange:
+      \_constant: , line:2966:35, endln:2966:36
+        |vpiParent:
+        \_range: , line:2966:35, endln:2966:43
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiRightRange:
+      \_ref_obj: (ieee@numeric_bit.hread.pad), line:2966:40, endln:2966:43
+        |vpiParent:
+        \_range: , line:2966:35, endln:2966:43
+        |vpiName:pad
+        |vpiFullName:ieee@numeric_bit.hread.pad
+        |vpiActual:
+        \_parameter: (ieee@numeric_bit.hread.pad), line:2959:14, endln:2959:17
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:2967:28, endln:2967:55
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:2967:36, endln:2967:54
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:2967:28, endln:2967:55
+      |vpiLeftRange:
+      \_ref_obj: (ieee@numeric_bit.hread.pad), line:2967:36, endln:2967:39
+        |vpiParent:
+        \_range: , line:2967:36, endln:2967:54
+        |vpiName:pad
+        |vpiFullName:ieee@numeric_bit.hread.pad
+        |vpiActual:
+        \_parameter: (ieee@numeric_bit.hread.pad), line:2959:14, endln:2959:17
+      |vpiRightRange:
+      \_attribute_name: (high), line:2967:43, endln:2967:54
+        |vpiParent:
+        \_range: , line:2967:36, endln:2967:54
+        |vpiName:high
+        |vpiPrefix:
+        \_ref_obj: (ieee@numeric_bit.hread.ivalue), line:2967:43, endln:2967:49
+          |vpiParent:
+          \_attribute_name: (high), line:2967:43, endln:2967:54
+          |vpiName:ivalue
+          |vpiFullName:ieee@numeric_bit.hread.ivalue
+          |vpiActual:
+          \_bit_var: (ieee@numeric_bit.hread.ivalue), line:2960:14, endln:2960:20
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:2974:29, endln:2974:45
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:2974:36, endln:2974:44
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:2974:29, endln:2974:45
+      |vpiLeftRange:
+      \_constant: , line:2974:36, endln:2974:37
+        |vpiParent:
+        \_range: , line:2974:36, endln:2974:44
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiRightRange:
+      \_ref_obj: (ieee@numeric_bit.hread.pad), line:2974:41, endln:2974:44
+        |vpiParent:
+        \_range: , line:2974:36, endln:2974:44
+        |vpiName:pad
+        |vpiFullName:ieee@numeric_bit.hread.pad
+        |vpiActual:
+        \_parameter: (ieee@numeric_bit.hread.pad), line:2959:14, endln:2959:17
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_bit_typespec: (bit_vector), line:2975:28, endln:2975:55
+    |vpiParent:
+    \_package: ieee@numeric_bit (ieee@numeric_bit), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/numeric_bit.vhdl, line:59:1, endln:1592:25
+    |vpiName:bit_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:2975:36, endln:2975:54
+      |vpiParent:
+      \_bit_typespec: (bit_vector), line:2975:28, endln:2975:55
+      |vpiLeftRange:
+      \_ref_obj: (ieee@numeric_bit.hread.pad), line:2975:36, endln:2975:39
+        |vpiParent:
+        \_range: , line:2975:36, endln:2975:54
+        |vpiName:pad
+        |vpiFullName:ieee@numeric_bit.hread.pad
+        |vpiActual:
+        \_parameter: (ieee@numeric_bit.hread.pad), line:2959:14, endln:2959:17
+      |vpiRightRange:
+      \_attribute_name: (high), line:2975:43, endln:2975:54
+        |vpiParent:
+        \_range: , line:2975:36, endln:2975:54
+        |vpiName:high
+        |vpiPrefix:
+        \_ref_obj: (ieee@numeric_bit.hread.ivalue), line:2975:43, endln:2975:49
+          |vpiParent:
+          \_attribute_name: (high), line:2975:43, endln:2975:54
+          |vpiName:ivalue
+          |vpiFullName:ieee@numeric_bit.hread.ivalue
+          |vpiActual:
+          \_bit_var: (ieee@numeric_bit.hread.ivalue), line:2960:14, endln:2960:20
       |vhpiIsUpP:1
   |vpiTypedef:
   \_bit_typespec: (bit_vector), line:2989:23, endln:2989:46
@@ -8163,6 +10204,14 @@ design: (top)
               \_part_select: (ieee@numeric_bit.divmod.temp), line:160:10, endln:160:35
                 |vpiParent:
                 \_operation: , line:160:10, endln:160:65
+                |vpiTypespec:
+                \_ref_typespec: (numeric_bit::divmod::temp::unsigned)
+                  |vpiParent:
+                  \_part_select: (ieee@numeric_bit.divmod.temp), line:160:10, endln:160:35
+                  |vpiName:unsigned
+                  |vpiFullName:numeric_bit::divmod::temp::unsigned
+                  |vpiActual:
+                  \_array_typespec: (unsigned), line:160:10, endln:160:35
                 |vpiName:temp
                 |vpiFullName:ieee@numeric_bit.divmod.temp
                 |vpiActual:
@@ -8226,6 +10275,14 @@ design: (top)
                 \_part_select: (ieee@numeric_bit.divmod.denom), line:160:43, endln:160:65
                   |vpiParent:
                   \_operation: , line:160:39, endln:160:65
+                  |vpiTypespec:
+                  \_ref_typespec: (numeric_bit::divmod::denom::unsigned)
+                    |vpiParent:
+                    \_part_select: (ieee@numeric_bit.divmod.denom), line:160:43, endln:160:65
+                    |vpiName:unsigned
+                    |vpiFullName:numeric_bit::divmod::denom::unsigned
+                    |vpiActual:
+                    \_array_typespec: (unsigned), line:160:43, endln:160:65
                   |vpiName:denom
                   |vpiFullName:ieee@numeric_bit.divmod.denom
                   |vpiActual:
@@ -8266,6 +10323,14 @@ design: (top)
                   \_part_select: (ieee@numeric_bit.divmod.temp), line:161:39, endln:161:64
                     |vpiParent:
                     \_operation: , line:161:38, endln:162:67
+                    |vpiTypespec:
+                    \_ref_typespec: (numeric_bit::divmod::temp::unsigned)
+                      |vpiParent:
+                      \_part_select: (ieee@numeric_bit.divmod.temp), line:161:39, endln:161:64
+                      |vpiName:unsigned
+                      |vpiFullName:numeric_bit::divmod::temp::unsigned
+                      |vpiActual:
+                      \_array_typespec: (unsigned), line:161:39, endln:161:64
                     |vpiName:temp
                     |vpiFullName:ieee@numeric_bit.divmod.temp
                     |vpiActual:
@@ -8329,6 +10394,14 @@ design: (top)
                     \_part_select: (ieee@numeric_bit.divmod.denom), line:162:44, endln:162:66
                       |vpiParent:
                       \_operation: , line:162:40, endln:162:66
+                      |vpiTypespec:
+                      \_ref_typespec: (numeric_bit::divmod::denom::unsigned)
+                        |vpiParent:
+                        \_part_select: (ieee@numeric_bit.divmod.denom), line:162:44, endln:162:66
+                        |vpiName:unsigned
+                        |vpiFullName:numeric_bit::divmod::denom::unsigned
+                        |vpiActual:
+                        \_array_typespec: (unsigned), line:162:44, endln:162:66
                       |vpiName:denom
                       |vpiFullName:ieee@numeric_bit.divmod.denom
                       |vpiActual:
@@ -8353,6 +10426,14 @@ design: (top)
                 \_part_select: (ieee@numeric_bit.divmod.temp), line:161:9, endln:161:34
                   |vpiParent:
                   \_assignment: , line:161:9, endln:162:68
+                  |vpiTypespec:
+                  \_ref_typespec: (numeric_bit::divmod::temp::unsigned)
+                    |vpiParent:
+                    \_part_select: (ieee@numeric_bit.divmod.temp), line:161:9, endln:161:34
+                    |vpiName:unsigned
+                    |vpiFullName:numeric_bit::divmod::temp::unsigned
+                    |vpiActual:
+                    \_array_typespec: (unsigned), line:161:9, endln:161:34
                   |vpiName:temp
                   |vpiFullName:ieee@numeric_bit.divmod.temp
                   |vpiActual:
@@ -8883,6 +10964,14 @@ design: (top)
             \_part_select: (ieee@numeric_bit.xsll.xarg), line:181:37, endln:181:63
               |vpiParent:
               \_assignment: , line:181:7, endln:181:64
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::xsll::xarg::bit_vector)
+                |vpiParent:
+                \_part_select: (ieee@numeric_bit.xsll.xarg), line:181:37, endln:181:63
+                |vpiName:bit_vector
+                |vpiFullName:numeric_bit::xsll::xarg::bit_vector
+                |vpiActual:
+                \_bit_typespec: (bit_vector), line:181:37, endln:181:63
               |vpiName:xarg
               |vpiFullName:ieee@numeric_bit.xsll.xarg
               |vpiActual:
@@ -8920,6 +11009,14 @@ design: (top)
             \_part_select: (ieee@numeric_bit.xsll.result), line:181:7, endln:181:33
               |vpiParent:
               \_assignment: , line:181:7, endln:181:64
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::xsll::result::bit_vector)
+                |vpiParent:
+                \_part_select: (ieee@numeric_bit.xsll.result), line:181:7, endln:181:33
+                |vpiName:bit_vector
+                |vpiFullName:numeric_bit::xsll::result::bit_vector
+                |vpiActual:
+                \_bit_typespec: (bit_vector), line:181:7, endln:181:33
               |vpiName:result
               |vpiFullName:ieee@numeric_bit.xsll.result
               |vpiActual:
@@ -9192,6 +11289,14 @@ design: (top)
             \_part_select: (ieee@numeric_bit.xsrl.xarg), line:192:39, endln:192:63
               |vpiParent:
               \_assignment: , line:192:7, endln:192:64
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::xsrl::xarg::bit_vector)
+                |vpiParent:
+                \_part_select: (ieee@numeric_bit.xsrl.xarg), line:192:39, endln:192:63
+                |vpiName:bit_vector
+                |vpiFullName:numeric_bit::xsrl::xarg::bit_vector
+                |vpiActual:
+                \_bit_typespec: (bit_vector), line:192:39, endln:192:63
               |vpiName:xarg
               |vpiFullName:ieee@numeric_bit.xsrl.xarg
               |vpiActual:
@@ -9216,6 +11321,14 @@ design: (top)
             \_part_select: (ieee@numeric_bit.xsrl.result), line:192:7, endln:192:35
               |vpiParent:
               \_assignment: , line:192:7, endln:192:64
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::xsrl::result::bit_vector)
+                |vpiParent:
+                \_part_select: (ieee@numeric_bit.xsrl.result), line:192:7, endln:192:35
+                |vpiName:bit_vector
+                |vpiFullName:numeric_bit::xsrl::result::bit_vector
+                |vpiActual:
+                \_bit_typespec: (bit_vector), line:192:7, endln:192:35
               |vpiName:result
               |vpiFullName:ieee@numeric_bit.xsrl.result
               |vpiActual:
@@ -9605,6 +11718,14 @@ design: (top)
             \_part_select: (ieee@numeric_bit.xsra.xarg), line:207:52, endln:207:77
               |vpiParent:
               \_assignment: , line:207:7, endln:207:78
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::xsra::xarg::bit_vector)
+                |vpiParent:
+                \_part_select: (ieee@numeric_bit.xsra.xarg), line:207:52, endln:207:77
+                |vpiName:bit_vector
+                |vpiFullName:numeric_bit::xsra::xarg::bit_vector
+                |vpiActual:
+                \_bit_typespec: (bit_vector), line:207:52, endln:207:77
               |vpiName:xarg
               |vpiFullName:ieee@numeric_bit.xsra.xarg
               |vpiActual:
@@ -9629,6 +11750,14 @@ design: (top)
             \_part_select: (ieee@numeric_bit.xsra.result), line:207:7, endln:207:36
               |vpiParent:
               \_assignment: , line:207:7, endln:207:78
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::xsra::result::bit_vector)
+                |vpiParent:
+                \_part_select: (ieee@numeric_bit.xsra.result), line:207:7, endln:207:36
+                |vpiName:bit_vector
+                |vpiFullName:numeric_bit::xsra::result::bit_vector
+                |vpiActual:
+                \_bit_typespec: (bit_vector), line:207:7, endln:207:36
               |vpiName:result
               |vpiFullName:ieee@numeric_bit.xsra.result
               |vpiActual:
@@ -9705,6 +11834,14 @@ design: (top)
             \_part_select: (ieee@numeric_bit.xsra.result), line:208:7, endln:208:48
               |vpiParent:
               \_assignment: , line:208:7, endln:208:76
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::xsra::result::bit_vector)
+                |vpiParent:
+                \_part_select: (ieee@numeric_bit.xsra.result), line:208:7, endln:208:48
+                |vpiName:bit_vector
+                |vpiFullName:numeric_bit::xsra::result::bit_vector
+                |vpiActual:
+                \_bit_typespec: (bit_vector), line:208:7, endln:208:48
               |vpiName:result
               |vpiFullName:ieee@numeric_bit.xsra.result
               |vpiActual:
@@ -10056,6 +12193,14 @@ design: (top)
             \_part_select: (ieee@numeric_bit.xrol.xarg), line:221:38, endln:221:65
               |vpiParent:
               \_assignment: , line:221:7, endln:221:66
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::xrol::xarg::bit_vector)
+                |vpiParent:
+                \_part_select: (ieee@numeric_bit.xrol.xarg), line:221:38, endln:221:65
+                |vpiName:bit_vector
+                |vpiFullName:numeric_bit::xrol::xarg::bit_vector
+                |vpiActual:
+                \_bit_typespec: (bit_vector), line:221:38, endln:221:65
               |vpiName:xarg
               |vpiFullName:ieee@numeric_bit.xrol.xarg
               |vpiActual:
@@ -10093,6 +12238,14 @@ design: (top)
             \_part_select: (ieee@numeric_bit.xrol.result), line:221:7, endln:221:34
               |vpiParent:
               \_assignment: , line:221:7, endln:221:66
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::xrol::result::bit_vector)
+                |vpiParent:
+                \_part_select: (ieee@numeric_bit.xrol.result), line:221:7, endln:221:34
+                |vpiName:bit_vector
+                |vpiFullName:numeric_bit::xrol::result::bit_vector
+                |vpiActual:
+                \_bit_typespec: (bit_vector), line:221:7, endln:221:34
               |vpiName:result
               |vpiFullName:ieee@numeric_bit.xrol.result
               |vpiActual:
@@ -10123,6 +12276,14 @@ design: (top)
             \_part_select: (ieee@numeric_bit.xrol.xarg), line:222:38, endln:222:71
               |vpiParent:
               \_assignment: , line:222:7, endln:222:72
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::xrol::xarg::bit_vector)
+                |vpiParent:
+                \_part_select: (ieee@numeric_bit.xrol.xarg), line:222:38, endln:222:71
+                |vpiName:bit_vector
+                |vpiFullName:numeric_bit::xrol::xarg::bit_vector
+                |vpiActual:
+                \_bit_typespec: (bit_vector), line:222:38, endln:222:71
               |vpiName:xarg
               |vpiFullName:ieee@numeric_bit.xrol.xarg
               |vpiActual:
@@ -10173,6 +12334,14 @@ design: (top)
             \_part_select: (ieee@numeric_bit.xrol.result), line:222:7, endln:222:32
               |vpiParent:
               \_assignment: , line:222:7, endln:222:72
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::xrol::result::bit_vector)
+                |vpiParent:
+                \_part_select: (ieee@numeric_bit.xrol.result), line:222:7, endln:222:32
+                |vpiName:bit_vector
+                |vpiFullName:numeric_bit::xrol::result::bit_vector
+                |vpiActual:
+                \_bit_typespec: (bit_vector), line:222:7, endln:222:32
               |vpiName:result
               |vpiFullName:ieee@numeric_bit.xrol.result
               |vpiActual:
@@ -10511,6 +12680,14 @@ design: (top)
             \_part_select: (ieee@numeric_bit.xror.xarg), line:235:46, endln:235:71
               |vpiParent:
               \_assignment: , line:235:7, endln:235:72
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::xror::xarg::bit_vector)
+                |vpiParent:
+                \_part_select: (ieee@numeric_bit.xror.xarg), line:235:46, endln:235:71
+                |vpiName:bit_vector
+                |vpiFullName:numeric_bit::xror::xarg::bit_vector
+                |vpiActual:
+                \_bit_typespec: (bit_vector), line:235:46, endln:235:71
               |vpiName:xarg
               |vpiFullName:ieee@numeric_bit.xror.xarg
               |vpiActual:
@@ -10535,6 +12712,14 @@ design: (top)
             \_part_select: (ieee@numeric_bit.xror.result), line:235:7, endln:235:36
               |vpiParent:
               \_assignment: , line:235:7, endln:235:72
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::xror::result::bit_vector)
+                |vpiParent:
+                \_part_select: (ieee@numeric_bit.xror.result), line:235:7, endln:235:36
+                |vpiName:bit_vector
+                |vpiFullName:numeric_bit::xror::result::bit_vector
+                |vpiActual:
+                \_bit_typespec: (bit_vector), line:235:7, endln:235:36
               |vpiName:result
               |vpiFullName:ieee@numeric_bit.xror.result
               |vpiActual:
@@ -10578,6 +12763,14 @@ design: (top)
             \_part_select: (ieee@numeric_bit.xror.xarg), line:236:46, endln:236:69
               |vpiParent:
               \_assignment: , line:236:7, endln:236:70
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::xror::xarg::bit_vector)
+                |vpiParent:
+                \_part_select: (ieee@numeric_bit.xror.xarg), line:236:46, endln:236:69
+                |vpiName:bit_vector
+                |vpiFullName:numeric_bit::xror::xarg::bit_vector
+                |vpiActual:
+                \_bit_typespec: (bit_vector), line:236:46, endln:236:69
               |vpiName:xarg
               |vpiFullName:ieee@numeric_bit.xror.xarg
               |vpiActual:
@@ -10615,6 +12808,14 @@ design: (top)
             \_part_select: (ieee@numeric_bit.xror.result), line:236:7, endln:236:42
               |vpiParent:
               \_assignment: , line:236:7, endln:236:70
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::xror::result::bit_vector)
+                |vpiParent:
+                \_part_select: (ieee@numeric_bit.xror.result), line:236:7, endln:236:42
+                |vpiName:bit_vector
+                |vpiFullName:numeric_bit::xror::result::bit_vector
+                |vpiActual:
+                \_bit_typespec: (bit_vector), line:236:7, endln:236:42
               |vpiName:result
               |vpiFullName:ieee@numeric_bit.xror.result
               |vpiActual:
@@ -19786,6 +21987,14 @@ design: (top)
                 \_part_select: (ieee@numeric_bit./.quot), line:631:11, endln:631:43
                   |vpiParent:
                   \_operation: , line:631:11, endln:632:45
+                  |vpiTypespec:
+                  \_ref_typespec: (numeric_bit::/::quot::unsigned)
+                    |vpiParent:
+                    \_part_select: (ieee@numeric_bit./.quot), line:631:11, endln:631:43
+                    |vpiName:unsigned
+                    |vpiFullName:numeric_bit::/::quot::unsigned
+                    |vpiActual:
+                    \_array_typespec: (unsigned), line:631:11, endln:631:43
                   |vpiName:quot
                   |vpiFullName:ieee@numeric_bit./.quot
                   |vpiActual:
@@ -20810,6 +23019,14 @@ design: (top)
             \_part_select: (ieee@numeric_bit./.quot), line:665:32, endln:665:64
               |vpiParent:
               \_operation: , line:665:32, endln:666:58
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::/::quot::signed)
+                |vpiParent:
+                \_part_select: (ieee@numeric_bit./.quot), line:665:32, endln:665:64
+                |vpiName:signed
+                |vpiFullName:numeric_bit::/::quot::signed
+                |vpiActual:
+                \_array_typespec: (signed), line:665:32, endln:665:64
               |vpiName:quot
               |vpiFullName:ieee@numeric_bit./.quot
               |vpiActual:
@@ -22381,6 +24598,14 @@ design: (top)
                 \_part_select: (ieee@numeric_bit.rem.xrem), line:724:32, endln:724:64
                   |vpiParent:
                   \_operation: , line:724:32, endln:725:45
+                  |vpiTypespec:
+                  \_ref_typespec: (numeric_bit::rem::xrem::unsigned)
+                    |vpiParent:
+                    \_part_select: (ieee@numeric_bit.rem.xrem), line:724:32, endln:724:64
+                    |vpiName:unsigned
+                    |vpiFullName:numeric_bit::rem::xrem::unsigned
+                    |vpiActual:
+                    \_array_typespec: (unsigned), line:724:32, endln:724:64
                   |vpiName:xrem
                   |vpiFullName:ieee@numeric_bit.rem.xrem
                   |vpiActual:
@@ -22957,6 +25182,14 @@ design: (top)
                 \_part_select: (ieee@numeric_bit.rem.xrem), line:742:32, endln:742:64
                   |vpiParent:
                   \_operation: , line:742:32, endln:743:45
+                  |vpiTypespec:
+                  \_ref_typespec: (numeric_bit::rem::xrem::unsigned)
+                    |vpiParent:
+                    \_part_select: (ieee@numeric_bit.rem.xrem), line:742:32, endln:742:64
+                    |vpiName:unsigned
+                    |vpiFullName:numeric_bit::rem::xrem::unsigned
+                    |vpiActual:
+                    \_array_typespec: (unsigned), line:742:32, endln:742:64
                   |vpiName:xrem
                   |vpiFullName:ieee@numeric_bit.rem.xrem
                   |vpiActual:
@@ -23507,6 +25740,14 @@ design: (top)
             \_part_select: (ieee@numeric_bit.rem.xrem), line:760:32, endln:760:64
               |vpiParent:
               \_operation: , line:760:32, endln:761:58
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::rem::xrem::signed)
+                |vpiParent:
+                \_part_select: (ieee@numeric_bit.rem.xrem), line:760:32, endln:760:64
+                |vpiName:signed
+                |vpiFullName:numeric_bit::rem::xrem::signed
+                |vpiActual:
+                \_array_typespec: (signed), line:760:32, endln:760:64
               |vpiName:xrem
               |vpiFullName:ieee@numeric_bit.rem.xrem
               |vpiActual:
@@ -24083,6 +26324,14 @@ design: (top)
             \_part_select: (ieee@numeric_bit.rem.xrem), line:778:32, endln:778:64
               |vpiParent:
               \_operation: , line:778:32, endln:779:58
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::rem::xrem::signed)
+                |vpiParent:
+                \_part_select: (ieee@numeric_bit.rem.xrem), line:778:32, endln:778:64
+                |vpiName:signed
+                |vpiFullName:numeric_bit::rem::xrem::signed
+                |vpiActual:
+                \_array_typespec: (signed), line:778:32, endln:778:64
               |vpiName:xrem
               |vpiFullName:ieee@numeric_bit.rem.xrem
               |vpiActual:
@@ -25875,6 +28124,14 @@ design: (top)
                 \_part_select: (ieee@numeric_bit.mod.xrem), line:841:32, endln:841:64
                   |vpiParent:
                   \_operation: , line:841:32, endln:842:45
+                  |vpiTypespec:
+                  \_ref_typespec: (numeric_bit::mod::xrem::unsigned)
+                    |vpiParent:
+                    \_part_select: (ieee@numeric_bit.mod.xrem), line:841:32, endln:841:64
+                    |vpiName:unsigned
+                    |vpiFullName:numeric_bit::mod::xrem::unsigned
+                    |vpiActual:
+                    \_array_typespec: (unsigned), line:841:32, endln:841:64
                   |vpiName:xrem
                   |vpiFullName:ieee@numeric_bit.mod.xrem
                   |vpiActual:
@@ -26451,6 +28708,14 @@ design: (top)
                 \_part_select: (ieee@numeric_bit.mod.xrem), line:859:32, endln:859:64
                   |vpiParent:
                   \_operation: , line:859:32, endln:860:45
+                  |vpiTypespec:
+                  \_ref_typespec: (numeric_bit::mod::xrem::unsigned)
+                    |vpiParent:
+                    \_part_select: (ieee@numeric_bit.mod.xrem), line:859:32, endln:859:64
+                    |vpiName:unsigned
+                    |vpiFullName:numeric_bit::mod::xrem::unsigned
+                    |vpiActual:
+                    \_array_typespec: (unsigned), line:859:32, endln:859:64
                   |vpiName:xrem
                   |vpiFullName:ieee@numeric_bit.mod.xrem
                   |vpiActual:
@@ -27001,6 +29266,14 @@ design: (top)
             \_part_select: (ieee@numeric_bit.mod.xrem), line:877:32, endln:877:64
               |vpiParent:
               \_operation: , line:877:32, endln:878:58
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::mod::xrem::signed)
+                |vpiParent:
+                \_part_select: (ieee@numeric_bit.mod.xrem), line:877:32, endln:877:64
+                |vpiName:signed
+                |vpiFullName:numeric_bit::mod::xrem::signed
+                |vpiActual:
+                \_array_typespec: (signed), line:877:32, endln:877:64
               |vpiName:xrem
               |vpiFullName:ieee@numeric_bit.mod.xrem
               |vpiActual:
@@ -27577,6 +29850,14 @@ design: (top)
             \_part_select: (ieee@numeric_bit.mod.xrem), line:895:32, endln:895:64
               |vpiParent:
               \_operation: , line:895:32, endln:896:58
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::mod::xrem::signed)
+                |vpiParent:
+                \_part_select: (ieee@numeric_bit.mod.xrem), line:895:32, endln:895:64
+                |vpiName:signed
+                |vpiFullName:numeric_bit::mod::xrem::signed
+                |vpiActual:
+                \_array_typespec: (signed), line:895:32, endln:895:64
               |vpiName:xrem
               |vpiFullName:ieee@numeric_bit.mod.xrem
               |vpiActual:
@@ -50545,6 +52826,14 @@ design: (top)
             \_part_select: (ieee@numeric_bit.resize.invec), line:2285:33, endln:2285:54
               |vpiParent:
               \_assignment: , line:2285:7, endln:2285:55
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::resize::invec::signed)
+                |vpiParent:
+                \_part_select: (ieee@numeric_bit.resize.invec), line:2285:33, endln:2285:54
+                |vpiName:signed
+                |vpiFullName:numeric_bit::resize::invec::signed
+                |vpiActual:
+                \_array_typespec: (signed), line:2285:33, endln:2285:54
               |vpiName:invec
               |vpiFullName:ieee@numeric_bit.resize.invec
               |vpiActual:
@@ -50569,6 +52858,14 @@ design: (top)
             \_part_select: (ieee@numeric_bit.resize.result), line:2285:7, endln:2285:29
               |vpiParent:
               \_assignment: , line:2285:7, endln:2285:55
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::resize::result::signed)
+                |vpiParent:
+                \_part_select: (ieee@numeric_bit.resize.result), line:2285:7, endln:2285:29
+                |vpiName:signed
+                |vpiFullName:numeric_bit::resize::result::signed
+                |vpiActual:
+                \_array_typespec: (signed), line:2285:7, endln:2285:29
               |vpiName:result
               |vpiFullName:ieee@numeric_bit.resize.result
               |vpiActual:
@@ -50960,6 +53257,14 @@ design: (top)
             \_part_select: (ieee@numeric_bit.resize.xarg), line:2301:39, endln:2301:65
               |vpiParent:
               \_assignment: , line:2301:7, endln:2301:66
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::resize::xarg::unsigned)
+                |vpiParent:
+                \_part_select: (ieee@numeric_bit.resize.xarg), line:2301:39, endln:2301:65
+                |vpiName:unsigned
+                |vpiFullName:numeric_bit::resize::xarg::unsigned
+                |vpiActual:
+                \_array_typespec: (unsigned), line:2301:39, endln:2301:65
               |vpiName:xarg
               |vpiFullName:ieee@numeric_bit.resize.xarg
               |vpiActual:
@@ -50989,6 +53294,14 @@ design: (top)
             \_part_select: (ieee@numeric_bit.resize.result), line:2301:7, endln:2301:35
               |vpiParent:
               \_assignment: , line:2301:7, endln:2301:66
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::resize::result::unsigned)
+                |vpiParent:
+                \_part_select: (ieee@numeric_bit.resize.result), line:2301:7, endln:2301:35
+                |vpiName:unsigned
+                |vpiFullName:numeric_bit::resize::result::unsigned
+                |vpiActual:
+                \_array_typespec: (unsigned), line:2301:7, endln:2301:35
               |vpiName:result
               |vpiFullName:ieee@numeric_bit.resize.result
               |vpiActual:
@@ -51054,6 +53367,14 @@ design: (top)
             \_part_select: (ieee@numeric_bit.resize.result), line:2303:7, endln:2303:45
               |vpiParent:
               \_assignment: , line:2303:7, endln:2303:65
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::resize::result::unsigned)
+                |vpiParent:
+                \_part_select: (ieee@numeric_bit.resize.result), line:2303:7, endln:2303:45
+                |vpiName:unsigned
+                |vpiFullName:numeric_bit::resize::result::unsigned
+                |vpiActual:
+                \_array_typespec: (unsigned), line:2303:7, endln:2303:45
               |vpiName:result
               |vpiFullName:ieee@numeric_bit.resize.result
               |vpiActual:
@@ -51115,6 +53436,14 @@ design: (top)
             \_part_select: (ieee@numeric_bit.resize.result), line:2304:7, endln:2304:33
               |vpiParent:
               \_assignment: , line:2304:7, endln:2304:54
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::resize::result::unsigned)
+                |vpiParent:
+                \_part_select: (ieee@numeric_bit.resize.result), line:2304:7, endln:2304:33
+                |vpiName:unsigned
+                |vpiFullName:numeric_bit::resize::result::unsigned
+                |vpiActual:
+                \_array_typespec: (unsigned), line:2304:7, endln:2304:33
               |vpiName:result
               |vpiFullName:ieee@numeric_bit.resize.result
               |vpiActual:
@@ -59374,6 +61703,14 @@ design: (top)
                     \_part_select: (ieee@numeric_bit.oread.ivalue), line:2847:28, endln:2847:44
                       |vpiParent:
                       \_operation: , line:2847:24, endln:2847:45
+                      |vpiTypespec:
+                      \_ref_typespec: (numeric_bit::oread::ivalue::bit_vector)
+                        |vpiParent:
+                        \_part_select: (ieee@numeric_bit.oread.ivalue), line:2847:28, endln:2847:44
+                        |vpiName:bit_vector
+                        |vpiFullName:numeric_bit::oread::ivalue::bit_vector
+                        |vpiActual:
+                        \_bit_typespec: (bit_vector), line:2847:28, endln:2847:44
                       |vpiName:ivalue
                       |vpiFullName:ieee@numeric_bit.oread.ivalue
                       |vpiActual:
@@ -59422,6 +61759,14 @@ design: (top)
                       \_part_select: (ieee@numeric_bit.oread.ivalue), line:2848:28, endln:2848:55
                         |vpiParent:
                         \_operation: , line:2848:20, endln:2848:56
+                        |vpiTypespec:
+                        \_ref_typespec: (numeric_bit::oread::ivalue::bit_vector)
+                          |vpiParent:
+                          \_part_select: (ieee@numeric_bit.oread.ivalue), line:2848:28, endln:2848:55
+                          |vpiName:bit_vector
+                          |vpiFullName:numeric_bit::oread::ivalue::bit_vector
+                          |vpiActual:
+                          \_bit_typespec: (bit_vector), line:2848:28, endln:2848:55
                         |vpiName:ivalue
                         |vpiFullName:ieee@numeric_bit.oread.ivalue
                         |vpiActual:
@@ -59544,6 +61889,14 @@ design: (top)
                     \_part_select: (ieee@numeric_bit.oread.ivalue), line:2854:29, endln:2854:45
                       |vpiParent:
                       \_operation: , line:2854:24, endln:2854:46
+                      |vpiTypespec:
+                      \_ref_typespec: (numeric_bit::oread::ivalue::bit_vector)
+                        |vpiParent:
+                        \_part_select: (ieee@numeric_bit.oread.ivalue), line:2854:29, endln:2854:45
+                        |vpiName:bit_vector
+                        |vpiFullName:numeric_bit::oread::ivalue::bit_vector
+                        |vpiActual:
+                        \_bit_typespec: (bit_vector), line:2854:29, endln:2854:45
                       |vpiName:ivalue
                       |vpiFullName:ieee@numeric_bit.oread.ivalue
                       |vpiActual:
@@ -59592,6 +61945,14 @@ design: (top)
                       \_part_select: (ieee@numeric_bit.oread.ivalue), line:2855:28, endln:2855:55
                         |vpiParent:
                         \_operation: , line:2855:20, endln:2855:56
+                        |vpiTypespec:
+                        \_ref_typespec: (numeric_bit::oread::ivalue::bit_vector)
+                          |vpiParent:
+                          \_part_select: (ieee@numeric_bit.oread.ivalue), line:2855:28, endln:2855:55
+                          |vpiName:bit_vector
+                          |vpiFullName:numeric_bit::oread::ivalue::bit_vector
+                          |vpiActual:
+                          \_bit_typespec: (bit_vector), line:2855:28, endln:2855:55
                         |vpiName:ivalue
                         |vpiFullName:ieee@numeric_bit.oread.ivalue
                         |vpiActual:
@@ -60181,6 +62542,14 @@ design: (top)
                     \_part_select: (ieee@numeric_bit.oread.ivalue), line:2884:28, endln:2884:44
                       |vpiParent:
                       \_operation: , line:2884:24, endln:2884:45
+                      |vpiTypespec:
+                      \_ref_typespec: (numeric_bit::oread::ivalue::bit_vector)
+                        |vpiParent:
+                        \_part_select: (ieee@numeric_bit.oread.ivalue), line:2884:28, endln:2884:44
+                        |vpiName:bit_vector
+                        |vpiFullName:numeric_bit::oread::ivalue::bit_vector
+                        |vpiActual:
+                        \_bit_typespec: (bit_vector), line:2884:28, endln:2884:44
                       |vpiName:ivalue
                       |vpiFullName:ieee@numeric_bit.oread.ivalue
                       |vpiActual:
@@ -60229,6 +62598,14 @@ design: (top)
                       \_part_select: (ieee@numeric_bit.oread.ivalue), line:2885:28, endln:2885:55
                         |vpiParent:
                         \_operation: , line:2885:20, endln:2885:56
+                        |vpiTypespec:
+                        \_ref_typespec: (numeric_bit::oread::ivalue::bit_vector)
+                          |vpiParent:
+                          \_part_select: (ieee@numeric_bit.oread.ivalue), line:2885:28, endln:2885:55
+                          |vpiName:bit_vector
+                          |vpiFullName:numeric_bit::oread::ivalue::bit_vector
+                          |vpiActual:
+                          \_bit_typespec: (bit_vector), line:2885:28, endln:2885:55
                         |vpiName:ivalue
                         |vpiFullName:ieee@numeric_bit.oread.ivalue
                         |vpiActual:
@@ -60332,6 +62709,14 @@ design: (top)
                     \_part_select: (ieee@numeric_bit.oread.ivalue), line:2892:29, endln:2892:45
                       |vpiParent:
                       \_operation: , line:2892:24, endln:2892:46
+                      |vpiTypespec:
+                      \_ref_typespec: (numeric_bit::oread::ivalue::bit_vector)
+                        |vpiParent:
+                        \_part_select: (ieee@numeric_bit.oread.ivalue), line:2892:29, endln:2892:45
+                        |vpiName:bit_vector
+                        |vpiFullName:numeric_bit::oread::ivalue::bit_vector
+                        |vpiActual:
+                        \_bit_typespec: (bit_vector), line:2892:29, endln:2892:45
                       |vpiName:ivalue
                       |vpiFullName:ieee@numeric_bit.oread.ivalue
                       |vpiActual:
@@ -60380,6 +62765,14 @@ design: (top)
                       \_part_select: (ieee@numeric_bit.oread.ivalue), line:2893:28, endln:2893:55
                         |vpiParent:
                         \_operation: , line:2893:20, endln:2893:56
+                        |vpiTypespec:
+                        \_ref_typespec: (numeric_bit::oread::ivalue::bit_vector)
+                          |vpiParent:
+                          \_part_select: (ieee@numeric_bit.oread.ivalue), line:2893:28, endln:2893:55
+                          |vpiName:bit_vector
+                          |vpiFullName:numeric_bit::oread::ivalue::bit_vector
+                          |vpiActual:
+                          \_bit_typespec: (bit_vector), line:2893:28, endln:2893:55
                         |vpiName:ivalue
                         |vpiFullName:ieee@numeric_bit.oread.ivalue
                         |vpiActual:
@@ -61036,6 +63429,14 @@ design: (top)
                     \_part_select: (ieee@numeric_bit.hread.ivalue), line:2929:28, endln:2929:44
                       |vpiParent:
                       \_operation: , line:2929:24, endln:2929:45
+                      |vpiTypespec:
+                      \_ref_typespec: (numeric_bit::hread::ivalue::bit_vector)
+                        |vpiParent:
+                        \_part_select: (ieee@numeric_bit.hread.ivalue), line:2929:28, endln:2929:44
+                        |vpiName:bit_vector
+                        |vpiFullName:numeric_bit::hread::ivalue::bit_vector
+                        |vpiActual:
+                        \_bit_typespec: (bit_vector), line:2929:28, endln:2929:44
                       |vpiName:ivalue
                       |vpiFullName:ieee@numeric_bit.hread.ivalue
                       |vpiActual:
@@ -61106,6 +63507,14 @@ design: (top)
                       \_part_select: (ieee@numeric_bit.hread.ivalue), line:2931:28, endln:2931:55
                         |vpiParent:
                         \_operation: , line:2931:20, endln:2931:56
+                        |vpiTypespec:
+                        \_ref_typespec: (numeric_bit::hread::ivalue::bit_vector)
+                          |vpiParent:
+                          \_part_select: (ieee@numeric_bit.hread.ivalue), line:2931:28, endln:2931:55
+                          |vpiName:bit_vector
+                          |vpiFullName:numeric_bit::hread::ivalue::bit_vector
+                          |vpiActual:
+                          \_bit_typespec: (bit_vector), line:2931:28, endln:2931:55
                         |vpiName:ivalue
                         |vpiFullName:ieee@numeric_bit.hread.ivalue
                         |vpiActual:
@@ -61206,6 +63615,14 @@ design: (top)
                     \_part_select: (ieee@numeric_bit.hread.ivalue), line:2936:29, endln:2936:45
                       |vpiParent:
                       \_operation: , line:2936:24, endln:2936:46
+                      |vpiTypespec:
+                      \_ref_typespec: (numeric_bit::hread::ivalue::bit_vector)
+                        |vpiParent:
+                        \_part_select: (ieee@numeric_bit.hread.ivalue), line:2936:29, endln:2936:45
+                        |vpiName:bit_vector
+                        |vpiFullName:numeric_bit::hread::ivalue::bit_vector
+                        |vpiActual:
+                        \_bit_typespec: (bit_vector), line:2936:29, endln:2936:45
                       |vpiName:ivalue
                       |vpiFullName:ieee@numeric_bit.hread.ivalue
                       |vpiActual:
@@ -61276,6 +63693,14 @@ design: (top)
                       \_part_select: (ieee@numeric_bit.hread.ivalue), line:2938:28, endln:2938:55
                         |vpiParent:
                         \_operation: , line:2938:20, endln:2938:56
+                        |vpiTypespec:
+                        \_ref_typespec: (numeric_bit::hread::ivalue::bit_vector)
+                          |vpiParent:
+                          \_part_select: (ieee@numeric_bit.hread.ivalue), line:2938:28, endln:2938:55
+                          |vpiName:bit_vector
+                          |vpiFullName:numeric_bit::hread::ivalue::bit_vector
+                          |vpiActual:
+                          \_bit_typespec: (bit_vector), line:2938:28, endln:2938:55
                         |vpiName:ivalue
                         |vpiFullName:ieee@numeric_bit.hread.ivalue
                         |vpiActual:
@@ -61843,6 +64268,14 @@ design: (top)
                     \_part_select: (ieee@numeric_bit.hread.ivalue), line:2966:28, endln:2966:44
                       |vpiParent:
                       \_operation: , line:2966:24, endln:2966:45
+                      |vpiTypespec:
+                      \_ref_typespec: (numeric_bit::hread::ivalue::bit_vector)
+                        |vpiParent:
+                        \_part_select: (ieee@numeric_bit.hread.ivalue), line:2966:28, endln:2966:44
+                        |vpiName:bit_vector
+                        |vpiFullName:numeric_bit::hread::ivalue::bit_vector
+                        |vpiActual:
+                        \_bit_typespec: (bit_vector), line:2966:28, endln:2966:44
                       |vpiName:ivalue
                       |vpiFullName:ieee@numeric_bit.hread.ivalue
                       |vpiActual:
@@ -61891,6 +64324,14 @@ design: (top)
                       \_part_select: (ieee@numeric_bit.hread.ivalue), line:2967:28, endln:2967:55
                         |vpiParent:
                         \_operation: , line:2967:20, endln:2967:56
+                        |vpiTypespec:
+                        \_ref_typespec: (numeric_bit::hread::ivalue::bit_vector)
+                          |vpiParent:
+                          \_part_select: (ieee@numeric_bit.hread.ivalue), line:2967:28, endln:2967:55
+                          |vpiName:bit_vector
+                          |vpiFullName:numeric_bit::hread::ivalue::bit_vector
+                          |vpiActual:
+                          \_bit_typespec: (bit_vector), line:2967:28, endln:2967:55
                         |vpiName:ivalue
                         |vpiFullName:ieee@numeric_bit.hread.ivalue
                         |vpiActual:
@@ -61994,6 +64435,14 @@ design: (top)
                     \_part_select: (ieee@numeric_bit.hread.ivalue), line:2974:29, endln:2974:45
                       |vpiParent:
                       \_operation: , line:2974:24, endln:2974:46
+                      |vpiTypespec:
+                      \_ref_typespec: (numeric_bit::hread::ivalue::bit_vector)
+                        |vpiParent:
+                        \_part_select: (ieee@numeric_bit.hread.ivalue), line:2974:29, endln:2974:45
+                        |vpiName:bit_vector
+                        |vpiFullName:numeric_bit::hread::ivalue::bit_vector
+                        |vpiActual:
+                        \_bit_typespec: (bit_vector), line:2974:29, endln:2974:45
                       |vpiName:ivalue
                       |vpiFullName:ieee@numeric_bit.hread.ivalue
                       |vpiActual:
@@ -62042,6 +64491,14 @@ design: (top)
                       \_part_select: (ieee@numeric_bit.hread.ivalue), line:2975:28, endln:2975:55
                         |vpiParent:
                         \_operation: , line:2975:20, endln:2975:56
+                        |vpiTypespec:
+                        \_ref_typespec: (numeric_bit::hread::ivalue::bit_vector)
+                          |vpiParent:
+                          \_part_select: (ieee@numeric_bit.hread.ivalue), line:2975:28, endln:2975:55
+                          |vpiName:bit_vector
+                          |vpiFullName:numeric_bit::hread::ivalue::bit_vector
+                          |vpiActual:
+                          \_bit_typespec: (bit_vector), line:2975:28, endln:2975:55
                         |vpiName:ivalue
                         |vpiFullName:ieee@numeric_bit.hread.ivalue
                         |vpiActual:
@@ -69648,6 +72105,14 @@ design: (top)
             \_part_select: (ieee@numeric_bit.divmod.temp), line:160:10, endln:160:35
               |vpiParent:
               \_operation: , line:160:10, endln:160:65
+              |vpiTypespec:
+              \_ref_typespec: (numeric_bit::divmod::temp::unsigned)
+                |vpiParent:
+                \_part_select: (ieee@numeric_bit.divmod.temp), line:160:10, endln:160:35
+                |vpiName:unsigned
+                |vpiFullName:numeric_bit::divmod::temp::unsigned
+                |vpiActual:
+                \_array_typespec: (unsigned), line:160:10, endln:160:35
               |vpiName:temp
               |vpiFullName:ieee@numeric_bit.divmod.temp
               |vpiActual:
@@ -69699,6 +72164,14 @@ design: (top)
               \_part_select: (ieee@numeric_bit.divmod.denom), line:160:43, endln:160:65
                 |vpiParent:
                 \_operation: , line:160:39, endln:160:65
+                |vpiTypespec:
+                \_ref_typespec: (numeric_bit::divmod::denom::unsigned)
+                  |vpiParent:
+                  \_part_select: (ieee@numeric_bit.divmod.denom), line:160:43, endln:160:65
+                  |vpiName:unsigned
+                  |vpiFullName:numeric_bit::divmod::denom::unsigned
+                  |vpiActual:
+                  \_array_typespec: (unsigned), line:160:43, endln:160:65
                 |vpiName:denom
                 |vpiFullName:ieee@numeric_bit.divmod.denom
                 |vpiActual:
@@ -69733,6 +72206,14 @@ design: (top)
                 \_part_select: (ieee@numeric_bit.divmod.temp), line:161:39, endln:161:64
                   |vpiParent:
                   \_operation: , line:161:38, endln:162:67
+                  |vpiTypespec:
+                  \_ref_typespec: (numeric_bit::divmod::temp::unsigned)
+                    |vpiParent:
+                    \_part_select: (ieee@numeric_bit.divmod.temp), line:161:39, endln:161:64
+                    |vpiName:unsigned
+                    |vpiFullName:numeric_bit::divmod::temp::unsigned
+                    |vpiActual:
+                    \_array_typespec: (unsigned), line:161:39, endln:161:64
                   |vpiName:temp
                   |vpiFullName:ieee@numeric_bit.divmod.temp
                   |vpiActual:
@@ -69784,6 +72265,14 @@ design: (top)
                   \_part_select: (ieee@numeric_bit.divmod.denom), line:162:44, endln:162:66
                     |vpiParent:
                     \_operation: , line:162:40, endln:162:66
+                    |vpiTypespec:
+                    \_ref_typespec: (numeric_bit::divmod::denom::unsigned)
+                      |vpiParent:
+                      \_part_select: (ieee@numeric_bit.divmod.denom), line:162:44, endln:162:66
+                      |vpiName:unsigned
+                      |vpiFullName:numeric_bit::divmod::denom::unsigned
+                      |vpiActual:
+                      \_array_typespec: (unsigned), line:162:44, endln:162:66
                     |vpiName:denom
                     |vpiFullName:ieee@numeric_bit.divmod.denom
                     |vpiActual:
@@ -69802,6 +72291,14 @@ design: (top)
               \_part_select: (ieee@numeric_bit.divmod.temp), line:161:9, endln:161:34
                 |vpiParent:
                 \_assignment: , line:161:9, endln:162:68
+                |vpiTypespec:
+                \_ref_typespec: (numeric_bit::divmod::temp::unsigned)
+                  |vpiParent:
+                  \_part_select: (ieee@numeric_bit.divmod.temp), line:161:9, endln:161:34
+                  |vpiName:unsigned
+                  |vpiFullName:numeric_bit::divmod::temp::unsigned
+                  |vpiActual:
+                  \_array_typespec: (unsigned), line:161:9, endln:161:34
                 |vpiName:temp
                 |vpiFullName:ieee@numeric_bit.divmod.temp
                 |vpiActual:
@@ -70204,6 +72701,14 @@ design: (top)
           \_part_select: (ieee@numeric_bit.xsll.xarg), line:181:37, endln:181:63
             |vpiParent:
             \_assignment: , line:181:7, endln:181:64
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::xsll::xarg::bit_vector)
+              |vpiParent:
+              \_part_select: (ieee@numeric_bit.xsll.xarg), line:181:37, endln:181:63
+              |vpiName:bit_vector
+              |vpiFullName:numeric_bit::xsll::xarg::bit_vector
+              |vpiActual:
+              \_bit_typespec: (bit_vector), line:181:37, endln:181:63
             |vpiName:xarg
             |vpiFullName:ieee@numeric_bit.xsll.xarg
             |vpiActual:
@@ -70235,6 +72740,14 @@ design: (top)
           \_part_select: (ieee@numeric_bit.xsll.result), line:181:7, endln:181:33
             |vpiParent:
             \_assignment: , line:181:7, endln:181:64
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::xsll::result::bit_vector)
+              |vpiParent:
+              \_part_select: (ieee@numeric_bit.xsll.result), line:181:7, endln:181:33
+              |vpiName:bit_vector
+              |vpiFullName:numeric_bit::xsll::result::bit_vector
+              |vpiActual:
+              \_bit_typespec: (bit_vector), line:181:7, endln:181:33
             |vpiName:result
             |vpiFullName:ieee@numeric_bit.xsll.result
             |vpiActual:
@@ -70446,6 +72959,14 @@ design: (top)
           \_part_select: (ieee@numeric_bit.xsrl.xarg), line:192:39, endln:192:63
             |vpiParent:
             \_assignment: , line:192:7, endln:192:64
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::xsrl::xarg::bit_vector)
+              |vpiParent:
+              \_part_select: (ieee@numeric_bit.xsrl.xarg), line:192:39, endln:192:63
+              |vpiName:bit_vector
+              |vpiFullName:numeric_bit::xsrl::xarg::bit_vector
+              |vpiActual:
+              \_bit_typespec: (bit_vector), line:192:39, endln:192:63
             |vpiName:xarg
             |vpiFullName:ieee@numeric_bit.xsrl.xarg
             |vpiActual:
@@ -70470,6 +72991,14 @@ design: (top)
           \_part_select: (ieee@numeric_bit.xsrl.result), line:192:7, endln:192:35
             |vpiParent:
             \_assignment: , line:192:7, endln:192:64
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::xsrl::result::bit_vector)
+              |vpiParent:
+              \_part_select: (ieee@numeric_bit.xsrl.result), line:192:7, endln:192:35
+              |vpiName:bit_vector
+              |vpiFullName:numeric_bit::xsrl::result::bit_vector
+              |vpiActual:
+              \_bit_typespec: (bit_vector), line:192:7, endln:192:35
             |vpiName:result
             |vpiFullName:ieee@numeric_bit.xsrl.result
             |vpiActual:
@@ -70791,6 +73320,14 @@ design: (top)
           \_part_select: (ieee@numeric_bit.xsra.xarg), line:207:52, endln:207:77
             |vpiParent:
             \_assignment: , line:207:7, endln:207:78
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::xsra::xarg::bit_vector)
+              |vpiParent:
+              \_part_select: (ieee@numeric_bit.xsra.xarg), line:207:52, endln:207:77
+              |vpiName:bit_vector
+              |vpiFullName:numeric_bit::xsra::xarg::bit_vector
+              |vpiActual:
+              \_bit_typespec: (bit_vector), line:207:52, endln:207:77
             |vpiName:xarg
             |vpiFullName:ieee@numeric_bit.xsra.xarg
             |vpiActual:
@@ -70815,6 +73352,14 @@ design: (top)
           \_part_select: (ieee@numeric_bit.xsra.result), line:207:7, endln:207:36
             |vpiParent:
             \_assignment: , line:207:7, endln:207:78
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::xsra::result::bit_vector)
+              |vpiParent:
+              \_part_select: (ieee@numeric_bit.xsra.result), line:207:7, endln:207:36
+              |vpiName:bit_vector
+              |vpiFullName:numeric_bit::xsra::result::bit_vector
+              |vpiActual:
+              \_bit_typespec: (bit_vector), line:207:7, endln:207:36
             |vpiName:result
             |vpiFullName:ieee@numeric_bit.xsra.result
             |vpiActual:
@@ -70885,6 +73430,14 @@ design: (top)
           \_part_select: (ieee@numeric_bit.xsra.result), line:208:7, endln:208:48
             |vpiParent:
             \_assignment: , line:208:7, endln:208:76
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::xsra::result::bit_vector)
+              |vpiParent:
+              \_part_select: (ieee@numeric_bit.xsra.result), line:208:7, endln:208:48
+              |vpiName:bit_vector
+              |vpiFullName:numeric_bit::xsra::result::bit_vector
+              |vpiActual:
+              \_bit_typespec: (bit_vector), line:208:7, endln:208:48
             |vpiName:result
             |vpiFullName:ieee@numeric_bit.xsra.result
             |vpiActual:
@@ -71169,6 +73722,14 @@ design: (top)
           \_part_select: (ieee@numeric_bit.xrol.xarg), line:221:38, endln:221:65
             |vpiParent:
             \_assignment: , line:221:7, endln:221:66
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::xrol::xarg::bit_vector)
+              |vpiParent:
+              \_part_select: (ieee@numeric_bit.xrol.xarg), line:221:38, endln:221:65
+              |vpiName:bit_vector
+              |vpiFullName:numeric_bit::xrol::xarg::bit_vector
+              |vpiActual:
+              \_bit_typespec: (bit_vector), line:221:38, endln:221:65
             |vpiName:xarg
             |vpiFullName:ieee@numeric_bit.xrol.xarg
             |vpiActual:
@@ -71200,6 +73761,14 @@ design: (top)
           \_part_select: (ieee@numeric_bit.xrol.result), line:221:7, endln:221:34
             |vpiParent:
             \_assignment: , line:221:7, endln:221:66
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::xrol::result::bit_vector)
+              |vpiParent:
+              \_part_select: (ieee@numeric_bit.xrol.result), line:221:7, endln:221:34
+              |vpiName:bit_vector
+              |vpiFullName:numeric_bit::xrol::result::bit_vector
+              |vpiActual:
+              \_bit_typespec: (bit_vector), line:221:7, endln:221:34
             |vpiName:result
             |vpiFullName:ieee@numeric_bit.xrol.result
             |vpiActual:
@@ -71230,6 +73799,14 @@ design: (top)
           \_part_select: (ieee@numeric_bit.xrol.xarg), line:222:38, endln:222:71
             |vpiParent:
             \_assignment: , line:222:7, endln:222:72
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::xrol::xarg::bit_vector)
+              |vpiParent:
+              \_part_select: (ieee@numeric_bit.xrol.xarg), line:222:38, endln:222:71
+              |vpiName:bit_vector
+              |vpiFullName:numeric_bit::xrol::xarg::bit_vector
+              |vpiActual:
+              \_bit_typespec: (bit_vector), line:222:38, endln:222:71
             |vpiName:xarg
             |vpiFullName:ieee@numeric_bit.xrol.xarg
             |vpiActual:
@@ -71274,6 +73851,14 @@ design: (top)
           \_part_select: (ieee@numeric_bit.xrol.result), line:222:7, endln:222:32
             |vpiParent:
             \_assignment: , line:222:7, endln:222:72
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::xrol::result::bit_vector)
+              |vpiParent:
+              \_part_select: (ieee@numeric_bit.xrol.result), line:222:7, endln:222:32
+              |vpiName:bit_vector
+              |vpiFullName:numeric_bit::xrol::result::bit_vector
+              |vpiActual:
+              \_bit_typespec: (bit_vector), line:222:7, endln:222:32
             |vpiName:result
             |vpiFullName:ieee@numeric_bit.xrol.result
             |vpiActual:
@@ -71535,6 +74120,14 @@ design: (top)
           \_part_select: (ieee@numeric_bit.xror.xarg), line:235:46, endln:235:71
             |vpiParent:
             \_assignment: , line:235:7, endln:235:72
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::xror::xarg::bit_vector)
+              |vpiParent:
+              \_part_select: (ieee@numeric_bit.xror.xarg), line:235:46, endln:235:71
+              |vpiName:bit_vector
+              |vpiFullName:numeric_bit::xror::xarg::bit_vector
+              |vpiActual:
+              \_bit_typespec: (bit_vector), line:235:46, endln:235:71
             |vpiName:xarg
             |vpiFullName:ieee@numeric_bit.xror.xarg
             |vpiActual:
@@ -71559,6 +74152,14 @@ design: (top)
           \_part_select: (ieee@numeric_bit.xror.result), line:235:7, endln:235:36
             |vpiParent:
             \_assignment: , line:235:7, endln:235:72
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::xror::result::bit_vector)
+              |vpiParent:
+              \_part_select: (ieee@numeric_bit.xror.result), line:235:7, endln:235:36
+              |vpiName:bit_vector
+              |vpiFullName:numeric_bit::xror::result::bit_vector
+              |vpiActual:
+              \_bit_typespec: (bit_vector), line:235:7, endln:235:36
             |vpiName:result
             |vpiFullName:ieee@numeric_bit.xror.result
             |vpiActual:
@@ -71596,6 +74197,14 @@ design: (top)
           \_part_select: (ieee@numeric_bit.xror.xarg), line:236:46, endln:236:69
             |vpiParent:
             \_assignment: , line:236:7, endln:236:70
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::xror::xarg::bit_vector)
+              |vpiParent:
+              \_part_select: (ieee@numeric_bit.xror.xarg), line:236:46, endln:236:69
+              |vpiName:bit_vector
+              |vpiFullName:numeric_bit::xror::xarg::bit_vector
+              |vpiActual:
+              \_bit_typespec: (bit_vector), line:236:46, endln:236:69
             |vpiName:xarg
             |vpiFullName:ieee@numeric_bit.xror.xarg
             |vpiActual:
@@ -71621,6 +74230,14 @@ design: (top)
           \_part_select: (ieee@numeric_bit.xror.result), line:236:7, endln:236:42
             |vpiParent:
             \_assignment: , line:236:7, endln:236:70
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::xror::result::bit_vector)
+              |vpiParent:
+              \_part_select: (ieee@numeric_bit.xror.result), line:236:7, endln:236:42
+              |vpiName:bit_vector
+              |vpiFullName:numeric_bit::xror::result::bit_vector
+              |vpiActual:
+              \_bit_typespec: (bit_vector), line:236:7, endln:236:42
             |vpiName:result
             |vpiFullName:ieee@numeric_bit.xror.result
             |vpiActual:
@@ -78696,6 +81313,14 @@ design: (top)
               \_part_select: (ieee@numeric_bit./.quot), line:631:11, endln:631:43
                 |vpiParent:
                 \_operation: , line:631:11, endln:632:45
+                |vpiTypespec:
+                \_ref_typespec: (numeric_bit::/::quot::unsigned)
+                  |vpiParent:
+                  \_part_select: (ieee@numeric_bit./.quot), line:631:11, endln:631:43
+                  |vpiName:unsigned
+                  |vpiFullName:numeric_bit::/::quot::unsigned
+                  |vpiActual:
+                  \_array_typespec: (unsigned), line:631:11, endln:631:43
                 |vpiName:quot
                 |vpiFullName:ieee@numeric_bit./.quot
                 |vpiActual:
@@ -79528,6 +82153,14 @@ design: (top)
           \_part_select: (ieee@numeric_bit./.quot), line:665:32, endln:665:64
             |vpiParent:
             \_operation: , line:665:32, endln:666:58
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::/::quot::signed)
+              |vpiParent:
+              \_part_select: (ieee@numeric_bit./.quot), line:665:32, endln:665:64
+              |vpiName:signed
+              |vpiFullName:numeric_bit::/::quot::signed
+              |vpiActual:
+              \_array_typespec: (signed), line:665:32, endln:665:64
             |vpiName:quot
             |vpiFullName:ieee@numeric_bit./.quot
             |vpiActual:
@@ -80761,6 +83394,14 @@ design: (top)
               \_part_select: (ieee@numeric_bit.rem.xrem), line:724:32, endln:724:64
                 |vpiParent:
                 \_operation: , line:724:32, endln:725:45
+                |vpiTypespec:
+                \_ref_typespec: (numeric_bit::rem::xrem::unsigned)
+                  |vpiParent:
+                  \_part_select: (ieee@numeric_bit.rem.xrem), line:724:32, endln:724:64
+                  |vpiName:unsigned
+                  |vpiFullName:numeric_bit::rem::xrem::unsigned
+                  |vpiActual:
+                  \_array_typespec: (unsigned), line:724:32, endln:724:64
                 |vpiName:xrem
                 |vpiFullName:ieee@numeric_bit.rem.xrem
                 |vpiActual:
@@ -81227,6 +83868,14 @@ design: (top)
               \_part_select: (ieee@numeric_bit.rem.xrem), line:742:32, endln:742:64
                 |vpiParent:
                 \_operation: , line:742:32, endln:743:45
+                |vpiTypespec:
+                \_ref_typespec: (numeric_bit::rem::xrem::unsigned)
+                  |vpiParent:
+                  \_part_select: (ieee@numeric_bit.rem.xrem), line:742:32, endln:742:64
+                  |vpiName:unsigned
+                  |vpiFullName:numeric_bit::rem::xrem::unsigned
+                  |vpiActual:
+                  \_array_typespec: (unsigned), line:742:32, endln:742:64
                 |vpiName:xrem
                 |vpiFullName:ieee@numeric_bit.rem.xrem
                 |vpiActual:
@@ -81673,6 +84322,14 @@ design: (top)
           \_part_select: (ieee@numeric_bit.rem.xrem), line:760:32, endln:760:64
             |vpiParent:
             \_operation: , line:760:32, endln:761:58
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::rem::xrem::signed)
+              |vpiParent:
+              \_part_select: (ieee@numeric_bit.rem.xrem), line:760:32, endln:760:64
+              |vpiName:signed
+              |vpiFullName:numeric_bit::rem::xrem::signed
+              |vpiActual:
+              \_array_typespec: (signed), line:760:32, endln:760:64
             |vpiName:xrem
             |vpiFullName:ieee@numeric_bit.rem.xrem
             |vpiActual:
@@ -82145,6 +84802,14 @@ design: (top)
           \_part_select: (ieee@numeric_bit.rem.xrem), line:778:32, endln:778:64
             |vpiParent:
             \_operation: , line:778:32, endln:779:58
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::rem::xrem::signed)
+              |vpiParent:
+              \_part_select: (ieee@numeric_bit.rem.xrem), line:778:32, endln:778:64
+              |vpiName:signed
+              |vpiFullName:numeric_bit::rem::xrem::signed
+              |vpiActual:
+              \_array_typespec: (signed), line:778:32, endln:778:64
             |vpiName:xrem
             |vpiFullName:ieee@numeric_bit.rem.xrem
             |vpiActual:
@@ -83575,6 +86240,14 @@ design: (top)
               \_part_select: (ieee@numeric_bit.mod.xrem), line:841:32, endln:841:64
                 |vpiParent:
                 \_operation: , line:841:32, endln:842:45
+                |vpiTypespec:
+                \_ref_typespec: (numeric_bit::mod::xrem::unsigned)
+                  |vpiParent:
+                  \_part_select: (ieee@numeric_bit.mod.xrem), line:841:32, endln:841:64
+                  |vpiName:unsigned
+                  |vpiFullName:numeric_bit::mod::xrem::unsigned
+                  |vpiActual:
+                  \_array_typespec: (unsigned), line:841:32, endln:841:64
                 |vpiName:xrem
                 |vpiFullName:ieee@numeric_bit.mod.xrem
                 |vpiActual:
@@ -84041,6 +86714,14 @@ design: (top)
               \_part_select: (ieee@numeric_bit.mod.xrem), line:859:32, endln:859:64
                 |vpiParent:
                 \_operation: , line:859:32, endln:860:45
+                |vpiTypespec:
+                \_ref_typespec: (numeric_bit::mod::xrem::unsigned)
+                  |vpiParent:
+                  \_part_select: (ieee@numeric_bit.mod.xrem), line:859:32, endln:859:64
+                  |vpiName:unsigned
+                  |vpiFullName:numeric_bit::mod::xrem::unsigned
+                  |vpiActual:
+                  \_array_typespec: (unsigned), line:859:32, endln:859:64
                 |vpiName:xrem
                 |vpiFullName:ieee@numeric_bit.mod.xrem
                 |vpiActual:
@@ -84487,6 +87168,14 @@ design: (top)
           \_part_select: (ieee@numeric_bit.mod.xrem), line:877:32, endln:877:64
             |vpiParent:
             \_operation: , line:877:32, endln:878:58
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::mod::xrem::signed)
+              |vpiParent:
+              \_part_select: (ieee@numeric_bit.mod.xrem), line:877:32, endln:877:64
+              |vpiName:signed
+              |vpiFullName:numeric_bit::mod::xrem::signed
+              |vpiActual:
+              \_array_typespec: (signed), line:877:32, endln:877:64
             |vpiName:xrem
             |vpiFullName:ieee@numeric_bit.mod.xrem
             |vpiActual:
@@ -84959,6 +87648,14 @@ design: (top)
           \_part_select: (ieee@numeric_bit.mod.xrem), line:895:32, endln:895:64
             |vpiParent:
             \_operation: , line:895:32, endln:896:58
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::mod::xrem::signed)
+              |vpiParent:
+              \_part_select: (ieee@numeric_bit.mod.xrem), line:895:32, endln:895:64
+              |vpiName:signed
+              |vpiFullName:numeric_bit::mod::xrem::signed
+              |vpiActual:
+              \_array_typespec: (signed), line:895:32, endln:895:64
             |vpiName:xrem
             |vpiFullName:ieee@numeric_bit.mod.xrem
             |vpiActual:
@@ -103897,6 +106594,14 @@ design: (top)
           \_part_select: (ieee@numeric_bit.resize.invec), line:2285:33, endln:2285:54
             |vpiParent:
             \_assignment: , line:2285:7, endln:2285:55
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::resize::invec::signed)
+              |vpiParent:
+              \_part_select: (ieee@numeric_bit.resize.invec), line:2285:33, endln:2285:54
+              |vpiName:signed
+              |vpiFullName:numeric_bit::resize::invec::signed
+              |vpiActual:
+              \_array_typespec: (signed), line:2285:33, endln:2285:54
             |vpiName:invec
             |vpiFullName:ieee@numeric_bit.resize.invec
             |vpiActual:
@@ -103915,6 +106620,14 @@ design: (top)
           \_part_select: (ieee@numeric_bit.resize.result), line:2285:7, endln:2285:29
             |vpiParent:
             \_assignment: , line:2285:7, endln:2285:55
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::resize::result::signed)
+              |vpiParent:
+              \_part_select: (ieee@numeric_bit.resize.result), line:2285:7, endln:2285:29
+              |vpiName:signed
+              |vpiFullName:numeric_bit::resize::result::signed
+              |vpiActual:
+              \_array_typespec: (signed), line:2285:7, endln:2285:29
             |vpiName:result
             |vpiFullName:ieee@numeric_bit.resize.result
             |vpiActual:
@@ -104212,6 +106925,14 @@ design: (top)
           \_part_select: (ieee@numeric_bit.resize.xarg), line:2301:39, endln:2301:65
             |vpiParent:
             \_assignment: , line:2301:7, endln:2301:66
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::resize::xarg::unsigned)
+              |vpiParent:
+              \_part_select: (ieee@numeric_bit.resize.xarg), line:2301:39, endln:2301:65
+              |vpiName:unsigned
+              |vpiFullName:numeric_bit::resize::xarg::unsigned
+              |vpiActual:
+              \_array_typespec: (unsigned), line:2301:39, endln:2301:65
             |vpiName:xarg
             |vpiFullName:ieee@numeric_bit.resize.xarg
             |vpiActual:
@@ -104235,6 +106956,14 @@ design: (top)
           \_part_select: (ieee@numeric_bit.resize.result), line:2301:7, endln:2301:35
             |vpiParent:
             \_assignment: , line:2301:7, endln:2301:66
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::resize::result::unsigned)
+              |vpiParent:
+              \_part_select: (ieee@numeric_bit.resize.result), line:2301:7, endln:2301:35
+              |vpiName:unsigned
+              |vpiFullName:numeric_bit::resize::result::unsigned
+              |vpiActual:
+              \_array_typespec: (unsigned), line:2301:7, endln:2301:35
             |vpiName:result
             |vpiFullName:ieee@numeric_bit.resize.result
             |vpiActual:
@@ -104276,6 +107005,14 @@ design: (top)
           \_part_select: (ieee@numeric_bit.resize.result), line:2303:7, endln:2303:45
             |vpiParent:
             \_assignment: , line:2303:7, endln:2303:65
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::resize::result::unsigned)
+              |vpiParent:
+              \_part_select: (ieee@numeric_bit.resize.result), line:2303:7, endln:2303:45
+              |vpiName:unsigned
+              |vpiFullName:numeric_bit::resize::result::unsigned
+              |vpiActual:
+              \_array_typespec: (unsigned), line:2303:7, endln:2303:45
             |vpiName:result
             |vpiFullName:ieee@numeric_bit.resize.result
             |vpiActual:
@@ -104331,6 +107068,14 @@ design: (top)
           \_part_select: (ieee@numeric_bit.resize.result), line:2304:7, endln:2304:33
             |vpiParent:
             \_assignment: , line:2304:7, endln:2304:54
+            |vpiTypespec:
+            \_ref_typespec: (numeric_bit::resize::result::unsigned)
+              |vpiParent:
+              \_part_select: (ieee@numeric_bit.resize.result), line:2304:7, endln:2304:33
+              |vpiName:unsigned
+              |vpiFullName:numeric_bit::resize::result::unsigned
+              |vpiActual:
+              \_array_typespec: (unsigned), line:2304:7, endln:2304:33
             |vpiName:result
             |vpiFullName:ieee@numeric_bit.resize.result
             |vpiActual:
@@ -111246,6 +113991,14 @@ design: (top)
                   \_part_select: (ieee@numeric_bit.oread.ivalue), line:2847:28, endln:2847:44
                     |vpiParent:
                     \_operation: , line:2847:24, endln:2847:45
+                    |vpiTypespec:
+                    \_ref_typespec: (numeric_bit::oread::ivalue::bit_vector)
+                      |vpiParent:
+                      \_part_select: (ieee@numeric_bit.oread.ivalue), line:2847:28, endln:2847:44
+                      |vpiName:bit_vector
+                      |vpiFullName:numeric_bit::oread::ivalue::bit_vector
+                      |vpiActual:
+                      \_bit_typespec: (bit_vector), line:2847:28, endln:2847:44
                     |vpiName:ivalue
                     |vpiFullName:ieee@numeric_bit.oread.ivalue
                     |vpiActual:
@@ -111288,6 +114041,14 @@ design: (top)
                     \_part_select: (ieee@numeric_bit.oread.ivalue), line:2848:28, endln:2848:55
                       |vpiParent:
                       \_operation: , line:2848:20, endln:2848:56
+                      |vpiTypespec:
+                      \_ref_typespec: (numeric_bit::oread::ivalue::bit_vector)
+                        |vpiParent:
+                        \_part_select: (ieee@numeric_bit.oread.ivalue), line:2848:28, endln:2848:55
+                        |vpiName:bit_vector
+                        |vpiFullName:numeric_bit::oread::ivalue::bit_vector
+                        |vpiActual:
+                        \_bit_typespec: (bit_vector), line:2848:28, endln:2848:55
                       |vpiName:ivalue
                       |vpiFullName:ieee@numeric_bit.oread.ivalue
                       |vpiActual:
@@ -111392,6 +114153,14 @@ design: (top)
                   \_part_select: (ieee@numeric_bit.oread.ivalue), line:2854:29, endln:2854:45
                     |vpiParent:
                     \_operation: , line:2854:24, endln:2854:46
+                    |vpiTypespec:
+                    \_ref_typespec: (numeric_bit::oread::ivalue::bit_vector)
+                      |vpiParent:
+                      \_part_select: (ieee@numeric_bit.oread.ivalue), line:2854:29, endln:2854:45
+                      |vpiName:bit_vector
+                      |vpiFullName:numeric_bit::oread::ivalue::bit_vector
+                      |vpiActual:
+                      \_bit_typespec: (bit_vector), line:2854:29, endln:2854:45
                     |vpiName:ivalue
                     |vpiFullName:ieee@numeric_bit.oread.ivalue
                     |vpiActual:
@@ -111434,6 +114203,14 @@ design: (top)
                     \_part_select: (ieee@numeric_bit.oread.ivalue), line:2855:28, endln:2855:55
                       |vpiParent:
                       \_operation: , line:2855:20, endln:2855:56
+                      |vpiTypespec:
+                      \_ref_typespec: (numeric_bit::oread::ivalue::bit_vector)
+                        |vpiParent:
+                        \_part_select: (ieee@numeric_bit.oread.ivalue), line:2855:28, endln:2855:55
+                        |vpiName:bit_vector
+                        |vpiFullName:numeric_bit::oread::ivalue::bit_vector
+                        |vpiActual:
+                        \_bit_typespec: (bit_vector), line:2855:28, endln:2855:55
                       |vpiName:ivalue
                       |vpiFullName:ieee@numeric_bit.oread.ivalue
                       |vpiActual:
@@ -111933,6 +114710,14 @@ design: (top)
                   \_part_select: (ieee@numeric_bit.oread.ivalue), line:2884:28, endln:2884:44
                     |vpiParent:
                     \_operation: , line:2884:24, endln:2884:45
+                    |vpiTypespec:
+                    \_ref_typespec: (numeric_bit::oread::ivalue::bit_vector)
+                      |vpiParent:
+                      \_part_select: (ieee@numeric_bit.oread.ivalue), line:2884:28, endln:2884:44
+                      |vpiName:bit_vector
+                      |vpiFullName:numeric_bit::oread::ivalue::bit_vector
+                      |vpiActual:
+                      \_bit_typespec: (bit_vector), line:2884:28, endln:2884:44
                     |vpiName:ivalue
                     |vpiFullName:ieee@numeric_bit.oread.ivalue
                     |vpiActual:
@@ -111975,6 +114760,14 @@ design: (top)
                     \_part_select: (ieee@numeric_bit.oread.ivalue), line:2885:28, endln:2885:55
                       |vpiParent:
                       \_operation: , line:2885:20, endln:2885:56
+                      |vpiTypespec:
+                      \_ref_typespec: (numeric_bit::oread::ivalue::bit_vector)
+                        |vpiParent:
+                        \_part_select: (ieee@numeric_bit.oread.ivalue), line:2885:28, endln:2885:55
+                        |vpiName:bit_vector
+                        |vpiFullName:numeric_bit::oread::ivalue::bit_vector
+                        |vpiActual:
+                        \_bit_typespec: (bit_vector), line:2885:28, endln:2885:55
                       |vpiName:ivalue
                       |vpiFullName:ieee@numeric_bit.oread.ivalue
                       |vpiActual:
@@ -112060,6 +114853,14 @@ design: (top)
                   \_part_select: (ieee@numeric_bit.oread.ivalue), line:2892:29, endln:2892:45
                     |vpiParent:
                     \_operation: , line:2892:24, endln:2892:46
+                    |vpiTypespec:
+                    \_ref_typespec: (numeric_bit::oread::ivalue::bit_vector)
+                      |vpiParent:
+                      \_part_select: (ieee@numeric_bit.oread.ivalue), line:2892:29, endln:2892:45
+                      |vpiName:bit_vector
+                      |vpiFullName:numeric_bit::oread::ivalue::bit_vector
+                      |vpiActual:
+                      \_bit_typespec: (bit_vector), line:2892:29, endln:2892:45
                     |vpiName:ivalue
                     |vpiFullName:ieee@numeric_bit.oread.ivalue
                     |vpiActual:
@@ -112102,6 +114903,14 @@ design: (top)
                     \_part_select: (ieee@numeric_bit.oread.ivalue), line:2893:28, endln:2893:55
                       |vpiParent:
                       \_operation: , line:2893:20, endln:2893:56
+                      |vpiTypespec:
+                      \_ref_typespec: (numeric_bit::oread::ivalue::bit_vector)
+                        |vpiParent:
+                        \_part_select: (ieee@numeric_bit.oread.ivalue), line:2893:28, endln:2893:55
+                        |vpiName:bit_vector
+                        |vpiFullName:numeric_bit::oread::ivalue::bit_vector
+                        |vpiActual:
+                        \_bit_typespec: (bit_vector), line:2893:28, endln:2893:55
                       |vpiName:ivalue
                       |vpiFullName:ieee@numeric_bit.oread.ivalue
                       |vpiActual:
@@ -112668,6 +115477,14 @@ design: (top)
                   \_part_select: (ieee@numeric_bit.hread.ivalue), line:2929:28, endln:2929:44
                     |vpiParent:
                     \_operation: , line:2929:24, endln:2929:45
+                    |vpiTypespec:
+                    \_ref_typespec: (numeric_bit::hread::ivalue::bit_vector)
+                      |vpiParent:
+                      \_part_select: (ieee@numeric_bit.hread.ivalue), line:2929:28, endln:2929:44
+                      |vpiName:bit_vector
+                      |vpiFullName:numeric_bit::hread::ivalue::bit_vector
+                      |vpiActual:
+                      \_bit_typespec: (bit_vector), line:2929:28, endln:2929:44
                     |vpiName:ivalue
                     |vpiFullName:ieee@numeric_bit.hread.ivalue
                     |vpiActual:
@@ -112726,6 +115543,14 @@ design: (top)
                     \_part_select: (ieee@numeric_bit.hread.ivalue), line:2931:28, endln:2931:55
                       |vpiParent:
                       \_operation: , line:2931:20, endln:2931:56
+                      |vpiTypespec:
+                      \_ref_typespec: (numeric_bit::hread::ivalue::bit_vector)
+                        |vpiParent:
+                        \_part_select: (ieee@numeric_bit.hread.ivalue), line:2931:28, endln:2931:55
+                        |vpiName:bit_vector
+                        |vpiFullName:numeric_bit::hread::ivalue::bit_vector
+                        |vpiActual:
+                        \_bit_typespec: (bit_vector), line:2931:28, endln:2931:55
                       |vpiName:ivalue
                       |vpiFullName:ieee@numeric_bit.hread.ivalue
                       |vpiActual:
@@ -112814,6 +115639,14 @@ design: (top)
                   \_part_select: (ieee@numeric_bit.hread.ivalue), line:2936:29, endln:2936:45
                     |vpiParent:
                     \_operation: , line:2936:24, endln:2936:46
+                    |vpiTypespec:
+                    \_ref_typespec: (numeric_bit::hread::ivalue::bit_vector)
+                      |vpiParent:
+                      \_part_select: (ieee@numeric_bit.hread.ivalue), line:2936:29, endln:2936:45
+                      |vpiName:bit_vector
+                      |vpiFullName:numeric_bit::hread::ivalue::bit_vector
+                      |vpiActual:
+                      \_bit_typespec: (bit_vector), line:2936:29, endln:2936:45
                     |vpiName:ivalue
                     |vpiFullName:ieee@numeric_bit.hread.ivalue
                     |vpiActual:
@@ -112872,6 +115705,14 @@ design: (top)
                     \_part_select: (ieee@numeric_bit.hread.ivalue), line:2938:28, endln:2938:55
                       |vpiParent:
                       \_operation: , line:2938:20, endln:2938:56
+                      |vpiTypespec:
+                      \_ref_typespec: (numeric_bit::hread::ivalue::bit_vector)
+                        |vpiParent:
+                        \_part_select: (ieee@numeric_bit.hread.ivalue), line:2938:28, endln:2938:55
+                        |vpiName:bit_vector
+                        |vpiFullName:numeric_bit::hread::ivalue::bit_vector
+                        |vpiActual:
+                        \_bit_typespec: (bit_vector), line:2938:28, endln:2938:55
                       |vpiName:ivalue
                       |vpiFullName:ieee@numeric_bit.hread.ivalue
                       |vpiActual:
@@ -113355,6 +116196,14 @@ design: (top)
                   \_part_select: (ieee@numeric_bit.hread.ivalue), line:2966:28, endln:2966:44
                     |vpiParent:
                     \_operation: , line:2966:24, endln:2966:45
+                    |vpiTypespec:
+                    \_ref_typespec: (numeric_bit::hread::ivalue::bit_vector)
+                      |vpiParent:
+                      \_part_select: (ieee@numeric_bit.hread.ivalue), line:2966:28, endln:2966:44
+                      |vpiName:bit_vector
+                      |vpiFullName:numeric_bit::hread::ivalue::bit_vector
+                      |vpiActual:
+                      \_bit_typespec: (bit_vector), line:2966:28, endln:2966:44
                     |vpiName:ivalue
                     |vpiFullName:ieee@numeric_bit.hread.ivalue
                     |vpiActual:
@@ -113397,6 +116246,14 @@ design: (top)
                     \_part_select: (ieee@numeric_bit.hread.ivalue), line:2967:28, endln:2967:55
                       |vpiParent:
                       \_operation: , line:2967:20, endln:2967:56
+                      |vpiTypespec:
+                      \_ref_typespec: (numeric_bit::hread::ivalue::bit_vector)
+                        |vpiParent:
+                        \_part_select: (ieee@numeric_bit.hread.ivalue), line:2967:28, endln:2967:55
+                        |vpiName:bit_vector
+                        |vpiFullName:numeric_bit::hread::ivalue::bit_vector
+                        |vpiActual:
+                        \_bit_typespec: (bit_vector), line:2967:28, endln:2967:55
                       |vpiName:ivalue
                       |vpiFullName:ieee@numeric_bit.hread.ivalue
                       |vpiActual:
@@ -113482,6 +116339,14 @@ design: (top)
                   \_part_select: (ieee@numeric_bit.hread.ivalue), line:2974:29, endln:2974:45
                     |vpiParent:
                     \_operation: , line:2974:24, endln:2974:46
+                    |vpiTypespec:
+                    \_ref_typespec: (numeric_bit::hread::ivalue::bit_vector)
+                      |vpiParent:
+                      \_part_select: (ieee@numeric_bit.hread.ivalue), line:2974:29, endln:2974:45
+                      |vpiName:bit_vector
+                      |vpiFullName:numeric_bit::hread::ivalue::bit_vector
+                      |vpiActual:
+                      \_bit_typespec: (bit_vector), line:2974:29, endln:2974:45
                     |vpiName:ivalue
                     |vpiFullName:ieee@numeric_bit.hread.ivalue
                     |vpiActual:
@@ -113524,6 +116389,14 @@ design: (top)
                     \_part_select: (ieee@numeric_bit.hread.ivalue), line:2975:28, endln:2975:55
                       |vpiParent:
                       \_operation: , line:2975:20, endln:2975:56
+                      |vpiTypespec:
+                      \_ref_typespec: (numeric_bit::hread::ivalue::bit_vector)
+                        |vpiParent:
+                        \_part_select: (ieee@numeric_bit.hread.ivalue), line:2975:28, endln:2975:55
+                        |vpiName:bit_vector
+                        |vpiFullName:numeric_bit::hread::ivalue::bit_vector
+                        |vpiActual:
+                        \_bit_typespec: (bit_vector), line:2975:28, endln:2975:55
                       |vpiName:ivalue
                       |vpiFullName:ieee@numeric_bit.hread.ivalue
                       |vpiActual:

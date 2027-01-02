@@ -29,7 +29,7 @@ always                                                 1
 array_typespec                                        10
 array_var                                              1
 assignment                                           312
-attribute_name                                       192
+attribute_name                                       208
 begin                                                330
 bit_select                                           171
 bit_typespec                                          10
@@ -41,7 +41,7 @@ case_stmt                                             21
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                            1211
+constant                                            1249
 cont_assign                                            5
 design                                                 1
 enum_const                                            21
@@ -62,22 +62,22 @@ int_typespec                                          29
 int_var                                               56
 io_decl                                              157
 logic_net                                             57
-logic_typespec                                       184
+logic_typespec                                       210
 logic_var                                            128
 module_inst                                           16
 named_begin                                            1
 null_stmt                                              2
-operation                                            377
+operation                                            411
 package                                                3
 param_assign                                          84
 parameter                                             87
 part_select                                           28
 port                                                  78
-range                                                197
+range                                                223
 real_typespec                                          1
 ref_module                                             7
-ref_obj                                             1164
-ref_typespec                                         656
+ref_obj                                             1212
+ref_typespec                                         682
 return_stmt                                          106
 string_typespec                                       38
 sys_func_call                                         22
@@ -95,7 +95,7 @@ always                                                 6
 array_typespec                                        10
 array_var                                              1
 assignment                                           627
-attribute_name                                       360
+attribute_name                                       376
 begin                                                660
 bit_select                                           336
 bit_typespec                                          10
@@ -107,7 +107,7 @@ case_stmt                                             42
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                            1211
+constant                                            1249
 cont_assign                                            7
 design                                                 1
 enum_const                                            26
@@ -128,22 +128,22 @@ int_typespec                                          29
 int_var                                              107
 io_decl                                              309
 logic_net                                             57
-logic_typespec                                       184
+logic_typespec                                       210
 logic_var                                            194
 module_inst                                           19
 named_begin                                            1
 null_stmt                                              4
-operation                                            684
+operation                                            718
 package                                                3
 param_assign                                         142
 parameter                                            197
 part_select                                           54
 port                                                  87
-range                                                233
+range                                                259
 real_typespec                                          1
 ref_module                                             7
-ref_obj                                             2193
-ref_typespec                                        1097
+ref_obj                                             2241
+ref_typespec                                        1149
 return_stmt                                          212
 string_typespec                                       38
 sys_func_call                                         44
@@ -5804,6 +5804,96 @@ design: (work@top)
           \_io_decl: (l), line:567:19, endln:567:20
       |vhpiIsUpP:1
   |vpiTypedef:
+  \_logic_typespec: (std_ulogic_vector), line:574:7, endln:574:32
+    |vpiParent:
+    \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/std_logic_1164.vhdl, line:56:1, endln:309:28
+    |vpiName:std_ulogic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:574:14, endln:574:31
+      |vpiParent:
+      \_logic_typespec: (std_ulogic_vector), line:574:7, endln:574:32
+      |vpiLeftRange:
+      \_constant: , line:574:14, endln:574:15
+        |vpiParent:
+        \_range: , line:574:14, endln:574:31
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiRightRange:
+      \_operation: , line:574:19, endln:574:31
+        |vpiParent:
+        \_range: , line:574:14, endln:574:31
+        |vpiOpType:11
+        |vpiOperand:
+        \_attribute_name: (length), line:574:19, endln:574:27
+          |vpiParent:
+          \_operation: , line:574:19, endln:574:31
+          |vpiName:length
+          |vpiPrefix:
+          \_ref_obj: (ieee@std_logic_1164.sll.l), line:574:19, endln:574:20
+            |vpiParent:
+            \_attribute_name: (length), line:574:19, endln:574:27
+            |vpiName:l
+            |vpiFullName:ieee@std_logic_1164.sll.l
+            |vpiActual:
+            \_io_decl: (l), line:567:19, endln:567:20
+        |vpiOperand:
+        \_ref_obj: (ieee@std_logic_1164.sll.r), line:574:30, endln:574:31
+          |vpiParent:
+          \_operation: , line:574:19, endln:574:31
+          |vpiName:r
+          |vpiFullName:ieee@std_logic_1164.sll.r
+          |vpiActual:
+          \_io_decl: (r), line:567:42, endln:567:43
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_logic_typespec: (std_ulogic_vector), line:574:36, endln:574:57
+    |vpiParent:
+    \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/std_logic_1164.vhdl, line:56:1, endln:309:28
+    |vpiName:std_ulogic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:574:39, endln:574:56
+      |vpiParent:
+      \_logic_typespec: (std_ulogic_vector), line:574:36, endln:574:57
+      |vpiLeftRange:
+      \_operation: , line:574:39, endln:574:44
+        |vpiParent:
+        \_range: , line:574:39, endln:574:56
+        |vpiOpType:24
+        |vpiOperand:
+        \_ref_obj: (ieee@std_logic_1164.sll.r), line:574:39, endln:574:40
+          |vpiParent:
+          \_operation: , line:574:39, endln:574:44
+          |vpiName:r
+          |vpiFullName:ieee@std_logic_1164.sll.r
+          |vpiActual:
+          \_io_decl: (r), line:567:42, endln:567:43
+        |vpiOperand:
+        \_constant: , line:574:43, endln:574:44
+          |vpiParent:
+          \_operation: , line:574:39, endln:574:44
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vpiRightRange:
+      \_attribute_name: (length), line:574:48, endln:574:56
+        |vpiParent:
+        \_range: , line:574:39, endln:574:56
+        |vpiName:length
+        |vpiPrefix:
+        \_ref_obj: (ieee@std_logic_1164.sll.l), line:574:48, endln:574:49
+          |vpiParent:
+          \_attribute_name: (length), line:574:48, endln:574:56
+          |vpiName:l
+          |vpiFullName:ieee@std_logic_1164.sll.l
+          |vpiActual:
+          \_io_decl: (l), line:567:19, endln:567:20
+      |vhpiIsUpP:1
+  |vpiTypedef:
   \_logic_typespec: (std_ulogic_vector), line:587:23, endln:587:56
     |vpiParent:
     \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/std_logic_1164.vhdl, line:56:1, endln:309:28
@@ -5866,6 +5956,96 @@ design: (work@top)
           |vpiFullName:ieee@std_logic_1164.srl.l
           |vpiActual:
           \_io_decl: (l), line:584:19, endln:584:20
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_logic_typespec: (std_ulogic_vector), line:591:7, endln:591:32
+    |vpiParent:
+    \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/std_logic_1164.vhdl, line:56:1, endln:309:28
+    |vpiName:std_ulogic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:591:14, endln:591:31
+      |vpiParent:
+      \_logic_typespec: (std_ulogic_vector), line:591:7, endln:591:32
+      |vpiLeftRange:
+      \_operation: , line:591:14, endln:591:19
+        |vpiParent:
+        \_range: , line:591:14, endln:591:31
+        |vpiOpType:24
+        |vpiOperand:
+        \_ref_obj: (ieee@std_logic_1164.srl.r), line:591:14, endln:591:15
+          |vpiParent:
+          \_operation: , line:591:14, endln:591:19
+          |vpiName:r
+          |vpiFullName:ieee@std_logic_1164.srl.r
+          |vpiActual:
+          \_io_decl: (r), line:584:42, endln:584:43
+        |vpiOperand:
+        \_constant: , line:591:18, endln:591:19
+          |vpiParent:
+          \_operation: , line:591:14, endln:591:19
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vpiRightRange:
+      \_attribute_name: (length), line:591:23, endln:591:31
+        |vpiParent:
+        \_range: , line:591:14, endln:591:31
+        |vpiName:length
+        |vpiPrefix:
+        \_ref_obj: (ieee@std_logic_1164.srl.l), line:591:23, endln:591:24
+          |vpiParent:
+          \_attribute_name: (length), line:591:23, endln:591:31
+          |vpiName:l
+          |vpiFullName:ieee@std_logic_1164.srl.l
+          |vpiActual:
+          \_io_decl: (l), line:584:19, endln:584:20
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_logic_typespec: (std_ulogic_vector), line:591:36, endln:591:57
+    |vpiParent:
+    \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/std_logic_1164.vhdl, line:56:1, endln:309:28
+    |vpiName:std_ulogic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:591:39, endln:591:56
+      |vpiParent:
+      \_logic_typespec: (std_ulogic_vector), line:591:36, endln:591:57
+      |vpiLeftRange:
+      \_constant: , line:591:39, endln:591:40
+        |vpiParent:
+        \_range: , line:591:39, endln:591:56
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiRightRange:
+      \_operation: , line:591:44, endln:591:56
+        |vpiParent:
+        \_range: , line:591:39, endln:591:56
+        |vpiOpType:11
+        |vpiOperand:
+        \_attribute_name: (length), line:591:44, endln:591:52
+          |vpiParent:
+          \_operation: , line:591:44, endln:591:56
+          |vpiName:length
+          |vpiPrefix:
+          \_ref_obj: (ieee@std_logic_1164.srl.l), line:591:44, endln:591:45
+            |vpiParent:
+            \_attribute_name: (length), line:591:44, endln:591:52
+            |vpiName:l
+            |vpiFullName:ieee@std_logic_1164.srl.l
+            |vpiActual:
+            \_io_decl: (l), line:584:19, endln:584:20
+        |vpiOperand:
+        \_ref_obj: (ieee@std_logic_1164.srl.r), line:591:55, endln:591:56
+          |vpiParent:
+          \_operation: , line:591:44, endln:591:56
+          |vpiName:r
+          |vpiFullName:ieee@std_logic_1164.srl.r
+          |vpiActual:
+          \_io_decl: (r), line:584:42, endln:584:43
       |vhpiIsUpP:1
   |vpiTypedef:
   \_logic_typespec: (std_ulogic_vector), line:604:23, endln:604:56
@@ -5932,6 +6112,186 @@ design: (work@top)
           \_io_decl: (l), line:601:19, endln:601:20
       |vhpiIsUpP:1
   |vpiTypedef:
+  \_logic_typespec: (std_ulogic_vector), line:609:7, endln:609:33
+    |vpiParent:
+    \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/std_logic_1164.vhdl, line:56:1, endln:309:28
+    |vpiName:std_ulogic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:609:14, endln:609:32
+      |vpiParent:
+      \_logic_typespec: (std_ulogic_vector), line:609:7, endln:609:33
+      |vpiLeftRange:
+      \_constant: , line:609:14, endln:609:15
+        |vpiParent:
+        \_range: , line:609:14, endln:609:32
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiRightRange:
+      \_operation: , line:609:19, endln:609:32
+        |vpiParent:
+        \_range: , line:609:14, endln:609:32
+        |vpiOpType:11
+        |vpiOperand:
+        \_attribute_name: (length), line:609:19, endln:609:27
+          |vpiParent:
+          \_operation: , line:609:19, endln:609:32
+          |vpiName:length
+          |vpiPrefix:
+          \_ref_obj: (ieee@std_logic_1164.rol.l), line:609:19, endln:609:20
+            |vpiParent:
+            \_attribute_name: (length), line:609:19, endln:609:27
+            |vpiName:l
+            |vpiFullName:ieee@std_logic_1164.rol.l
+            |vpiActual:
+            \_io_decl: (l), line:601:19, endln:601:20
+        |vpiOperand:
+        \_ref_obj: (ieee@std_logic_1164.rol.rm), line:609:30, endln:609:32
+          |vpiParent:
+          \_operation: , line:609:19, endln:609:32
+          |vpiName:rm
+          |vpiFullName:ieee@std_logic_1164.rol.rm
+          |vpiActual:
+          \_parameter: (ieee@std_logic_1164.rol.rm), line:606:14, endln:606:16
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_logic_typespec: (std_ulogic_vector), line:609:48, endln:609:70
+    |vpiParent:
+    \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/std_logic_1164.vhdl, line:56:1, endln:309:28
+    |vpiName:std_ulogic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:609:51, endln:609:69
+      |vpiParent:
+      \_logic_typespec: (std_ulogic_vector), line:609:48, endln:609:70
+      |vpiLeftRange:
+      \_operation: , line:609:51, endln:609:57
+        |vpiParent:
+        \_range: , line:609:51, endln:609:69
+        |vpiOpType:24
+        |vpiOperand:
+        \_ref_obj: (ieee@std_logic_1164.rol.rm), line:609:51, endln:609:53
+          |vpiParent:
+          \_operation: , line:609:51, endln:609:57
+          |vpiName:rm
+          |vpiFullName:ieee@std_logic_1164.rol.rm
+          |vpiActual:
+          \_parameter: (ieee@std_logic_1164.rol.rm), line:606:14, endln:606:16
+        |vpiOperand:
+        \_constant: , line:609:56, endln:609:57
+          |vpiParent:
+          \_operation: , line:609:51, endln:609:57
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vpiRightRange:
+      \_attribute_name: (length), line:609:61, endln:609:69
+        |vpiParent:
+        \_range: , line:609:51, endln:609:69
+        |vpiName:length
+        |vpiPrefix:
+        \_ref_obj: (ieee@std_logic_1164.rol.l), line:609:61, endln:609:62
+          |vpiParent:
+          \_attribute_name: (length), line:609:61, endln:609:69
+          |vpiName:l
+          |vpiFullName:ieee@std_logic_1164.rol.l
+          |vpiActual:
+          \_io_decl: (l), line:601:19, endln:601:20
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_logic_typespec: (std_ulogic_vector), line:610:7, endln:610:44
+    |vpiParent:
+    \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/std_logic_1164.vhdl, line:56:1, endln:309:28
+    |vpiName:std_ulogic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:610:14, endln:610:43
+      |vpiParent:
+      \_logic_typespec: (std_ulogic_vector), line:610:7, endln:610:44
+      |vpiLeftRange:
+      \_operation: , line:610:14, endln:610:31
+        |vpiParent:
+        \_range: , line:610:14, endln:610:43
+        |vpiOpType:24
+        |vpiOperand:
+        \_operation: , line:610:14, endln:610:27
+          |vpiParent:
+          \_operation: , line:610:14, endln:610:31
+          |vpiOpType:11
+          |vpiOperand:
+          \_attribute_name: (length), line:610:14, endln:610:22
+            |vpiParent:
+            \_operation: , line:610:14, endln:610:27
+            |vpiName:length
+            |vpiPrefix:
+            \_ref_obj: (ieee@std_logic_1164.rol.l), line:610:14, endln:610:15
+              |vpiParent:
+              \_attribute_name: (length), line:610:14, endln:610:22
+              |vpiName:l
+              |vpiFullName:ieee@std_logic_1164.rol.l
+              |vpiActual:
+              \_io_decl: (l), line:601:19, endln:601:20
+          |vpiOperand:
+          \_ref_obj: (ieee@std_logic_1164.rol.rm), line:610:25, endln:610:27
+            |vpiParent:
+            \_operation: , line:610:14, endln:610:27
+            |vpiName:rm
+            |vpiFullName:ieee@std_logic_1164.rol.rm
+            |vpiActual:
+            \_parameter: (ieee@std_logic_1164.rol.rm), line:606:14, endln:606:16
+        |vpiOperand:
+        \_constant: , line:610:30, endln:610:31
+          |vpiParent:
+          \_operation: , line:610:14, endln:610:31
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vpiRightRange:
+      \_attribute_name: (length), line:610:35, endln:610:43
+        |vpiParent:
+        \_range: , line:610:14, endln:610:43
+        |vpiName:length
+        |vpiPrefix:
+        \_ref_obj: (ieee@std_logic_1164.rol.l), line:610:35, endln:610:36
+          |vpiParent:
+          \_attribute_name: (length), line:610:35, endln:610:43
+          |vpiName:l
+          |vpiFullName:ieee@std_logic_1164.rol.l
+          |vpiActual:
+          \_io_decl: (l), line:601:19, endln:601:20
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_logic_typespec: (std_ulogic_vector), line:610:48, endln:610:59
+    |vpiParent:
+    \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/std_logic_1164.vhdl, line:56:1, endln:309:28
+    |vpiName:std_ulogic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:610:51, endln:610:58
+      |vpiParent:
+      \_logic_typespec: (std_ulogic_vector), line:610:48, endln:610:59
+      |vpiLeftRange:
+      \_constant: , line:610:51, endln:610:52
+        |vpiParent:
+        \_range: , line:610:51, endln:610:58
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiRightRange:
+      \_ref_obj: (ieee@std_logic_1164.rol.rm), line:610:56, endln:610:58
+        |vpiParent:
+        \_range: , line:610:51, endln:610:58
+        |vpiName:rm
+        |vpiFullName:ieee@std_logic_1164.rol.rm
+        |vpiActual:
+        \_parameter: (ieee@std_logic_1164.rol.rm), line:606:14, endln:606:16
+      |vhpiIsUpP:1
+  |vpiTypedef:
   \_logic_typespec: (std_ulogic_vector), line:623:23, endln:623:56
     |vpiParent:
     \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/std_logic_1164.vhdl, line:56:1, endln:309:28
@@ -5990,6 +6350,186 @@ design: (work@top)
         \_ref_obj: (ieee@std_logic_1164.ror.l), line:624:47, endln:624:48
           |vpiParent:
           \_attribute_name: (length), line:624:47, endln:624:55
+          |vpiName:l
+          |vpiFullName:ieee@std_logic_1164.ror.l
+          |vpiActual:
+          \_io_decl: (l), line:620:19, endln:620:20
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_logic_typespec: (std_ulogic_vector), line:628:7, endln:628:33
+    |vpiParent:
+    \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/std_logic_1164.vhdl, line:56:1, endln:309:28
+    |vpiName:std_ulogic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:628:14, endln:628:32
+      |vpiParent:
+      \_logic_typespec: (std_ulogic_vector), line:628:7, endln:628:33
+      |vpiLeftRange:
+      \_operation: , line:628:14, endln:628:20
+        |vpiParent:
+        \_range: , line:628:14, endln:628:32
+        |vpiOpType:24
+        |vpiOperand:
+        \_ref_obj: (ieee@std_logic_1164.ror.rm), line:628:14, endln:628:16
+          |vpiParent:
+          \_operation: , line:628:14, endln:628:20
+          |vpiName:rm
+          |vpiFullName:ieee@std_logic_1164.ror.rm
+          |vpiActual:
+          \_parameter: (ieee@std_logic_1164.ror.rm), line:625:14, endln:625:16
+        |vpiOperand:
+        \_constant: , line:628:19, endln:628:20
+          |vpiParent:
+          \_operation: , line:628:14, endln:628:20
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vpiRightRange:
+      \_attribute_name: (length), line:628:24, endln:628:32
+        |vpiParent:
+        \_range: , line:628:14, endln:628:32
+        |vpiName:length
+        |vpiPrefix:
+        \_ref_obj: (ieee@std_logic_1164.ror.l), line:628:24, endln:628:25
+          |vpiParent:
+          \_attribute_name: (length), line:628:24, endln:628:32
+          |vpiName:l
+          |vpiFullName:ieee@std_logic_1164.ror.l
+          |vpiActual:
+          \_io_decl: (l), line:620:19, endln:620:20
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_logic_typespec: (std_ulogic_vector), line:628:37, endln:628:59
+    |vpiParent:
+    \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/std_logic_1164.vhdl, line:56:1, endln:309:28
+    |vpiName:std_ulogic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:628:40, endln:628:58
+      |vpiParent:
+      \_logic_typespec: (std_ulogic_vector), line:628:37, endln:628:59
+      |vpiLeftRange:
+      \_constant: , line:628:40, endln:628:41
+        |vpiParent:
+        \_range: , line:628:40, endln:628:58
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiRightRange:
+      \_operation: , line:628:45, endln:628:58
+        |vpiParent:
+        \_range: , line:628:40, endln:628:58
+        |vpiOpType:11
+        |vpiOperand:
+        \_attribute_name: (length), line:628:45, endln:628:53
+          |vpiParent:
+          \_operation: , line:628:45, endln:628:58
+          |vpiName:length
+          |vpiPrefix:
+          \_ref_obj: (ieee@std_logic_1164.ror.l), line:628:45, endln:628:46
+            |vpiParent:
+            \_attribute_name: (length), line:628:45, endln:628:53
+            |vpiName:l
+            |vpiFullName:ieee@std_logic_1164.ror.l
+            |vpiActual:
+            \_io_decl: (l), line:620:19, endln:620:20
+        |vpiOperand:
+        \_ref_obj: (ieee@std_logic_1164.ror.rm), line:628:56, endln:628:58
+          |vpiParent:
+          \_operation: , line:628:45, endln:628:58
+          |vpiName:rm
+          |vpiFullName:ieee@std_logic_1164.ror.rm
+          |vpiActual:
+          \_parameter: (ieee@std_logic_1164.ror.rm), line:625:14, endln:625:16
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_logic_typespec: (std_ulogic_vector), line:629:7, endln:629:22
+    |vpiParent:
+    \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/std_logic_1164.vhdl, line:56:1, endln:309:28
+    |vpiName:std_ulogic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:629:14, endln:629:21
+      |vpiParent:
+      \_logic_typespec: (std_ulogic_vector), line:629:7, endln:629:22
+      |vpiLeftRange:
+      \_constant: , line:629:14, endln:629:15
+        |vpiParent:
+        \_range: , line:629:14, endln:629:21
+        |vpiDecompile:1
+        |vpiSize:64
+        |UINT:1
+        |vpiConstType:9
+      |vpiRightRange:
+      \_ref_obj: (ieee@std_logic_1164.ror.rm), line:629:19, endln:629:21
+        |vpiParent:
+        \_range: , line:629:14, endln:629:21
+        |vpiName:rm
+        |vpiFullName:ieee@std_logic_1164.ror.rm
+        |vpiActual:
+        \_parameter: (ieee@std_logic_1164.ror.rm), line:625:14, endln:625:16
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_logic_typespec: (std_ulogic_vector), line:629:37, endln:629:70
+    |vpiParent:
+    \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/std_logic_1164.vhdl, line:56:1, endln:309:28
+    |vpiName:std_ulogic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:629:40, endln:629:69
+      |vpiParent:
+      \_logic_typespec: (std_ulogic_vector), line:629:37, endln:629:70
+      |vpiLeftRange:
+      \_operation: , line:629:40, endln:629:57
+        |vpiParent:
+        \_range: , line:629:40, endln:629:69
+        |vpiOpType:24
+        |vpiOperand:
+        \_operation: , line:629:40, endln:629:53
+          |vpiParent:
+          \_operation: , line:629:40, endln:629:57
+          |vpiOpType:11
+          |vpiOperand:
+          \_attribute_name: (length), line:629:40, endln:629:48
+            |vpiParent:
+            \_operation: , line:629:40, endln:629:53
+            |vpiName:length
+            |vpiPrefix:
+            \_ref_obj: (ieee@std_logic_1164.ror.l), line:629:40, endln:629:41
+              |vpiParent:
+              \_attribute_name: (length), line:629:40, endln:629:48
+              |vpiName:l
+              |vpiFullName:ieee@std_logic_1164.ror.l
+              |vpiActual:
+              \_io_decl: (l), line:620:19, endln:620:20
+          |vpiOperand:
+          \_ref_obj: (ieee@std_logic_1164.ror.rm), line:629:51, endln:629:53
+            |vpiParent:
+            \_operation: , line:629:40, endln:629:53
+            |vpiName:rm
+            |vpiFullName:ieee@std_logic_1164.ror.rm
+            |vpiActual:
+            \_parameter: (ieee@std_logic_1164.ror.rm), line:625:14, endln:625:16
+        |vpiOperand:
+        \_constant: , line:629:56, endln:629:57
+          |vpiParent:
+          \_operation: , line:629:40, endln:629:57
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vpiRightRange:
+      \_attribute_name: (length), line:629:61, endln:629:69
+        |vpiParent:
+        \_range: , line:629:40, endln:629:69
+        |vpiName:length
+        |vpiPrefix:
+        \_ref_obj: (ieee@std_logic_1164.ror.l), line:629:61, endln:629:62
+          |vpiParent:
+          \_attribute_name: (length), line:629:61, endln:629:69
           |vpiName:l
           |vpiFullName:ieee@std_logic_1164.ror.l
           |vpiActual:
@@ -7283,6 +7823,72 @@ design: (work@top)
         |vpiConstType:9
       |vhpiIsUpP:1
   |vpiTypedef:
+  \_logic_typespec: (std_ulogic_vector), line:1035:22, endln:1035:48
+    |vpiParent:
+    \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/std_logic_1164.vhdl, line:56:1, endln:309:28
+    |vpiName:std_ulogic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:1035:35, endln:1035:47
+      |vpiParent:
+      \_logic_typespec: (std_ulogic_vector), line:1035:22, endln:1035:48
+      |vpiLeftRange:
+      \_operation: , line:1035:35, endln:1035:40
+        |vpiParent:
+        \_range: , line:1035:35, endln:1035:47
+        |vpiOpType:11
+        |vpiOperand:
+        \_operation: , line:1035:35, endln:1035:38
+          |vpiParent:
+          \_operation: , line:1035:35, endln:1035:40
+          |vpiOpType:25
+          |vpiOperand:
+          \_constant: , line:1035:35, endln:1035:36
+            |vpiParent:
+            \_operation: , line:1035:35, endln:1035:38
+            |vpiDecompile:3
+            |vpiSize:64
+            |UINT:3
+            |vpiConstType:9
+          |vpiOperand:
+          \_ref_obj: (ieee@std_logic_1164.to_ostring.i), line:1035:37, endln:1035:38
+            |vpiParent:
+            \_operation: , line:1035:35, endln:1035:38
+            |vpiName:i
+            |vpiFullName:ieee@std_logic_1164.to_ostring.i
+            |vpiActual:
+            \_int_var: (ieee@std_logic_1164.to_ostring.i), line:1034:9, endln:1034:10
+        |vpiOperand:
+        \_constant: , line:1035:39, endln:1035:40
+          |vpiParent:
+          \_operation: , line:1035:35, endln:1035:40
+          |vpiDecompile:2
+          |vpiSize:64
+          |UINT:2
+          |vpiConstType:9
+      |vpiRightRange:
+      \_operation: , line:1035:44, endln:1035:47
+        |vpiParent:
+        \_range: , line:1035:35, endln:1035:47
+        |vpiOpType:25
+        |vpiOperand:
+        \_constant: , line:1035:44, endln:1035:45
+          |vpiParent:
+          \_operation: , line:1035:44, endln:1035:47
+          |vpiDecompile:3
+          |vpiSize:64
+          |UINT:3
+          |vpiConstType:9
+        |vpiOperand:
+        \_ref_obj: (ieee@std_logic_1164.to_ostring.i), line:1035:46, endln:1035:47
+          |vpiParent:
+          \_operation: , line:1035:44, endln:1035:47
+          |vpiName:i
+          |vpiFullName:ieee@std_logic_1164.to_ostring.i
+          |vpiActual:
+          \_int_var: (ieee@std_logic_1164.to_ostring.i), line:1034:9, endln:1034:10
+      |vhpiIsUpP:1
+  |vpiTypedef:
   \_logic_typespec: (std_ulogic_vector), line:1054:30, endln:1054:84
     |vpiParent:
     \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/std_logic_1164.vhdl, line:56:1, endln:309:28
@@ -7433,6 +8039,72 @@ design: (work@top)
         |vpiSize:64
         |UINT:4
         |vpiConstType:9
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_logic_typespec: (std_ulogic_vector), line:1066:23, endln:1066:49
+    |vpiParent:
+    \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/std_logic_1164.vhdl, line:56:1, endln:309:28
+    |vpiName:std_ulogic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:1066:36, endln:1066:48
+      |vpiParent:
+      \_logic_typespec: (std_ulogic_vector), line:1066:23, endln:1066:49
+      |vpiLeftRange:
+      \_operation: , line:1066:36, endln:1066:41
+        |vpiParent:
+        \_range: , line:1066:36, endln:1066:48
+        |vpiOpType:11
+        |vpiOperand:
+        \_operation: , line:1066:36, endln:1066:39
+          |vpiParent:
+          \_operation: , line:1066:36, endln:1066:41
+          |vpiOpType:25
+          |vpiOperand:
+          \_constant: , line:1066:36, endln:1066:37
+            |vpiParent:
+            \_operation: , line:1066:36, endln:1066:39
+            |vpiDecompile:4
+            |vpiSize:64
+            |UINT:4
+            |vpiConstType:9
+          |vpiOperand:
+          \_ref_obj: (ieee@std_logic_1164.to_hstring.i), line:1066:38, endln:1066:39
+            |vpiParent:
+            \_operation: , line:1066:36, endln:1066:39
+            |vpiName:i
+            |vpiFullName:ieee@std_logic_1164.to_hstring.i
+            |vpiActual:
+            \_int_var: (ieee@std_logic_1164.to_hstring.i), line:1065:9, endln:1065:10
+        |vpiOperand:
+        \_constant: , line:1066:40, endln:1066:41
+          |vpiParent:
+          \_operation: , line:1066:36, endln:1066:41
+          |vpiDecompile:3
+          |vpiSize:64
+          |UINT:3
+          |vpiConstType:9
+      |vpiRightRange:
+      \_operation: , line:1066:45, endln:1066:48
+        |vpiParent:
+        \_range: , line:1066:36, endln:1066:48
+        |vpiOpType:25
+        |vpiOperand:
+        \_constant: , line:1066:45, endln:1066:46
+          |vpiParent:
+          \_operation: , line:1066:45, endln:1066:48
+          |vpiDecompile:4
+          |vpiSize:64
+          |UINT:4
+          |vpiConstType:9
+        |vpiOperand:
+        \_ref_obj: (ieee@std_logic_1164.to_hstring.i), line:1066:47, endln:1066:48
+          |vpiParent:
+          \_operation: , line:1066:45, endln:1066:48
+          |vpiName:i
+          |vpiFullName:ieee@std_logic_1164.to_hstring.i
+          |vpiActual:
+          \_int_var: (ieee@std_logic_1164.to_hstring.i), line:1065:9, endln:1065:10
       |vhpiIsUpP:1
   |vpiTypedef:
   \_enum_typespec: (mvl9plus), line:1093:3, endln:1093:73
@@ -7868,6 +8540,144 @@ design: (work@top)
           |vpiConstType:9
       |vhpiIsUpP:1
   |vpiTypedef:
+  \_logic_typespec: (std_ulogic_vector), line:1338:27, endln:1338:43
+    |vpiParent:
+    \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/std_logic_1164.vhdl, line:56:1, endln:309:28
+    |vpiName:std_ulogic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:1338:30, endln:1338:42
+      |vpiParent:
+      \_logic_typespec: (std_ulogic_vector), line:1338:27, endln:1338:43
+      |vpiLeftRange:
+      \_operation: , line:1338:30, endln:1338:33
+        |vpiParent:
+        \_range: , line:1338:30, endln:1338:42
+        |vpiOpType:25
+        |vpiOperand:
+        \_constant: , line:1338:30, endln:1338:31
+          |vpiParent:
+          \_operation: , line:1338:30, endln:1338:33
+          |vpiDecompile:3
+          |vpiSize:64
+          |UINT:3
+          |vpiConstType:9
+        |vpiOperand:
+        \_ref_obj: (ieee@std_logic_1164.oread.i), line:1338:32, endln:1338:33
+          |vpiParent:
+          \_operation: , line:1338:30, endln:1338:33
+          |vpiName:i
+          |vpiFullName:ieee@std_logic_1164.oread.i
+          |vpiActual:
+          \_int_var: (ieee@std_logic_1164.oread.i), line:1314:14, endln:1314:15
+      |vpiRightRange:
+      \_operation: , line:1338:37, endln:1338:42
+        |vpiParent:
+        \_range: , line:1338:30, endln:1338:42
+        |vpiOpType:24
+        |vpiOperand:
+        \_operation: , line:1338:37, endln:1338:40
+          |vpiParent:
+          \_operation: , line:1338:37, endln:1338:42
+          |vpiOpType:25
+          |vpiOperand:
+          \_constant: , line:1338:37, endln:1338:38
+            |vpiParent:
+            \_operation: , line:1338:37, endln:1338:40
+            |vpiDecompile:3
+            |vpiSize:64
+            |UINT:3
+            |vpiConstType:9
+          |vpiOperand:
+          \_ref_obj: (ieee@std_logic_1164.oread.i), line:1338:39, endln:1338:40
+            |vpiParent:
+            \_operation: , line:1338:37, endln:1338:40
+            |vpiName:i
+            |vpiFullName:ieee@std_logic_1164.oread.i
+            |vpiActual:
+            \_int_var: (ieee@std_logic_1164.oread.i), line:1314:14, endln:1314:15
+        |vpiOperand:
+        \_constant: , line:1338:41, endln:1338:42
+          |vpiParent:
+          \_operation: , line:1338:37, endln:1338:42
+          |vpiDecompile:2
+          |vpiSize:64
+          |UINT:2
+          |vpiConstType:9
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_logic_typespec: (std_ulogic_vector), line:1350:14, endln:1350:29
+    |vpiParent:
+    \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/std_logic_1164.vhdl, line:56:1, endln:309:28
+    |vpiName:std_ulogic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:1350:18, endln:1350:28
+      |vpiParent:
+      \_logic_typespec: (std_ulogic_vector), line:1350:14, endln:1350:29
+      |vpiLeftRange:
+      \_constant: , line:1350:18, endln:1350:19
+        |vpiParent:
+        \_range: , line:1350:18, endln:1350:28
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiRightRange:
+      \_operation: , line:1350:23, endln:1350:28
+        |vpiParent:
+        \_range: , line:1350:18, endln:1350:28
+        |vpiOpType:11
+        |vpiOperand:
+        \_ref_obj: (ieee@std_logic_1164.oread.pad), line:1350:23, endln:1350:26
+          |vpiParent:
+          \_operation: , line:1350:23, endln:1350:28
+          |vpiName:pad
+          |vpiFullName:ieee@std_logic_1164.oread.pad
+          |vpiActual:
+          \_parameter: (ieee@std_logic_1164.oread.pad), line:1312:14, endln:1312:17
+        |vpiOperand:
+        \_constant: , line:1350:27, endln:1350:28
+          |vpiParent:
+          \_operation: , line:1350:23, endln:1350:28
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_logic_typespec: (std_ulogic_vector), line:1354:18, endln:1354:37
+    |vpiParent:
+    \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/std_logic_1164.vhdl, line:56:1, endln:309:28
+    |vpiName:std_ulogic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:1354:22, endln:1354:36
+      |vpiParent:
+      \_logic_typespec: (std_ulogic_vector), line:1354:18, endln:1354:37
+      |vpiLeftRange:
+      \_ref_obj: (ieee@std_logic_1164.oread.pad), line:1354:22, endln:1354:25
+        |vpiParent:
+        \_range: , line:1354:22, endln:1354:36
+        |vpiName:pad
+        |vpiFullName:ieee@std_logic_1164.oread.pad
+        |vpiActual:
+        \_parameter: (ieee@std_logic_1164.oread.pad), line:1312:14, endln:1312:17
+      |vpiRightRange:
+      \_attribute_name: (high), line:1354:29, endln:1354:36
+        |vpiParent:
+        \_range: , line:1354:22, endln:1354:36
+        |vpiName:high
+        |vpiPrefix:
+        \_ref_obj: (ieee@std_logic_1164.oread.sv), line:1354:29, endln:1354:31
+          |vpiParent:
+          \_attribute_name: (high), line:1354:29, endln:1354:36
+          |vpiName:sv
+          |vpiFullName:ieee@std_logic_1164.oread.sv
+          |vpiActual:
+          \_logic_var: (ieee@std_logic_1164.oread.sv), line:1313:14, endln:1313:16
+      |vhpiIsUpP:1
+  |vpiTypedef:
   \_logic_typespec: (std_ulogic_vector), line:1366:20, endln:1366:52
     |vpiParent:
     \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/std_logic_1164.vhdl, line:56:1, endln:309:28
@@ -7919,6 +8729,144 @@ design: (work@top)
           |vpiSize:64
           |UINT:1
           |vpiConstType:9
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_logic_typespec: (std_ulogic_vector), line:1396:27, endln:1396:43
+    |vpiParent:
+    \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/std_logic_1164.vhdl, line:56:1, endln:309:28
+    |vpiName:std_ulogic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:1396:30, endln:1396:42
+      |vpiParent:
+      \_logic_typespec: (std_ulogic_vector), line:1396:27, endln:1396:43
+      |vpiLeftRange:
+      \_operation: , line:1396:30, endln:1396:33
+        |vpiParent:
+        \_range: , line:1396:30, endln:1396:42
+        |vpiOpType:25
+        |vpiOperand:
+        \_constant: , line:1396:30, endln:1396:31
+          |vpiParent:
+          \_operation: , line:1396:30, endln:1396:33
+          |vpiDecompile:3
+          |vpiSize:64
+          |UINT:3
+          |vpiConstType:9
+        |vpiOperand:
+        \_ref_obj: (ieee@std_logic_1164.oread.i), line:1396:32, endln:1396:33
+          |vpiParent:
+          \_operation: , line:1396:30, endln:1396:33
+          |vpiName:i
+          |vpiFullName:ieee@std_logic_1164.oread.i
+          |vpiActual:
+          \_int_var: (ieee@std_logic_1164.oread.i), line:1367:14, endln:1367:15
+      |vpiRightRange:
+      \_operation: , line:1396:37, endln:1396:42
+        |vpiParent:
+        \_range: , line:1396:30, endln:1396:42
+        |vpiOpType:24
+        |vpiOperand:
+        \_operation: , line:1396:37, endln:1396:40
+          |vpiParent:
+          \_operation: , line:1396:37, endln:1396:42
+          |vpiOpType:25
+          |vpiOperand:
+          \_constant: , line:1396:37, endln:1396:38
+            |vpiParent:
+            \_operation: , line:1396:37, endln:1396:40
+            |vpiDecompile:3
+            |vpiSize:64
+            |UINT:3
+            |vpiConstType:9
+          |vpiOperand:
+          \_ref_obj: (ieee@std_logic_1164.oread.i), line:1396:39, endln:1396:40
+            |vpiParent:
+            \_operation: , line:1396:37, endln:1396:40
+            |vpiName:i
+            |vpiFullName:ieee@std_logic_1164.oread.i
+            |vpiActual:
+            \_int_var: (ieee@std_logic_1164.oread.i), line:1367:14, endln:1367:15
+        |vpiOperand:
+        \_constant: , line:1396:41, endln:1396:42
+          |vpiParent:
+          \_operation: , line:1396:37, endln:1396:42
+          |vpiDecompile:2
+          |vpiSize:64
+          |UINT:2
+          |vpiConstType:9
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_logic_typespec: (std_ulogic_vector), line:1407:14, endln:1407:29
+    |vpiParent:
+    \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/std_logic_1164.vhdl, line:56:1, endln:309:28
+    |vpiName:std_ulogic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:1407:18, endln:1407:28
+      |vpiParent:
+      \_logic_typespec: (std_ulogic_vector), line:1407:14, endln:1407:29
+      |vpiLeftRange:
+      \_constant: , line:1407:18, endln:1407:19
+        |vpiParent:
+        \_range: , line:1407:18, endln:1407:28
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiRightRange:
+      \_operation: , line:1407:23, endln:1407:28
+        |vpiParent:
+        \_range: , line:1407:18, endln:1407:28
+        |vpiOpType:11
+        |vpiOperand:
+        \_ref_obj: (ieee@std_logic_1164.oread.pad), line:1407:23, endln:1407:26
+          |vpiParent:
+          \_operation: , line:1407:23, endln:1407:28
+          |vpiName:pad
+          |vpiFullName:ieee@std_logic_1164.oread.pad
+          |vpiActual:
+          \_parameter: (ieee@std_logic_1164.oread.pad), line:1365:14, endln:1365:17
+        |vpiOperand:
+        \_constant: , line:1407:27, endln:1407:28
+          |vpiParent:
+          \_operation: , line:1407:23, endln:1407:28
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_logic_typespec: (std_ulogic_vector), line:1411:18, endln:1411:37
+    |vpiParent:
+    \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/std_logic_1164.vhdl, line:56:1, endln:309:28
+    |vpiName:std_ulogic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:1411:22, endln:1411:36
+      |vpiParent:
+      \_logic_typespec: (std_ulogic_vector), line:1411:18, endln:1411:37
+      |vpiLeftRange:
+      \_ref_obj: (ieee@std_logic_1164.oread.pad), line:1411:22, endln:1411:25
+        |vpiParent:
+        \_range: , line:1411:22, endln:1411:36
+        |vpiName:pad
+        |vpiFullName:ieee@std_logic_1164.oread.pad
+        |vpiActual:
+        \_parameter: (ieee@std_logic_1164.oread.pad), line:1365:14, endln:1365:17
+      |vpiRightRange:
+      \_attribute_name: (high), line:1411:29, endln:1411:36
+        |vpiParent:
+        \_range: , line:1411:22, endln:1411:36
+        |vpiName:high
+        |vpiPrefix:
+        \_ref_obj: (ieee@std_logic_1164.oread.sv), line:1411:29, endln:1411:31
+          |vpiParent:
+          \_attribute_name: (high), line:1411:29, endln:1411:36
+          |vpiName:sv
+          |vpiFullName:ieee@std_logic_1164.oread.sv
+          |vpiActual:
+          \_logic_var: (ieee@std_logic_1164.oread.sv), line:1366:14, endln:1366:16
       |vhpiIsUpP:1
   |vpiTypedef:
   \_logic_typespec: (std_ulogic_vector), line:1417:46, endln:1417:75
@@ -8001,6 +8949,144 @@ design: (work@top)
           |vpiConstType:9
       |vhpiIsUpP:1
   |vpiTypedef:
+  \_logic_typespec: (std_ulogic_vector), line:1481:28, endln:1481:44
+    |vpiParent:
+    \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/std_logic_1164.vhdl, line:56:1, endln:309:28
+    |vpiName:std_ulogic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:1481:31, endln:1481:43
+      |vpiParent:
+      \_logic_typespec: (std_ulogic_vector), line:1481:28, endln:1481:44
+      |vpiLeftRange:
+      \_operation: , line:1481:31, endln:1481:34
+        |vpiParent:
+        \_range: , line:1481:31, endln:1481:43
+        |vpiOpType:25
+        |vpiOperand:
+        \_constant: , line:1481:31, endln:1481:32
+          |vpiParent:
+          \_operation: , line:1481:31, endln:1481:34
+          |vpiDecompile:4
+          |vpiSize:64
+          |UINT:4
+          |vpiConstType:9
+        |vpiOperand:
+        \_ref_obj: (ieee@std_logic_1164.hread.i), line:1481:33, endln:1481:34
+          |vpiParent:
+          \_operation: , line:1481:31, endln:1481:34
+          |vpiName:i
+          |vpiFullName:ieee@std_logic_1164.hread.i
+          |vpiActual:
+          \_int_var: (ieee@std_logic_1164.hread.i), line:1457:14, endln:1457:15
+      |vpiRightRange:
+      \_operation: , line:1481:38, endln:1481:43
+        |vpiParent:
+        \_range: , line:1481:31, endln:1481:43
+        |vpiOpType:24
+        |vpiOperand:
+        \_operation: , line:1481:38, endln:1481:41
+          |vpiParent:
+          \_operation: , line:1481:38, endln:1481:43
+          |vpiOpType:25
+          |vpiOperand:
+          \_constant: , line:1481:38, endln:1481:39
+            |vpiParent:
+            \_operation: , line:1481:38, endln:1481:41
+            |vpiDecompile:4
+            |vpiSize:64
+            |UINT:4
+            |vpiConstType:9
+          |vpiOperand:
+          \_ref_obj: (ieee@std_logic_1164.hread.i), line:1481:40, endln:1481:41
+            |vpiParent:
+            \_operation: , line:1481:38, endln:1481:41
+            |vpiName:i
+            |vpiFullName:ieee@std_logic_1164.hread.i
+            |vpiActual:
+            \_int_var: (ieee@std_logic_1164.hread.i), line:1457:14, endln:1457:15
+        |vpiOperand:
+        \_constant: , line:1481:42, endln:1481:43
+          |vpiParent:
+          \_operation: , line:1481:38, endln:1481:43
+          |vpiDecompile:3
+          |vpiSize:64
+          |UINT:3
+          |vpiConstType:9
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_logic_typespec: (std_ulogic_vector), line:1493:14, endln:1493:29
+    |vpiParent:
+    \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/std_logic_1164.vhdl, line:56:1, endln:309:28
+    |vpiName:std_ulogic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:1493:18, endln:1493:28
+      |vpiParent:
+      \_logic_typespec: (std_ulogic_vector), line:1493:14, endln:1493:29
+      |vpiLeftRange:
+      \_constant: , line:1493:18, endln:1493:19
+        |vpiParent:
+        \_range: , line:1493:18, endln:1493:28
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiRightRange:
+      \_operation: , line:1493:23, endln:1493:28
+        |vpiParent:
+        \_range: , line:1493:18, endln:1493:28
+        |vpiOpType:11
+        |vpiOperand:
+        \_ref_obj: (ieee@std_logic_1164.hread.pad), line:1493:23, endln:1493:26
+          |vpiParent:
+          \_operation: , line:1493:23, endln:1493:28
+          |vpiName:pad
+          |vpiFullName:ieee@std_logic_1164.hread.pad
+          |vpiActual:
+          \_parameter: (ieee@std_logic_1164.hread.pad), line:1455:14, endln:1455:17
+        |vpiOperand:
+        \_constant: , line:1493:27, endln:1493:28
+          |vpiParent:
+          \_operation: , line:1493:23, endln:1493:28
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_logic_typespec: (std_ulogic_vector), line:1497:18, endln:1497:37
+    |vpiParent:
+    \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/std_logic_1164.vhdl, line:56:1, endln:309:28
+    |vpiName:std_ulogic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:1497:22, endln:1497:36
+      |vpiParent:
+      \_logic_typespec: (std_ulogic_vector), line:1497:18, endln:1497:37
+      |vpiLeftRange:
+      \_ref_obj: (ieee@std_logic_1164.hread.pad), line:1497:22, endln:1497:25
+        |vpiParent:
+        \_range: , line:1497:22, endln:1497:36
+        |vpiName:pad
+        |vpiFullName:ieee@std_logic_1164.hread.pad
+        |vpiActual:
+        \_parameter: (ieee@std_logic_1164.hread.pad), line:1455:14, endln:1455:17
+      |vpiRightRange:
+      \_attribute_name: (high), line:1497:29, endln:1497:36
+        |vpiParent:
+        \_range: , line:1497:22, endln:1497:36
+        |vpiName:high
+        |vpiPrefix:
+        \_ref_obj: (ieee@std_logic_1164.hread.sv), line:1497:29, endln:1497:31
+          |vpiParent:
+          \_attribute_name: (high), line:1497:29, endln:1497:36
+          |vpiName:sv
+          |vpiFullName:ieee@std_logic_1164.hread.sv
+          |vpiActual:
+          \_logic_var: (ieee@std_logic_1164.hread.sv), line:1456:14, endln:1456:16
+      |vhpiIsUpP:1
+  |vpiTypedef:
   \_logic_typespec: (std_ulogic_vector), line:1509:20, endln:1509:52
     |vpiParent:
     \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/std_logic_1164.vhdl, line:56:1, endln:309:28
@@ -8052,6 +9138,144 @@ design: (work@top)
           |vpiSize:64
           |UINT:1
           |vpiConstType:9
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_logic_typespec: (std_ulogic_vector), line:1540:28, endln:1540:44
+    |vpiParent:
+    \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/std_logic_1164.vhdl, line:56:1, endln:309:28
+    |vpiName:std_ulogic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:1540:31, endln:1540:43
+      |vpiParent:
+      \_logic_typespec: (std_ulogic_vector), line:1540:28, endln:1540:44
+      |vpiLeftRange:
+      \_operation: , line:1540:31, endln:1540:34
+        |vpiParent:
+        \_range: , line:1540:31, endln:1540:43
+        |vpiOpType:25
+        |vpiOperand:
+        \_constant: , line:1540:31, endln:1540:32
+          |vpiParent:
+          \_operation: , line:1540:31, endln:1540:34
+          |vpiDecompile:4
+          |vpiSize:64
+          |UINT:4
+          |vpiConstType:9
+        |vpiOperand:
+        \_ref_obj: (ieee@std_logic_1164.hread.i), line:1540:33, endln:1540:34
+          |vpiParent:
+          \_operation: , line:1540:31, endln:1540:34
+          |vpiName:i
+          |vpiFullName:ieee@std_logic_1164.hread.i
+          |vpiActual:
+          \_int_var: (ieee@std_logic_1164.hread.i), line:1510:14, endln:1510:15
+      |vpiRightRange:
+      \_operation: , line:1540:38, endln:1540:43
+        |vpiParent:
+        \_range: , line:1540:31, endln:1540:43
+        |vpiOpType:24
+        |vpiOperand:
+        \_operation: , line:1540:38, endln:1540:41
+          |vpiParent:
+          \_operation: , line:1540:38, endln:1540:43
+          |vpiOpType:25
+          |vpiOperand:
+          \_constant: , line:1540:38, endln:1540:39
+            |vpiParent:
+            \_operation: , line:1540:38, endln:1540:41
+            |vpiDecompile:4
+            |vpiSize:64
+            |UINT:4
+            |vpiConstType:9
+          |vpiOperand:
+          \_ref_obj: (ieee@std_logic_1164.hread.i), line:1540:40, endln:1540:41
+            |vpiParent:
+            \_operation: , line:1540:38, endln:1540:41
+            |vpiName:i
+            |vpiFullName:ieee@std_logic_1164.hread.i
+            |vpiActual:
+            \_int_var: (ieee@std_logic_1164.hread.i), line:1510:14, endln:1510:15
+        |vpiOperand:
+        \_constant: , line:1540:42, endln:1540:43
+          |vpiParent:
+          \_operation: , line:1540:38, endln:1540:43
+          |vpiDecompile:3
+          |vpiSize:64
+          |UINT:3
+          |vpiConstType:9
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_logic_typespec: (std_ulogic_vector), line:1551:14, endln:1551:29
+    |vpiParent:
+    \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/std_logic_1164.vhdl, line:56:1, endln:309:28
+    |vpiName:std_ulogic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:1551:18, endln:1551:28
+      |vpiParent:
+      \_logic_typespec: (std_ulogic_vector), line:1551:14, endln:1551:29
+      |vpiLeftRange:
+      \_constant: , line:1551:18, endln:1551:19
+        |vpiParent:
+        \_range: , line:1551:18, endln:1551:28
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+      |vpiRightRange:
+      \_operation: , line:1551:23, endln:1551:28
+        |vpiParent:
+        \_range: , line:1551:18, endln:1551:28
+        |vpiOpType:11
+        |vpiOperand:
+        \_ref_obj: (ieee@std_logic_1164.hread.pad), line:1551:23, endln:1551:26
+          |vpiParent:
+          \_operation: , line:1551:23, endln:1551:28
+          |vpiName:pad
+          |vpiFullName:ieee@std_logic_1164.hread.pad
+          |vpiActual:
+          \_parameter: (ieee@std_logic_1164.hread.pad), line:1508:14, endln:1508:17
+        |vpiOperand:
+        \_constant: , line:1551:27, endln:1551:28
+          |vpiParent:
+          \_operation: , line:1551:23, endln:1551:28
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vhpiIsUpP:1
+  |vpiTypedef:
+  \_logic_typespec: (std_ulogic_vector), line:1555:18, endln:1555:37
+    |vpiParent:
+    \_package: ieee@std_logic_1164 (ieee@std_logic_1164), file:${SURELOG_DIR}/build/bin/pkg/ieee/src/std_logic_1164.vhdl, line:56:1, endln:309:28
+    |vpiName:std_ulogic_vector
+    |vpiVector:1
+    |vpiRange:
+    \_range: , line:1555:22, endln:1555:36
+      |vpiParent:
+      \_logic_typespec: (std_ulogic_vector), line:1555:18, endln:1555:37
+      |vpiLeftRange:
+      \_ref_obj: (ieee@std_logic_1164.hread.pad), line:1555:22, endln:1555:25
+        |vpiParent:
+        \_range: , line:1555:22, endln:1555:36
+        |vpiName:pad
+        |vpiFullName:ieee@std_logic_1164.hread.pad
+        |vpiActual:
+        \_parameter: (ieee@std_logic_1164.hread.pad), line:1508:14, endln:1508:17
+      |vpiRightRange:
+      \_attribute_name: (high), line:1555:29, endln:1555:36
+        |vpiParent:
+        \_range: , line:1555:22, endln:1555:36
+        |vpiName:high
+        |vpiPrefix:
+        \_ref_obj: (ieee@std_logic_1164.hread.sv), line:1555:29, endln:1555:31
+          |vpiParent:
+          \_attribute_name: (high), line:1555:29, endln:1555:36
+          |vpiName:sv
+          |vpiFullName:ieee@std_logic_1164.hread.sv
+          |vpiActual:
+          \_logic_var: (ieee@std_logic_1164.hread.sv), line:1509:14, endln:1509:16
       |vhpiIsUpP:1
   |vpiDefName:ieee@std_logic_1164
   |vpiLibrary:ieee
@@ -17847,6 +19071,14 @@ design: (work@top)
             \_part_select: (ieee@std_logic_1164.sll.lv), line:574:36, endln:574:57
               |vpiParent:
               \_assignment: , line:574:7, endln:574:58
+              |vpiTypespec:
+              \_ref_typespec: (std_logic_1164::sll::lv::std_ulogic_vector)
+                |vpiParent:
+                \_part_select: (ieee@std_logic_1164.sll.lv), line:574:36, endln:574:57
+                |vpiName:std_ulogic_vector
+                |vpiFullName:std_logic_1164::sll::lv::std_ulogic_vector
+                |vpiActual:
+                \_logic_typespec: (std_ulogic_vector), line:574:36, endln:574:57
               |vpiName:lv
               |vpiFullName:ieee@std_logic_1164.sll.lv
               |vpiActual:
@@ -17889,6 +19121,14 @@ design: (work@top)
             \_part_select: (ieee@std_logic_1164.sll.result), line:574:7, endln:574:32
               |vpiParent:
               \_assignment: , line:574:7, endln:574:58
+              |vpiTypespec:
+              \_ref_typespec: (std_logic_1164::sll::result::std_ulogic_vector)
+                |vpiParent:
+                \_part_select: (ieee@std_logic_1164.sll.result), line:574:7, endln:574:32
+                |vpiName:std_ulogic_vector
+                |vpiFullName:std_logic_1164::sll::result::std_ulogic_vector
+                |vpiActual:
+                \_logic_typespec: (std_ulogic_vector), line:574:7, endln:574:32
               |vpiName:result
               |vpiFullName:ieee@std_logic_1164.sll.result
               |vpiActual:
@@ -18163,6 +19403,14 @@ design: (work@top)
             \_part_select: (ieee@std_logic_1164.srl.lv), line:591:36, endln:591:57
               |vpiParent:
               \_assignment: , line:591:7, endln:591:58
+              |vpiTypespec:
+              \_ref_typespec: (std_logic_1164::srl::lv::std_ulogic_vector)
+                |vpiParent:
+                \_part_select: (ieee@std_logic_1164.srl.lv), line:591:36, endln:591:57
+                |vpiName:std_ulogic_vector
+                |vpiFullName:std_logic_1164::srl::lv::std_ulogic_vector
+                |vpiActual:
+                \_logic_typespec: (std_ulogic_vector), line:591:36, endln:591:57
               |vpiName:lv
               |vpiFullName:ieee@std_logic_1164.srl.lv
               |vpiActual:
@@ -18205,6 +19453,14 @@ design: (work@top)
             \_part_select: (ieee@std_logic_1164.srl.result), line:591:7, endln:591:32
               |vpiParent:
               \_assignment: , line:591:7, endln:591:58
+              |vpiTypespec:
+              \_ref_typespec: (std_logic_1164::srl::result::std_ulogic_vector)
+                |vpiParent:
+                \_part_select: (ieee@std_logic_1164.srl.result), line:591:7, endln:591:32
+                |vpiName:std_ulogic_vector
+                |vpiFullName:std_logic_1164::srl::result::std_ulogic_vector
+                |vpiActual:
+                \_logic_typespec: (std_ulogic_vector), line:591:7, endln:591:32
               |vpiName:result
               |vpiFullName:ieee@std_logic_1164.srl.result
               |vpiActual:
@@ -18514,6 +19770,14 @@ design: (work@top)
             \_part_select: (ieee@std_logic_1164.rol.lv), line:609:48, endln:609:70
               |vpiParent:
               \_assignment: , line:609:7, endln:609:71
+              |vpiTypespec:
+              \_ref_typespec: (std_logic_1164::rol::lv::std_ulogic_vector)
+                |vpiParent:
+                \_part_select: (ieee@std_logic_1164.rol.lv), line:609:48, endln:609:70
+                |vpiName:std_ulogic_vector
+                |vpiFullName:std_logic_1164::rol::lv::std_ulogic_vector
+                |vpiActual:
+                \_logic_typespec: (std_ulogic_vector), line:609:48, endln:609:70
               |vpiName:lv
               |vpiFullName:ieee@std_logic_1164.rol.lv
               |vpiActual:
@@ -18556,6 +19820,14 @@ design: (work@top)
             \_part_select: (ieee@std_logic_1164.rol.result), line:609:7, endln:609:33
               |vpiParent:
               \_assignment: , line:609:7, endln:609:71
+              |vpiTypespec:
+              \_ref_typespec: (std_logic_1164::rol::result::std_ulogic_vector)
+                |vpiParent:
+                \_part_select: (ieee@std_logic_1164.rol.result), line:609:7, endln:609:33
+                |vpiName:std_ulogic_vector
+                |vpiFullName:std_logic_1164::rol::result::std_ulogic_vector
+                |vpiActual:
+                \_logic_typespec: (std_ulogic_vector), line:609:7, endln:609:33
               |vpiName:result
               |vpiFullName:ieee@std_logic_1164.rol.result
               |vpiActual:
@@ -18604,6 +19876,14 @@ design: (work@top)
             \_part_select: (ieee@std_logic_1164.rol.lv), line:610:48, endln:610:59
               |vpiParent:
               \_assignment: , line:610:7, endln:610:60
+              |vpiTypespec:
+              \_ref_typespec: (std_logic_1164::rol::lv::std_ulogic_vector)
+                |vpiParent:
+                \_part_select: (ieee@std_logic_1164.rol.lv), line:610:48, endln:610:59
+                |vpiName:std_ulogic_vector
+                |vpiFullName:std_logic_1164::rol::lv::std_ulogic_vector
+                |vpiActual:
+                \_logic_typespec: (std_ulogic_vector), line:610:48, endln:610:59
               |vpiName:lv
               |vpiFullName:ieee@std_logic_1164.rol.lv
               |vpiActual:
@@ -18628,6 +19908,14 @@ design: (work@top)
             \_part_select: (ieee@std_logic_1164.rol.result), line:610:7, endln:610:44
               |vpiParent:
               \_assignment: , line:610:7, endln:610:60
+              |vpiTypespec:
+              \_ref_typespec: (std_logic_1164::rol::result::std_ulogic_vector)
+                |vpiParent:
+                \_part_select: (ieee@std_logic_1164.rol.result), line:610:7, endln:610:44
+                |vpiName:std_ulogic_vector
+                |vpiFullName:std_logic_1164::rol::result::std_ulogic_vector
+                |vpiActual:
+                \_logic_typespec: (std_ulogic_vector), line:610:7, endln:610:44
               |vpiName:result
               |vpiFullName:ieee@std_logic_1164.rol.result
               |vpiActual:
@@ -18980,6 +20268,14 @@ design: (work@top)
             \_part_select: (ieee@std_logic_1164.ror.lv), line:628:37, endln:628:59
               |vpiParent:
               \_assignment: , line:628:7, endln:628:60
+              |vpiTypespec:
+              \_ref_typespec: (std_logic_1164::ror::lv::std_ulogic_vector)
+                |vpiParent:
+                \_part_select: (ieee@std_logic_1164.ror.lv), line:628:37, endln:628:59
+                |vpiName:std_ulogic_vector
+                |vpiFullName:std_logic_1164::ror::lv::std_ulogic_vector
+                |vpiActual:
+                \_logic_typespec: (std_ulogic_vector), line:628:37, endln:628:59
               |vpiName:lv
               |vpiFullName:ieee@std_logic_1164.ror.lv
               |vpiActual:
@@ -19022,6 +20318,14 @@ design: (work@top)
             \_part_select: (ieee@std_logic_1164.ror.result), line:628:7, endln:628:33
               |vpiParent:
               \_assignment: , line:628:7, endln:628:60
+              |vpiTypespec:
+              \_ref_typespec: (std_logic_1164::ror::result::std_ulogic_vector)
+                |vpiParent:
+                \_part_select: (ieee@std_logic_1164.ror.result), line:628:7, endln:628:33
+                |vpiName:std_ulogic_vector
+                |vpiFullName:std_logic_1164::ror::result::std_ulogic_vector
+                |vpiActual:
+                \_logic_typespec: (std_ulogic_vector), line:628:7, endln:628:33
               |vpiName:result
               |vpiFullName:ieee@std_logic_1164.ror.result
               |vpiActual:
@@ -19070,6 +20374,14 @@ design: (work@top)
             \_part_select: (ieee@std_logic_1164.ror.lv), line:629:37, endln:629:70
               |vpiParent:
               \_assignment: , line:629:7, endln:629:71
+              |vpiTypespec:
+              \_ref_typespec: (std_logic_1164::ror::lv::std_ulogic_vector)
+                |vpiParent:
+                \_part_select: (ieee@std_logic_1164.ror.lv), line:629:37, endln:629:70
+                |vpiName:std_ulogic_vector
+                |vpiFullName:std_logic_1164::ror::lv::std_ulogic_vector
+                |vpiActual:
+                \_logic_typespec: (std_ulogic_vector), line:629:37, endln:629:70
               |vpiName:lv
               |vpiFullName:ieee@std_logic_1164.ror.lv
               |vpiActual:
@@ -19130,6 +20442,14 @@ design: (work@top)
             \_part_select: (ieee@std_logic_1164.ror.result), line:629:7, endln:629:22
               |vpiParent:
               \_assignment: , line:629:7, endln:629:71
+              |vpiTypespec:
+              \_ref_typespec: (std_logic_1164::ror::result::std_ulogic_vector)
+                |vpiParent:
+                \_part_select: (ieee@std_logic_1164.ror.result), line:629:7, endln:629:22
+                |vpiName:std_ulogic_vector
+                |vpiFullName:std_logic_1164::ror::result::std_ulogic_vector
+                |vpiActual:
+                \_logic_typespec: (std_ulogic_vector), line:629:7, endln:629:22
               |vpiName:result
               |vpiFullName:ieee@std_logic_1164.ror.result
               |vpiActual:
@@ -26385,6 +27705,14 @@ design: (work@top)
               \_part_select: (ieee@std_logic_1164.to_ostring.padded_value), line:1035:22, endln:1035:48
                 |vpiParent:
                 \_func_call: (to_x01z), line:1035:14, endln:1035:49
+                |vpiTypespec:
+                \_ref_typespec: (std_logic_1164::to_ostring::padded_value::std_ulogic_vector)
+                  |vpiParent:
+                  \_part_select: (ieee@std_logic_1164.to_ostring.padded_value), line:1035:22, endln:1035:48
+                  |vpiName:std_ulogic_vector
+                  |vpiFullName:std_logic_1164::to_ostring::padded_value::std_ulogic_vector
+                  |vpiActual:
+                  \_logic_typespec: (std_ulogic_vector), line:1035:22, endln:1035:48
                 |vpiName:padded_value
                 |vpiFullName:ieee@std_logic_1164.to_ostring.padded_value
                 |vpiActual:
@@ -27412,6 +28740,14 @@ design: (work@top)
               \_part_select: (ieee@std_logic_1164.to_hstring.padded_value), line:1066:23, endln:1066:49
                 |vpiParent:
                 \_func_call: (to_x01z), line:1066:15, endln:1066:50
+                |vpiTypespec:
+                \_ref_typespec: (std_logic_1164::to_hstring::padded_value::std_ulogic_vector)
+                  |vpiParent:
+                  \_part_select: (ieee@std_logic_1164.to_hstring.padded_value), line:1066:23, endln:1066:49
+                  |vpiName:std_ulogic_vector
+                  |vpiFullName:std_logic_1164::to_hstring::padded_value::std_ulogic_vector
+                  |vpiActual:
+                  \_logic_typespec: (std_ulogic_vector), line:1066:23, endln:1066:49
                 |vpiName:padded_value
                 |vpiFullName:ieee@std_logic_1164.to_hstring.padded_value
                 |vpiActual:
@@ -32920,6 +34256,14 @@ design: (work@top)
                       \_part_select: (ieee@std_logic_1164.oread.sv), line:1338:27, endln:1338:43
                         |vpiParent:
                         \_task_call: (char2tribits), line:1338:11, endln:1338:56
+                        |vpiTypespec:
+                        \_ref_typespec: (std_logic_1164::oread::sv::std_ulogic_vector)
+                          |vpiParent:
+                          \_part_select: (ieee@std_logic_1164.oread.sv), line:1338:27, endln:1338:43
+                          |vpiName:std_ulogic_vector
+                          |vpiFullName:std_logic_1164::oread::sv::std_ulogic_vector
+                          |vpiActual:
+                          \_logic_typespec: (std_ulogic_vector), line:1338:27, endln:1338:43
                         |vpiName:sv
                         |vpiFullName:ieee@std_logic_1164.oread.sv
                         |vpiActual:
@@ -33182,6 +34526,14 @@ design: (work@top)
                 \_part_select: (ieee@std_logic_1164.oread.sv), line:1350:14, endln:1350:29
                   |vpiParent:
                   \_operation: , line:1350:10, endln:1350:30
+                  |vpiTypespec:
+                  \_ref_typespec: (std_logic_1164::oread::sv::std_ulogic_vector)
+                    |vpiParent:
+                    \_part_select: (ieee@std_logic_1164.oread.sv), line:1350:14, endln:1350:29
+                    |vpiName:std_ulogic_vector
+                    |vpiFullName:std_logic_1164::oread::sv::std_ulogic_vector
+                    |vpiActual:
+                    \_logic_typespec: (std_ulogic_vector), line:1350:14, endln:1350:29
                   |vpiName:sv
                   |vpiFullName:ieee@std_logic_1164.oread.sv
                   |vpiActual:
@@ -33295,6 +34647,14 @@ design: (work@top)
                 \_part_select: (ieee@std_logic_1164.oread.sv), line:1354:18, endln:1354:37
                   |vpiParent:
                   \_assignment: , line:1354:9, endln:1354:38
+                  |vpiTypespec:
+                  \_ref_typespec: (std_logic_1164::oread::sv::std_ulogic_vector)
+                    |vpiParent:
+                    \_part_select: (ieee@std_logic_1164.oread.sv), line:1354:18, endln:1354:37
+                    |vpiName:std_ulogic_vector
+                    |vpiFullName:std_logic_1164::oread::sv::std_ulogic_vector
+                    |vpiActual:
+                    \_logic_typespec: (std_ulogic_vector), line:1354:18, endln:1354:37
                   |vpiName:sv
                   |vpiFullName:ieee@std_logic_1164.oread.sv
                   |vpiActual:
@@ -34009,6 +35369,14 @@ design: (work@top)
                       \_part_select: (ieee@std_logic_1164.oread.sv), line:1396:27, endln:1396:43
                         |vpiParent:
                         \_task_call: (char2tribits), line:1396:11, endln:1396:55
+                        |vpiTypespec:
+                        \_ref_typespec: (std_logic_1164::oread::sv::std_ulogic_vector)
+                          |vpiParent:
+                          \_part_select: (ieee@std_logic_1164.oread.sv), line:1396:27, endln:1396:43
+                          |vpiName:std_ulogic_vector
+                          |vpiFullName:std_logic_1164::oread::sv::std_ulogic_vector
+                          |vpiActual:
+                          \_logic_typespec: (std_ulogic_vector), line:1396:27, endln:1396:43
                         |vpiName:sv
                         |vpiFullName:ieee@std_logic_1164.oread.sv
                         |vpiActual:
@@ -34249,6 +35617,14 @@ design: (work@top)
                 \_part_select: (ieee@std_logic_1164.oread.sv), line:1407:14, endln:1407:29
                   |vpiParent:
                   \_operation: , line:1407:10, endln:1407:30
+                  |vpiTypespec:
+                  \_ref_typespec: (std_logic_1164::oread::sv::std_ulogic_vector)
+                    |vpiParent:
+                    \_part_select: (ieee@std_logic_1164.oread.sv), line:1407:14, endln:1407:29
+                    |vpiName:std_ulogic_vector
+                    |vpiFullName:std_logic_1164::oread::sv::std_ulogic_vector
+                    |vpiActual:
+                    \_logic_typespec: (std_ulogic_vector), line:1407:14, endln:1407:29
                   |vpiName:sv
                   |vpiFullName:ieee@std_logic_1164.oread.sv
                   |vpiActual:
@@ -34331,6 +35707,14 @@ design: (work@top)
                 \_part_select: (ieee@std_logic_1164.oread.sv), line:1411:18, endln:1411:37
                   |vpiParent:
                   \_assignment: , line:1411:9, endln:1411:38
+                  |vpiTypespec:
+                  \_ref_typespec: (std_logic_1164::oread::sv::std_ulogic_vector)
+                    |vpiParent:
+                    \_part_select: (ieee@std_logic_1164.oread.sv), line:1411:18, endln:1411:37
+                    |vpiName:std_ulogic_vector
+                    |vpiFullName:std_logic_1164::oread::sv::std_ulogic_vector
+                    |vpiActual:
+                    \_logic_typespec: (std_ulogic_vector), line:1411:18, endln:1411:37
                   |vpiName:sv
                   |vpiFullName:ieee@std_logic_1164.oread.sv
                   |vpiActual:
@@ -36394,6 +37778,14 @@ design: (work@top)
                       \_part_select: (ieee@std_logic_1164.hread.sv), line:1481:28, endln:1481:44
                         |vpiParent:
                         \_task_call: (char2quadbits), line:1481:11, endln:1481:57
+                        |vpiTypespec:
+                        \_ref_typespec: (std_logic_1164::hread::sv::std_ulogic_vector)
+                          |vpiParent:
+                          \_part_select: (ieee@std_logic_1164.hread.sv), line:1481:28, endln:1481:44
+                          |vpiName:std_ulogic_vector
+                          |vpiFullName:std_logic_1164::hread::sv::std_ulogic_vector
+                          |vpiActual:
+                          \_logic_typespec: (std_ulogic_vector), line:1481:28, endln:1481:44
                         |vpiName:sv
                         |vpiFullName:ieee@std_logic_1164.hread.sv
                         |vpiActual:
@@ -36656,6 +38048,14 @@ design: (work@top)
                 \_part_select: (ieee@std_logic_1164.hread.sv), line:1493:14, endln:1493:29
                   |vpiParent:
                   \_operation: , line:1493:10, endln:1493:30
+                  |vpiTypespec:
+                  \_ref_typespec: (std_logic_1164::hread::sv::std_ulogic_vector)
+                    |vpiParent:
+                    \_part_select: (ieee@std_logic_1164.hread.sv), line:1493:14, endln:1493:29
+                    |vpiName:std_ulogic_vector
+                    |vpiFullName:std_logic_1164::hread::sv::std_ulogic_vector
+                    |vpiActual:
+                    \_logic_typespec: (std_ulogic_vector), line:1493:14, endln:1493:29
                   |vpiName:sv
                   |vpiFullName:ieee@std_logic_1164.hread.sv
                   |vpiActual:
@@ -36769,6 +38169,14 @@ design: (work@top)
                 \_part_select: (ieee@std_logic_1164.hread.sv), line:1497:18, endln:1497:37
                   |vpiParent:
                   \_assignment: , line:1497:9, endln:1497:38
+                  |vpiTypespec:
+                  \_ref_typespec: (std_logic_1164::hread::sv::std_ulogic_vector)
+                    |vpiParent:
+                    \_part_select: (ieee@std_logic_1164.hread.sv), line:1497:18, endln:1497:37
+                    |vpiName:std_ulogic_vector
+                    |vpiFullName:std_logic_1164::hread::sv::std_ulogic_vector
+                    |vpiActual:
+                    \_logic_typespec: (std_ulogic_vector), line:1497:18, endln:1497:37
                   |vpiName:sv
                   |vpiFullName:ieee@std_logic_1164.hread.sv
                   |vpiActual:
@@ -37483,6 +38891,14 @@ design: (work@top)
                     \_part_select: (ieee@std_logic_1164.hread.sv), line:1540:28, endln:1540:44
                       |vpiParent:
                       \_task_call: (char2quadbits), line:1540:11, endln:1540:56
+                      |vpiTypespec:
+                      \_ref_typespec: (std_logic_1164::hread::sv::std_ulogic_vector)
+                        |vpiParent:
+                        \_part_select: (ieee@std_logic_1164.hread.sv), line:1540:28, endln:1540:44
+                        |vpiName:std_ulogic_vector
+                        |vpiFullName:std_logic_1164::hread::sv::std_ulogic_vector
+                        |vpiActual:
+                        \_logic_typespec: (std_ulogic_vector), line:1540:28, endln:1540:44
                       |vpiName:sv
                       |vpiFullName:ieee@std_logic_1164.hread.sv
                       |vpiActual:
@@ -37723,6 +39139,14 @@ design: (work@top)
                 \_part_select: (ieee@std_logic_1164.hread.sv), line:1551:14, endln:1551:29
                   |vpiParent:
                   \_operation: , line:1551:10, endln:1551:30
+                  |vpiTypespec:
+                  \_ref_typespec: (std_logic_1164::hread::sv::std_ulogic_vector)
+                    |vpiParent:
+                    \_part_select: (ieee@std_logic_1164.hread.sv), line:1551:14, endln:1551:29
+                    |vpiName:std_ulogic_vector
+                    |vpiFullName:std_logic_1164::hread::sv::std_ulogic_vector
+                    |vpiActual:
+                    \_logic_typespec: (std_ulogic_vector), line:1551:14, endln:1551:29
                   |vpiName:sv
                   |vpiFullName:ieee@std_logic_1164.hread.sv
                   |vpiActual:
@@ -37805,6 +39229,14 @@ design: (work@top)
                 \_part_select: (ieee@std_logic_1164.hread.sv), line:1555:18, endln:1555:37
                   |vpiParent:
                   \_assignment: , line:1555:9, endln:1555:38
+                  |vpiTypespec:
+                  \_ref_typespec: (std_logic_1164::hread::sv::std_ulogic_vector)
+                    |vpiParent:
+                    \_part_select: (ieee@std_logic_1164.hread.sv), line:1555:18, endln:1555:37
+                    |vpiName:std_ulogic_vector
+                    |vpiFullName:std_logic_1164::hread::sv::std_ulogic_vector
+                    |vpiActual:
+                    \_logic_typespec: (std_ulogic_vector), line:1555:18, endln:1555:37
                   |vpiName:sv
                   |vpiFullName:ieee@std_logic_1164.hread.sv
                   |vpiActual:
@@ -52776,6 +54208,14 @@ design: (work@top)
           \_part_select: (ieee@std_logic_1164.sll.lv), line:574:36, endln:574:57
             |vpiParent:
             \_assignment: , line:574:7, endln:574:58
+            |vpiTypespec:
+            \_ref_typespec: (std_logic_1164::sll::lv::std_ulogic_vector)
+              |vpiParent:
+              \_part_select: (ieee@std_logic_1164.sll.lv), line:574:36, endln:574:57
+              |vpiName:std_ulogic_vector
+              |vpiFullName:std_logic_1164::sll::lv::std_ulogic_vector
+              |vpiActual:
+              \_logic_typespec: (std_ulogic_vector), line:574:36, endln:574:57
             |vpiName:lv
             |vpiFullName:ieee@std_logic_1164.sll.lv
             |vpiActual:
@@ -52812,6 +54252,14 @@ design: (work@top)
           \_part_select: (ieee@std_logic_1164.sll.result), line:574:7, endln:574:32
             |vpiParent:
             \_assignment: , line:574:7, endln:574:58
+            |vpiTypespec:
+            \_ref_typespec: (std_logic_1164::sll::result::std_ulogic_vector)
+              |vpiParent:
+              \_part_select: (ieee@std_logic_1164.sll.result), line:574:7, endln:574:32
+              |vpiName:std_ulogic_vector
+              |vpiFullName:std_logic_1164::sll::result::std_ulogic_vector
+              |vpiActual:
+              \_logic_typespec: (std_ulogic_vector), line:574:7, endln:574:32
             |vpiName:result
             |vpiFullName:ieee@std_logic_1164.sll.result
             |vpiActual:
@@ -53032,6 +54480,14 @@ design: (work@top)
           \_part_select: (ieee@std_logic_1164.srl.lv), line:591:36, endln:591:57
             |vpiParent:
             \_assignment: , line:591:7, endln:591:58
+            |vpiTypespec:
+            \_ref_typespec: (std_logic_1164::srl::lv::std_ulogic_vector)
+              |vpiParent:
+              \_part_select: (ieee@std_logic_1164.srl.lv), line:591:36, endln:591:57
+              |vpiName:std_ulogic_vector
+              |vpiFullName:std_logic_1164::srl::lv::std_ulogic_vector
+              |vpiActual:
+              \_logic_typespec: (std_ulogic_vector), line:591:36, endln:591:57
             |vpiName:lv
             |vpiFullName:ieee@std_logic_1164.srl.lv
             |vpiActual:
@@ -53068,6 +54524,14 @@ design: (work@top)
           \_part_select: (ieee@std_logic_1164.srl.result), line:591:7, endln:591:32
             |vpiParent:
             \_assignment: , line:591:7, endln:591:58
+            |vpiTypespec:
+            \_ref_typespec: (std_logic_1164::srl::result::std_ulogic_vector)
+              |vpiParent:
+              \_part_select: (ieee@std_logic_1164.srl.result), line:591:7, endln:591:32
+              |vpiName:std_ulogic_vector
+              |vpiFullName:std_logic_1164::srl::result::std_ulogic_vector
+              |vpiActual:
+              \_logic_typespec: (std_ulogic_vector), line:591:7, endln:591:32
             |vpiName:result
             |vpiFullName:ieee@std_logic_1164.srl.result
             |vpiActual:
@@ -53328,6 +54792,14 @@ design: (work@top)
           \_part_select: (ieee@std_logic_1164.rol.lv), line:609:48, endln:609:70
             |vpiParent:
             \_assignment: , line:609:7, endln:609:71
+            |vpiTypespec:
+            \_ref_typespec: (std_logic_1164::rol::lv::std_ulogic_vector)
+              |vpiParent:
+              \_part_select: (ieee@std_logic_1164.rol.lv), line:609:48, endln:609:70
+              |vpiName:std_ulogic_vector
+              |vpiFullName:std_logic_1164::rol::lv::std_ulogic_vector
+              |vpiActual:
+              \_logic_typespec: (std_ulogic_vector), line:609:48, endln:609:70
             |vpiName:lv
             |vpiFullName:ieee@std_logic_1164.rol.lv
             |vpiActual:
@@ -53364,6 +54836,14 @@ design: (work@top)
           \_part_select: (ieee@std_logic_1164.rol.result), line:609:7, endln:609:33
             |vpiParent:
             \_assignment: , line:609:7, endln:609:71
+            |vpiTypespec:
+            \_ref_typespec: (std_logic_1164::rol::result::std_ulogic_vector)
+              |vpiParent:
+              \_part_select: (ieee@std_logic_1164.rol.result), line:609:7, endln:609:33
+              |vpiName:std_ulogic_vector
+              |vpiFullName:std_logic_1164::rol::result::std_ulogic_vector
+              |vpiActual:
+              \_logic_typespec: (std_ulogic_vector), line:609:7, endln:609:33
             |vpiName:result
             |vpiFullName:ieee@std_logic_1164.rol.result
             |vpiActual:
@@ -53406,6 +54886,14 @@ design: (work@top)
           \_part_select: (ieee@std_logic_1164.rol.lv), line:610:48, endln:610:59
             |vpiParent:
             \_assignment: , line:610:7, endln:610:60
+            |vpiTypespec:
+            \_ref_typespec: (std_logic_1164::rol::lv::std_ulogic_vector)
+              |vpiParent:
+              \_part_select: (ieee@std_logic_1164.rol.lv), line:610:48, endln:610:59
+              |vpiName:std_ulogic_vector
+              |vpiFullName:std_logic_1164::rol::lv::std_ulogic_vector
+              |vpiActual:
+              \_logic_typespec: (std_ulogic_vector), line:610:48, endln:610:59
             |vpiName:lv
             |vpiFullName:ieee@std_logic_1164.rol.lv
             |vpiActual:
@@ -53424,6 +54912,14 @@ design: (work@top)
           \_part_select: (ieee@std_logic_1164.rol.result), line:610:7, endln:610:44
             |vpiParent:
             \_assignment: , line:610:7, endln:610:60
+            |vpiTypespec:
+            \_ref_typespec: (std_logic_1164::rol::result::std_ulogic_vector)
+              |vpiParent:
+              \_part_select: (ieee@std_logic_1164.rol.result), line:610:7, endln:610:44
+              |vpiName:std_ulogic_vector
+              |vpiFullName:std_logic_1164::rol::result::std_ulogic_vector
+              |vpiActual:
+              \_logic_typespec: (std_ulogic_vector), line:610:7, endln:610:44
             |vpiName:result
             |vpiFullName:ieee@std_logic_1164.rol.result
             |vpiActual:
@@ -53705,6 +55201,14 @@ design: (work@top)
           \_part_select: (ieee@std_logic_1164.ror.lv), line:628:37, endln:628:59
             |vpiParent:
             \_assignment: , line:628:7, endln:628:60
+            |vpiTypespec:
+            \_ref_typespec: (std_logic_1164::ror::lv::std_ulogic_vector)
+              |vpiParent:
+              \_part_select: (ieee@std_logic_1164.ror.lv), line:628:37, endln:628:59
+              |vpiName:std_ulogic_vector
+              |vpiFullName:std_logic_1164::ror::lv::std_ulogic_vector
+              |vpiActual:
+              \_logic_typespec: (std_ulogic_vector), line:628:37, endln:628:59
             |vpiName:lv
             |vpiFullName:ieee@std_logic_1164.ror.lv
             |vpiActual:
@@ -53741,6 +55245,14 @@ design: (work@top)
           \_part_select: (ieee@std_logic_1164.ror.result), line:628:7, endln:628:33
             |vpiParent:
             \_assignment: , line:628:7, endln:628:60
+            |vpiTypespec:
+            \_ref_typespec: (std_logic_1164::ror::result::std_ulogic_vector)
+              |vpiParent:
+              \_part_select: (ieee@std_logic_1164.ror.result), line:628:7, endln:628:33
+              |vpiName:std_ulogic_vector
+              |vpiFullName:std_logic_1164::ror::result::std_ulogic_vector
+              |vpiActual:
+              \_logic_typespec: (std_ulogic_vector), line:628:7, endln:628:33
             |vpiName:result
             |vpiFullName:ieee@std_logic_1164.ror.result
             |vpiActual:
@@ -53783,6 +55295,14 @@ design: (work@top)
           \_part_select: (ieee@std_logic_1164.ror.lv), line:629:37, endln:629:70
             |vpiParent:
             \_assignment: , line:629:7, endln:629:71
+            |vpiTypespec:
+            \_ref_typespec: (std_logic_1164::ror::lv::std_ulogic_vector)
+              |vpiParent:
+              \_part_select: (ieee@std_logic_1164.ror.lv), line:629:37, endln:629:70
+              |vpiName:std_ulogic_vector
+              |vpiFullName:std_logic_1164::ror::lv::std_ulogic_vector
+              |vpiActual:
+              \_logic_typespec: (std_ulogic_vector), line:629:37, endln:629:70
             |vpiName:lv
             |vpiFullName:ieee@std_logic_1164.ror.lv
             |vpiActual:
@@ -53837,6 +55357,14 @@ design: (work@top)
           \_part_select: (ieee@std_logic_1164.ror.result), line:629:7, endln:629:22
             |vpiParent:
             \_assignment: , line:629:7, endln:629:71
+            |vpiTypespec:
+            \_ref_typespec: (std_logic_1164::ror::result::std_ulogic_vector)
+              |vpiParent:
+              \_part_select: (ieee@std_logic_1164.ror.result), line:629:7, endln:629:22
+              |vpiName:std_ulogic_vector
+              |vpiFullName:std_logic_1164::ror::result::std_ulogic_vector
+              |vpiActual:
+              \_logic_typespec: (std_ulogic_vector), line:629:7, endln:629:22
             |vpiName:result
             |vpiFullName:ieee@std_logic_1164.ror.result
             |vpiActual:
@@ -59147,6 +60675,14 @@ design: (work@top)
             \_part_select: (ieee@std_logic_1164.to_ostring.padded_value), line:1035:22, endln:1035:48
               |vpiParent:
               \_func_call: (to_x01z), line:1035:14, endln:1035:49
+              |vpiTypespec:
+              \_ref_typespec: (std_logic_1164::to_ostring::padded_value::std_ulogic_vector)
+                |vpiParent:
+                \_part_select: (ieee@std_logic_1164.to_ostring.padded_value), line:1035:22, endln:1035:48
+                |vpiName:std_ulogic_vector
+                |vpiFullName:std_logic_1164::to_ostring::padded_value::std_ulogic_vector
+                |vpiActual:
+                \_logic_typespec: (std_ulogic_vector), line:1035:22, endln:1035:48
               |vpiName:padded_value
               |vpiFullName:ieee@std_logic_1164.to_ostring.padded_value
               |vpiActual:
@@ -59944,6 +61480,14 @@ design: (work@top)
             \_part_select: (ieee@std_logic_1164.to_hstring.padded_value), line:1066:23, endln:1066:49
               |vpiParent:
               \_func_call: (to_x01z), line:1066:15, endln:1066:50
+              |vpiTypespec:
+              \_ref_typespec: (std_logic_1164::to_hstring::padded_value::std_ulogic_vector)
+                |vpiParent:
+                \_part_select: (ieee@std_logic_1164.to_hstring.padded_value), line:1066:23, endln:1066:49
+                |vpiName:std_ulogic_vector
+                |vpiFullName:std_logic_1164::to_hstring::padded_value::std_ulogic_vector
+                |vpiActual:
+                \_logic_typespec: (std_ulogic_vector), line:1066:23, endln:1066:49
               |vpiName:padded_value
               |vpiFullName:ieee@std_logic_1164.to_hstring.padded_value
               |vpiActual:
@@ -64757,6 +66301,14 @@ design: (work@top)
                     \_part_select: (ieee@std_logic_1164.oread.sv), line:1338:27, endln:1338:43
                       |vpiParent:
                       \_task_call: (char2tribits), line:1338:11, endln:1338:56
+                      |vpiTypespec:
+                      \_ref_typespec: (std_logic_1164::oread::sv::std_ulogic_vector)
+                        |vpiParent:
+                        \_part_select: (ieee@std_logic_1164.oread.sv), line:1338:27, endln:1338:43
+                        |vpiName:std_ulogic_vector
+                        |vpiFullName:std_logic_1164::oread::sv::std_ulogic_vector
+                        |vpiActual:
+                        \_logic_typespec: (std_ulogic_vector), line:1338:27, endln:1338:43
                       |vpiName:sv
                       |vpiFullName:ieee@std_logic_1164.oread.sv
                       |vpiActual:
@@ -64977,6 +66529,14 @@ design: (work@top)
               \_part_select: (ieee@std_logic_1164.oread.sv), line:1350:14, endln:1350:29
                 |vpiParent:
                 \_operation: , line:1350:10, endln:1350:30
+                |vpiTypespec:
+                \_ref_typespec: (std_logic_1164::oread::sv::std_ulogic_vector)
+                  |vpiParent:
+                  \_part_select: (ieee@std_logic_1164.oread.sv), line:1350:14, endln:1350:29
+                  |vpiName:std_ulogic_vector
+                  |vpiFullName:std_logic_1164::oread::sv::std_ulogic_vector
+                  |vpiActual:
+                  \_logic_typespec: (std_ulogic_vector), line:1350:14, endln:1350:29
                 |vpiName:sv
                 |vpiFullName:ieee@std_logic_1164.oread.sv
                 |vpiActual:
@@ -65066,6 +66626,14 @@ design: (work@top)
               \_part_select: (ieee@std_logic_1164.oread.sv), line:1354:18, endln:1354:37
                 |vpiParent:
                 \_assignment: , line:1354:9, endln:1354:38
+                |vpiTypespec:
+                \_ref_typespec: (std_logic_1164::oread::sv::std_ulogic_vector)
+                  |vpiParent:
+                  \_part_select: (ieee@std_logic_1164.oread.sv), line:1354:18, endln:1354:37
+                  |vpiName:std_ulogic_vector
+                  |vpiFullName:std_logic_1164::oread::sv::std_ulogic_vector
+                  |vpiActual:
+                  \_logic_typespec: (std_ulogic_vector), line:1354:18, endln:1354:37
                 |vpiName:sv
                 |vpiFullName:ieee@std_logic_1164.oread.sv
                 |vpiActual:
@@ -65672,6 +67240,14 @@ design: (work@top)
                     \_part_select: (ieee@std_logic_1164.oread.sv), line:1396:27, endln:1396:43
                       |vpiParent:
                       \_task_call: (char2tribits), line:1396:11, endln:1396:55
+                      |vpiTypespec:
+                      \_ref_typespec: (std_logic_1164::oread::sv::std_ulogic_vector)
+                        |vpiParent:
+                        \_part_select: (ieee@std_logic_1164.oread.sv), line:1396:27, endln:1396:43
+                        |vpiName:std_ulogic_vector
+                        |vpiFullName:std_logic_1164::oread::sv::std_ulogic_vector
+                        |vpiActual:
+                        \_logic_typespec: (std_ulogic_vector), line:1396:27, endln:1396:43
                       |vpiName:sv
                       |vpiFullName:ieee@std_logic_1164.oread.sv
                       |vpiActual:
@@ -65876,6 +67452,14 @@ design: (work@top)
               \_part_select: (ieee@std_logic_1164.oread.sv), line:1407:14, endln:1407:29
                 |vpiParent:
                 \_operation: , line:1407:10, endln:1407:30
+                |vpiTypespec:
+                \_ref_typespec: (std_logic_1164::oread::sv::std_ulogic_vector)
+                  |vpiParent:
+                  \_part_select: (ieee@std_logic_1164.oread.sv), line:1407:14, endln:1407:29
+                  |vpiName:std_ulogic_vector
+                  |vpiFullName:std_logic_1164::oread::sv::std_ulogic_vector
+                  |vpiActual:
+                  \_logic_typespec: (std_ulogic_vector), line:1407:14, endln:1407:29
                 |vpiName:sv
                 |vpiFullName:ieee@std_logic_1164.oread.sv
                 |vpiActual:
@@ -65940,6 +67524,14 @@ design: (work@top)
               \_part_select: (ieee@std_logic_1164.oread.sv), line:1411:18, endln:1411:37
                 |vpiParent:
                 \_assignment: , line:1411:9, endln:1411:38
+                |vpiTypespec:
+                \_ref_typespec: (std_logic_1164::oread::sv::std_ulogic_vector)
+                  |vpiParent:
+                  \_part_select: (ieee@std_logic_1164.oread.sv), line:1411:18, endln:1411:37
+                  |vpiName:std_ulogic_vector
+                  |vpiFullName:std_logic_1164::oread::sv::std_ulogic_vector
+                  |vpiActual:
+                  \_logic_typespec: (std_ulogic_vector), line:1411:18, endln:1411:37
                 |vpiName:sv
                 |vpiFullName:ieee@std_logic_1164.oread.sv
                 |vpiActual:
@@ -67552,6 +69144,14 @@ design: (work@top)
                     \_part_select: (ieee@std_logic_1164.hread.sv), line:1481:28, endln:1481:44
                       |vpiParent:
                       \_task_call: (char2quadbits), line:1481:11, endln:1481:57
+                      |vpiTypespec:
+                      \_ref_typespec: (std_logic_1164::hread::sv::std_ulogic_vector)
+                        |vpiParent:
+                        \_part_select: (ieee@std_logic_1164.hread.sv), line:1481:28, endln:1481:44
+                        |vpiName:std_ulogic_vector
+                        |vpiFullName:std_logic_1164::hread::sv::std_ulogic_vector
+                        |vpiActual:
+                        \_logic_typespec: (std_ulogic_vector), line:1481:28, endln:1481:44
                       |vpiName:sv
                       |vpiFullName:ieee@std_logic_1164.hread.sv
                       |vpiActual:
@@ -67772,6 +69372,14 @@ design: (work@top)
               \_part_select: (ieee@std_logic_1164.hread.sv), line:1493:14, endln:1493:29
                 |vpiParent:
                 \_operation: , line:1493:10, endln:1493:30
+                |vpiTypespec:
+                \_ref_typespec: (std_logic_1164::hread::sv::std_ulogic_vector)
+                  |vpiParent:
+                  \_part_select: (ieee@std_logic_1164.hread.sv), line:1493:14, endln:1493:29
+                  |vpiName:std_ulogic_vector
+                  |vpiFullName:std_logic_1164::hread::sv::std_ulogic_vector
+                  |vpiActual:
+                  \_logic_typespec: (std_ulogic_vector), line:1493:14, endln:1493:29
                 |vpiName:sv
                 |vpiFullName:ieee@std_logic_1164.hread.sv
                 |vpiActual:
@@ -67861,6 +69469,14 @@ design: (work@top)
               \_part_select: (ieee@std_logic_1164.hread.sv), line:1497:18, endln:1497:37
                 |vpiParent:
                 \_assignment: , line:1497:9, endln:1497:38
+                |vpiTypespec:
+                \_ref_typespec: (std_logic_1164::hread::sv::std_ulogic_vector)
+                  |vpiParent:
+                  \_part_select: (ieee@std_logic_1164.hread.sv), line:1497:18, endln:1497:37
+                  |vpiName:std_ulogic_vector
+                  |vpiFullName:std_logic_1164::hread::sv::std_ulogic_vector
+                  |vpiActual:
+                  \_logic_typespec: (std_ulogic_vector), line:1497:18, endln:1497:37
                 |vpiName:sv
                 |vpiFullName:ieee@std_logic_1164.hread.sv
                 |vpiActual:
@@ -68467,6 +70083,14 @@ design: (work@top)
                   \_part_select: (ieee@std_logic_1164.hread.sv), line:1540:28, endln:1540:44
                     |vpiParent:
                     \_task_call: (char2quadbits), line:1540:11, endln:1540:56
+                    |vpiTypespec:
+                    \_ref_typespec: (std_logic_1164::hread::sv::std_ulogic_vector)
+                      |vpiParent:
+                      \_part_select: (ieee@std_logic_1164.hread.sv), line:1540:28, endln:1540:44
+                      |vpiName:std_ulogic_vector
+                      |vpiFullName:std_logic_1164::hread::sv::std_ulogic_vector
+                      |vpiActual:
+                      \_logic_typespec: (std_ulogic_vector), line:1540:28, endln:1540:44
                     |vpiName:sv
                     |vpiFullName:ieee@std_logic_1164.hread.sv
                     |vpiActual:
@@ -68671,6 +70295,14 @@ design: (work@top)
               \_part_select: (ieee@std_logic_1164.hread.sv), line:1551:14, endln:1551:29
                 |vpiParent:
                 \_operation: , line:1551:10, endln:1551:30
+                |vpiTypespec:
+                \_ref_typespec: (std_logic_1164::hread::sv::std_ulogic_vector)
+                  |vpiParent:
+                  \_part_select: (ieee@std_logic_1164.hread.sv), line:1551:14, endln:1551:29
+                  |vpiName:std_ulogic_vector
+                  |vpiFullName:std_logic_1164::hread::sv::std_ulogic_vector
+                  |vpiActual:
+                  \_logic_typespec: (std_ulogic_vector), line:1551:14, endln:1551:29
                 |vpiName:sv
                 |vpiFullName:ieee@std_logic_1164.hread.sv
                 |vpiActual:
@@ -68735,6 +70367,14 @@ design: (work@top)
               \_part_select: (ieee@std_logic_1164.hread.sv), line:1555:18, endln:1555:37
                 |vpiParent:
                 \_assignment: , line:1555:9, endln:1555:38
+                |vpiTypespec:
+                \_ref_typespec: (std_logic_1164::hread::sv::std_ulogic_vector)
+                  |vpiParent:
+                  \_part_select: (ieee@std_logic_1164.hread.sv), line:1555:18, endln:1555:37
+                  |vpiName:std_ulogic_vector
+                  |vpiFullName:std_logic_1164::hread::sv::std_ulogic_vector
+                  |vpiActual:
+                  \_logic_typespec: (std_ulogic_vector), line:1555:18, endln:1555:37
                 |vpiName:sv
                 |vpiFullName:ieee@std_logic_1164.hread.sv
                 |vpiActual:

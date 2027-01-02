@@ -779,11 +779,14 @@ class VhdlToSv::Impl {
 
   // The type of an actual, for an unconstrained formal.
   const typespec* actualTypeOf(const any* a) {
-    // (Of a slice or an expression, the model holds no type of its own
-    // range.)
+    // A slice holds the type of its range (the builder's sliceType()); an
+    // expression, no type of its own range.
     const typespec* ts = nullptr;
     if (a->UhdmType() == uhdmref_obj)
       ts = objTs(any_cast<const ref_obj*>(a)->Actual_group());
+    else if (const part_select* ps = any_cast<const part_select*>(a);
+             ps && ps->Typespec())
+      ts = ps->Typespec()->Actual_typespec();
     if (ts == nullptr || unconstrainedTs(ts))
       refuse(a,
              "actual of an unconstrained formal that is not the name of "

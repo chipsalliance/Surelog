@@ -11,17 +11,17 @@
 [NTE:EL0511] Nb leaf instances: 0.
 [INF:UH0706] Creating UHDM Model...
 === UHDM Object Stats Begin (Non-Elaborated Model) ===
-array_typespec                                         4
+array_typespec                                         5
 array_var                                              4
 assignment                                             1
-attribute_name                                         2
+attribute_name                                         3
 begin                                                  6
 bit_select                                             1
 bit_typespec                                          11
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              55
+constant                                              57
 cont_assign                                            6
 design                                                 1
 enum_const                                             5
@@ -37,16 +37,16 @@ logic_net                                             14
 logic_typespec                                         2
 logic_var                                              1
 module_inst                                            4
-operation                                             28
+operation                                             29
 package                                                6
 param_assign                                           6
 parameter                                              6
 part_select                                            1
 port                                                  16
-range                                                 14
+range                                                 15
 ref_module                                             1
-ref_obj                                               50
-ref_typespec                                          79
+ref_obj                                               51
+ref_typespec                                          81
 return_stmt                                            6
 string_typespec                                        2
 tagged_pattern                                         2
@@ -55,17 +55,17 @@ type_parameter                                         2
 === UHDM Object Stats End ===
 [INF:UH0707] Elaborating UHDM...
 === UHDM Object Stats Begin (Elaborated Model) ===
-array_typespec                                         4
+array_typespec                                         5
 array_var                                              8
 assignment                                             3
-attribute_name                                         6
+attribute_name                                         7
 begin                                                 14
 bit_select                                             3
 bit_typespec                                          11
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                              55
+constant                                              57
 cont_assign                                            6
 design                                                 1
 enum_const                                            10
@@ -81,16 +81,16 @@ logic_net                                             14
 logic_typespec                                         2
 logic_var                                              1
 module_inst                                            4
-operation                                             42
+operation                                             43
 package                                                6
 param_assign                                           6
 parameter                                              6
 part_select                                            3
 port                                                  16
-range                                                 18
+range                                                 19
 ref_module                                             1
-ref_obj                                               68
-ref_typespec                                         100
+ref_obj                                               69
+ref_typespec                                         104
 return_stmt                                           14
 string_typespec                                        2
 tagged_pattern                                         4
@@ -602,6 +602,58 @@ design: (top)
       |vpiFullName:rsz_pkg::uv::bit
       |vpiActual:
       \_bit_typespec: (bit)
+  |vpiTypedef:
+  \_array_typespec: (uv), line:60:5, endln:60:29
+    |vpiParent:
+    \_package: work@rsz_pkg (work@rsz_pkg), file:${SURELOG_DIR}/tests/VhdlSubtypeFamily/dut.vhd, line:43:1, endln:48:13
+    |vpiName:uv
+    |vpiArrayType:1
+    |vpiRange:
+    \_range: , line:60:7, endln:60:28
+      |vpiParent:
+      \_array_typespec: (uv), line:60:5, endln:60:29
+      |vpiLeftRange:
+      \_operation: , line:60:7, endln:60:19
+        |vpiParent:
+        \_range: , line:60:7, endln:60:28
+        |vpiOpType:11
+        |vpiOperand:
+        \_attribute_name: (length), line:60:7, endln:60:15
+          |vpiParent:
+          \_operation: , line:60:7, endln:60:19
+          |vpiName:length
+          |vpiPrefix:
+          \_ref_obj: (work@rsz_pkg.rsz.a), line:60:7, endln:60:8
+            |vpiParent:
+            \_attribute_name: (length), line:60:7, endln:60:15
+            |vpiName:a
+            |vpiFullName:work@rsz_pkg.rsz.a
+            |vpiActual:
+            \_io_decl: (a), line:57:17, endln:57:18
+        |vpiOperand:
+        \_constant: , line:60:18, endln:60:19
+          |vpiParent:
+          \_operation: , line:60:7, endln:60:19
+          |vpiDecompile:1
+          |vpiSize:64
+          |UINT:1
+          |vpiConstType:9
+      |vpiRightRange:
+      \_constant: , line:60:27, endln:60:28
+        |vpiParent:
+        \_range: , line:60:7, endln:60:28
+        |vpiDecompile:0
+        |vpiSize:64
+        |UINT:0
+        |vpiConstType:9
+    |vpiElemTypespec:
+    \_ref_typespec: (rsz_pkg::uv::bit)
+      |vpiParent:
+      \_array_typespec: (uv), line:60:5, endln:60:29
+      |vpiName:bit
+      |vpiFullName:rsz_pkg::uv::bit
+      |vpiActual:
+      \_bit_typespec: (bit)
   |vpiDefName:work@rsz_pkg
   |vpiLibrary:work
   |vpiTaskFunc:
@@ -880,6 +932,14 @@ design: (top)
         \_part_select: (work@rsz_pkg.rsz.r), line:60:5, endln:60:29
           |vpiParent:
           \_assignment: , line:60:5, endln:60:35
+          |vpiTypespec:
+          \_ref_typespec: (rsz_pkg::rsz::r::uv)
+            |vpiParent:
+            \_part_select: (work@rsz_pkg.rsz.r), line:60:5, endln:60:29
+            |vpiName:uv
+            |vpiFullName:rsz_pkg::rsz::r::uv
+            |vpiActual:
+            \_array_typespec: (uv), line:60:5, endln:60:29
           |vpiName:r
           |vpiFullName:work@rsz_pkg.rsz.r
           |vpiActual:
@@ -3557,6 +3617,14 @@ design: (top)
       \_part_select: (work@rsz_pkg.rsz.r), line:60:5, endln:60:29
         |vpiParent:
         \_assignment: , line:60:5, endln:60:35
+        |vpiTypespec:
+        \_ref_typespec: (rsz_pkg::rsz::r::uv)
+          |vpiParent:
+          \_part_select: (work@rsz_pkg.rsz.r), line:60:5, endln:60:29
+          |vpiName:uv
+          |vpiFullName:rsz_pkg::rsz::r::uv
+          |vpiActual:
+          \_array_typespec: (uv), line:60:5, endln:60:29
         |vpiName:r
         |vpiFullName:work@rsz_pkg.rsz.r
         |vpiActual:
@@ -3898,6 +3966,14 @@ design: (top)
       \_part_select: (work@rsz_pkg.rsz.r), line:60:5, endln:60:29
         |vpiParent:
         \_assignment: , line:60:5, endln:60:35
+        |vpiTypespec:
+        \_ref_typespec: (rsz_pkg::rsz::r::uv)
+          |vpiParent:
+          \_part_select: (work@rsz_pkg.rsz.r), line:60:5, endln:60:29
+          |vpiName:uv
+          |vpiFullName:rsz_pkg::rsz::r::uv
+          |vpiActual:
+          \_array_typespec: (uv), line:60:5, endln:60:29
         |vpiName:r
         |vpiFullName:work@rsz_pkg.rsz.r
         |vpiActual:
