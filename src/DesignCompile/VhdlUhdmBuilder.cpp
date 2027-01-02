@@ -5629,6 +5629,22 @@ class VhdlUhdmBuilder::Impl {
   // `type` -- unless an alias of a predefined operation bears the symbol
   // for operands of these types (`alias "*" is "and" [bit, bit return
   // bit]`, LRM 6.6.3), which makes it that operation.
+  // Whether `c` is in a PSL property, sequence or declaration.  A
+  // concurrent assertion's condition is one too (the grammar reads it as a
+  // PSL property): left alone as well.
+  static bool inPsl(const antlr4::tree::ParseTree* c) {
+    for (const antlr4::tree::ParseTree* p = c; p; p = p->parent)
+      if (dynamic_cast<const VP::Psl_directiveContext*>(p) ||
+          dynamic_cast<const VP::Psl_declarationContext*>(p) ||
+          dynamic_cast<const VP::Psl_clock_declarationContext*>(p) ||
+          dynamic_cast<const VP::Psl_vunit_itemContext*>(p) ||
+          dynamic_cast<const VP::Psl_clocked_propertyContext*>(p) ||
+          dynamic_cast<const VP::Psl_propertyContext*>(p) ||
+          dynamic_cast<const VP::Psl_sereContext*>(p))
+        return true;
+    return false;
+  }
+
   expr* applyOperator(const std::string& symbol, int type, expr* a, expr* b,
                       Ctx* c, VScope& sc) {
     if (const Sym* sy = userOperatorFor(symbol, a, b, c, sc)) {
@@ -5685,6 +5701,47 @@ class VhdlUhdmBuilder::Impl {
     // The operands' families as written: a std_logic_vector stays one for
     // vendorInteger() below, after std_logic_signed made it SIGNED.
     const std::string fa0 = exprFamily(a), fb0 = b ? exprFamily(b) : "";
+    // A logical operator of a BOOLEAN and a STD_ULOGIC or BIT: no operator
+    // has that profile (userOperatorFor() found none of the design's), and
+    // reading it as the operation of the two would accept what VHDL
+    // rejects (GhdlGna issue818: `falling_edge(clk) and tg`).
+    // Not in PSL, whose Boolean layer reads a BIT or STD_ULOGIC as a
+    // Boolean (GHDL -fpsl accepts issue2157's `a and b = x"4"`).
+    if (b && !inPsl(c) &&
+        (symbol == "and" || symbol == "or" || symbol == "nand" ||
+         symbol == "nor" || symbol == "xor" || symbol == "xnor")) {
+      auto scalarBit = [](const std::string& f) {
+        return f == "std_ulogic" || f == "bit";
+      };
+      // An operand's type, when it is sure: an object's; `(?? tg)`, a
+      // BOOLEAN, which exprFamily() reads as its operand's; a call or an
+      // operation every visible function of whose name returns that type
+      // (issue568's `"=" (bit, bit) return bit` makes `y = '1'` either).
+      auto fam = [&](const expr* x) -> std::string {
+        if (any_cast<const ref_obj*>(x)) return exprFamily(x);
+        std::string name;
+        if (const operation* op = any_cast<const operation*>(x)) {
+          if (op->VpiOpType() == vpiConditionOperatorOp) return "boolean";
+          for (const char* o : {"=", "/=", "<", "<=", ">", ">="})
+            if (binaryOpType(o) == op->VpiOpType()) name = o;
+        } else if (const func_call* fc = any_cast<const func_call*>(x)) {
+          name = std::string(fc->VpiName());
+        }
+        if (name.empty()) return "";
+        std::string f = exprFamily(x);
+        for (const std::vector<Sym>* set : sc.findVisible(name))
+          for (const Sym& sy : *set)
+            if (sy.kind == Sym::Subprogram && sy.isFunction &&
+                family(sy.returnType) != f)
+              return "";
+        return f;
+      };
+      const std::string la = fam(a), lb = fam(b);
+      if ((la == "boolean" && scalarBit(lb)) ||
+          (scalarBit(la) && lb == "boolean"))
+        report(c, ErrorDefinition::ELAB_VHDL_NO_LOGICAL_OPERATOR,
+               StrCat("\"", symbol, "\" (", la, ", ", lb, ")"));
+    }
     if (synopsysSigned(symbol, sc)) {
       a = asSigned(a, c);
       if (b) b = asSigned(b, c);
