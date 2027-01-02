@@ -731,6 +731,132 @@ TEST(Translator, ExtendedIdentifierVariable) {
   EXPECT_EQ(vhd.find("v_\\"), std::string::npos) << vhd;
 }
 
+// A `$unit` parameter a module reads (#5056): an integer one is its value,
+// which the entity's ports can read; one of a vector type is a constant of
+// the architecture, refused in a port declaration, which could not name it.
+// One the module does not read is left out, and a parameter of the module
+// hides the `$unit` one of its name.
+TEST(Translator, UnitParameters) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "u.sv");
+    f << "parameter W = 4;\n"
+         "parameter N = W * 2;\n"
+         "parameter logic [3:0] K = 4'hA;\n"
+         "parameter UNUSED = 7;\n"
+         "parameter P = 3;\n"
+         "module u #(parameter P = 1) (input logic [N-1:0] a,\n"
+         "    output logic [N-1:0] y, output logic [3:0] kv,\n"
+         "    output logic [7:0] pv);\n"
+         "  assign y = ~a;\n"
+         "  assign kv = K;\n"
+         "  assign pv = P;\n"
+         "endmodule\n";
+    std::ofstream g(d / "v.sv");
+    g << "parameter logic [3:0] WV = 4;\n"
+         "module v(input logic [WV-1:0] a, output logic [WV-1:0] y);\n"
+         "  assign y = a;\n"
+         "endmodule\n";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out u.sv", log);
+  EXPECT_EQ(log.find("Cannot translate"), std::string::npos) << log;
+  const std::string vhd = readFile(d / "out" / "u.vhd");
+  EXPECT_NE(vhd.find("a : in std_logic_vector((8 - 1) downto 0);"),
+            std::string::npos)
+      << vhd << log;
+  EXPECT_NE(vhd.find("constant K : std_logic_vector(3 downto 0) := \"1010\";"),
+            std::string::npos)
+      << vhd;
+  EXPECT_NE(vhd.find("P : integer := 1"), std::string::npos) << vhd;
+  EXPECT_EQ(vhd.find("UNUSED"), std::string::npos) << vhd;
+  EXPECT_EQ(vhd.find("constant P"), std::string::npos) << vhd;
+  EXPECT_EQ(vhd.find("constant N"), std::string::npos) << vhd;
+  run(d, "-parse -sv2vhd -o out2 v.sv", log);
+  EXPECT_NE(log.find("v.sv:1:23: Cannot translate into the target language: "
+                     "`$unit` parameter of a vector type in a port "
+                     "declaration"),
+            std::string::npos)
+      << log;
+}
+
+// A literal parameter of type `int` is its two-state 32-bit value (IEEE
+// 1800-2023 6.11): X and Z bits are 0, bits beyond 32 dropped, an octal
+// literal read; `int unsigned` stays unsigned (#5056).
+TEST(Translator, TwoStateIntParameters) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "i.sv");
+    f << "module i(output logic [31:0] oa, ob, oc, oe, og, oh, oj);\n"
+         "  localparam int A = '1;\n"
+         "  localparam int B = 32'hdeadbeef;\n"
+         "  localparam int C = 4'bxxxx;\n"
+         "  localparam int E = 32'o7_7_7;\n"
+         "  localparam int unsigned G = 32'hzz;\n"
+         "  localparam int H = 32'so7;\n"
+         "  localparam int J = 4'sb1101;\n"
+         "  assign oa = A;\n"
+         "  assign ob = B;\n"
+         "  assign oc = C;\n"
+         "  assign oe = E;\n"
+         "  assign og = G;\n"
+         "  assign oh = H;\n"
+         "  assign oj = J;\n"
+         "endmodule\n";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out i.sv", log);
+  EXPECT_EQ(log.find("Cannot translate"), std::string::npos) << log;
+  const std::string vhd = readFile(d / "out" / "i.vhd");
+  for (const char* c :
+       {"constant A : integer := -1;", "constant B : integer := -559038737;",
+        "constant C : integer := 0;", "constant E : integer := 511;",
+        "constant G : integer := 0;", "constant H : integer := 7;",
+        "constant J : integer := -3;"})
+    EXPECT_NE(vhd.find(c), std::string::npos) << c << "\n" << vhd;
+}
+
+// An initial process the declarations' values cannot hold, one that reads
+// a signal or declares a variable, is a process that runs once and waits:
+// its blocking assignments are to variables, which set their signals at
+// its end (#5056).  A static variable of its block may be initialized from
+// a signal, at the block's entry.  A signal another process writes too is
+// refused (two drivers).
+TEST(Translator, InitialProcessOnce) {
+  const fs::path d = scratch();
+  {
+    std::ofstream f(d / "i.sv");
+    f << "module i(output logic [3:0] o, output logic [3:0] q);\n"
+         "  logic [3:0] u = 4'h5;\n"
+         "  initial begin\n"
+         "    logic [3:0] t = u;\n"
+         "    q = t + 4'h1;\n"
+         "    o = q ^ u;\n"
+         "  end\n"
+         "endmodule\n";
+    std::ofstream g(d / "j.sv");
+    g << "module j(input logic c, output logic [3:0] o);\n"
+         "  logic [3:0] u = 4'h5;\n"
+         "  initial o = u;\n"
+         "  always_ff @(posedge c) o <= o + 4'h1;\n"
+         "endmodule\n";
+  }
+  std::string log;
+  run(d, "-parse -sv2vhd -o out i.sv", log);
+  EXPECT_EQ(log.find("Cannot translate"), std::string::npos) << log;
+  const std::string vhd = readFile(d / "out" / "i.vhd");
+  for (const char* c :
+       {"  process\n", "variable t : std_logic_vector(3 downto 0);",
+        "t := std_logic_vector(resize(resize(sv_u(u)", "q <= v_q;", "o <= v_o;",
+        "    wait;\n  end process;"})
+    EXPECT_NE(vhd.find(c), std::string::npos) << c << "\n" << vhd;
+  run(d, "-parse -sv2vhd -o out2 j.sv", log);
+  EXPECT_NE(log.find("Cannot translate into the target language: signal "
+                     "written by two processes"),
+            std::string::npos)
+      << log;
+}
+
 // An unpacked array of one dimension is a signal of its own array type.  A
 // signal index is translated only when every value of it is an element:
 // `r[a]` with `a` of 2 bits over 4 elements, not `s[b]` with `b` of 3 bits.
@@ -1532,7 +1658,8 @@ TEST(Translator, ArrayElementMembers) {
 }
 
 // An initial process of constants sets the values of its objects at time
-// 0: their declarations' initial values; others are refused.
+// 0: their declarations' initial values.  One that reads a signal is a
+// process (InitialProcessOnce); others are refused.
 TEST(Translator, InitialProcesses) {
   const fs::path d = scratch();
   {
@@ -1567,7 +1694,6 @@ TEST(Translator, InitialProcesses) {
       {"is",
        "  logic a;\n  initial begin a = 1; $display(a); end\n"
        "  assign o = a;\n"},
-      {"ir", "  logic a;\n  initial a = i;\n  assign o = a;\n"},
       {"ic",
        "  logic a;\n  initial a = 1;\n  always @(i) a = i;\n"
        "  assign o = a;\n"},
@@ -1601,8 +1727,6 @@ TEST(Translator, InitialProcesses) {
            "process with a delay or an event control",
            "is.sv:3:24: Cannot translate into the target language: initial "
            "process with a system task: $display",
-           "ir.sv:3:15: Cannot translate into the target language: initial "
-           "value that reads a signal",
            "Cannot translate into the target language: object that an "
            "initial process and a process that is not clocked or a "
            "continuous assignment write: a",
