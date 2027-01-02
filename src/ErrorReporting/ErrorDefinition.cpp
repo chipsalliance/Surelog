@@ -646,6 +646,12 @@ bool ErrorDefinition::init() {
       "Actual is not of the length of its port: %s");
   rec(ELAB_PACKAGE_BODY_MISSING, ERROR, ELAB,
       "Package has no body, which its declarations require: %s");
+  // A logical operator of a BOOLEAN and a STD_ULOGIC or BIT operand: no
+  // predefined operator, and none of the design's, has that profile (LRM
+  // 2008 9.2.2).  nvc: "no matching operator \"and\" [BOOLEAN, STD_LOGIC
+  // ...]".
+  rec(ELAB_VHDL_NO_LOGICAL_OPERATOR, ERROR, ELAB,
+      "No logical operator for these operand types: %s");
   rec(ELAB_ATTRIBUTE_ENTITY_UNDECLARED, ERROR, ELAB,
       "Attribute specification names no visible declaration: \"%s\"");
   rec(ELAB_SYSTEM_FATAL, FATAL, ELAB, "Fatal elaboration %s");
