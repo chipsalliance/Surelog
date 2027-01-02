@@ -387,14 +387,61 @@ TEST(Translator, Vhd2SvNamedRefusals) {
        "end entity;\narchitecture rtl of ns is\nbegin\n"
        "  s <= x(5 to 2)'length;\nend architecture;\n",
        "ns.vhd:6:8: Cannot translate into the target language: null slice"},
-      // A waveform of more elements than one (a process of the model,
-      // which keeps its elements).
-      {"wf.vhd",
-       "entity wf is\n  port (a : out bit);\nend entity;\n"
-       "architecture rtl of wf is\nbegin\n"
-       "  a <= '0', '1' after 1 ns;\nend architecture;\n",
-       "wf.vhd:6:8: Cannot translate into the target language: signal "
-       "assignment with a delay or a waveform"},
+      // A postponed process: after the last delta of its time step.
+      {"pp.vhd",
+       "entity pp is\n  port (clk, q : in bit);\nend;\n"
+       "architecture t of pp is\nbegin\n"
+       "  postponed process (clk)\n  begin\n"
+       "    assert q = '1';\n  end process;\nend;\n",
+       "pp.vhd:6:3: Cannot translate into the target language: postponed "
+       "process"},
+      // A delay in a process that runs again: an inertial delay may delete
+      // a transaction a later assignment supersedes.
+      {"da.vhd",
+       "entity da is\n  port (clk, d : in bit; q : out bit);\nend;\n"
+       "architecture t of da is\nbegin\n  process\n  begin\n"
+       "    wait until clk = '1';\n    q <= d after 2 ns;\n"
+       "  end process;\nend;\n",
+       "da.vhd:9:5: Cannot translate into the target language: signal "
+       "assignment with a delay in a process that runs again"},
+      // A signal a run-once process assigns twice.
+      {"dt.vhd",
+       "entity dt is\nend;\narchitecture t of dt is\n"
+       "  signal s : bit;\nbegin\n  process\n  begin\n"
+       "    s <= '1';\n    s <= '0' after 2 ns;\n    wait;\n"
+       "  end process;\nend;\n",
+       "dt.vhd:9:5: Cannot translate into the target language: signal "
+       "assignment with a delay to a signal the process assigns again"},
+      // A delay in a loop.
+      {"dl.vhd",
+       "entity dl is\nend;\narchitecture t of dl is\n"
+       "  signal s : bit;\nbegin\n  process\n  begin\n"
+       "    for i in 1 to 3 loop\n      s <= '1' after 2 ns;\n"
+       "    end loop;\n    wait;\n  end process;\nend;\n",
+       "dl.vhd:9:7: Cannot translate into the target language: signal "
+       "assignment with a delay in a loop"},
+      // A delay in a process of a sensitivity list.
+      {"ds.vhd",
+       "entity ds is\n  port (a : in bit; y : out bit);\nend;\n"
+       "architecture t of ds is\nbegin\n  process (a)\n  begin\n"
+       "    y <= a after 1 ns;\n  end process;\nend;\n",
+       "ds.vhd:8:5: Cannot translate into the target language: signal "
+       "assignment with a delay in a process of a sensitivity list"},
+      // A concurrent delay of another signal's value.
+      {"dc.vhd",
+       "entity dc is\n  port (a : in bit; y : out bit);\nend;\n"
+       "architecture t of dc is\nbegin\n  y <= a after 1 ns;\nend;\n",
+       "dc.vhd:6:3: Cannot translate into the target language: concurrent "
+       "signal assignment with a delay, of a value other than one of its "
+       "own target"},
+      // A concurrent transport delay: the process of LRM 11.6 of a
+      // sensitivity list.
+      {"dp.vhd",
+       "entity dp is\n  port (a : in bit; y : out bit);\nend;\n"
+       "architecture t of dp is\nbegin\n"
+       "  y <= transport a after 1 ns;\nend;\n",
+       "Cannot translate into the target language: signal assignment with a "
+       "delay in a process of a sensitivity list"},
       // The declarations of a VHDL-2019 sequential block.
       {"sb.vhd",
        "entity sb is\n  port (d : in integer; y : out integer);\nend entity;\n"
@@ -4523,4 +4570,91 @@ TEST(Translator, ProcessTypeDeclaredOnce) {
   const size_t first = sv.find(t);
   ASSERT_NE(first, std::string::npos) << sv << log;
   EXPECT_EQ(sv.find(t, first + 1), std::string::npos) << sv;
+}
+
+// A delay of a testbench (Surelog #5056).  A clock generator, a concurrent
+// assignment of its own target's value: its driver has one pending
+// transaction at most, so no delay mechanism deletes one; it runs at time
+// 0 and at each event of the signal, as the process LRM 11.6 defines.  A
+// waveform of a process that runs once, the only assignment of its signal
+// there: every element matures, `s <= #(t) v`; a concurrent waveform that
+// reads no signal is such a process, and so is one that ends with `wait;`
+// after other waits.
+TEST(Translator, Delays) {
+  const fs::path d = scratch();
+  std::string sv;
+  std::string log = vhd2sv(
+      d, "dy.vhd",
+      "library ieee;\nuse ieee.std_logic_1164.all;\nentity dy is\n"
+      "  port (a : out bit);\nend;\n"
+      "architecture t of dy is\n  signal clk : std_logic := '0';\n"
+      "  signal n : integer := 0;\n  signal rst, go, st : std_logic;\n"
+      "begin\n"
+      "  clk <= not clk after 5 ns;\n  n <= n + 1 after 7 ns;\n"
+      "  a <= '0', '1' after 1 ns;\n"
+      "  process\n  begin\n    wait for 3 ns;\n    st <= '1' after 4 ns;\n"
+      "    wait;\n  end process;\n"
+      "  process\n  begin\n    rst <= '1', '0' after 22 ns;\n"
+      "    go <= transport '0', '1' after 30 ns, '0' after 41 ns;\n"
+      "    wait;\n  end process;\nend;\n",
+      sv);
+  for (const char* want :
+       {"  timeunit 1fs;\n  timeprecision 1fs;\n", "  logic clk = 1'b0;\n",
+        "  always begin\n    clk <= #(5ns) (~clk);\n    @(clk);\n  end\n",
+        "  always begin\n    n <= #(7ns) (n + 1);\n    @(n);\n  end\n",
+        "  initial begin\n    a <= 1'b0;\n    a <= #(1ns) 1'b1;\n  end\n",
+        "    rst <= 1'b1;\n    rst <= #(22ns) 1'b0;\n",
+        "    go <= 1'b0;\n    go <= #(30ns) 1'b1;\n    go <= #(41ns) 1'b0;\n",
+        "  logic vhd2sv_tick = 1'b0;\n",
+        "    #(3ns);\n    vhd2sv_tick <= !vhd2sv_tick;\n    @(vhd2sv_tick);\n",
+        "    @(vhd2sv_tick);\n    st <= #(4ns) 1'b1;\n    wait (1'b0);\n"})
+    EXPECT_NE(sv.find(want), std::string::npos) << want << "\n" << sv << log;
+}
+
+// tests/TranslateVhd2SvDelays: a testbench of delays (Surelog #5056) -- a
+// clock generator and a reset waveform of concurrent assignments, a
+// stimulus waveform of a process that runs once, a counter under test.
+// Its expected/ files were written by the translator and checked by
+// simulation: nvc 1.23.1 on tb.vhd and Verilator 5.054 --timing on
+// expected/tb.sv print the same messages at the same times and finish at
+// 105 ns.
+TEST(Translator, Vhd2SvDelaysTestbench) {
+  const fs::path d = scratch();
+  const fs::path out = d / "out";
+  const fs::path src =
+      fs::path(SURELOG_SOURCE_DIR) / "tests" / "TranslateVhd2SvDelays";
+  std::string log;
+  run(d,
+      "-parse -vhd2sv -o \"" + out.string() + "\" \"" +
+          (src / "tb.vhd").string() + "\"",
+      log);
+  for (const char* f : {"tb.sv", "translated.f"}) {
+    SCOPED_TRACE(f);
+    ASSERT_TRUE(fs::exists(out / f)) << log;
+    EXPECT_EQ(readFile(out / f), readFile(src / "expected" / f));
+  }
+}
+
+// A transaction that matures at the time a process resumes is seen by it
+// (VHDL updates the signals first); a delayed SystemVerilog assignment
+// updates in the NBA region, after the active one: the process waits for
+// it (vhd2sv_tick).
+TEST(Translator, DelayedValueAtItsTime) {
+  const fs::path d = scratch();
+  std::string sv;
+  std::string log =
+      vhd2sv(d, "dv.vhd",
+             "entity dv is\nend;\narchitecture t of dv is\n"
+             "  signal x : integer := 0;\nbegin\n  process\n  begin\n"
+             "    x <= 15 after 10 ns;\n    wait for 10 ns;\n"
+             "    assert x = 15 report \"x is not 15\";\n    wait;\n"
+             "  end process;\nend;\n",
+             sv);
+  EXPECT_NE(sv.find("  logic vhd2sv_tick = 1'b0;\n"), std::string::npos)
+      << sv << log;
+  EXPECT_NE(sv.find("    x <= #(10ns) 15;\n    #(10ns);\n"
+                    "    vhd2sv_tick <= !vhd2sv_tick;\n"
+                    "    @(vhd2sv_tick);\n    if (!((x == 15)))\n"),
+            std::string::npos)
+      << sv << log;
 }

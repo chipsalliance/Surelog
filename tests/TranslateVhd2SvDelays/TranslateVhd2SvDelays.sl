@@ -1,0 +1,1 @@
+-parse -nobuiltin -vhd2sv tb.vhd

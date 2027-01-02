@@ -465,34 +465,22 @@ class VhdlToSv::Impl {
     return false;
   }
 
-  // Whether the statement at `o`, up to its `;`, has the word `after`: a
-  // delay, or a waveform of more elements (the model keeps the first one
-  // of a concurrent assignment only).
-  bool hasAfter(const any* o) {
-    if (o == nullptr || o->VpiLineNo() == 0) return false;
-    const std::vector<std::string>& ls = lines(o->VpiFile());
-    size_t col = o->VpiColumnNo() ? o->VpiColumnNo() - 1 : 0;
-    for (size_t l = o->VpiLineNo() - 1; l < ls.size(); l++, col = 0) {
-      const std::string& t = ls[l];
-      for (size_t i = col; i < t.size(); i++) {
-        if (t[i] == '-' && i + 1 < t.size() && t[i + 1] == '-') break;
-        if (t[i] == '"') {  // a string
-          for (i++; i < t.size() && t[i] != '"'; i++) {
-          }
-          continue;
-        }
-        if (t[i] == '\'' && i + 2 < t.size() && t[i + 2] == '\'') {
-          i += 2;  // a character literal
-          continue;
-        }
-        if (t[i] == ';') return false;
-        if ((i == 0 || !idChar(t[i - 1])) && i + 5 <= t.size() &&
-            lower(std::string_view(t).substr(i, 5)) == "after" &&
-            (i + 5 == t.size() || !idChar(t[i + 5])))
-          return true;
-      }
-    }
-    return false;
+  // A concurrent assignment that drives its signal from the signal itself
+  // alone, after a delay (a clock generator: clk <= not clk after 5 ns):
+  // the signal, or null.  Its driver has one pending transaction at most
+  // (the process runs on an event of the signal, which that transaction
+  // alone makes), so no delay mechanism deletes one.
+  const any* selfTimed(const cont_assign* ca) {
+    if (ca->Delay() == nullptr) return nullptr;
+    const ref_obj* l = any_cast<const ref_obj*>(ca->Lhs());
+    const any* sig = l ? l->Actual_group() : nullptr;
+    if (sig == nullptr || isVariable(sig)) return nullptr;
+    std::set<const any*> rd;
+    reads(ca->Rhs(), rd);
+    if (rd.size() != 1 || !rd.count(sig)) return nullptr;
+    if (const operation* o = any_cast<const operation*>(ca->Rhs()))
+      if (o->VpiOpType() == vpiConditionOp) return nullptr;
+    return sig;
   }
 
   // The initial value of an object, as an initializer (" = v"), or "".
@@ -2611,7 +2599,89 @@ class VhdlToSv::Impl {
   struct ProcCtx {
     bool comb = false;   // signals assigned with `=`
     bool timed = false;  // a process of wait statements
+    bool once = false;   // one that runs once (it ends with `wait;`)
+    // Of a process that runs once: the assignments of each signal, and
+    // those in a loop.
+    const std::map<const any*, int>* assigns = nullptr;
+    const std::set<const any*>* looped = nullptr;
   };
+
+  // The signal assignments of a statement: their number by signal, and
+  // those in a loop.
+  void signalAssigns(const any* body, std::map<const any*, int>& assigns,
+                     std::set<const any*>& looped) {
+    contains(body, [&](const any* x) {
+      if (const assignment* a = any_cast<const assignment*>(x)) {
+        const any* t = target(a->Lhs());
+        if (t && !isVariable(t)) assigns[t]++;
+      }
+      const any* loopBody = x->UhdmType() == uhdmfor_stmt
+                                ? any_cast<const for_stmt*>(x)->VpiStmt()
+                            : x->UhdmType() == uhdmwhile_stmt
+                                ? any_cast<const while_stmt*>(x)->VpiStmt()
+                            : x->UhdmType() == uhdmforever_stmt
+                                ? any_cast<const forever_stmt*>(x)->VpiStmt()
+                                : nullptr;
+      if (loopBody)
+        contains(loopBody, [&](const any* y) {
+          if (y->UhdmType() == uhdmassignment) looped.insert(y);
+          return false;
+        });
+      return false;
+    });
+  }
+
+  // A signal assignment with a delay or a waveform:
+  //   s <= v0 [after t0], v1 after t1, ...;
+  // VHDL's inertial delay deletes a pending transaction of the driver that
+  // a new assignment supersedes, where SystemVerilog's `s <= #(t) v`
+  // keeps each.  They are the same when the driver gets one assignment
+  // only: that of a process that runs once, which assigns the signal by
+  // this statement alone, outside a loop.  Then every element matures, as
+  // `s <= #(ti) vi`, whether the assignment is inertial or transport.
+  void waveform(const assignment* a, int depth, std::string& out,
+                const ProcCtx& pc) {
+    const char* why = nullptr;
+    const any* tgt = target(a->Lhs());
+    if (!pc.timed)
+      why = "in a process of a sensitivity list";
+    else if (!pc.once)
+      why = "in a process that runs again";
+    else if (pc.looped->count(a))
+      why = "in a loop";
+    else if (tgt == nullptr || isVariable(tgt) || pc.assigns->count(tgt) == 0 ||
+             pc.assigns->at(tgt) != 1)
+      why = "to a signal the process assigns again";
+    if (why)
+      refuse(a, std::string("signal assignment with a delay ") + why +
+                    " (an inertial delay may delete a transaction)");
+    if (a->Delay_control() || a->Waveform_elems() == nullptr)
+      refuse(a, "signal assignment with a delay that is not a waveform");
+    Ty lt = tyOf(a->Lhs());
+    for (const waveform_elem* w : *a->Waveform_elems()) {
+      if (w->VhpiIsUnaffectedP() || w->Value() == nullptr)
+        refuse(a, "waveform of a null transaction");
+      std::string rhs = ex(w->Value(), &lt);
+      if (lt.rangedInt && tyOf(w->Value()).k == Ty::Int &&
+          !tyOf(w->Value()).rangedInt && lt.hasWidth)
+        rhs = sizeCast(lt.w, rhs);
+      std::string d;
+      if (w->Time()) {
+        d = timeLiteral(w->Time());
+        if (d.find_first_of("123456789") == std::string::npos) d.clear();
+      }
+      ind(out, depth);
+      out += lhsText(a->Lhs());
+      out += " <= ";
+      if (!d.empty()) {
+        out += "#(";
+        out += d;
+        out += ") ";
+      }
+      out += rhs;
+      out += ";\n";
+    }
+  }
 
   void ind(std::string& out, int n) { out.append(2 * n, ' '); }
 
@@ -2662,8 +2732,10 @@ class VhdlToSv::Impl {
       }
       case uhdmassignment: {
         const assignment* a = any_cast<const assignment*>(s);
-        if (a->Delay_control() || a->Waveform_elems() || a->Reject_time())
-          refuse(s, "signal assignment with a delay or a waveform");
+        if (a->Delay_control() || a->Waveform_elems() || a->Reject_time()) {
+          waveform(a, depth, out, pc);
+          return;
+        }
         const any* tgt = target(a->Lhs());
         Ty lt = tyOf(a->Lhs());
         std::string rhs = ex(a->Rhs(), &lt);
@@ -3372,6 +3444,21 @@ class VhdlToSv::Impl {
                "wait for 0 ns (a delta cycle, which SystemVerilog does "
                "not count)");
       out += "#(" + t + ");\n";
+      // VHDL updates the signals whose transactions mature at a time
+      // before any process resumes at it; a delayed SystemVerilog
+      // assignment (`s <= #(t) v`) updates in the NBA region, after the
+      // processes that resume in the active one.  So in a design of
+      // delayed assignments, a process that resumes at a time waits for
+      // that region first: the values it reads are those of VHDL, and the
+      // assignments of the other processes resuming at that time, in the
+      // region after, are not yet seen, as in VHDL's next delta.
+      if (designDelayed()) {
+        ind(out, depth);
+        out += "vhd2sv_tick <= !vhd2sv_tick;\n";
+        ind(out, depth);
+        out += "@(vhd2sv_tick);\n";
+        m_tick = true;
+      }
       return;
     }
     // The signals whose events wake it.
@@ -3432,15 +3519,49 @@ class VhdlToSv::Impl {
     out += "do @(" + ev + "); while (!(" + condition(cond) + "));\n";
   }
 
+  // Whether a unit of the design has a delayed signal assignment.
+  bool designDelayed() {
+    if (m_designDelayed < 0) {
+      m_designDelayed = 0;
+      auto delayed = [](const any* x) {
+        const assignment* a = any_cast<const assignment*>(x);
+        if (a == nullptr || a->Waveform_elems() == nullptr) return false;
+        return std::any_of(
+            a->Waveform_elems()->begin(), a->Waveform_elems()->end(),
+            [](const waveform_elem* w) { return w->Time() != nullptr; });
+      };
+      if (m_design->AllModules())
+        for (const module_inst* m : *m_design->AllModules()) {
+          if (m->VpiLanguage() != vpiVhdlLanguage) continue;
+          if (m->Cont_assigns())
+            for (const cont_assign* ca : *m->Cont_assigns())
+              if (ca->Delay()) m_designDelayed = 1;
+          if (m->Process())
+            for (const process_stmt* p : *m->Process()) {
+              const any* b = p->Stmt();
+              if (const event_control* ec = any_cast<const event_control*>(b))
+                b = ec->Stmt();
+              if (contains(b, delayed)) m_designDelayed = 1;
+            }
+        }
+    }
+    return m_designDelayed == 1;
+  }
+
   // Whether a unit of the design has a process of wait statements.
   bool designTimed() {
     if (m_designTimed < 0) {
       m_designTimed = 0;
       if (m_design->AllModules())
         for (const module_inst* m : *m_design->AllModules())
-          if (m->VpiLanguage() == vpiVhdlLanguage && m->Process())
-            for (const process_stmt* p : *m->Process())
-              if (timedProcess(p)) m_designTimed = 1;
+          if (m->VpiLanguage() == vpiVhdlLanguage) {
+            if (m->Process())
+              for (const process_stmt* p : *m->Process())
+                if (timedProcess(p)) m_designTimed = 1;
+            if (m->Cont_assigns())
+              for (const cont_assign* ca : *m->Cont_assigns())
+                if (ca->Delay()) m_designTimed = 1;
+          }
     }
     return m_designTimed == 1;
   }
@@ -3536,6 +3657,9 @@ class VhdlToSv::Impl {
     const always* al = any_cast<const always*>(p);
     const bool timed = timedProcess(p);
     if (al == nullptr && !timed) refuse(p, "process that is not an always");
+    // A postponed process runs after the last delta of its time step:
+    // SystemVerilog has no such region for a process.
+    if (p->VhpiIsPostponedP()) refuse(p, "postponed process");
     const any* body = p->Stmt();
     std::set<const any*> sens;
     bool all = false;
@@ -3639,6 +3763,23 @@ class VhdlToSv::Impl {
       m_timedUnit = true;
       ProcCtx pc;
       pc.timed = true;
+      std::map<const any*, int> assigns;
+      std::set<const any*> looped;
+      // A process runs once when it is an initial, or when its last
+      // statement waits for ever (`wait;` after other waits).
+      bool once = p->UhdmType() == uhdminitial;
+      if (const begin* b = any_cast<const begin*>(body);
+          b && b->Stmts() && !b->Stmts()->empty())
+        if (const wait_stmt* w = any_cast<const wait_stmt*>(b->Stmts()->back());
+            w && w->VpiCondition() == nullptr && w->Timeout() == nullptr &&
+            (w->Sensitivities() == nullptr || w->Sensitivities()->empty()))
+          once = true;
+      if (once) {
+        pc.once = true;
+        signalAssigns(body, assigns, looped);
+        pc.assigns = &assigns;
+        pc.looped = &looped;
+      }
       out += p->UhdmType() == uhdminitial ? "  initial" : "  always";
       openBlock(out);
       const VectorOfany* stmts =
@@ -4416,6 +4557,7 @@ class VhdlToSv::Impl {
     m_enumLiterals.clear();
     m_timedUnit = false;
     m_moduleTypes.clear();
+    m_tick = false;
     // The names a module item of the unit may not take.
     m_unitNames.clear();
     auto names = [&](const auto* v) {
@@ -4501,6 +4643,13 @@ class VhdlToSv::Impl {
           clockWritten.insert(n);
         }
       }
+    // (A clock generator too.)
+    if (m->Cont_assigns())
+      for (const cont_assign* ca : *m->Cont_assigns())
+        if (const any* sig = selfTimed(ca)) {
+          procWritten.insert(sig);
+          clockWritten.insert(sig);
+        }
     out += " (\n";
     if (m->Ports())
       for (size_t i = 0; i < m->Ports()->size(); i++) {
@@ -4678,9 +4827,39 @@ class VhdlToSv::Impl {
       }
     if (m->Cont_assigns())
       for (const cont_assign* ca : *m->Cont_assigns()) {
-        if (ca->Delay()) refuse(ca, "signal assignment with a delay");
-        if (hasAfter(ca))
-          refuse(ca, "signal assignment with a delay or a waveform");
+        if (ca->Delay()) {
+          // (A cont_assign of a delay is a waveform of one element, inertial
+          // without a reject time: the model makes any other concurrent
+          // waveform its process.)
+          const any* sig = selfTimed(ca);
+          if (sig == nullptr)
+            refuse(ca,
+                   "concurrent signal assignment with a delay, of a value "
+                   "other than one of its own target (an inertial delay "
+                   "may delete a transaction)");
+          Item i = at(ca);
+          Ty lt = tyOf(ca->Lhs());
+          std::string rhs = ex(ca->Rhs(), &lt);
+          if (lt.rangedInt && tyOf(ca->Rhs()).k == Ty::Int &&
+              !tyOf(ca->Rhs()).rangedInt && lt.hasWidth)
+            rhs = sizeCast(lt.w, rhs);
+          const std::string d = timeLiteral(ca->Delay());
+          if (d.find_first_of("123456789") == std::string::npos)
+            refuse(ca, "concurrent signal assignment of a zero delay");
+          m_timedUnit = true;
+          i.text = "  always begin\n    ";
+          i.text += lhsText(ca->Lhs());
+          i.text += " <= #(";
+          i.text += d;
+          i.text += ") ";
+          i.text += rhs;
+          i.text += ";\n    @(";
+          i.text += declName(sig);
+          i.text += ");\n  end\n";
+          drive(sig, ca);
+          items.push_back(i);
+          continue;
+        }
         if (!staticTarget(ca->Lhs()))
           refuse(ca, "concurrent assignment to an element of a signal index");
         Item i = at(ca);
@@ -4737,6 +4916,7 @@ class VhdlToSv::Impl {
     // whole design: of every module when one has a delay.
     if (m_timedUnit || designTimed())
       out += "  timeunit 1fs;\n  timeprecision 1fs;\n";
+    if (m_tick) out += "  logic vhd2sv_tick = 1'b0;\n";
     for (const Item& i : items) out += i.text;
     return out + "endmodule\n";
   }
@@ -4813,6 +4993,8 @@ class VhdlToSv::Impl {
   int m_designObserved = -1;  // designObserved(), once known
   // The types the module being translated declares as module items.
   std::set<std::tuple<uint32_t, uint32_t, std::string>> m_moduleTypes;
+  int m_designDelayed = -1;  // designDelayed(), once known
+  bool m_tick = false;       // the unit declares vhd2sv_tick
   int m_waits = 0;
   // The default values of the generics of the unit, by name.
   std::map<std::string, int64_t> m_genericDefaults;

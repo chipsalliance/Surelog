@@ -80,6 +80,8 @@ units.
 | `report m [severity s]`, `assert c report m severity s` | `$display` / `$info` / `$warning` / `$error` / `$fatal(1, ...)`, under `if (!(c))` |
 | `std.env.finish`, `std.env.stop` | `$finish`, `$stop` |
 | a signal of a package | a variable of the package |
+| `clk <= not clk after 5 ns;` (a clock generator) | `always begin clk <= #(5ns) (~clk); @(clk); end` |
+| `s <= v0, v1 after t1, ...;` in a process that runs once | `s <= v0; s <= #(t1) v1; ...` |
 | component or entity instance | instance, `#(...)` from the generic map, an open output left empty |
 | a component instance under default binding | the generics it does not map take the defaults of the component declaration, not of the entity (as the elaboration gives them) |
 | `numeric_std` `+ - *`, `resize`, `to_unsigned`, `to_signed`, `to_integer`, `shift_left/right` | the operation in a size cast to the VHDL result width |
@@ -151,6 +153,33 @@ refusal of that unit ("internal error of the translator"), not a crash.
   time 0, then at each event of its list. The signals they drive keep
   their initial values until then (`logic [63:0] s = '0;` and
   `initial s <= 64'hfedcba9876543210;`).
+- **Delays** (Surelog #5056). VHDL's default, inertial delay deletes a
+  pending transaction that a new assignment supersedes, where
+  SystemVerilog's `s <= #(t) v` keeps each; `transport` and `reject`
+  differ again. A delay is translated only where no transaction can be
+  deleted, so that the mechanism does not matter:
+  - a concurrent assignment that drives its signal from the signal
+    itself alone (`clk <= not clk after 5 ns`, `n <= n + 1 after 7 ns`):
+    its driver has one pending transaction at most. It becomes the
+    process of LRM 11.6, `always begin s <= #(t) f(s); @(s); end`, which
+    runs at time 0 and at each event of the signal;
+  - a waveform of a process that runs once (it ends with `wait;`, or it
+    is a concurrent waveform that reads no signal, such as
+    `rst <= '1', '0' after 20 ns`), the only assignment of its signal in
+    that process and outside a loop: every element matures.
+  A process runs once also when its last statement is `wait;` after
+  other waits. VHDL updates the signals whose transactions mature at a
+  time before any process resumes at that time, where a delayed
+  SystemVerilog assignment updates in the NBA region, after the active
+  one: in a design of delayed assignments, a `wait for` is followed by a
+  wait for that region (`vhd2sv_tick`), so the values the process reads
+  are those of VHDL.
+  Refused by name: a postponed process (SystemVerilog has no region for
+  one), and any other delay (one in a process that runs again, in
+  a process of a sensitivity list, in a loop, or to a signal the process
+  assigns again, and a concurrent delay of another signal's value), a
+  waveform of a null transaction, and a zero delay of a concurrent
+  assignment.
 - **Variables of a combinational process.** A VHDL variable keeps its value
   from one run of its process to the next; tools read an `always_comb` as
   logic, and the initializer of a variable declared in it runs once. So a
@@ -192,7 +221,8 @@ refusal of that unit ("internal error of the translator"), not a crash.
   - `real`, `time` and physical types, files and access types;
   - string objects other than generics;
   - mode views; `inout` ports;
-  - signal assignments with `after` or waveforms;
+  - signal assignments with `after` or waveforms other than those
+    below (**Delays**);
   - declarations in nested blocks (the constants, variables and types of
     a VHDL-2019 sequential block, elaborated at each run of the block);
   - a for loop whose body writes a variable its range reads (VHDL
