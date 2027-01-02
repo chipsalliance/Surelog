@@ -23848,6 +23848,54 @@ end;
   EXPECT_EQ(got["bv"], (std::vector<std::string>{"BIN:0101"}));
 }
 
+// A VHDL-2008 bit string literal whose type is STRING is the string of its
+// expansion (LRM 15.8, uhdm2rtlil#2611): 1sx"F" is "1", 2sx"E" is "10", a
+// character that is not a digit is itself, replicated (x"Z" is "ZZZZ"),
+// and so in a concatenation of a STRING; a BIT_VECTOR's x"A" stays bits.
+TEST(VhdlUhdmBuilder, BitStringLiteralOfStringType) {
+  VhdlDesign d(std::vector<std::string_view>{R"(
+entity bs is end;
+architecture a of bs is
+  constant c1 : string := 1sx"F";
+  constant c2 : string := 2sx"E";
+  constant c3 : string(1 to 4) := x"A";
+  constant c4 : string := x"Z";
+  constant c5 : string := 6ux"F";
+  constant c6 : string := d"5";
+  constant c7 : string := 0x"0";
+  constant c8 : string := "ab" & b"01";
+  constant bv : bit_vector(1 to 4) := x"A";
+begin
+end;
+)"});
+  ASSERT_NE(d.get(), nullptr);
+  EXPECT_EQ(d.errors(), 0u);
+  const module_inst* m =
+      findNamed<module_inst>(d.get()->AllModules(), "work@bs");
+  ASSERT_NE(m, nullptr);
+  ASSERT_NE(m->Param_assigns(), nullptr);
+  std::map<std::string, std::vector<std::string>> got;
+  for (const param_assign* pa : *m->Param_assigns()) {
+    const std::string name(pa->Lhs()->VpiName());
+    if (const constant* k = any_cast<const constant*>(pa->Rhs())) {
+      got[name].emplace_back(k->VpiValue());
+    } else if (const operation* op = any_cast<const operation*>(pa->Rhs())) {
+      for (const any* o : *op->Operands())
+        if (const constant* k = any_cast<const constant*>(o))
+          got[name].emplace_back(k->VpiValue());
+    }
+  }
+  EXPECT_EQ(got["c1"], (std::vector<std::string>{"STRING:1"}));
+  EXPECT_EQ(got["c2"], (std::vector<std::string>{"STRING:10"}));
+  EXPECT_EQ(got["c3"], (std::vector<std::string>{"STRING:1010"}));
+  EXPECT_EQ(got["c4"], (std::vector<std::string>{"STRING:ZZZZ"}));
+  EXPECT_EQ(got["c5"], (std::vector<std::string>{"STRING:001111"}));
+  EXPECT_EQ(got["c6"], (std::vector<std::string>{"STRING:101"}));
+  EXPECT_EQ(got["c7"], (std::vector<std::string>{"STRING:"}));
+  EXPECT_EQ(got["c8"], (std::vector<std::string>{"STRING:ab", "STRING:01"}));
+  EXPECT_EQ(got["bv"], (std::vector<std::string>{"BIN:1010"}));
+}
+
 // A REAL subtype keeps its name and range (#5015), and so does a floating
 // type; a scalar subtype names its base type, the one T'BASE denotes, as
 // its typedef_alias, and T'BASE'attr folds as the attribute of that type

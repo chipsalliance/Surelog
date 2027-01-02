@@ -2192,9 +2192,19 @@ class VhdlUhdmBuilder::Impl {
     if (x == nullptr || (family != "character" && family != "string")) return x;
     if (constant* k = any_cast<constant*>(x)) {
       const std::string_view d = k->VpiDecompile();
-      if (k->VpiConstType() != vpiBinaryConst || d.size() < 2 ||
-          d.front() != d.back())
+      if (k->VpiConstType() != vpiBinaryConst || d.size() < 2) return x;
+      if (d.front() != '"' && d.back() == '"') {
+        // A bit string literal, 1sx"F", where a STRING is required: the
+        // characters of its expansion, "1" (LRM 15.8), not the bits.
+        std::string body;
+        if (family == "string" && bitStringBits(std::string(d), body, true)) {
+          k->VpiValue("STRING:" + body);
+          k->VpiSize(static_cast<int32_t>(body.size() * 8));
+          k->VpiConstType(vpiStringConst);
+        }
         return x;
+      }
+      if (d.front() != d.back()) return x;
       if (d.front() == '\'' && d.size() == 3 && k->VpiSize() == 1) {
         k->VpiValue("UINT:" + std::to_string((unsigned char)d[1]));
         k->VpiSize(8);
@@ -2342,7 +2352,10 @@ class VhdlUhdmBuilder::Impl {
 
   // The bits of a bit string literal, [length] base "digits" with base in
   // B O X D UB UO UX SB SO SX (VHDL-2008); false when it is not modelled.
-  static bool bitStringBits(const std::string& text, std::string& bits) {
+  // With `asChars`, its value as a string (LRM 15.8): a digit expands to
+  // the characters '0' and '1', any other character is itself, replicated.
+  static bool bitStringBits(const std::string& text, std::string& bits,
+                            bool asChars = false) {
     // [length] base "digits", base in B O X D UB UO UX SB SO SX (2008).
     const size_t q = text.find('"');
     std::string prefix = lower(text.substr(0, q));
@@ -2388,7 +2401,7 @@ class VhdlUhdmBuilder::Impl {
         const char lc = std::tolower((unsigned char)ch);
         if (per == 1) {
           char b = logicBit(lc);
-          bits.push_back(b ? b : 'x');
+          bits.push_back(asChars ? ch : (b ? b : 'x'));
           continue;
         }
         if (std::isxdigit((unsigned char)lc)) {
@@ -2397,7 +2410,7 @@ class VhdlUhdmBuilder::Impl {
             bits.push_back(((v >> k) & 1) ? '1' : '0');
         } else {
           char b = logicBit(lc);
-          bits.append(per, b ? b : 'x');
+          bits.append(per, asChars ? ch : (b ? b : 'x'));
         }
       }
     }
