@@ -254,13 +254,21 @@ refusal of that unit ("internal error of the translator"), not a crash.
   Refused by name:
   - a `return` outside a subprogram;
   - a file formal;
-  - an actual of an unconstrained formal that is not the name of an
-    object of a constrained type, such as a slice (not translated yet);
-  - a composite signal formal of an inline procedure whose actual is not
-    a name (not translated yet);
-  - a recursive call of an inline procedure;
+  - a recursive call of an inline procedure. The block is written out at
+    translation time, but the recursion depth is known only at run time.
+    The procedure cannot be a task instead, since a task takes no signal
+    it can drive with a nonblocking assignment;
   - a call of a procedure of a library: IEEE, or STD other than
-    `std.env.finish` and `stop` (not translated yet).
+    `std.env.finish` and `stop`.
+
+  Not yet (SystemVerilog has an equivalent; a later family):
+  - an actual of an unconstrained formal that is not the name of an
+    object of a constrained type, such as a slice `f(a(3 downto 0))`.
+    UHDM can carry the slice's type (an `expr` has a `typespec`), but the
+    VHDL model sets none, so the copy has no type to take;
+  - a composite signal formal of an inline procedure whose actual is not
+    a name (a slice or an element): a selection of the formal in the body
+    would have to be mapped onto the actual's indices.
 - **Variables of a combinational process.** A VHDL variable keeps its value
   from one run of its process to the next; tools read an `always_comb` as
   logic, and the initializer of a variable declared in it runs once. So a
