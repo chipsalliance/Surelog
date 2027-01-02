@@ -372,6 +372,15 @@ TEST(Translator, Vhd2SvNamedRefusals) {
     const char* error;
   };
   const Case cases[] = {
+      // A variable of a process named as a type of the architecture:
+      // SystemVerilog has one name space of a module's types and objects.
+      {"vt.vhd",
+       "entity vt is\nend;\narchitecture t of vt is\n"
+       "  type x is (a, b);\nbegin\n  process\n"
+       "    variable x : integer;\n  begin\n    wait;\n  end process;\n"
+       "end;\n",
+       "vt.vhd:7:14: Cannot translate into the target language: variable x "
+       "named as a type of the unit"},
       // An access type of an unconstrained array.
       {"au.vhd",
        "entity au is\nend;\narchitecture t of au is\nbegin\n  process\n"
@@ -5132,6 +5141,62 @@ TEST(Translator, Vhd2SvAccessTestbench) {
   const fs::path out = d / "out";
   const fs::path src =
       fs::path(SURELOG_SOURCE_DIR) / "tests" / "TranslateVhd2SvAccess";
+  std::string log;
+  run(d,
+      "-parse -vhd2sv -o \"" + out.string() + "\" \"" +
+          (src / "tb.vhd").string() + "\"",
+      log);
+  for (const char* f : {"tb.sv", "translated.f"}) {
+    SCOPED_TRACE(f);
+    ASSERT_TRUE(fs::exists(out / f)) << log;
+    EXPECT_EQ(readFile(out / f), readFile(src / "expected" / f));
+  }
+}
+
+// Characters (Surelog #5056): a CHARACTER a byte unsigned, a literal its
+// position; a string's element its byte from the left; T'POS a cast, T'VAL
+// and T'SUCC checked against the range of T (an error out of it, LRM
+// 16.2.2); an enumeration of character literals of escaped identifiers,
+// ordered by position.
+TEST(Translator, Characters) {
+  const fs::path d = scratch();
+  std::string sv;
+  std::string log = vhd2sv(
+      d, "ch.vhd",
+      "entity ch is\nend;\narchitecture t of ch is\n"
+      "  type dg is ('0', '1', X);\n"
+      "  subtype dn is integer range 7 downto 0;\nbegin\n  process\n"
+      "    variable c : character;\n    variable s : string(1 to 3);\n"
+      "    variable g : dg := '1';\n    variable n : integer;\n  begin\n"
+      "    c := 'a';\n    c := s(2);\n    n := character'pos(c);\n"
+      "    c := character'val(n);\n    g := dg'succ(g);\n"
+      "    n := dn'leftof(3);\n"
+      "    if g > '0' and c < 'z' then\n      report \"r\";\n    end if;\n"
+      "    wait;\n  end process;\nend;\n",
+      sv);
+  const char* const check =
+      "    if (v < lo || v > hi) $fatal(1, \"value %0d outside of range %0d "
+      "to %0d\", v, lo, hi);\n";
+  for (const char* want :
+       {"typedef enum logic [1:0] {\\'0' , \\'1' , X} dg;\n",
+        "  byte unsigned c;\n", "    c = 8'd97;\n", "    c = s[(2) - 1];\n",
+        "    n = int'(c);\n", "    c = 8'(vhd2sv_in_range(n, 0, 255));\n",
+        "    g = dg'(vhd2sv_in_range(int'(g) + 1, 0, 2));\n",
+        "    n = vhd2sv_in_range((3) + 1, 0, 7);\n",
+        "((int'(g) > int'(\\'0' )) && (c < 8'd122))", check})
+    EXPECT_NE(sv.find(want), std::string::npos) << want << "\n" << sv << log;
+}
+
+// tests/TranslateVhd2SvChar: a testbench of characters and scalar
+// attributes (Surelog #5056).  Its expected/ files were written by the
+// translator and checked by simulation: nvc 1.23.1 on tb.vhd and Verilator
+// 5.054 --timing on expected/tb.sv print the same messages at the same
+// times.
+TEST(Translator, Vhd2SvCharTestbench) {
+  const fs::path d = scratch();
+  const fs::path out = d / "out";
+  const fs::path src =
+      fs::path(SURELOG_SOURCE_DIR) / "tests" / "TranslateVhd2SvChar";
   std::string log;
   run(d,
       "-parse -vhd2sv -o \"" + out.string() + "\" \"" +

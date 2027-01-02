@@ -402,7 +402,8 @@ struct Ty {
     Time,
     Real,
     File,
-    Ptr  // an access value: a handle of a class
+    Ptr,  // an access value: a handle of a class
+    Char  // a CHARACTER: its position, a byte
   };
   K k = Unknown;
   bool numeric = false;  // numeric_std unsigned / signed
@@ -1108,6 +1109,9 @@ class VhdlToSv::Impl {
       case uhdmreal_typespec:
         t.k = Ty::Real;
         return t;
+      case uhdmbyte_typespec:
+        t.k = Ty::Char;
+        return t;
       // std.textio's LINE, a string; a file of strings (TEXT), the
       // descriptor of $fopen.
       case uhdmaccess_typespec:
@@ -1141,6 +1145,10 @@ class VhdlToSv::Impl {
   // The element type of an array / vector type.
   Ty elementTy(const Ty& base, const any* at) {
     Ty t;
+    if (base.k == Ty::Str) {
+      t.k = Ty::Char;
+      return t;
+    }
     if (base.k == Ty::Vec) {
       t.k = Ty::Bit;
       return t;
@@ -1240,7 +1248,10 @@ class VhdlToSv::Impl {
         const constant* c = any_cast<const constant*>(x);
         Ty t;
         std::string_view d = c->VpiDecompile();
-        if (d.size() == 3 && d[0] == '\'' && d[2] == '\'') {
+        if (d.size() == 3 && d[0] == '\'' && d[2] == '\'' &&
+            c->VpiSize() == 8) {
+          t.k = Ty::Char;  // of CHARACTER (a bit's is of size 1)
+        } else if (d.size() == 3 && d[0] == '\'' && d[2] == '\'') {
           t.k = Ty::Bit;
         } else if (!d.empty() && d.front() == '"') {
           t.k = Ty::Vec;
@@ -1301,8 +1312,14 @@ class VhdlToSv::Impl {
         return tyOfCall(f);
       }
       case uhdmattribute_name: {
+        const attribute_name* an = any_cast<const attribute_name*>(x);
+        const std::string n = lower(x->VpiName());
         Ty t;
-        t.k = lower(x->VpiName()) == "ascending" ? Ty::Bool : Ty::Int;
+        if (an->Arguments() && an->Arguments()->size() == 1 &&
+            (n == "val" || n == "succ" || n == "pred" || n == "leftof" ||
+             n == "rightof"))
+          if (const typespec* ts = attrPrefixTs(an)) return tyOfTs(ts, x);
+        t.k = n == "ascending" ? Ty::Bool : Ty::Int;
         t.sign = t.k == Ty::Int;
         return t;
       }
@@ -1965,6 +1982,10 @@ class VhdlToSv::Impl {
     std::string_view d = c->VpiDecompile();
     // l := null of a line: the empty string.
     if (want && want->k == Ty::Str && lower(d) == "null") return "\"\"";
+    // A character literal of a CHARACTER: its position.
+    if (want && want->k == Ty::Char && d.size() == 3 && d[0] == '\'' &&
+        d[2] == '\'')
+      return "8'd" + std::to_string(static_cast<unsigned char>(d[1]));
     if (lower(d) == "null" &&
         (want == nullptr || want->k == Ty::Ptr || want->k == Ty::Unknown))
       return "null";
@@ -2313,6 +2334,19 @@ class VhdlToSv::Impl {
                "integer value beyond 32 bits (integer is translated to "
                "int)");
     }
+    // Of characters: of their positions.
+    if ((op == vpiEqOp || op == vpiNeqOp || op == vpiLtOp || op == vpiLeOp ||
+         op == vpiGtOp || op == vpiGeOp) &&
+        ops.size() == 2 &&
+        (tyOrUnknown(ops[0]).k == Ty::Char ||
+         tyOrUnknown(ops[1]).k == Ty::Char)) {
+      Ty c;
+      c.k = Ty::Char;
+      static const std::map<int, const char*> kRel = {
+          {vpiEqOp, " == "}, {vpiNeqOp, " != "}, {vpiLtOp, " < "},
+          {vpiLeOp, " <= "}, {vpiGtOp, " > "},   {vpiGeOp, " >= "}};
+      return "(" + ex(ops[0], &c) + kRel.at(op) + ex(ops[1], &c) + ")";
+    }
     switch (op) {
       case vpiEqOp:
       case vpiNeqOp: {
@@ -2352,8 +2386,18 @@ class VhdlToSv::Impl {
           if (!(a.hasWidth && b.hasWidth && a.w == b.w))
             refuse(o, "ordering of arrays of different lengths");
         }
+        // Of enumeration values: of their positions (the SystemVerilog
+        // encoding, from 0 in the order of the literals).
+        if ((a.k == Ty::Enum && b.k == Ty::Enum) && sameTs(a.ts, b.ts)) {
+          const char* e = op == vpiLtOp   ? " < "
+                          : op == vpiLeOp ? " <= "
+                          : op == vpiGtOp ? " > "
+                                          : " >= ";
+          return "(int'(" + ex(ops.at(0), &a) + ")" + e + "int'(" +
+                 ex(ops.at(1), &b) + "))";
+        }
         if (a.k == Ty::Enum || b.k == Ty::Enum)
-          refuse(o, "ordering of enumeration values");
+          refuse(o, "ordering of enumeration values of unknown types");
         // Lexicographic in VHDL; SystemVerilog has no ordering of unpacked
         // arrays or of structures.
         if (a.k == Ty::Arr || b.k == Ty::Arr || a.k == Ty::Rec ||
@@ -2400,6 +2444,16 @@ class VhdlToSv::Impl {
         if (t.k == Ty::Time && op == vpiVhdlModOp) {
           const std::string a = ex(ops.at(0)), b = ex(ops.at(1));
           return "(((" + a + " % " + b + ") + " + b + ") % " + b + ")";
+        }
+        // A real by a universal integer (T'POS(x) * 2.0): the integer a
+        // real (Verilator does not convert a cast of it).
+        if (t.k == Ty::Real &&
+            (tyOf(ops.at(0)).k == Ty::Int || tyOf(ops.at(1)).k == Ty::Int)) {
+          auto side = [&](const any* y) {
+            return tyOf(y).k == Ty::Int ? "real'(" + intOperand(y) + ")"
+                                        : ex(y);
+          };
+          return "(" + side(ops.at(0)) + " " + s + " " + side(ops.at(1)) + ")";
         }
         if (t.k == Ty::Time || t.k == Ty::Real) return binary(o, s);
         // A time / a time: the 64-bit quotient, an integer (an int where
@@ -2954,6 +3008,10 @@ class VhdlToSv::Impl {
         const bit_select* b = any_cast<const bit_select*>(x);
         const any* a = b->Actual_group();
         if (a == nullptr) refuse(x, "index of an unresolved name");
+        // Of a string: of the byte its index is from the left.
+        if (tyOfTs(objTs(a), x).k == Ty::Str)
+          return declName(a) + "[(" + intOperand(b->VpiIndex()) + ") - " +
+                 std::to_string(strLeft(b, a)) + "]";
         return declName(a) + "[" + intOperand(b->VpiIndex()) + "]";
       }
       case uhdmpart_select: {
@@ -3052,6 +3110,8 @@ class VhdlToSv::Impl {
       case uhdmattribute_name: {
         const attribute_name* an = any_cast<const attribute_name*>(x);
         const std::string n = lower(an->VpiName());
+        if (an->Arguments() && an->Arguments()->size() == 1)
+          if (std::string v; scalarAttr(an, v)) return v;
         if (an->Arguments() && !an->Arguments()->empty())
           refuse(x, "attribute with a parameter");
         const any* p = an->Prefix();
@@ -3076,6 +3136,106 @@ class VhdlToSv::Impl {
         break;
     }
     refuse(x, "expression of class " + std::string(UhdmName(x->UhdmType())));
+  }
+
+  // The type an attribute's prefix names, or of the object it names.
+  const typespec* attrPrefixTs(const attribute_name* an) {
+    const any* p = an->Prefix();
+    if (const ref_typespec* r = any_cast<const ref_typespec*>(p))
+      return actualTs(r);
+    return p ? objTs(target(p)) : nullptr;
+  }
+
+  // T'POS(x), T'VAL(n), T'SUCC(x), T'PRED(x), T'LEFTOF(x), T'RIGHTOF(x) of a
+  // scalar type T: of an integer type, the value (T'VAL(n) n); of an
+  // enumeration, a character or a boolean, the position of the value (the
+  // SystemVerilog encoding counts from 0, as VHDL's positions), T'VAL a
+  // cast of it.  An ascending type's LEFTOF is its PRED.  (The error of a
+  // value out of T's range is not checked.)
+  bool scalarAttr(const attribute_name* an, std::string& v) {
+    const std::string n = lower(an->VpiName());
+    if (n != "pos" && n != "val" && n != "succ" && n != "pred" &&
+        n != "leftof" && n != "rightof")
+      return false;
+    const typespec* ts = attrPrefixTs(an);
+    if (ts == nullptr) return false;
+    const Ty t = tyOfTs(ts, an);
+    const any* a = an->Arguments()->front();
+    const bool integer = t.k == Ty::Int;
+    if (!integer && t.k != Ty::Enum && t.k != Ty::Char && t.k != Ty::Bool &&
+        !(t.k == Ty::Bit && bitType(ts)))
+      return false;
+    // The range of T: of an integer subtype, its range (of INTEGER, none
+    // checked); of an enumeration, its positions.
+    const range* rg = nullptr;
+    if (const int_typespec* it = any_cast<const int_typespec*>(ts))
+      if (it->Ranges() && !it->Ranges()->empty()) rg = it->Ranges()->front();
+    if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts))
+      if (lt->Ranges() && !lt->Ranges()->empty()) rg = lt->Ranges()->front();
+    const bool down = integer && rg && !rg->VhpiIsUpP();
+    const enum_typespec* et = any_cast<const enum_typespec*>(ts);
+    if (t.k == Ty::Enum && (et == nullptr || et->Enum_consts() == nullptr))
+      return false;
+    if (n == "pos") {
+      // Of a literal: its position (of an enumeration SystemVerilog may
+      // not declare, as SEVERITY_LEVEL).
+      if (const ref_obj* r = any_cast<const ref_obj*>(a); r && et)
+        if (const any* c = r->Actual_group();
+            c && c->UhdmType() == uhdmenum_const)
+          for (size_t k = 0; k < et->Enum_consts()->size(); k++)
+            if (et->Enum_consts()->at(k) == c ||
+                lower(et->Enum_consts()->at(k)->VpiName()) ==
+                    lower(c->VpiName())) {
+              v = std::to_string(k);
+              return true;
+            }
+      // (Of a value the model folded to its position: that.)
+      if (const constant* k = any_cast<const constant*>(a); k && !integer)
+        if (int64_t p = 0;
+            k->VpiConstType() != vpiStringConst &&
+            k->VpiDecompile().find('\'') == std::string_view::npos &&
+            intValue(k, p)) {
+          v = std::to_string(p);
+          return true;
+        }
+      v = integer ? "(" + intOperand(a) + ")" : "int'(" + ex(a, &t) + ")";
+      return true;
+    }
+    std::string lo, hi;
+    if (integer && rg) {
+      lo = intOperand(down ? rg->Right_expr() : rg->Left_expr());
+      hi = intOperand(down ? rg->Left_expr() : rg->Right_expr());
+    } else if (t.k == Ty::Enum) {
+      lo = "0";
+      hi = std::to_string(et->Enum_consts()->size() - 1);
+    } else if (!integer) {
+      lo = "0";
+      hi = t.k == Ty::Char ? "255" : "1";
+    }
+    auto checked = [&](const std::string& pos) {
+      if (lo.empty()) return "(" + pos + ")";
+      m_rangeFn = true;
+      return "vhd2sv_in_range(" + pos + ", " + lo + ", " + hi + ")";
+    };
+    const std::string cast = integer           ? ""
+                             : t.k == Ty::Char ? "8'"
+                             : t.k == Ty::Bool || t.k == Ty::Bit
+                                 ? "1'"
+                                 : svType(ts, an) + "'";
+    if (n == "val") {
+      v = cast.empty() ? checked(intOperand(a))
+                       : cast + "(" + checked(intOperand(a)) + ")";
+      return true;
+    }
+    // (Of a descending type, LEFTOF is the next value up.)
+    const bool up = n == "succ"   ? true
+                    : n == "pred" ? false
+                                  : (n == "rightof") != down;
+    const std::string pos =
+        integer ? "(" + intOperand(a) + ")" : "int'(" + ex(a, &t) + ")";
+    v = cast.empty() ? checked(pos + (up ? " + 1" : " - 1"))
+                     : cast + "(" + checked(pos + (up ? " + 1" : " - 1")) + ")";
+    return true;
   }
 
   // An attribute of a formal of a specialization: of the bounds of the
@@ -3227,8 +3387,8 @@ class VhdlToSv::Impl {
         // unpacked array, its dimensions after the name (kUnpacked).
         if (size_t u = es.find(kUnpacked); u != std::string::npos)
           return es.substr(0, u) + kUnpacked + dims + es.substr(u + 1);
-        if (es == "int" || es == "string" || es == "real" || unpackedRec(e) ||
-            ptrTs(e))
+        if (es == "int" || es == "string" || es == "real" ||
+            es == "byte unsigned" || unpackedRec(e) || ptrTs(e))
           return es + kUnpacked + dims;
         // Packed: the element dims follow the array's.
         size_t br = es.find('[');
@@ -3243,6 +3403,9 @@ class VhdlToSv::Impl {
         return "longint";
       case uhdmreal_typespec:
         return "real";
+      // CHARACTER: its position (ISO 8859-1), as a string's byte.
+      case uhdmbyte_typespec:
+        return "byte unsigned";
       case uhdmaccess_typespec:
         if (lineTs(ts)) return "string";
         if (declaredType(ts)) return qualName(ts);
@@ -4054,6 +4217,9 @@ class VhdlToSv::Impl {
   }
 
   std::set<std::string> m_unitNames;
+  // The unit's types: SystemVerilog has one name space of a module's
+  // types and objects (VHDL lets a process's variable hide a type).
+  std::set<std::string> m_unitTypeNames;
 
   // A string literal of SystemVerilog.
   static std::string svString(std::string_view v) {
@@ -4145,12 +4311,14 @@ class VhdlToSv::Impl {
     const any* x = a;
     const typespec* prefixTs = nullptr;
     bool toString = false;  // TO_STRING: a character is not quoted
+    bool image = false;     // T'IMAGE: a character is quoted
     // T'IMAGE(x), TO_STRING(x): the image of x (of the type of x).
     if (const attribute_name* an = any_cast<const attribute_name*>(a);
         an && lower(an->VpiName()) == "image") {
       if (an->Arguments() == nullptr || an->Arguments()->size() != 1)
         refuse(a, "attribute image of no value in a report");
       x = an->Arguments()->front();
+      image = true;
       conv = 's';
       if (const ref_typespec* rt = any_cast<const ref_typespec*>(an->Prefix()))
         prefixTs = rt->Actual_typespec();
@@ -4271,6 +4439,11 @@ class VhdlToSv::Impl {
         if (conv != 's') break;
         v = ex(x);
         return "%s";
+      // A character: itself, quoted in its image ('a'); the model's
+      // CHARACTER'IMAGE(c) is c of conversion d.
+      case Ty::Char:
+        v = ex(x, &t);
+        return image || conv == 'd' ? "'%c'" : "%c";
       default:
         break;
     }
@@ -4923,6 +5096,9 @@ class VhdlToSv::Impl {
           i.text = i.bare + i.init + ";\n";
           ds.push_back(i);
           declNames.push_back(lower(v->VpiName()));
+          if (m_unitTypeNames.count(lower(v->VpiName())))
+            refuse(v, "variable " + std::string(v->VpiName()) +
+                          " named as a type of the unit");
         }
       sortItems(ds);
       // (A type the module's declarations hold is already a module item,
@@ -5584,6 +5760,18 @@ class VhdlToSv::Impl {
 
   // s(i to j) of a string of a type s(L to R): substr(i - L, j - L) (a
   // SystemVerilog string counts from 0).
+  // The left bound of a string object's type (a line's, 1).
+  int64_t strLeft(const any* at, const any* a) {
+    if (lineTs(objTs(a))) return 1;
+    const string_typespec* st = any_cast<const string_typespec*>(objTs(a));
+    int64_t lo = 0, hi = 0;
+    if (st == nullptr || st->Ranges() == nullptr || st->Ranges()->size() != 1 ||
+        !constInt(st->Ranges()->front()->Left_expr(), lo) ||
+        !constInt(st->Ranges()->front()->Right_expr(), hi) || lo > hi)
+      refuse(at, "index of a string of no ascending range");
+    return lo;
+  }
+
   std::string strSlice(const part_select* p, const any* a) {
     const string_typespec* st = any_cast<const string_typespec*>(objTs(a));
     int64_t lo = 0, hi = 0;
@@ -5969,9 +6157,7 @@ class VhdlToSv::Impl {
         std::string sep;
         if (e->Enum_consts())
           for (const enum_const* c : *e->Enum_consts()) {
-            std::string_view cn = c->VpiName();
-            if (!cn.empty() && cn.front() == '\'')
-              refuse(ts, "enumeration of character literals");
+            // (A character literal, 'a': the escaped identifier \'a'.)
             std::string cs = declName(c);
             if (!m_enumLiterals.insert(lower(cs)).second)
               refuse(c, "enumeration literal " + cs +
@@ -6536,6 +6722,7 @@ class VhdlToSv::Impl {
     m_textio = false;
     m_ptrTypes.clear();
     m_ptrAfter.clear();
+    m_rangeFn = false;
     m_specs.clear();
     m_specNames.clear();
     struct Reset {
@@ -6593,6 +6780,7 @@ class VhdlToSv::Impl {
     sortItems(items);
     if (m_upper) out += kUpperFn;
     if (m_textio) out += kTextioFns;
+    if (m_rangeFn) out += kRangeFn;
     for (const Item& i : items) out += i.text;
     for (const std::string& sp : m_specs) out += sp;
     return out + "endpackage\n";
@@ -6606,6 +6794,7 @@ class VhdlToSv::Impl {
     m_textio = false;
     m_ptrTypes.clear();
     m_ptrAfter.clear();
+    m_rangeFn = false;
     m_specs.clear();
     m_specNames.clear();
     m_moduleTypes.clear();
@@ -6621,6 +6810,10 @@ class VhdlToSv::Impl {
     names(m->Array_nets());
     names(m->Variables());
     names(m->Parameters());
+    m_unitTypeNames.clear();
+    if (m->Typespecs())
+      for (const typespec* ts : *m->Typespecs())
+        if (declaredType(ts)) m_unitTypeNames.insert(lower(ts->VpiName()));
     refuseHomonym(m, m);
     std::string out = "module " + declName(m);
     const std::string imp = imports(m);
@@ -6977,6 +7170,7 @@ class VhdlToSv::Impl {
     if (m_tick) out += "  logic vhd2sv_tick = 1'b0;\n";
     if (m_upper) out += kUpperFn;
     if (m_textio) out += kTextioFns;
+    if (m_rangeFn) out += kRangeFn;
     for (const Item& i : items) out += i.text;
     for (const std::string& sp : m_specs) out += sp;
     return out + "endmodule\n";
@@ -7050,10 +7244,19 @@ class VhdlToSv::Impl {
   // Whether the unit has a process of wait statements (its delays need a
   // time unit), and the count of the blocks its waits declared.
   bool m_timedUnit = false;
-  bool m_inPackage = false;                    // translating a package
-  const module_inst* m_module = nullptr;       // the module being translated
-  bool m_upper = false;                        // the unit declares vhd2sv_upper
-  bool m_textio = false;                       // the unit declares kTextioFns
+  bool m_inPackage = false;               // translating a package
+  const module_inst* m_module = nullptr;  // the module being translated
+  bool m_upper = false;                   // the unit declares vhd2sv_upper
+  bool m_textio = false;                  // the unit declares kTextioFns
+  bool m_rangeFn = false;                 // the unit declares kRangeFn
+  // A value of a scalar type T'VAL, T'SUCC... give: an error out of the
+  // range of T (LRM 16.2.2).
+  static constexpr const char* kRangeFn =
+      R"(  function automatic int vhd2sv_in_range(input int v, input int lo, input int hi);
+    if (v < lo || v > hi) $fatal(1, "value %0d outside of range %0d to %0d", v, lo, hi);
+    return v;
+  endfunction
+)";
   std::vector<const typespec*> m_ptrTypes;     // the unit's access types
   std::vector<const typespec*> m_ptrTypesAll;  // of the units before too
   // Of a type declared after an access type that designates it: that
