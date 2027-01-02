@@ -5523,27 +5523,23 @@ class VhdlUhdmBuilder::Impl {
   // arrays element by element (LRM 9.2.3): the operation would not tell the
   // two apart.  It is a call of the function, as an operator on a record is.
   //
-  // Not yet, as uhdm2rtlil does not read the call right where it reads the
-  // operation right:
-  // - std_logic_arith's relational operators: its interpreter does not
-  //   evaluate their bodies (is_equal / is_less over CONV_SIGNED) in a
-  //   process run once (GhdlSynth sns02, chipsalliance/uhdm2rtlil#2576).  Its
-  //   comparison with an INTEGER, which truncates the integer to the vector's
-  //   length + 1, stays the full integer comparison until then.
-  // - numeric_std_unsigned's: their bodies compare std_ulogic values that
-  //   may hold 'H' or 'L', which read_uhdm refuses even after TO_01 (GHDL
-  //   issue3124, chipsalliance/uhdm2rtlil#2577).
-  // - std_logic_signed's arithmetic: its "+" / "-" of two vectors reads as 0
-  //   (chipsalliance/uhdm2rtlil#2568); the signed operations
-  //   (synopsysSigned()) read right.
+  // So are numeric_std_unsigned's (their bodies compare after TO_01,
+  // chipsalliance/uhdm2rtlil#2577) and std_logic_signed's arithmetic "+",
+  // "-", "*", "abs" (chipsalliance/uhdm2rtlil#2568), and std_logic_arith's
+  // relational operators: their bodies truncate an INTEGER operand to the
+  // other's length as nvc does (unsigned("0100") >= 16#59903498# holds),
+  // which uhdm2rtlil evaluates (chipsalliance/uhdm2rtlil#2576).
   static bool vendorOperator(const function* f, const std::string& symbol) {
+    const std::string_view n = f->VpiFullName();
+    if (symbol == "+" || symbol == "-" || symbol == "*" || symbol == "abs")
+      return n.rfind("ieee@std_logic_signed.", 0) == 0;
     if (symbol != "=" && symbol != "/=" && symbol != "<" && symbol != "<=" &&
         symbol != ">" && symbol != ">=")
       return false;
-    const std::string_view n = f->VpiFullName();
     const std::initializer_list<std::string_view> packages = {
         "ieee@std_logic_unsigned.", "ieee@std_logic_signed.",
-        "ieee@numeric_bit_unsigned."};
+        "ieee@numeric_bit_unsigned.", "ieee@numeric_std_unsigned.",
+        "ieee@std_logic_arith."};
     return std::any_of(
         packages.begin(), packages.end(),
         [n](std::string_view p) { return n.substr(0, p.size()) == p; });

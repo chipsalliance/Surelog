@@ -6,9 +6,8 @@
 -- of the package function, the predefined operator an operation (#5033).
 -- Its forms with an INTEGER are UNSIGNED(L) op R, SIGNED(L) op R: those
 -- operations, the integer truncated as std_logic_arith does (`a = 7`).
--- numeric_std_unsigned's, std_logic_arith's and std_logic_signed's
--- arithmetic stay the operations for now (the reader does not read them
--- right as calls: uhdm2rtlil#2576, #2577, #2568).
+-- So are numeric_std_unsigned's, std_logic_arith's (their bodies truncate
+-- an INTEGER as nvc does), and std_logic_signed's arithmetic of vectors.
 library ieee; use ieee.std_logic_1164.all; use ieee.std_logic_unsigned.all;
 entity rel_u is
   port (a : in std_logic_vector(7 downto 0); b : in std_logic_vector(3 downto 0);
@@ -50,7 +49,7 @@ end;
 
 -- std_logic_arith: UNSIGNED >= INTEGER compares CONV_SIGNED(R, L'length + 1),
 -- the integer truncated (unsigned("0100") >= 16#59903498# holds, nvc):
--- still the operation, ri truncated as the package truncates it.
+-- a call of the package's ">=", whose body truncates ri.
 library ieee; use ieee.std_logic_1164.all; use ieee.std_logic_arith.all;
 entity rel_a is
   port (ri : in integer; l4 : in std_logic_vector(3 downto 0); ge, lt : out boolean);
@@ -60,8 +59,8 @@ architecture r of rel_a is begin
   lt <= unsigned(l4) < ri;
 end;
 
--- std_logic_signed's arithmetic on std_logic_vector is signed: still the
--- signed operations (the "+" / "-" calls read as 0, uhdm2rtlil#2568);
+-- std_logic_signed's arithmetic on std_logic_vector is signed: calls of
+-- the package functions (a + 3, with an INTEGER, the signed operation);
 -- std_logic_unsigned's arithmetic the operations.
 library ieee; use ieee.std_logic_1164.all; use ieee.std_logic_signed.all;
 entity arith_s is

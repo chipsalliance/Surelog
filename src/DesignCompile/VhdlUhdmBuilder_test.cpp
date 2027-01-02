@@ -3934,10 +3934,10 @@ end architecture;
 // (x"07" = "0111" holds): the predefined "=" on the same operands compares
 // the arrays, so the operation would not tell them apart.  So are the other
 // relational operators, and those of std_logic_signed and
-// numeric_bit_unsigned; without them the predefined "=" stays an operation
-// (#5033).  Not yet those of std_logic_arith and numeric_std_unsigned, nor
-// std_logic_signed's arithmetic, which uhdm2rtlil does not read right as
-// calls: they stay the operations.
+// numeric_bit_unsigned and numeric_std_unsigned, and std_logic_signed's
+// arithmetic, and std_logic_arith's relational operators, an INTEGER
+// operand included (the body truncates it); without them the predefined "="
+// stays an operation (#5033).
 TEST(VhdlUhdmBuilder, PrecompiledIeeeVendorOperators) {
   const fs::path ieee =
       FileSystem::getProgramPath().parent_path() / "pkg" / "ieee" / "ieee.uhdm";
@@ -4052,16 +4052,20 @@ architecture r of rel_p is begin y <= '1' when a = b else '0'; end;
       {"y6", "vpiEqOp"}};
   for (const auto& [lhs, fn] : expectU) EXPECT_EQ(u[lhs], fn) << lhs;
   EXPECT_EQ(comparisons("work@rel_s")["y"], "ieee@std_logic_signed.<");
-  EXPECT_EQ(comparisons("work@rel_nsu")["y"], "vpiEqOp");
+  EXPECT_EQ(comparisons("work@rel_nsu")["y"], "ieee@numeric_std_unsigned.=");
   EXPECT_EQ(comparisons("work@rel_nbu")["y"], "ieee@numeric_bit_unsigned.>=");
-  // Still the operations: std_logic_arith's comparisons and
-  // std_logic_signed's arithmetic.
+  // std_logic_arith's UNSIGNED against INTEGER: calls of the package's
+  // functions.  Still the operation: std_logic_signed's arithmetic with an
+  // INTEGER (SIGNED(L) + R).
   std::map<std::string, std::string> ar = comparisons("work@rel_a");
-  EXPECT_EQ(ar["ge"], "none");
-  EXPECT_EQ(ar["lt"], "none");
+  EXPECT_EQ(ar["ge"], "ieee@std_logic_arith.>=");
+  EXPECT_EQ(ar["lt"], "ieee@std_logic_arith.<");
   std::map<std::string, std::string> sa = comparisons("work@arith_s");
-  for (const char* lhs : {"s", "d", "m", "n", "ab", "si"})
-    EXPECT_EQ(sa[lhs], "none") << lhs;
+  const std::vector<std::pair<std::string, std::string>> expectS = {
+      {"s", "ieee@std_logic_signed.+"},    {"d", "ieee@std_logic_signed.-"},
+      {"m", "ieee@std_logic_signed.*"},    {"n", "ieee@std_logic_signed.-"},
+      {"ab", "ieee@std_logic_signed.abs"}, {"si", "none"}};
+  for (const auto& [lhs, fn] : expectS) EXPECT_EQ(sa[lhs], fn) << lhs;
   EXPECT_EQ(comparisons("work@arith_u")["s"], "none");
   EXPECT_EQ(comparisons("work@rel_p")["y"], "vpiEqOp");
 }
