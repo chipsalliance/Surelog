@@ -317,6 +317,34 @@ refusal of that unit ("internal error of the translator"), not a crash.
   - an assignment to a slice of a string (`s(1 to 3) := "abc"`):
     `substr()` is no target, and the slice would need its characters
     assigned one at a time.
+- **Access types** (Surelog #5056), other than `line`. `type p is access
+  t` becomes a class `p` with one member, `v`, which holds the value
+  designated. An access value is a handle of the class, and `null` is the
+  null handle.
+  - `new t'(x)` is `p::make(x)`. `new t` is `p::make0()`, or
+    `p::make(t'left)` where SystemVerilog's initial value is not `t'left`.
+    The access type is the one the target has, or the one of the unit (or
+    of a package before it) that designates `t`.
+  - `a.all` is `p::chk(a).v`, and a selected name through an access value
+    (`c.next_cell`, `h.all.value`) is an element of that value.
+    `chk` is a `$fatal` of the null handle: dereferencing `null` is an
+    error in VHDL (LRM 8.3).
+  - `=` and `/=` compare the handles. `deallocate(a)` sets `a` to `null`;
+    the object is freed when no handle to it is left.
+  - A record with an access element is an unpacked struct, and an array of
+    access values is an unpacked array.
+  - The class comes after the type it designates. An incomplete type
+    declaration (`type cell;`) is a `typedef class p;` forward declaration.
+  - Refused by name: an access value where a value of another type is
+    wanted, or the reverse (`r := p` for `r := p.all`). The analyzer should
+    reject this VHDL.
+
+  Not yet (SystemVerilog has an equivalent; a later family):
+  - an access type of an unconstrained array (`access bit_vector`,
+    `access string`), which would need a dynamic array and the bounds of
+    each value;
+  - an access type declared in a subprogram: a class cannot be declared in
+    a function, so the class would have to move to the module.
 - **Variables of a combinational process.** A VHDL variable keeps its value
   from one run of its process to the next; tools read an `always_comb` as
   logic, and the initializer of a variable declared in it runs once. So a

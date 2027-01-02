@@ -372,6 +372,22 @@ TEST(Translator, Vhd2SvNamedRefusals) {
     const char* error;
   };
   const Case cases[] = {
+      // An access type of an unconstrained array.
+      {"au.vhd",
+       "entity au is\nend;\narchitecture t of au is\nbegin\n  process\n"
+       "    type bvp is access bit_vector;\n    variable p : bvp;\n"
+       "  begin\n    wait;\n  end process;\nend;\n",
+       "au.vhd:6:5: Cannot translate into the target language: access type "
+       "of an unconstrained array (not translated yet)"},
+      // An access value assigned to a record: r := p.all, in VHDL.
+      {"ar.vhd",
+       "entity ar is\nend;\narchitecture t of ar is\nbegin\n  process\n"
+       "    type rec is record\n      x : integer;\n    end record;\n"
+       "    type rp is access rec;\n    variable p : rp;\n"
+       "    variable r : rec;\n  begin\n    r := p;\n    wait;\n"
+       "  end process;\nend;\n",
+       "ar.vhd:13:10: Cannot translate into the target language: value of an "
+       "access type where one of another type is wanted, or the reverse"},
       // A file of integers: SystemVerilog reads and writes no typed file.
       {"fi.vhd",
        "entity fi is\nend;\narchitecture t of fi is\n"
@@ -4942,6 +4958,56 @@ TEST(Translator, Vhd2SvTextioTestbench) {
   const fs::path out = d / "out";
   const fs::path src =
       fs::path(SURELOG_SOURCE_DIR) / "tests" / "TranslateVhd2SvTextio";
+  std::string log;
+  run(d,
+      "-parse -vhd2sv -o \"" + out.string() + "\" \"" +
+          (src / "tb.vhd").string() + "\"",
+      log);
+  for (const char* f : {"tb.sv", "translated.f"}) {
+    SCOPED_TRACE(f);
+    ASSERT_TRUE(fs::exists(out / f)) << log;
+    EXPECT_EQ(readFile(out / f), readFile(src / "expected" / f));
+  }
+}
+
+// Access types (Surelog #5056): a class of one member, v, the value
+// designated, and make(x) for new T'(x); a selected name through an
+// access value its value's element, checked by chk: a dereference of null
+// is an error (LRM 8.3).  A record of an access element is unpacked.
+TEST(Translator, AccessTypes) {
+  const fs::path d = scratch();
+  std::string sv;
+  std::string log =
+      vhd2sv(d, "ac.vhd",
+             "entity ac is\nend;\narchitecture t of ac is\nbegin\n  process\n"
+             "    type node;\n    type link is access node;\n"
+             "    type node is record\n      v : integer;\n      nxt : link;\n"
+             "    end record;\n    variable h : link;\n  begin\n"
+             "    h := new node'(1, h);\n    h.v := h.all.v + 1;\n"
+             "    if h.nxt = null then\n      deallocate(h);\n    end if;\n"
+             "    wait;\n  end process;\nend;\n",
+             sv);
+  const char* const decls =
+      "  typedef class link;\n  typedef struct {\n    int v;\n"
+      "    link nxt;\n  } node;\n  class link;\n    node v;\n"
+      "    static function link make(input node x);\n";
+  for (const char* want :
+       {decls, "      if (p == null) $fatal(1, \"null access dereference\");\n",
+        "    h = link::make('{1, h});\n",
+        "    link::chk(h).v.v = (link::chk(h).v.v + 1);\n",
+        "    if ((link::chk(h).v.nxt == null))\n", "      h = null;\n"})
+    EXPECT_NE(sv.find(want), std::string::npos) << want << "\n" << sv << log;
+}
+
+// tests/TranslateVhd2SvAccess: a testbench of access types (Surelog
+// #5056).  Its expected/ files were written by the translator and checked
+// by simulation: nvc 1.23.1 on tb.vhd and Verilator 5.054 --timing on
+// expected/tb.sv print the same messages at the same times.
+TEST(Translator, Vhd2SvAccessTestbench) {
+  const fs::path d = scratch();
+  const fs::path out = d / "out";
+  const fs::path src =
+      fs::path(SURELOG_SOURCE_DIR) / "tests" / "TranslateVhd2SvAccess";
   std::string log;
   run(d,
       "-parse -vhd2sv -o \"" + out.string() + "\" \"" +
