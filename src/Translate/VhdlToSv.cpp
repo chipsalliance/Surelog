@@ -401,7 +401,8 @@ struct Ty {
     Str,
     Time,
     Real,
-    File
+    File,
+    Ptr  // an access value: a handle of a class
   };
   K k = Unknown;
   bool numeric = false;  // numeric_std unsigned / signed
@@ -655,6 +656,8 @@ class VhdlToSv::Impl {
         if (any) needed = true;
         return "'{default: " + v + "}";
       }
+      case Ty::Ptr:
+        return "null";
       default:
         return "";
     }
@@ -675,6 +678,8 @@ class VhdlToSv::Impl {
       if (textTs(ots)) return " = " + fileOpen(init);
       refuse(o, "line of an initial value (not translated yet)");
     }
+    // An access value starts null, the null handle.
+    if (ptrTs(objTs(o)) && init == nullptr) return "";
     if (init == nullptr) return leftInit(o);
     Ty t = tyOfTs(objTs(o), o);
     if (!explicitInit(o)) {
@@ -1106,7 +1111,7 @@ class VhdlToSv::Impl {
       // std.textio's LINE, a string; a file of strings (TEXT), the
       // descriptor of $fopen.
       case uhdmaccess_typespec:
-        if (lineTs(ts)) t.k = Ty::Str;
+        t.k = lineTs(ts) ? Ty::Str : Ty::Ptr;
         return t;
       case uhdmfile_typespec:
         t.k = Ty::File;
@@ -1270,6 +1275,20 @@ class VhdlToSv::Impl {
             o->VpiOpType() == vpiVhdlNewOp) {
           const std::vector<const any*> v = operands(o);
           Ty t;
+          if (o->VpiOpType() == vpiVhdlDerefOp && v.size() == 1 &&
+              !lineTs(objTs(target(v[0])))) {
+            const Ty pt = tyOrUnknown(v[0]);
+            if (pt.k == Ty::Ptr && ptrTs(pt.ts))
+              return tyOfTs(pointee(pt.ts), x);
+          }
+          if (o->VpiOpType() == vpiVhdlNewOp) {
+            const typespec* ts = actualTs(o->Typespec());
+            if (ts && tyOfTs(ts, x).k != Ty::Str && !named(ts, {"string"})) {
+              t.k = Ty::Ptr;
+              t.ts = ptrFor(ts, x, nullptr, false);
+              return t;
+            }
+          }
           if (o->VpiOpType() == vpiVhdlNewOp ||
               (v.size() == 1 && lineTs(objTs(target(v[0])))))
             t.k = Ty::Str;
@@ -1946,6 +1965,9 @@ class VhdlToSv::Impl {
     std::string_view d = c->VpiDecompile();
     // l := null of a line: the empty string.
     if (want && want->k == Ty::Str && lower(d) == "null") return "\"\"";
+    if (lower(d) == "null" &&
+        (want == nullptr || want->k == Ty::Ptr || want->k == Ty::Unknown))
+      return "null";
     if (want && want->k == Ty::Str && d.size() >= 2 && d.front() == '"' &&
         d.back() == '"') {
       std::string r = "\"";
@@ -2294,6 +2316,14 @@ class VhdlToSv::Impl {
     switch (op) {
       case vpiEqOp:
       case vpiNeqOp: {
+        // Of access values: of the handles (null the null handle).
+        if (tyOrUnknown(ops.at(0)).k == Ty::Ptr ||
+            tyOrUnknown(ops.at(1)).k == Ty::Ptr) {
+          Ty pt;
+          pt.k = Ty::Ptr;
+          return "(" + ex(ops.at(0), &pt) + (op == vpiEqOp ? " == " : " != ") +
+                 ex(ops.at(1), &pt) + ")";
+        }
         // Of strings (a line's): of their characters (of two lengths,
         // unequal, as in VHDL).
         if ((strValue(ops.at(0)) && strValue(ops.at(1))) ||
@@ -2892,6 +2922,19 @@ class VhdlToSv::Impl {
 
   std::string ex(const any* x, const Ty* want = nullptr) {
     if (x == nullptr) refuse(x, "missing expression");
+    // An access value where a value of another type is wanted, or the
+    // reverse: VHDL the analyzer rejects (r := p for r := p.all).
+    if (want && want->k != Ty::Unknown &&
+        (want->k == Ty::Ptr || x->UhdmType() == uhdmref_obj ||
+         x->UhdmType() == uhdmhier_path)) {
+      const constant* k = any_cast<const constant*>(x);
+      const Ty xt = tyOrUnknown(x);
+      if ((k == nullptr || lower(k->VpiDecompile()) != "null") &&
+          xt.k != Ty::Unknown && (xt.k == Ty::Ptr) != (want->k == Ty::Ptr))
+        refuse(x,
+               "value of an access type where one of another type is "
+               "wanted, or the reverse");
+    }
     switch (x->UhdmType()) {
       case uhdmconstant:
         return literal(any_cast<const constant*>(x), want);
@@ -2944,6 +2987,15 @@ class VhdlToSv::Impl {
                        ? declName(a)
                        : escaped(std::string(r->VpiName()));
             }
+            // Through an access value: of the value it designates.
+            {
+              const any* ea = r->Actual_group();
+              const typespec* ets = ea ? objTs(ea) : nullptr;
+              if (ets == nullptr) ets = actualTs(r->Typespec());
+              if (ptrTs(ets) && (e != h->Path_elems()->back() ||
+                                 e->UhdmType() != uhdmref_obj))
+                s = qualName(ets).append("::chk(").append(s).append(").v");
+            }
             if (const bit_select* b = any_cast<const bit_select*>(e)) {
               s += "[" + intOperand(b->VpiIndex()) + "]";
             } else if (const part_select* ps =
@@ -2965,7 +3017,13 @@ class VhdlToSv::Impl {
         if (o->VpiOpType() == vpiVhdlDerefOp) {
           const std::vector<const any*> v = operands(o);
           if (v.size() == 1 && lineTs(objTs(target(v[0])))) return ex(v[0]);
-          refuse(x, "dereference of an access value that is not a line");
+          // (A dereference of null is an error, LRM 8.3: chk's $fatal.)
+          if (v.size() == 1) {
+            const Ty pt = tyOrUnknown(v[0]);
+            if (pt.k == Ty::Ptr && ptrTs(pt.ts))
+              return qualName(pt.ts) + "::chk(" + ex(v[0]) + ").v";
+          }
+          refuse(x, "dereference of an access value whose type is not known");
         }
         if (o->VpiOpType() == vpiVhdlNewOp) {
           const std::vector<const any*> v = operands(o);
@@ -2973,7 +3031,19 @@ class VhdlToSv::Impl {
           if (v.size() == 1 && ts &&
               (tyOfTs(ts, x).k == Ty::Str || named(ts, {"string"})))
             return strExpr(v[0]);
-          refuse(x, "allocator of a value that is not a string");
+          // new T'(x): the class's make(x); new T: of T's initial value.
+          if (ts) {
+            const typespec* pt = ptrFor(ts, x, want);
+            Ty et = tyOfTs(ts, x);
+            if (v.size() == 1 && v[0]->UhdmType() != uhdmref_typespec)
+              return qualName(pt) + "::make(" + ex(v[0], &et) + ")";
+            // (Of SystemVerilog's initial value where it is T'left.)
+            bool needed = false;
+            const std::string l = leftValue(ts, x, needed);
+            return qualName(pt) +
+                   (needed && !l.empty() ? "::make(" + l + ")" : "::make0()");
+          }
+          refuse(x, "allocator of a value whose type is not known");
         }
         return exOp(o, want);
       }
@@ -3157,7 +3227,8 @@ class VhdlToSv::Impl {
         // unpacked array, its dimensions after the name (kUnpacked).
         if (size_t u = es.find(kUnpacked); u != std::string::npos)
           return es.substr(0, u) + kUnpacked + dims + es.substr(u + 1);
-        if (es == "int" || es == "string" || es == "real" || unpackedRec(e))
+        if (es == "int" || es == "string" || es == "real" || unpackedRec(e) ||
+            ptrTs(e))
           return es + kUnpacked + dims;
         // Packed: the element dims follow the array's.
         size_t br = es.find('[');
@@ -3174,6 +3245,7 @@ class VhdlToSv::Impl {
         return "real";
       case uhdmaccess_typespec:
         if (lineTs(ts)) return "string";
+        if (declaredType(ts)) return qualName(ts);
         break;
       case uhdmfile_typespec:
         if (textTs(ts)) return "int";
@@ -3199,7 +3271,7 @@ class VhdlToSv::Impl {
       }
       if (mt == nullptr) continue;
       if (mt->UhdmType() == uhdmreal_typespec ||
-          mt->UhdmType() == uhdmstring_typespec)
+          mt->UhdmType() == uhdmstring_typespec || ptrTs(mt))
         return true;
       if (unpackedRec(mt, depth + 1)) return true;
     }
@@ -5244,7 +5316,14 @@ class VhdlToSv::Impl {
     if (const scope* sc = any_cast<const scope*>(tf)) {
       if (sc->Typespecs())
         for (const typespec* ts : *sc->Typespecs())
-          if (declaredType(ts)) out += "    " + typedefOf(ts);
+          if (declaredType(ts)) {
+            // (A class is no item of a function.)
+            if (ptrTs(ts))
+              refuse(ts,
+                     "access type declared in a subprogram (not "
+                     "translated yet)");
+            out += "    " + typedefOf(ts);
+          }
       auto pas = paramAssigns(sc);
       if (sc->Parameters())
         for (const any* a : *sc->Parameters())
@@ -5279,6 +5358,15 @@ class VhdlToSv::Impl {
   static bool lineTs(const typespec* ts) {
     return ts && ts->UhdmType() == uhdmaccess_typespec &&
            lower(ts->VpiName()) == "line";
+  }
+  // An access type other than LINE: a class of one member, v, the value
+  // designated; an access value a handle of it, null the null handle.
+  static bool ptrTs(const typespec* ts) {
+    return ts && ts->UhdmType() == uhdmaccess_typespec && !lineTs(ts);
+  }
+  static const typespec* pointee(const typespec* ts) {
+    const access_typespec* a = any_cast<const access_typespec*>(ts);
+    return a ? actualTs(a->Elem_typespec()) : nullptr;
   }
   static bool textTs(const typespec* ts) {
     const file_typespec* f = any_cast<const file_typespec*>(ts);
@@ -5546,8 +5634,14 @@ class VhdlToSv::Impl {
       for (const any* x : *c->Tf_call_args()) a.push_back(x);
     auto arg = [&](size_t i) { return i < a.size() ? a[i] : nullptr; };
     if (a.empty()) refuse(c, "call of " + n + " of no argument");
-    m_textio = true;
     ind(out, depth);
+    // DEALLOCATE of an access value: the null handle (the object is freed
+    // when no handle is left).
+    if (n == "deallocate" && a.size() == 1 && tyOrUnknown(a[0]).k == Ty::Ptr) {
+      out += lhsText(a[0]) + " = null;\n";
+      return true;
+    }
+    m_textio = true;
     if (n == "file_open") {
       if (a.size() < 2 || a.size() > 4 ||
           (a.size() == 4 || tyOf(a[0]).k != Ty::File))
@@ -5776,10 +5870,92 @@ class VhdlToSv::Impl {
 )";
 
   // --------------------------------------------------------------- units
-  // A declared type, as a typedef.
+  // A declared type, as a typedef; then the class of each access type
+  // declared before it that designates it (type cell; type ptr is access
+  // cell; type cell is record ... next : ptr; end record).
   std::string typedefOf(const typespec* ts) {
+    std::string s = typedefBody(ts);
+    for (auto it = m_ptrAfter.begin(); it != m_ptrAfter.end();) {
+      if (sameTs(it->first, ts)) {
+        for (const typespec* a : it->second) s += "  " + ptrClass(a);
+        it = m_ptrAfter.erase(it);
+      } else {
+        ++it;
+      }
+    }
+    return s;
+  }
+
+  static bool sameTs(const typespec* a, const typespec* b) {
+    return a == b || (a && b && a->VpiLineNo() == b->VpiLineNo() &&
+                      a->VpiColumnNo() == b->VpiColumnNo() &&
+                      a->VpiFile() == b->VpiFile() &&
+                      lower(a->VpiName()) == lower(b->VpiName()));
+  }
+
+  // The class of an access type: its value v, and make(x), new T'(x).
+  std::string ptrClass(const typespec* ts) {
+    const typespec* e = pointee(ts);
+    const std::string n = declName(ts);
+    if (unconstrainedTs(e) || (e && e->UhdmType() == uhdmstring_typespec &&
+                               !any_cast<const string_typespec*>(e)->Ranges()))
+      refuse(ts, "access type of an unconstrained array (not translated yet)");
+    return "class " + n + ";\n    " + decl(e, ts, "v") +
+           ";\n    static function " + n + " make(input " + decl(e, ts, "x") +
+           ");\n      " + n +
+           " p = new;\n      p.v = x;\n      return p;\n"
+           "    endfunction\n    static function " +
+           n + " make0();\n      " + n +
+           " p = new;\n      return p;\n    endfunction\n"
+           "    static function " +
+           n + " chk(input " + n +
+           " p);\n      if (p == null) $fatal(1, \"null access "
+           "dereference\");\n"
+           "      return p;\n    endfunction\n  endclass\n";
+  }
+
+  // The access type of an allocator of a value of type `e`: the type
+  // wanted (of the target), else of the unit's access types, else of those
+  // of the units translated before it (a package's), the one that
+  // designates it.
+  const typespec* ptrFor(const typespec* e, const any* at,
+                         const Ty* want = nullptr, bool must = true) {
+    if (want && want->k == Ty::Ptr && ptrTs(want->ts) &&
+        sameTs(pointee(want->ts), e))
+      return want->ts;
+    for (const std::vector<const typespec*>* set :
+         {&m_ptrTypes, &m_ptrTypesAll}) {
+      const typespec* r = nullptr;
+      for (const typespec* a : *set)
+        if (sameTs(pointee(a), e)) {
+          if (r && !sameTs(r, a))
+            refuse(at, "allocator of a type two access types designate");
+          r = a;
+        }
+      if (r) return r;
+    }
+    if (must) refuse(at, "allocator of a type no access type designates");
+    return nullptr;
+  }
+
+  std::string typedefBody(const typespec* ts) {
     const std::string n = declName(ts);
     switch (ts->UhdmType()) {
+      case uhdmaccess_typespec: {
+        const typespec* e = pointee(ts);
+        if (lineTs(ts) || e == nullptr) break;
+        m_ptrTypes.push_back(ts);
+        m_ptrTypesAll.push_back(ts);
+        // (Of a type declared after it, the class follows that type.)
+        if (declaredType(e) && e->VpiFile() == ts->VpiFile() &&
+            (e->VpiLineNo() > ts->VpiLineNo() ||
+             (e->VpiLineNo() == ts->VpiLineNo() &&
+              e->VpiColumnNo() > ts->VpiColumnNo()))) {
+          m_ptrAfter.emplace_back(e, std::vector<const typespec*>{ts});
+          return "typedef class " + n + ";\n";
+        }
+        return "typedef class " + n + ";\n  " + ptrClass(ts);
+      }
       case uhdmenum_typespec: {
         const enum_typespec* e = any_cast<const enum_typespec*>(ts);
         // Of the fewest bits that hold its positions, as VHDL synthesis
@@ -6358,6 +6534,8 @@ class VhdlToSv::Impl {
     m_module = nullptr;
     m_upper = false;
     m_textio = false;
+    m_ptrTypes.clear();
+    m_ptrAfter.clear();
     m_specs.clear();
     m_specNames.clear();
     struct Reset {
@@ -6426,6 +6604,8 @@ class VhdlToSv::Impl {
     m_timedUnit = false;
     m_upper = false;
     m_textio = false;
+    m_ptrTypes.clear();
+    m_ptrAfter.clear();
     m_specs.clear();
     m_specNames.clear();
     m_moduleTypes.clear();
@@ -6870,10 +7050,16 @@ class VhdlToSv::Impl {
   // Whether the unit has a process of wait statements (its delays need a
   // time unit), and the count of the blocks its waits declared.
   bool m_timedUnit = false;
-  bool m_inPackage = false;               // translating a package
-  const module_inst* m_module = nullptr;  // the module being translated
-  bool m_upper = false;                   // the unit declares vhd2sv_upper
-  bool m_textio = false;                  // the unit declares kTextioFns
+  bool m_inPackage = false;                    // translating a package
+  const module_inst* m_module = nullptr;       // the module being translated
+  bool m_upper = false;                        // the unit declares vhd2sv_upper
+  bool m_textio = false;                       // the unit declares kTextioFns
+  std::vector<const typespec*> m_ptrTypes;     // the unit's access types
+  std::vector<const typespec*> m_ptrTypesAll;  // of the units before too
+  // Of a type declared after an access type that designates it: that
+  // access type, whose class follows the type.
+  std::vector<std::pair<const typespec*, std::vector<const typespec*>>>
+      m_ptrAfter;
   // The image of a std_logic value in VHDL's letters: %b's x and z in upper
   // case.
   static constexpr const char* kUpperFn =

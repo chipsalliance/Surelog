@@ -1,0 +1,55 @@
+[INF:CM0023] Creating log file "${SURELOG_DIR}/build/regression/TranslateVhd2SvAccess/slpp_all/surelog.log".
+[INF:CP0300] Compilation...
+[INF:EL0526] Design Elaboration...
+[NTE:EL0503] Top level module "work@tb".
+[NTE:EL0508] Nb Top level modules: 1.
+[NTE:EL0509] Max instance depth: 0.
+[NTE:EL0510] Nb instances: 0.
+[NTE:EL0511] Nb leaf instances: 0.
+[INF:UH0706] Creating UHDM Model...
+=== UHDM Object Stats Begin (Non-Elaborated Model) ===
+access_typespec                                        3
+always                                                 2
+array_typespec                                         2
+array_var                                              2
+assignment                                            36
+attribute_name                                        12
+begin                                                  8
+bit_select                                             4
+bit_typespec                                           1
+chandle_var                                            8
+constant                                              66
+design                                                 1
+for_stmt                                               4
+hier_path                                             12
+import_typespec                                        2
+int_typespec                                           1
+int_var                                                8
+module_inst                                            2
+operation                                             52
+package                                                1
+range                                                  6
+ref_obj                                              108
+ref_typespec                                          53
+struct_typespec                                        2
+sys_func_call                                         14
+task_call                                              2
+typespec_member                                        4
+wait_stmt                                              2
+while_stmt                                             2
+=== UHDM Object Stats End ===
+[INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/TranslateVhd2SvAccess/slpp_all/surelog.uhdm ...
+[INF:UH0773] ${SURELOG_DIR}/tests/TranslateVhd2SvAccess/tb.vhd Translated file: ${SURELOG_DIR}/build/regression/TranslateVhd2SvAccess/tb.sv.
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 0
+[   NOTE] : 5
+
+============================== Begin Linting Results ==============================
+[LINT]: ${SURELOG_DIR}/tests/TranslateVhd2SvAccess/tb.vhd:16:3: Non synthesizable construct, process with wait, kept: it drives variable
+[LINT]: ${SURELOG_DIR}/tests/TranslateVhd2SvAccess/tb.vhd:24:14: Non synthesizable construct, file or access object head, kept: it drives variable n
+[LINT]: ${SURELOG_DIR}/tests/TranslateVhd2SvAccess/tb.vhd:24:20: Non synthesizable construct, file or access object c, kept: it drives variable n
+[LINT]: ${SURELOG_DIR}/tests/TranslateVhd2SvAccess/tb.vhd:25:14: Non synthesizable construct, file or access object p, kept: it drives variable
+[LINT]: ${SURELOG_DIR}/tests/TranslateVhd2SvAccess/tb.vhd:25:17: Non synthesizable construct, file or access object q, kept: it drives variable
+============================== End Linting Results ==============================
