@@ -1038,12 +1038,14 @@ class VhdlToSv::Impl {
       t.sign = true;
       return t;
     }
-    // TIME: + and - of times; * and / by an integer or a real; a time / a
-    // time, an integer.  (mod / rem: not translated.)
+    // TIME: + - mod rem of times; * and / by an integer or a real; a time /
+    // a time, an integer.
     if (a.k == Ty::Time || b.k == Ty::Time) {
       auto num = [](const Ty& x) { return x.k == Ty::Int || x.k == Ty::Real; };
       const bool ok =
-          ((op == vpiAddOp || op == vpiSubOp) && a.k == b.k) ||
+          ((op == vpiAddOp || op == vpiSubOp || op == vpiModOp ||
+            op == vpiVhdlModOp) &&
+           a.k == b.k) ||
           (op == vpiMultOp && (num(a) || num(b))) ||
           (op == vpiDivOp && (num(b) || b.k == Ty::Time) && a.k == Ty::Time);
       if (!ok) refuse(at, "arithmetic of a time other than by a number");
@@ -2057,6 +2059,12 @@ class VhdlToSv::Impl {
           };
           return "longint'(" + side(ops.at(0)) + " " + s + " " +
                  side(ops.at(1)) + ")";
+        }
+        // mod of times: of the sign of the right operand; rem (%), of the
+        // left, as SystemVerilog's.
+        if (t.k == Ty::Time && op == vpiVhdlModOp) {
+          const std::string a = ex(ops.at(0)), b = ex(ops.at(1));
+          return "(((" + a + " % " + b + ") + " + b + ") % " + b + ")";
         }
         if (t.k == Ty::Time || t.k == Ty::Real) return binary(o, s);
         // A time / a time: the 64-bit quotient, an integer (an int where

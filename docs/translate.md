@@ -183,7 +183,9 @@ refusal of that unit ("internal error of the translator"), not a crash.
   femtoseconds, the unit of every translation (`timeunit 1fs`), and it is
   signed, as VHDL's is. `12 ns` in an expression is `64'sd12000000`, and
   `now` is `longint'($time)`. Times add and subtract. They multiply or
-  divide by an integer, and a time divided by a time is an integer. A time
+  divide by an integer, and a time divided by a time is an integer. `rem`
+  of times is `%`, with the sign of the left operand, and `mod` is
+  `((a % b) + b) % b`, with the sign of the right one. A time
   times a real is computed in double and rounded to the femtosecond, a
   half away from 0: that is nvc's rounding and SystemVerilog's conversion.
   A `real` is a `real`, and a floating-point type is a `typedef real`.
@@ -220,8 +222,7 @@ refusal of that unit ("internal error of the translator"), not a crash.
   - a delay of a generic that an instance sets to 0;
   - an object of a subtype of `time` with no initial value: the model keeps
     no range of a subtype of `time`, so its left bound is not known;
-  - `now` in a package, which has no time unit of its own;
-  - `mod` or `rem` of times.
+  - `now` in a package, which has no time unit of its own.
 - **Variables of a combinational process.** A VHDL variable keeps its value
   from one run of its process to the next; tools read an `always_comb` as
   logic, and the initializer of a variable declared in it runs once. So a

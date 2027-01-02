@@ -415,13 +415,6 @@ TEST(Translator, Vhd2SvNamedRefusals) {
        "end;\n",
        "tg.vhd:8:20: Cannot translate into the target language: delay of a "
        "generic that instance work@tg.u makes 0 or negative"},
-      // mod of times.
-      {"tm.vhd",
-       "entity tm is\nend;\narchitecture t of tm is\nbegin\n  process\n"
-       "    variable t : time := 7 ns;\n  begin\n"
-       "    t := t mod 2 ns;\n    wait;\n  end process;\nend;\n",
-       "tm.vhd:8:10: Cannot translate into the target language: arithmetic "
-       "of a time other than by a number"},
       // A postponed process: after the last delta of its time step.
       {"pp.vhd",
        "entity pp is\n  port (clk, q : in bit);\nend;\n"
@@ -4663,6 +4656,7 @@ TEST(Translator, TimeAndReal) {
              "    i := integer(r * 2.0) + t / 1 ps;\n    r := real(i) * 0.5;\n"
              "    report \"t=\" & time'image(t) & \" r=\" & real'image(r) & "
              "\" s=\" & st'image(s) & \" b=\" & boolean'image(b);\n"
+             "    t := (t mod P) + (t rem 3 ns);\n"
              "    wait for P * 0.25;\n    wait;\n  end process;\nend;\n",
              sv);
   for (
@@ -4672,6 +4666,7 @@ TEST(Translator, TimeAndReal) {
        "    #((P / 2));\n", "    t = (longint'($time) - 64'sd1500000);\n",
        "    i = (int'((r * 2.0)) + (t / 64'sd1000));\n",
        "    r = (real'(i) * 0.5);\n",
+       "    t = ((((t % P) + P) % P) + (t % 64'sd3000000));\n",
        R"($display("t=%0d fs r=%.15g s=%s b=%s", t, r, ((s == Idle) ? string'("idle") : string'("run")), (b ? string'("true") : string'("false")));)",
        "    #(longint'(real'(P) * 0.25));\n"})
     EXPECT_NE(sv.find(want), std::string::npos) << want << "\n" << sv << log;
