@@ -387,6 +387,34 @@ TEST(Translator, Vhd2SvNamedRefusals) {
        "end entity;\narchitecture rtl of ns is\nbegin\n"
        "  s <= x(5 to 2)'length;\nend architecture;\n",
        "ns.vhd:6:8: Cannot translate into the target language: null slice"},
+      // A wait for a time that is not static: at 0 it would be a delta
+      // cycle.
+      {"wv.vhd",
+       "entity wv is\nend;\narchitecture t of wv is\nbegin\n  process\n"
+       "    variable d : time := 5 ns;\n  begin\n    wait for d;\n"
+       "    wait;\n  end process;\nend;\n",
+       "wv.vhd:8:14: Cannot translate into the target language: delay that "
+       "is not static"},
+      // An object of a subtype of TIME of no initial value: the model keeps
+      // no range of it, so its left bound is not known.
+      {"ts.vhd",
+       "entity ts is\nend;\narchitecture t of ts is\n"
+       "  subtype short is time range 1 ns to 10 ns;\n"
+       "  signal s : short;\nbegin\nend;\n",
+       "ts.vhd:5:10: Cannot translate into the target language: object of "
+       "a subtype of time, of no initial value"},
+      // A delay of a generic that an instance sets to 0 ns: a delta cycle
+      // there.
+      {"tg.vhd",
+       "entity tgc is\n  generic (P : time := 10 ns);\n  port (c : out bit);\n"
+       "end;\narchitecture t of tgc is\n  signal s : bit := '0';\nbegin\n"
+       "  s <= not s after P;\n  c <= s;\nend;\n"
+       "entity tg is\nend;\narchitecture t of tg is\n  signal a : bit;\n"
+       "begin\n  u : entity work.tgc generic map (P => 0 ns) port map (c => "
+       "a);\n"
+       "end;\n",
+       "tg.vhd:8:20: Cannot translate into the target language: delay of a "
+       "generic that instance work@tg.u makes 0 or negative"},
       // A postponed process: after the last delta of its time step.
       {"pp.vhd",
        "entity pp is\n  port (clk, q : in bit);\nend;\n"
@@ -4609,6 +4637,60 @@ TEST(Translator, Delays) {
         "    #(3ns);\n    vhd2sv_tick <= !vhd2sv_tick;\n    @(vhd2sv_tick);\n",
         "    @(vhd2sv_tick);\n    st <= #(4ns) 1'b1;\n    wait (1'b0);\n"})
     EXPECT_NE(sv.find(want), std::string::npos) << want << "\n" << sv << log;
+}
+
+// TIME and REAL (Surelog #5056): a time is a longint of femtoseconds, the
+// unit of the translation; now is $time; a delay may be a static time; a
+// report writes each value as VHDL's image of it.
+TEST(Translator, TimeAndReal) {
+  const fs::path d = scratch();
+  std::string sv;
+  std::string log =
+      vhd2sv(d, "tr.vhd",
+             "entity tr is\nend;\narchitecture t of tr is\n"
+             "  constant P : time := 10 ns;\n  type st is (Idle, Run);\n"
+             "  signal s : st := Run;\n  signal b : boolean := true;\n"
+             "begin\n  process\n    variable t : time;\n"
+             "    variable r : real := 1.5;\n    variable i : integer;\n"
+             "  begin\n    wait for P / 2;\n    t := now - 1.5 ns;\n"
+             "    i := integer(r * 2.0) + t / 1 ps;\n    r := real(i) * 0.5;\n"
+             "    report \"t=\" & time'image(t) & \" r=\" & real'image(r) & "
+             "\" s=\" & st'image(s) & \" b=\" & boolean'image(b);\n"
+             "    t := (t mod P) + (t rem 3 ns);\n"
+             "    wait for P * 0.25;\n    wait;\n  end process;\nend;\n",
+             sv);
+  for (
+      const char* want :
+      {"  timeunit 1fs;\n", "  localparam longint P = 64'sd10000000;\n",
+       "  longint t = longint'(64'h8000000000000000);\n", "  real r = 1.5;\n",
+       "    #((P / 2));\n", "    t = (longint'($time) - 64'sd1500000);\n",
+       "    i = (int'((r * 2.0)) + (t / 64'sd1000));\n",
+       "    r = (real'(i) * 0.5);\n",
+       "    t = ((((t % P) + P) % P) + (t % 64'sd3000000));\n",
+       R"($display("t=%0d fs r=%.15g s=%s b=%s", t, r, ((s == Idle) ? string'("idle") : string'("run")), (b ? string'("true") : string'("false")));)",
+       "    #(longint'(real'(P) * 0.25));\n"})
+    EXPECT_NE(sv.find(want), std::string::npos) << want << "\n" << sv << log;
+}
+
+// tests/TranslateVhd2SvTime: a testbench of time and real values (Surelog
+// #5056).  Its expected/ files were written by the translator and checked
+// by simulation: nvc 1.23.1 on tb.vhd and Verilator 5.054 --timing on
+// expected/tb.sv print the same messages at the same times.
+TEST(Translator, Vhd2SvTimeTestbench) {
+  const fs::path d = scratch();
+  const fs::path out = d / "out";
+  const fs::path src =
+      fs::path(SURELOG_SOURCE_DIR) / "tests" / "TranslateVhd2SvTime";
+  std::string log;
+  run(d,
+      "-parse -vhd2sv -o \"" + out.string() + "\" \"" +
+          (src / "tb.vhd").string() + "\"",
+      log);
+  for (const char* f : {"tb.sv", "translated.f"}) {
+    SCOPED_TRACE(f);
+    ASSERT_TRUE(fs::exists(out / f)) << log;
+    EXPECT_EQ(readFile(out / f), readFile(src / "expected" / f));
+  }
 }
 
 // tests/TranslateVhd2SvDelays: a testbench of delays (Surelog #5056) -- a

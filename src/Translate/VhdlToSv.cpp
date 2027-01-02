@@ -46,6 +46,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <cstdint>
 #include <exception>
 #include <fstream>
@@ -388,7 +389,7 @@ struct Lin {
 
 // The VHDL type of an expression, as far as its SystemVerilog form needs.
 struct Ty {
-  enum K { Unknown, Bit, Bool, Int, Vec, Enum, Rec, Arr, Str };
+  enum K { Unknown, Bit, Bool, Int, Vec, Enum, Rec, Arr, Str, Time, Real };
   K k = Unknown;
   bool numeric = false;  // numeric_std unsigned / signed
   bool sign = false;
@@ -440,6 +441,39 @@ class VhdlToSv::Impl {
         return l.substr(i, lname.size());
     }
     return lname;
+  }
+
+  // The type mark of the declaration of `o` (`: time`), in lower case, its
+  // last name (std.standard.time): "" where the text does not show it.
+  std::string typeMark(const any* o) {
+    if (o == nullptr || o->VpiLineNo() == 0) return "";
+    const std::vector<std::string>& ls = lines(o->VpiFile());
+    size_t col = o->VpiColumnNo() ? o->VpiColumnNo() - 1 : 0;
+    std::string mark;
+    bool colon = false;
+    for (size_t l = o->VpiLineNo() - 1; l < ls.size(); l++, col = 0) {
+      const std::string& t = ls[l];
+      for (size_t i = col; i < t.size(); i++) {
+        const char ch = t[i];
+        if (ch == '-' && i + 1 < t.size() && t[i + 1] == '-') break;
+        if (!colon) {
+          if (ch == ';' || ch == ')' || ch == '(') return "";
+          if (ch == ':') colon = true;
+          continue;
+        }
+        if (std::isalnum(static_cast<unsigned char>(ch)) || ch == '_') {
+          mark +=
+              static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+        } else if (ch == '.' && !mark.empty()) {
+          mark.clear();
+        } else if (!mark.empty() ||
+                   !std::isspace(static_cast<unsigned char>(ch))) {
+          return mark;
+        }
+      }
+      if (!mark.empty()) return mark;
+    }
+    return mark;
   }
 
   // Whether the declaration of `o` writes its initial value (`:= v`), or
@@ -533,6 +567,30 @@ class VhdlToSv::Impl {
     if (ts == nullptr || depth > 16) return "";
     Ty t = tyOfTs(ts, at);
     switch (t.k) {
+      // TIME'LEFT, TIME'LOW; DELAY_LENGTH's, 0 fs.  The model keeps no
+      // range of another subtype of TIME (it is TIME), so the declaration
+      // must name TIME.
+      case Ty::Time: {
+        if (named(ts, {"delay_length"})) return "0";
+        if (typeMark(at) != "time")
+          refuse(at,
+                 "object of a subtype of time, of no initial value (its "
+                 "left bound is not known)");
+        needed = true;
+        return fsLiteral(INT64_MIN);
+      }
+      // REAL'LEFT, REAL'LOW: the most negative double; of a subtype, the
+      // left bound of its range.
+      case Ty::Real: {
+        const real_typespec* rt = any_cast<const real_typespec*>(ts);
+        needed = true;
+        if (rt && rt->Ranges() && !rt->Ranges()->empty())
+          return ex(rt->Ranges()->front()->Left_expr());
+        if (named(ts, {"real"})) return "-1.7976931348623157e+308";
+        refuse(at,
+               "object of a subtype of real, of no initial value (its "
+               "left bound is not known)");
+      }
       case Ty::Int: {
         const std::string s = intLeftOf(ts, at);
         if (s.empty()) return "0";
@@ -603,7 +661,8 @@ class VhdlToSv::Impl {
     if (!explicitInit(o)) {
       // T'left: X, as 'U', for a value of std_logic; '0' for BIT; the left
       // of the 32-bit range for an integer; else the value.
-      if (t.k == Ty::Bit || t.k == Ty::Vec || t.k == Ty::Rec || t.k == Ty::Arr)
+      if (t.k == Ty::Bit || t.k == Ty::Vec || t.k == Ty::Rec ||
+          t.k == Ty::Arr || t.k == Ty::Time || t.k == Ty::Real)
         return leftInit(o);
       if (t.k == Ty::Int && !t.rangedInt)
         if (const constant* c = any_cast<const constant*>(init)) {
@@ -780,6 +839,14 @@ class VhdlToSv::Impl {
       case uhdmstring_typespec:
         t.k = Ty::Str;
         return t;
+      // A time: a count of femtoseconds (the unit of every translation).
+      case uhdmtime_typespec:
+        t.k = Ty::Time;
+        t.sign = true;
+        return t;
+      case uhdmreal_typespec:
+        t.k = Ty::Real;
+        return t;
       default:
         return t;
     }
@@ -817,6 +884,12 @@ class VhdlToSv::Impl {
       case uhdmref_obj: {
         const ref_obj* r = any_cast<const ref_obj*>(x);
         const any* a = r->Actual_group();
+        if (isNow(r)) {
+          Ty t;
+          t.k = Ty::Time;
+          t.sign = true;
+          return t;
+        }
         if (a && a->UhdmType() == uhdmenum_const) {
           Ty t;
           t.k = Ty::Enum;
@@ -904,6 +977,11 @@ class VhdlToSv::Impl {
             t.hasWidth = true;
             t.w = Lin::of(c->VpiSize());
           }
+        } else if (c->VpiConstType() == vpiTimeConst) {
+          t.k = Ty::Time;
+          t.sign = true;
+        } else if (c->VpiConstType() == vpiRealConst) {
+          t.k = Ty::Real;
         } else {
           t.k = Ty::Int;
           t.sign = true;
@@ -960,6 +1038,31 @@ class VhdlToSv::Impl {
       t.sign = true;
       return t;
     }
+    // TIME: + - mod rem of times; * and / by an integer or a real; a time /
+    // a time, an integer.
+    if (a.k == Ty::Time || b.k == Ty::Time) {
+      auto num = [](const Ty& x) { return x.k == Ty::Int || x.k == Ty::Real; };
+      const bool ok =
+          ((op == vpiAddOp || op == vpiSubOp || op == vpiModOp ||
+            op == vpiVhdlModOp) &&
+           a.k == b.k) ||
+          (op == vpiMultOp && (num(a) || num(b))) ||
+          (op == vpiDivOp && (num(b) || b.k == Ty::Time) && a.k == Ty::Time);
+      if (!ok) refuse(at, "arithmetic of a time other than by a number");
+      t.k = op == vpiDivOp && b.k == Ty::Time ? Ty::Int : Ty::Time;
+      t.sign = true;
+      return t;
+    }
+    // REAL: + - * / of reals (an integer literal, of universal_integer, is
+    // exact as a real).
+    if (a.k == Ty::Real || b.k == Ty::Real) {
+      if (op == vpiModOp || op == vpiVhdlModOp ||
+          (a.k != Ty::Real && a.k != Ty::Int) ||
+          (b.k != Ty::Real && b.k != Ty::Int))
+        refuse(at, "arithmetic of a real and a value that is not a number");
+      t.k = Ty::Real;
+      return t;
+    }
     const Ty& v = a.k == Ty::Vec ? a : b;
     if (v.k != Ty::Vec || !v.numeric || !v.hasWidth)
       refuse(at, "arithmetic on a value that is not a sized unsigned / signed");
@@ -1008,8 +1111,14 @@ class VhdlToSv::Impl {
       case vpiModOp:
       case vpiVhdlModOp:
         return arithTy(o, tyOf(ops.at(0)), tyOf(ops.at(1)), op);
+      case vpiAbsOp: {
+        Ty a = tyOf(ops.at(0));
+        if (a.k == Ty::Time || a.k == Ty::Real) return a;
+        t.k = Ty::Int;
+        t.sign = true;
+        return t;
+      }
       case vpiPowerOp:
-      case vpiAbsOp:
         t.k = Ty::Int;
         t.sign = true;
         return t;
@@ -1603,9 +1712,13 @@ class VhdlToSv::Impl {
         return std::to_string(c->VpiSize()) + "'h" + std::string(v.substr(4));
       refuse(c, "bit string literal " + std::string(d));
     }
-    if (c->VpiConstType() == vpiRealConst) refuse(c, "real literal");
+    if (c->VpiConstType() == vpiRealConst) return realLiteral(c);
     if (c->VpiConstType() == vpiStringConst) refuse(c, "string literal");
-    if (c->VpiConstType() == vpiTimeConst) refuse(c, "physical literal");
+    if (c->VpiConstType() == vpiTimeConst) {
+      int64_t fs;
+      if (!timeFs(c, fs)) refuse(c, "physical literal " + std::string(d));
+      return fsLiteral(fs);
+    }
     int64_t v;
     if (intValue(c, v)) {
       // A value of an enumeration (a folded constant): its literal, by its
@@ -1935,6 +2048,29 @@ class VhdlToSv::Impl {
                         : op == vpiMultOp ? "*"
                         : op == vpiDivOp  ? "/"
                                           : "%";
+        // Of times (femtoseconds, in 64 bits) and of reals: SystemVerilog's
+        // operator (a time / an integer truncates, as VHDL's).
+        // A time by a real: in double, rounded to the femtosecond, a half
+        // away from 0 (nvc's; SystemVerilog's conversion, 6.24.1).
+        if (t.k == Ty::Time &&
+            (tyOf(ops.at(0)).k == Ty::Real || tyOf(ops.at(1)).k == Ty::Real)) {
+          auto side = [&](const any* y) {
+            return tyOf(y).k == Ty::Time ? "real'(" + ex(y) + ")" : ex(y);
+          };
+          return "longint'(" + side(ops.at(0)) + " " + s + " " +
+                 side(ops.at(1)) + ")";
+        }
+        // mod of times: of the sign of the right operand; rem (%), of the
+        // left, as SystemVerilog's.
+        if (t.k == Ty::Time && op == vpiVhdlModOp) {
+          const std::string a = ex(ops.at(0)), b = ex(ops.at(1));
+          return "(((" + a + " % " + b + ") + " + b + ") % " + b + ")";
+        }
+        if (t.k == Ty::Time || t.k == Ty::Real) return binary(o, s);
+        // A time / a time: the 64-bit quotient, an integer (an int where
+        // it is assigned).
+        if (t.k == Ty::Int && tyOf(ops.at(0)).k == Ty::Time)
+          return binary(o, s);
         if (t.k == Ty::Int) {
           if (op == vpiVhdlModOp) {
             std::string a = intOperand(ops.at(0)), b = intOperand(ops.at(1));
@@ -1954,6 +2090,8 @@ class VhdlToSv::Impl {
       case vpiMinusOp: {
         Ty t = tyOf(ops.at(0));
         if (t.k == Ty::Int) return "(-" + intOperand(ops.at(0)) + ")";
+        if (t.k == Ty::Time || t.k == Ty::Real)
+          return "(-" + ex(ops.at(0)) + ")";
         if (t.k == Ty::Vec && t.numeric && t.sign && t.hasWidth)
           return sizeCast(t.w, "-" + ex(ops.at(0)));
         refuse(o, "negation of a value that is not signed");
@@ -1962,7 +2100,8 @@ class VhdlToSv::Impl {
         return ex(ops.at(0));
       case vpiAbsOp: {
         Ty t = tyOf(ops.at(0));
-        if (t.k != Ty::Int) refuse(o, "abs of a value that is not an integer");
+        if (t.k != Ty::Int && t.k != Ty::Time && t.k != Ty::Real)
+          refuse(o, "abs of a value that is not a number");
         const std::string a = intOperand(ops.at(0));
         return "((" + a + " < 0) ? -" + a + " : " + a + ")";
       }
@@ -2066,6 +2205,12 @@ class VhdlToSv::Impl {
           return "$unsigned(" + ex(ops.at(0)) + ")";
         }
         if (tt.k == Ty::Int && inner.k == Ty::Int) return intOperand(ops.at(0));
+        // REAL(i), exact; INTEGER(r), to the nearest, a half away from 0
+        // (LRM 9.3.6), as SystemVerilog's cast (6.24.1).
+        if (tt.k == Ty::Real && inner.k == Ty::Int)
+          return "real'(" + intOperand(ops.at(0)) + ")";
+        if (tt.k == Ty::Int && inner.k == Ty::Real)
+          return "int'(" + ex(ops.at(0)) + ")";
         // An integer as a numeric vector of a known length: its low bits,
         // as std_logic_arith's comparison with an integer reads it
         // (CONV_SIGNED(R, L'length + 1), the builder's conversion).
@@ -2347,9 +2492,23 @@ class VhdlToSv::Impl {
     return s;
   }
 
+  // NOW, the current time (STD.STANDARD's function, of no declaration in the
+  // model).
+  static bool isNow(const any* x) {
+    const ref_obj* r = any_cast<const ref_obj*>(x);
+    return r && r->Actual_group() == nullptr && lower(r->VpiName()) == "now";
+  }
+
   // The name of the object a reference designates.
   std::string refName(const ref_obj* r) {
     const any* a = r->Actual_group();
+    if (isNow(r)) {
+      // $time, in the unit of the module, 1 fs: exact.  A package has no
+      // unit of its own to count it in.
+      if (m_inPackage) refuse(r, "now in a package");
+      m_timedUnit = true;
+      return "longint'($time)";
+    }
     if (a == nullptr)
       refuse(r, "reference to " + std::string(r->VpiName()) +
                     " that is not resolved");
@@ -2385,8 +2544,16 @@ class VhdlToSv::Impl {
     switch (x->UhdmType()) {
       case uhdmconstant:
         return literal(any_cast<const constant*>(x), want);
-      case uhdmref_obj:
+      case uhdmref_obj: {
+        // The variable of a loop over an enumeration range is an integer
+        // in the model: as a value of the enumeration, its literal of that
+        // position (the SystemVerilog enumeration counts from 0).
+        if (want && want->k == Ty::Enum && want->ts &&
+            any_cast<const enum_typespec*>(want->ts) && tyOf(x).k == Ty::Int)
+          return svType(want->ts, x) + "'(" +
+                 refName(any_cast<const ref_obj*>(x)) + ")";
         return refName(any_cast<const ref_obj*>(x));
+      }
       case uhdmparameter:
         return declName(x);
       case uhdmbit_select: {
@@ -2569,7 +2736,7 @@ class VhdlToSv::Impl {
         // unpacked array, its dimensions after the name (kUnpacked).
         if (size_t u = es.find(kUnpacked); u != std::string::npos)
           return es.substr(0, u) + kUnpacked + dims + es.substr(u + 1);
-        if (es == "int" || es == "string" || es == "real")
+        if (es == "int" || es == "string" || es == "real" || unpackedRec(e))
           return es + kUnpacked + dims;
         // Packed: the element dims follow the array's.
         size_t br = es.find('[');
@@ -2578,10 +2745,36 @@ class VhdlToSv::Impl {
       }
       case uhdmstring_typespec:
         return "string";
+      // TIME, in femtoseconds, the unit of every translation: a signed 64-bit
+      // integer, as VHDL's (SystemVerilog's time is unsigned).
+      case uhdmtime_typespec:
+        return "longint";
+      case uhdmreal_typespec:
+        return "real";
       default:
         break;
     }
     refuse(at, "object of type " + std::string(ts->VpiName()));
+  }
+
+  // A record that a packed structure cannot hold: of a real element (or of
+  // an array of them, or of a record of one).  It is an unpacked
+  // structure, and an array of it an unpacked array.
+  bool unpackedRec(const typespec* ts, int depth = 0) {
+    const struct_typespec* st = any_cast<const struct_typespec*>(ts);
+    if (st == nullptr || st->Members() == nullptr || depth > 16) return false;
+    for (const typespec_member* m : *st->Members()) {
+      const typespec* mt = actualTs(m->Typespec());
+      for (int g = 0; g < 16; g++) {
+        const array_typespec* a = any_cast<const array_typespec*>(mt);
+        if (a == nullptr) break;
+        mt = actualTs(a->Elem_typespec());
+      }
+      if (mt == nullptr) continue;
+      if (mt->UhdmType() == uhdmreal_typespec) return true;
+      if (unpackedRec(mt, depth + 1)) return true;
+    }
+    return false;
   }
 
   // A parameter's type: int for an integer, bit for a boolean.
@@ -2591,7 +2784,6 @@ class VhdlToSv::Impl {
     if (t.k == Ty::Int) return "int";
     if (t.k == Ty::Bool) return "bit";
     if (t.k == Ty::Str) return "string";
-    if (ts->UhdmType() == uhdmreal_typespec) refuse(at, "real generic");
     return svType(ts, at);
   }
 
@@ -2667,8 +2859,9 @@ class VhdlToSv::Impl {
         rhs = sizeCast(lt.w, rhs);
       std::string d;
       if (w->Time()) {
-        d = timeLiteral(w->Time());
-        if (d.find_first_of("123456789") == std::string::npos) d.clear();
+        int64_t fs = 0;
+        d = delayOf(w->Time(), fs);
+        if (fs == 0) d.clear();
       }
       ind(out, depth);
       out += lhsText(a->Lhs());
@@ -3355,38 +3548,204 @@ class VhdlToSv::Impl {
       if (f == nullptr || f->VpiConstType() != vpiStringConst)
         refuse(c, "report of a message that is not a string");
       fmt = constString(f);
-      s += (n == "$fatal" ? ", " : "") + svString(fmt);
       next = 1;
     }
-    // Each value takes the conversion its specifier names.
+    // Each value takes the conversion its specifier names, rewritten as
+    // VHDL writes the image of the value.
+    std::string nf, vals;
     for (size_t i = 0; i < fmt.size(); i++) {
-      if (fmt[i] != '%') continue;
+      if (fmt[i] != '%') {
+        nf += fmt[i];
+        continue;
+      }
       size_t j = i + 1;
       while (j < fmt.size() &&
              (std::isdigit(static_cast<unsigned char>(fmt[j])) != 0))
         j++;
-      if (j >= fmt.size()) break;
+      if (j >= fmt.size()) {
+        nf += fmt.substr(i);
+        break;
+      }
       if (fmt[j] == '%') {
+        nf += "%%";
         i = j;
         continue;
       }
       if (next >= args.size())
         refuse(c, "report of fewer values than its format");
       const any* a = args[next++];
-      Ty t = tyOf(a);
-      if (fmt[j] == 'd' && t.k == Ty::Int) {
-        s += ", " + ex(a);
-      } else if (fmt[j] == 's' && a->UhdmType() == uhdmconstant &&
-                 any_cast<const constant*>(a)->VpiConstType() ==
-                     vpiStringConst) {
-        s += ", " + svString(constString(any_cast<const constant*>(a)));
-      } else {
-        refuse(a, "image of a value in a report (not translated yet)");
-      }
+      std::string v;
+      nf += imageFormat(a, fmt[j], v);
+      vals += ", " + v;
       i = j;
     }
     if (next != args.size()) refuse(c, "report of more values than its format");
+    if (next > 0) s += (n == "$fatal" ? ", " : "") + svString(nf) + vals;
     return s + ")";
+  }
+
+  // The conversion of a value of a report, and the value (`v`), as VHDL
+  // writes its image: %0d of an integer; a time in fs (LRM 5.2.4.1: its
+  // primary unit); a real as %.15g (the image is implementation defined;
+  // nvc's); an enumeration value its literal, a basic identifier in lower
+  // case; a bit quoted, '1'.  `conv`: the model's conversion (d, s of
+  // T'IMAGE(x) or of TO_STRING(x), t of a time, f of a real, b and h of a
+  // vector).
+  std::string imageFormat(const any* a, char conv, std::string& v) {
+    const any* x = a;
+    const typespec* prefixTs = nullptr;
+    bool toString = false;  // TO_STRING: a character is not quoted
+    // T'IMAGE(x), TO_STRING(x): the image of x (of the type of x).
+    if (const attribute_name* an = any_cast<const attribute_name*>(a);
+        an && lower(an->VpiName()) == "image") {
+      if (an->Arguments() == nullptr || an->Arguments()->size() != 1)
+        refuse(a, "attribute image of no value in a report");
+      x = an->Arguments()->front();
+      conv = 's';
+      if (const ref_typespec* rt = any_cast<const ref_typespec*>(an->Prefix()))
+        prefixTs = rt->Actual_typespec();
+    } else if (const func_call* f = any_cast<const func_call*>(a);
+               f && lower(f->VpiName()) == "to_string") {
+      if (f->Tf_call_args() == nullptr || f->Tf_call_args()->size() != 1)
+        refuse(a, "to_string of more than one value in a report");
+      x = f->Tf_call_args()->front();
+      conv = 's';
+      toString = true;
+    }
+    if (conv == 's' && x->UhdmType() == uhdmconstant &&
+        any_cast<const constant*>(x)->VpiConstType() == vpiStringConst) {
+      v = svString(constString(any_cast<const constant*>(x)));
+      return "%s";
+    }
+    // TRUE, FALSE (a literal the model keeps as a bit).
+    if (const constant* k = any_cast<const constant*>(x)) {
+      const std::string d = lower(k->VpiDecompile());
+      if (d == "true" || d == "false") {
+        v = svString(d);
+        return "%s";
+      }
+    }
+    // A value the model folded to its position (BIT'IMAGE(a'SUBTYPE'LEFT)
+    // is of the constant 0): the literal of the prefix type there.
+    if (const constant* k = any_cast<const constant*>(x); k && prefixTs) {
+      int64_t pos;
+      if (intValue(k, pos)) {
+        if (bitType(prefixTs) && (pos == 0 || pos == 1)) {
+          v = svString(pos ? "'1'" : "'0'");
+          return "%s";
+        }
+        if (const enum_typespec* et =
+                any_cast<const enum_typespec*>(prefixTs)) {
+          if (et->Enum_consts() == nullptr || pos < 0 ||
+              pos >= static_cast<int64_t>(et->Enum_consts()->size()))
+            refuse(a, "image of a position out of its enumeration");
+          std::string n(et->Enum_consts()->at(pos)->VpiName());
+          if (!n.empty() && n.front() != '\\' && n.front() != '\'')
+            n = lower(n);
+          v = svString(n);
+          return "%s";
+        }
+      }
+    }
+    // Of a scalar, the image is that of its type, whatever conversion the
+    // model guessed (%t of time'image(t1 - t0) / 1 ps).
+    const Ty t = tyOf(x);
+    const bool digits = conv == 'h' || conv == 'o';
+    switch (t.k) {
+      case Ty::Int:
+        if (digits) break;
+        v = intOperand(x);
+        return "%0d";
+      case Ty::Time:
+        if (digits) break;
+        v = ex(x);
+        return "%0d fs";
+      case Ty::Real:
+        if (digits) break;
+        v = ex(x);
+        return "%.15g";
+      case Ty::Bool:
+        if (conv != 's' && conv != 'b') break;
+        // (Strings, not literals: a literal would be padded to the
+        // longer one.)
+        v = "(" + ex(x) + R"( ? string'("true") : string'("false")))";
+        return "%s";
+      case Ty::Bit: {
+        // Of BIT alone: std_ulogic's 'U' and 'X' are one x.  (Of BIT'IMAGE,
+        // of an element of a BIT_VECTOR.)
+        const typespec* bts = t.ts;
+        if (bts == nullptr && prefixTs) bts = prefixTs;
+        if (bts == nullptr)
+          if (const bit_select* b = any_cast<const bit_select*>(x))
+            bts = objTs(b->Actual_group());
+        if (conv == 'h' || conv == 'o') break;
+        // Of std_ulogic: x and z as 'X' and 'Z'; 'U', 'W' and '-', of no
+        // SystemVerilog value, are x ('X'), 'L' and 'H' 0 and 1.
+        v = bitType(bts) ? ex(x) : upper("%b", ex(x));
+        const char* f = bitType(bts) ? "%b" : "%s";
+        // T'IMAGE quotes the character; TO_STRING (the model's %b of it) does
+        // not.
+        return toString || conv == 'b' ? f : "'" + std::string(f) + "'";
+      }
+      case Ty::Vec:
+        // TO_STRING: the bits; TO_HSTRING, TO_OSTRING: the digits, in upper
+        // case, of the value padded to a whole digit on the left, with 0 (of
+        // a signed vector: with its sign).  Of std_ulogic: as a bit above;
+        // a digit of an X or a Z bit is X or Z (VHDL's is X but for one of
+        // four Z bits).
+        if (conv == 'b') {
+          if (bitType(t.ts) && !t.numeric) {
+            v = ex(x);
+            return "%b";
+          }
+          v = upper("%b", ex(x));
+          return "%s";
+        }
+        if (conv == 'h' || conv == 'o') {
+          const int64_t dw = conv == 'h' ? 4 : 3;
+          if (!t.hasWidth || !t.w.isConst())
+            refuse(a, "image in digits of a vector of no known length");
+          std::string e = ex(x);
+          const int64_t padded = (t.w.c + dw - 1) / dw * dw;
+          if (t.numeric && t.sign && padded != t.w.c)
+            e = sizeCast(Lin::of(padded), "$signed(" + e + ")");
+          v = upper(conv == 'h' ? "%h" : "%o", e);
+          return "%s";
+        }
+        break;
+      case Ty::Enum:
+        if (conv != 's') break;
+        return enumImage(x, t, v);
+      default:
+        break;
+    }
+    refuse(a, "image of a value in a report (not translated yet)");
+  }
+
+  // The image of an enumeration value: its literal, by a choice of each.
+  std::string enumImage(const any* x, const Ty& t, std::string& v) {
+    const enum_typespec* et = any_cast<const enum_typespec*>(t.ts);
+    if (et == nullptr || et->Enum_consts() == nullptr ||
+        et->Enum_consts()->empty() || et->Enum_consts()->size() > 64)
+      refuse(x,
+             "image of an enumeration value of a type of no literals, or "
+             "of more than 64");
+    const std::string e = ex(x);
+    std::string r;
+    std::string last;
+    for (const enum_const* ec : *et->Enum_consts()) {
+      std::string n(ec->VpiName());
+      // A basic identifier, in lower case (LRM 5.7); a character literal
+      // or an extended identifier, as it is.
+      if (!n.empty() && n.front() != '\\' && n.front() != '\'') n = lower(n);
+      if (ec != et->Enum_consts()->back())
+        r += "(" + e + " == " + qualName(ec) + ") ? string'(" + svString(n) +
+             ") : ";
+      else
+        last = "string'(" + svString(n) + ")";
+    }
+    v = "(" + r + last + ")";
+    return "%s";
   }
 
   // The value of a string constant.
@@ -3420,9 +3779,275 @@ class VhdlToSv::Impl {
                  "s";
       }
     }
-    refuse(x,
-           "delay that is not a time literal (time objects are not "
-           "translated yet)");
+    int64_t fs;
+    if (timeFs(c, fs)) return std::to_string(fs);
+    refuse(x, "delay that is not a time literal");
+  }
+
+  // The value of a physical literal of TIME (12 ns, 1.5 us, 2 hr) in
+  // femtoseconds, exactly: false for one that is not a whole number of them
+  // or that 64 bits cannot hold.
+  static bool timeFs(const constant* c, int64_t& fs) {
+    if (c == nullptr || c->VpiConstType() != vpiTimeConst) return false;
+    std::string d;
+    for (char ch : c->VpiDecompile())
+      if (!std::isspace(static_cast<unsigned char>(ch)) && ch != '_')
+        d += static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    size_t u = d.size();
+    while (u > 0 && std::isalpha(static_cast<unsigned char>(d[u - 1]))) u--;
+    const std::string unit = d.substr(u);
+    std::string num = d.substr(0, u);
+    int64_t mult = 1;
+    int exp10 = 0;
+    if (unit == "fs") {
+      exp10 = 0;
+    } else if (unit == "ps") {
+      exp10 = 3;
+    } else if (unit == "ns") {
+      exp10 = 6;
+    } else if (unit == "us") {
+      exp10 = 9;
+    } else if (unit == "ms") {
+      exp10 = 12;
+    } else if (unit == "sec") {
+      exp10 = 15;
+    } else if (unit == "min") {
+      exp10 = 15;
+      mult = 60;
+    } else if (unit == "hr") {
+      exp10 = 15;
+      mult = 3600;
+    } else {
+      return false;
+    }
+    if (num.empty()) num = "1";  // a unit alone: one of it
+    // digits[.digits][e[+|-]digits]
+    std::string digits;
+    size_t i = 0;
+    while (i < num.size() && std::isdigit(static_cast<unsigned char>(num[i])))
+      digits += num[i++];
+    if (digits.empty()) return false;
+    if (i < num.size() && num[i] == '.') {
+      i++;
+      const size_t f = i;
+      while (i < num.size() && std::isdigit(static_cast<unsigned char>(num[i])))
+        digits += num[i++];
+      if (i == f) return false;
+      exp10 -= static_cast<int>(i - f);
+    }
+    if (i < num.size() && num[i] == 'e') {
+      i++;
+      bool neg = false;
+      if (i < num.size() && (num[i] == '+' || num[i] == '-'))
+        neg = num[i++] == '-';
+      const size_t f = i;
+      int e = 0;
+      while (i < num.size() &&
+             std::isdigit(static_cast<unsigned char>(num[i]))) {
+        e = e * 10 + (num[i++] - '0');
+        if (e > 100) return false;
+      }
+      if (i == f) return false;
+      exp10 += neg ? -e : e;
+    }
+    if (i != num.size()) return false;
+    // digits * 10^exp10 * mult, a whole number.
+    while (exp10 < 0 && digits.size() > 1 && digits.back() == '0') {
+      digits.pop_back();
+      exp10++;
+    }
+    int64_t v = 0;
+    for (char ch : digits)
+      if (!mul64(v, 10, v) || !add64(v, ch - '0', v)) return false;
+    if (exp10 < 0) {
+      if (v != 0) return false;  // below the resolution
+      exp10 = 0;
+    }
+    for (int k = 0; k < exp10; k++)
+      if (!mul64(v, 10, v)) return false;
+    if (!mul64(v, mult, v)) return false;
+    fs = v;
+    return true;
+  }
+
+  // A TIME value: its femtoseconds (the unit of the translation).
+  static std::string fsLiteral(int64_t fs) {
+    if (fs == INT64_MIN) return "longint'(64'h8000000000000000)";
+    if (fs < 0) return "(-64'sd" + std::to_string(-fs) + ")";
+    return "64'sd" + std::to_string(fs);
+  }
+
+  // A real literal as SystemVerilog writes it (a based one is refused).
+  std::string realLiteral(const constant* c) {
+    std::string d;
+    for (char ch : c->VpiDecompile())
+      if (ch != '_')
+        d += static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    // [-]digits.digits[e[+|-]digits]
+    size_t i = !d.empty() && d[0] == '-' ? 1 : 0;
+    auto digits = [&]() {
+      const size_t f = i;
+      while (i < d.size() && std::isdigit(static_cast<unsigned char>(d[i])))
+        i++;
+      return i > f;
+    };
+    bool ok = digits() && i < d.size() && d[i++] == '.' && digits();
+    if (ok && i < d.size() && d[i] == 'e') {
+      i++;
+      if (i < d.size() && (d[i] == '+' || d[i] == '-')) i++;
+      ok = digits();
+    }
+    if (!ok || i != d.size()) refuse(c, "real literal " + d);
+    return d[0] == '-' ? "(" + d + ")" : d;
+  }
+
+  // The value of a static TIME expression, in femtoseconds: of physical
+  // literals, constants, generics and integer literals.  False where it is
+  // not known (a variable, a signal, now).  A generic takes its value in
+  // `env` (by name), else its default; `gens` collects those it reads.
+  using GenericEnv = std::map<std::string, int64_t>;
+  bool timeEval(const any* x, int64_t& fs, const GenericEnv* env = nullptr,
+                std::set<std::string>* gens = nullptr, int depth = 0) {
+    if (x == nullptr || depth > 32) return false;
+    if (const constant* c = any_cast<const constant*>(x)) return timeFs(c, fs);
+    if (const ref_obj* r = any_cast<const ref_obj*>(x)) {
+      const parameter* p = any_cast<const parameter*>(r->Actual_group());
+      if (p == nullptr) return false;
+      if (!p->VpiLocalParam()) {
+        const std::string n = lower(p->VpiName());
+        if (gens) gens->insert(n);
+        if (env)
+          if (auto it = env->find(n); it != env->end()) {
+            fs = it->second;
+            return true;
+          }
+      }
+      const scope* sc = any_cast<const scope*>(p->VpiParent());
+      if (sc == nullptr) return false;
+      for (const auto& [q, pa] : paramAssigns(sc))
+        if (q == p) return timeEval(pa->Rhs(), fs, env, gens, depth + 1);
+      return false;
+    }
+    const operation* o = any_cast<const operation*>(x);
+    if (o == nullptr) return false;
+    std::vector<const any*> ops = operands(o);
+    const int op = o->VpiOpType();
+    int64_t a = 0, b = 0;
+    if (ops.size() == 1) {
+      if (!timeEval(ops[0], a, env, gens, depth + 1)) return false;
+      if (op == vpiPlusOp) {
+        fs = a;
+        return true;
+      }
+      if (op == vpiMinusOp && a != INT64_MIN) {
+        fs = -a;
+        return true;
+      }
+      return false;
+    }
+    if (ops.size() != 2) return false;
+    // A time by a real literal: in double, rounded a half away from 0.
+    auto real = [](const any* y, double& r) {
+      const constant* c = any_cast<const constant*>(y);
+      if (c == nullptr || c->VpiConstType() != vpiRealConst) return false;
+      std::string d;
+      for (char ch : c->VpiDecompile())
+        if (ch != '_') d += ch;
+      if (d.find('#') != std::string::npos) return false;
+      try {
+        r = std::stod(d);
+      } catch (...) {
+        return false;
+      }
+      return true;
+    };
+    double rv = 0;
+    if ((op == vpiMultOp || op == vpiDivOp) && real(ops[1], rv) &&
+        timeEval(ops[0], a, env, gens, depth + 1)) {
+      const double v = op == vpiMultOp ? static_cast<double>(a) * rv
+                                       : static_cast<double>(a) / rv;
+      if (!(std::fabs(v) < 9.0e18)) return false;
+      fs = std::llround(v);
+      return true;
+    }
+    if (op == vpiMultOp && real(ops[0], rv) &&
+        timeEval(ops[1], b, env, gens, depth + 1)) {
+      const double v = rv * static_cast<double>(b);
+      if (!(std::fabs(v) < 9.0e18)) return false;
+      fs = std::llround(v);
+      return true;
+    }
+    switch (op) {
+      case vpiAddOp:
+        return timeEval(ops[0], a, env, gens, depth + 1) &&
+               timeEval(ops[1], b, env, gens, depth + 1) && add64(a, b, fs);
+      case vpiSubOp:
+        return timeEval(ops[0], a, env, gens, depth + 1) &&
+               timeEval(ops[1], b, env, gens, depth + 1) && sub64(a, b, fs);
+      case vpiMultOp:
+        if (timeEval(ops[0], a, env, gens, depth + 1))
+          return constEval(ops[1], b) && mul64(a, b, fs);
+        return constEval(ops[0], a) &&
+               timeEval(ops[1], b, env, gens, depth + 1) && mul64(a, b, fs);
+      case vpiDivOp:
+        if (!timeEval(ops[0], a, env, gens, depth + 1) ||
+            !constEval(ops[1], b) || b == 0 || (a == INT64_MIN && b == -1))
+          return false;
+        fs = a / b;
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  // The delay of a wait for or of a waveform element: its SystemVerilog
+  // text, and its value.  A literal keeps its unit (12ns); another
+  // static time is its expression, in femtoseconds.  One that is not static is
+  // refused: were it 0, the wait would be a delta cycle, which
+  // SystemVerilog does not count.
+  std::string delayOf(const any* x, int64_t& fs) {
+    std::set<std::string> gens;
+    if (!timeEval(x, fs, nullptr, &gens)) {
+      if (tyOrUnknown(x).k == Ty::Time)
+        refuse(x,
+               "delay that is not static (at 0 it would be a delta cycle, "
+               "which SystemVerilog does not count)");
+      refuse(x, "delay that is not a time");
+    }
+    if (fs < 0) refuse(x, "negative delay");
+    // Of a generic: its value at each instance of the design too (the
+    // parameter of the translation is a longint of femtoseconds).
+    if (!gens.empty()) {
+      if (fs == 0)
+        refuse(x,
+               "delay of a generic of 0 (a delta cycle, which "
+               "SystemVerilog does not count)");
+      std::vector<const module_inst*> insts;
+      if (m_module && m_design->TopModules())
+        for (const module_inst* t : *m_design->TopModules())
+          unitInstances(t, m_module->VpiDefName(), insts);
+      for (const module_inst* e : insts) {
+        GenericEnv env;
+        if (e->Param_assigns())
+          for (const param_assign* pa : *e->Param_assigns()) {
+            if (pa->Lhs() == nullptr) continue;
+            const std::string n = lower(pa->Lhs()->VpiName());
+            if (!gens.count(n)) continue;
+            int64_t v;
+            if (!timeEval(pa->Rhs(), v))
+              refuse(x, "delay of a generic whose value at instance " +
+                            std::string(e->VpiFullName()) + " is not static");
+            env[n] = v;
+          }
+        int64_t v;
+        if (!timeEval(x, v, &env) || v <= 0)
+          refuse(x, "delay of a generic that instance " +
+                        std::string(e->VpiFullName()) +
+                        " makes 0 or negative (at 0, a delta cycle)");
+      }
+    }
+    if (x->UhdmType() == uhdmconstant) return timeLiteral(x);
+    return ex(x);
   }
 
   // A wait statement: wait on s; wait until c; wait for t; wait.
@@ -3434,12 +4059,13 @@ class VhdlToSv::Impl {
       refuse(w, "wait with a timeout and a condition or a sensitivity list");
     ind(out, depth);
     if (tmo) {
-      const std::string t = timeLiteral(tmo);
+      int64_t fs = 0;
+      const std::string t = delayOf(tmo, fs);
       // wait for 0 ns: a delta cycle.  SystemVerilog's regions do not
       // count them (a continuous assignment settles in the same region, a
       // concurrent one of VHDL a delta later), so what it reads after may
       // differ.
-      if (t.find_first_of("123456789") == std::string::npos)
+      if (fs == 0)
         refuse(w,
                "wait for 0 ns (a delta cycle, which SystemVerilog does "
                "not count)");
@@ -3975,7 +4601,8 @@ class VhdlToSv::Impl {
           refuse(ts,
                  "record of no element (SystemVerilog has no empty "
                  "structure)");
-        std::string s = "typedef struct packed {\n";
+        std::string s = unpackedRec(st) ? "typedef struct {\n"
+                                        : "typedef struct packed {\n";
         if (st->Members())
           for (const typespec_member* m : *st->Members()) {
             s += "    " + decl(actualTs(m->Typespec()), m, declName(m)) + ";\n";
@@ -3993,6 +4620,9 @@ class VhdlToSv::Impl {
       }
       case uhdmint_typespec:
         return "typedef int " + n + ";\n";
+      // A floating-point type: a real (a double, VHDL-2008's 64 bits).
+      case uhdmreal_typespec:
+        return "typedef real " + n + ";\n";
       default:
         break;
     }
@@ -4292,6 +4922,15 @@ class VhdlToSv::Impl {
                    " not found in " + std::string(unitName(m->VpiDefName())));
   }
 
+  // The elaborated instances of the unit `def`, at and under `e`.
+  static void unitInstances(const module_inst* e, std::string_view def,
+                            std::vector<const module_inst*>& r) {
+    if (e == nullptr) return;
+    if (e->VpiDefName() == def) r.push_back(e);
+    if (e->Modules())
+      for (const module_inst* c : *e->Modules()) unitInstances(c, def, r);
+  }
+
   // The elaborated instances of `rm`: those of its name and unit in an
   // instance of the unit that holds it.
   void elabInstances(const module_inst* e, std::string_view parentDef,
@@ -4505,6 +5144,13 @@ class VhdlToSv::Impl {
   std::string package_(const package* p) {
     // The support package: nothing (its calls are written out).
     if (isSupportPackage(p)) return "";
+    m_inPackage = true;
+    m_module = nullptr;
+    m_upper = false;
+    struct Reset {
+      bool& b;
+      ~Reset() { b = false; }
+    } reset{m_inPackage};
     m_enumLiterals.clear();
     m_genericDefaults.clear();
     std::string out = "package " + declName(p) + ";\n";
@@ -4549,13 +5195,16 @@ class VhdlToSv::Impl {
     if (p->Array_nets() && !p->Array_nets()->empty())
       refuse(p->Array_nets()->front(), "signal of an array type in a package");
     sortItems(items);
+    if (m_upper) out += kUpperFn;
     for (const Item& i : items) out += i.text;
     return out + "endpackage\n";
   }
 
   std::string module_(const module_inst* m) {
+    m_module = m;
     m_enumLiterals.clear();
     m_timedUnit = false;
+    m_upper = false;
     m_moduleTypes.clear();
     m_tick = false;
     // The names a module item of the unit may not take.
@@ -4843,8 +5492,9 @@ class VhdlToSv::Impl {
           if (lt.rangedInt && tyOf(ca->Rhs()).k == Ty::Int &&
               !tyOf(ca->Rhs()).rangedInt && lt.hasWidth)
             rhs = sizeCast(lt.w, rhs);
-          const std::string d = timeLiteral(ca->Delay());
-          if (d.find_first_of("123456789") == std::string::npos)
+          int64_t fs = 0;
+          const std::string d = delayOf(ca->Delay(), fs);
+          if (fs == 0)
             refuse(ca, "concurrent signal assignment of a zero delay");
           m_timedUnit = true;
           i.text = "  always begin\n    ";
@@ -4917,6 +5567,7 @@ class VhdlToSv::Impl {
     if (m_timedUnit || designTimed())
       out += "  timeunit 1fs;\n  timeprecision 1fs;\n";
     if (m_tick) out += "  logic vhd2sv_tick = 1'b0;\n";
+    if (m_upper) out += kUpperFn;
     for (const Item& i : items) out += i.text;
     return out + "endmodule\n";
   }
@@ -4989,6 +5640,18 @@ class VhdlToSv::Impl {
   // Whether the unit has a process of wait statements (its delays need a
   // time unit), and the count of the blocks its waits declared.
   bool m_timedUnit = false;
+  bool m_inPackage = false;               // translating a package
+  const module_inst* m_module = nullptr;  // the module being translated
+  bool m_upper = false;                   // the unit declares vhd2sv_upper
+  // The image of a std_logic value in VHDL's letters: %b's x and z in upper
+  // case.
+  static constexpr const char* kUpperFn =
+      "  function automatic string vhd2sv_upper(string s);\n"
+      "    return s.toupper();\n  endfunction\n";
+  std::string upper(const std::string& fmt, const std::string& x) {
+    m_upper = true;
+    return "vhd2sv_upper($sformatf(\"" + fmt + "\", " + x + "))";
+  }
   int m_designTimed = -1;     // designTimed(), once known
   int m_designObserved = -1;  // designObserved(), once known
   // The types the module being translated declares as module items.

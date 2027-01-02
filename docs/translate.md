@@ -140,9 +140,8 @@ refusal of that unit ("internal error of the translator"), not a crash.
   tool. Refused: `wait for 0 ns` (a delta cycle: SystemVerilog's regions do
   not count them, and a concurrent assignment of VHDL settles one delta
   later than a continuous one), a wait with both a timeout and a condition
-  or a sensitivity list, `exit` or `next` of a named loop, a process of no
-  wait and no sensitivity list, and the `'image` of a value other than an
-  integer in a message.
+  or a sensitivity list, `exit` or `next` of a named loop, and a process of
+  no wait and no sensitivity list.
 - **Time 0 of a design whose processes see it.** VHDL runs every process
   once at time 0 with the initial values of the signals; the value a
   concurrent assignment computes is an event a delta later (LRM 14.7.5).
@@ -180,6 +179,50 @@ refusal of that unit ("internal error of the translator"), not a crash.
   assigns again, and a concurrent delay of another signal's value), a
   waveform of a null transaction, and a zero delay of a concurrent
   assignment.
+- **Time and real values** (Surelog #5056). A `time` is a `longint` of
+  femtoseconds, the unit of every translation (`timeunit 1fs`), and it is
+  signed, as VHDL's is. `12 ns` in an expression is `64'sd12000000`, and
+  `now` is `longint'($time)`. Times add and subtract. They multiply or
+  divide by an integer, and a time divided by a time is an integer. `rem`
+  of times is `%`, with the sign of the left operand, and `mod` is
+  `((a % b) + b) % b`, with the sign of the right one. A time
+  times a real is computed in double and rounded to the femtosecond, a
+  half away from 0: that is nvc's rounding and SystemVerilog's conversion.
+  A `real` is a `real`, and a floating-point type is a `typedef real`.
+  `real(i)` is `real'(i)` and `integer(r)` is `int'(r)`, both rounded to
+  the nearest, a half away from 0. An object of no initial value starts at
+  its type's left bound: `time'low`, `real'low`, 0 fs for `delay_length`,
+  or the left bound of a real subtype's range. A record with a real
+  element is an unpacked structure, and an array of such records is an
+  unpacked array. A generic of type `time` is a `longint` parameter.
+  A `wait for` or an `after` can be a static time: one of literals,
+  constants, generics and integer literals (`#((PERIOD / 2))`). When it
+  reads a generic, its value at every instance of the design must be more
+  than 0.
+  A report writes each value as VHDL's image of it, whatever conversion
+  the model guessed:
+  - an integer with `%0d`;
+  - a time with `%0d fs` (its primary unit);
+  - a real with `%.15g` (the image is implementation defined; this is
+    nvc's);
+  - an enumeration value as its literal, a basic identifier in lower
+    case;
+  - a boolean as `true` or `false`;
+  - a `bit` or `std_logic` value quoted (`'1'`), which `to_string` does
+    not quote;
+  - a vector as its bits. `to_hstring` and `to_ostring` give its digits in
+    upper case (`vhd2sv_upper`, a function the unit declares), padded on
+    the left to a whole digit: with 0, or with the sign of a `signed`.
+  A `std_logic` value has SystemVerilog's four: x and z are written `X`
+  and `Z`. `'U'`, `'W'` and `'-'` have no SystemVerilog value and are x
+  (`X`); `'L'` and `'H'` are 0 and 1. A digit with an x or z bit is `X`
+  or `Z`, where VHDL writes `Z` only for four `Z` bits.
+  Refused by name:
+  - a delay that is not static: at 0 it would be a delta cycle;
+  - a delay of a generic that an instance sets to 0;
+  - an object of a subtype of `time` with no initial value: the model keeps
+    no range of a subtype of `time`, so its left bound is not known;
+  - `now` in a package, which has no time unit of its own.
 - **Variables of a combinational process.** A VHDL variable keeps its value
   from one run of its process to the next; tools read an `always_comb` as
   logic, and the initializer of a variable declared in it runs once. So a
@@ -217,8 +260,9 @@ refusal of that unit ("internal error of the translator"), not a crash.
   - generate statements;
   - subprograms and calls other than the `numeric_std` ones and those of
     `sv2vhd_pkg` above;
-  - attributes with a parameter (`'image`, `'pos`, `'val`);
-  - `real`, `time` and physical types, files and access types;
+  - attributes with a parameter (`'pos`, `'val`), and `'image` other
+    than in a report (above, **Time and real values**);
+  - physical types other than `time`, files and access types;
   - string objects other than generics;
   - mode views; `inout` ports;
   - signal assignments with `after` or waveforms other than those
