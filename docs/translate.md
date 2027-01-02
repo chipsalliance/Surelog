@@ -223,6 +223,52 @@ refusal of that unit ("internal error of the translator"), not a crash.
   - an object of a subtype of `time` with no initial value: the model keeps
     no range of a subtype of `time`, so its left bound is not known;
   - `now` in a package, which has no time unit of its own.
+- **Subprograms** (Surelog #5056). A function is a `function automatic`
+  and a procedure a `function automatic void`, or a `task automatic` when
+  it waits or drives a signal. Automatic, because VHDL elaborates the
+  declarations of a subprogram at each call, and a recursive call is then
+  a plain call. A subprogram declared in a process is a module item. SV
+  has no overloading, so overloads of one name in one scope are numbered:
+  `add__1`, `add__2`, in declaration order. A call takes its actuals in
+  the order of the formals, named or positional, and the default of each
+  one it omits. An `in` formal of a variable or a constant is an `input`;
+  `out` and `inout` are `output` and `inout`. SV copies those in and out
+  at the return, as VHDL does for a scalar.
+  - A procedure with a signal formal that it drives or waits on is
+    written inline at each call, as a block. A task cannot take a signal:
+    in Verilator, a `ref` argument takes no nonblocking assignment. The
+    block holds the procedure's variables and its other formals as
+    automatic variables, `vhd2sv_<procedure>_<n>_<name>`. A signal formal
+    becomes its actual, and a `return` becomes a `disable` of the block's
+    body. A procedure whose `wait for` reads a formal is also inline, so
+    that the delay is the static value of the actual.
+  - A subprogram with an unconstrained formal (`x : bit_vector`) is
+    written once for each set of actual types (`rev__1`, `rev__2`). The
+    attributes of the formal (`'left`, `'range`, `'length`...) become the
+    bounds of the actual's type. Its value, when it is unconstrained,
+    takes the type of the object it returns, or the width of a
+    `numeric_std` operation (`x + 1`).
+  - A concurrent procedure call may wait: its process is the call,
+    followed by a wait on its signal inputs.
+
+  Refused by name:
+  - a `return` outside a subprogram;
+  - a file formal;
+  - a recursive call of an inline procedure. The block is written out at
+    translation time, but the recursion depth is known only at run time.
+    The procedure cannot be a task instead, since a task takes no signal
+    it can drive with a nonblocking assignment;
+  - a call of a procedure of a library: IEEE, or STD other than
+    `std.env.finish` and `stop`.
+
+  Not yet (SystemVerilog has an equivalent; a later family):
+  - an actual of an unconstrained formal that is not the name of an
+    object of a constrained type, such as a slice `f(a(3 downto 0))`.
+    UHDM can carry the slice's type (an `expr` has a `typespec`), but the
+    VHDL model sets none, so the copy has no type to take;
+  - a composite signal formal of an inline procedure whose actual is not
+    a name (a slice or an element): a selection of the formal in the body
+    would have to be mapped onto the actual's indices.
 - **Variables of a combinational process.** A VHDL variable keeps its value
   from one run of its process to the next; tools read an `always_comb` as
   logic, and the initializer of a variable declared in it runs once. So a
@@ -252,14 +298,15 @@ refusal of that unit ("internal error of the translator"), not a crash.
   64 bits, `sv_bitsel` or `sv_in` of a value that is not a vector of the
   design, and `sv_rep` of a count that is not a constant of at least 1. A
   package named `sv2vhd_pkg` with any other text is translated like any
-  package, so its subprograms are refused.
+  package, so its subprograms are translated like any others
+  (**Subprograms** above).
 - **`case`.** A VHDL case covers every value of its selector. When there is
   no `others` over an enumeration or an integer, the last alternative is
   the SystemVerilog `default`.
 - **Not translated yet (refused).**
   - generate statements;
-  - subprograms and calls other than the `numeric_std` ones and those of
-    `sv2vhd_pkg` above;
+  - calls of IEEE subprograms other than the `numeric_std` ones above,
+    and the subprograms the **Subprograms** section refuses;
   - attributes with a parameter (`'pos`, `'val`), and `'image` other
     than in a report (above, **Time and real values**);
   - physical types other than `time`, files and access types;

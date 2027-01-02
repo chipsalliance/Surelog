@@ -1,0 +1,68 @@
+[INF:CM0023] Creating log file "${SURELOG_DIR}/build/regression/TranslateVhd2SvSubprog/slpp_all/surelog.log".
+[INF:CP0300] Compilation...
+[INF:EL0526] Design Elaboration...
+[NTE:EL0503] Top level module "work@tb".
+[NTE:EL0508] Nb Top level modules: 1.
+[NTE:EL0509] Max instance depth: 0.
+[NTE:EL0510] Nb instances: 0.
+[NTE:EL0511] Nb leaf instances: 0.
+[INF:UH0706] Creating UHDM Model...
+=== UHDM Object Stats Begin (Non-Elaborated Model) ===
+always                                                 6
+array_typespec                                         4
+assignment                                            44
+attribute_name                                        32
+begin                                                 40
+bit_select                                             6
+bit_typespec                                          13
+bit_var                                                8
+byte_typespec                                          1
+constant                                             125
+design                                                 1
+enum_const                                             4
+enum_typespec                                          1
+event_control                                          2
+for_stmt                                               6
+func_call                                             18
+function                                              13
+hier_path                                             12
+if_stmt                                                6
+import_typespec                                        2
+int_typespec                                           3
+int_var                                               25
+integer_net                                            2
+io_decl                                               39
+logic_net                                             10
+module_inst                                            2
+operation                                             59
+package                                                1
+range                                                 16
+ref_obj                                              206
+ref_typespec                                         100
+return_stmt                                           17
+string_typespec                                        1
+struct_typespec                                        2
+struct_var                                             4
+sys_func_call                                         12
+task                                                   9
+task_call                                             14
+time_typespec                                          1
+typespec_member                                        4
+wait_stmt                                             13
+while_stmt                                             2
+=== UHDM Object Stats End ===
+[INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/TranslateVhd2SvSubprog/slpp_all/surelog.uhdm ...
+[INF:UH0773] ${SURELOG_DIR}/tests/TranslateVhd2SvSubprog/tb.vhd Translated file: ${SURELOG_DIR}/build/regression/TranslateVhd2SvSubprog/tb.sv.
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 0
+[WARNING] : 0
+[   NOTE] : 5
+
+============================== Begin Linting Results ==============================
+[LINT]: ${SURELOG_DIR}/tests/TranslateVhd2SvSubprog/tb.vhd:130:3: Non synthesizable construct, process with wait, kept: it drives signal stop
+[LINT]: ${SURELOG_DIR}/tests/TranslateVhd2SvSubprog/tb.vhd:19:5: Non synthesizable construct, wait for, kept: it drives signal s
+[LINT]: ${SURELOG_DIR}/tests/TranslateVhd2SvSubprog/tb.vhd:108:7: Non synthesizable construct, wait for, kept: it drives signal c
+[LINT]: ${SURELOG_DIR}/tests/TranslateVhd2SvSubprog/tb.vhd:110:7: Non synthesizable construct, wait for, kept: it drives signal c
+[LINT]: ${SURELOG_DIR}/tests/TranslateVhd2SvSubprog/tb.vhd:112:5: Non synthesizable construct, wait, kept: it drives signal c
+============================== End Linting Results ==============================

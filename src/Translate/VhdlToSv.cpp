@@ -701,10 +701,247 @@ class VhdlToSv::Impl {
 
   std::string declName(const any* decl) {
     if (decl == nullptr) return "";
+    if (auto it = m_subst.find(decl); it != m_subst.end()) return it->second;
+    if (decl->UhdmType() == uhdmfunction || decl->UhdmType() == uhdmtask)
+      return subName(decl);
     std::string n(unitName(decl->VpiName()));
     if (size_t dot = n.rfind('.'); dot != std::string::npos)
       n = n.substr(dot + 1);
     return escaped(spelled(decl, n));
+  }
+
+  // Of a procedure inlined at a call: the name of each of its formals and
+  // variables there (a signal formal: its actual), and the actual of each
+  // signal formal (its type, of an unconstrained formal).
+  std::map<const any*, std::string> m_subst;
+  std::map<const any*, const any*> m_substActual;
+  std::map<const any*, const any*> m_formalActual;  // of an input formal
+  // Of a subprogram specialized for the types of its actuals: the type of
+  // each unconstrained formal, and of its value.
+  std::map<const any*, const typespec*> m_formalTs;
+  // The value type of the specialization being translated ("" but of an
+  // unconstrained one), and of the last one a call named.
+  struct SpecRet {
+    std::string sv;
+    Ty ty;
+  };
+  SpecRet m_specRet, m_lastSpecRet;
+  std::map<std::string, std::string> m_specNames;  // of the unit
+  std::vector<std::string> m_specs;                // their text
+
+  // An array type of no range: of a formal, or a function's value, that
+  // takes that of its actual.
+  static bool unconstrainedTs(const typespec* ts) {
+    if (const logic_typespec* lt = any_cast<const logic_typespec*>(ts))
+      return (lt->Ranges() == nullptr || lt->Ranges()->empty()) &&
+             (lt->VpiVector() ||
+              named(ts, {"std_logic_vector", "std_ulogic_vector", "signed",
+                         "unsigned", "unresolved_signed", "unresolved_unsigned",
+                         "u_signed", "u_unsigned"}));
+    if (const bit_typespec* bt = any_cast<const bit_typespec*>(ts))
+      return (bt->Ranges() == nullptr || bt->Ranges()->empty()) &&
+             (bt->VpiVector() || named(ts, {"bit_vector"}));
+    if (const array_typespec* at = any_cast<const array_typespec*>(ts))
+      return at->Ranges() == nullptr || at->Ranges()->empty();
+    return false;
+  }
+
+  // Whether a subprogram is translated at each call, for the types of the
+  // actuals: of an unconstrained formal or value (SystemVerilog has no
+  // unconstrained array: each call is of the types it passes).
+  bool specialized(const task_func* tf) {
+    if (tf->Io_decls())
+      for (const io_decl* io : *tf->Io_decls())
+        if (unconstrainedTs(actualTs(io->Typespec()))) return true;
+    if (const function* fn = any_cast<const function*>(tf))
+      return fn->Return() && unconstrainedTs(objTs(fn->Return()));
+    return false;
+  }
+
+  // The type of an actual, for an unconstrained formal.
+  const typespec* actualTypeOf(const any* a) {
+    // (Of a slice or an expression, the model holds no type of its own
+    // range.)
+    const typespec* ts = nullptr;
+    if (a->UhdmType() == uhdmref_obj)
+      ts = objTs(any_cast<const ref_obj*>(a)->Actual_group());
+    if (ts == nullptr || unconstrainedTs(ts))
+      refuse(a,
+             "actual of an unconstrained formal that is not the name of "
+             "an object of a constrained type (not translated yet)");
+    return ts;
+  }
+
+  // The formals a call gives types to; `args`: its actuals, defaults for
+  // those it omits.
+  void bindFormals(const task_func* tf, const tf_call* c,
+                   std::map<const any*, const typespec*>& binds) {
+    std::vector<const any*> args;
+    if (c->Tf_call_args())
+      for (const any* a : *c->Tf_call_args()) args.push_back(a);
+    size_t k = 0;
+    if (tf->Io_decls())
+      for (const io_decl* io : *tf->Io_decls()) {
+        const any* a = k < args.size() ? args[k] : io->Expr();
+        k++;
+        if (!unconstrainedTs(actualTs(io->Typespec()))) continue;
+        if (a == nullptr)
+          refuse(c,
+                 "call that omits formal " + declName(io) + ", of no default");
+        binds[io] = actualTypeOf(a);
+      }
+  }
+
+  // The name of the specialization of a subprogram for the types of the
+  // actuals of a call: translated the first time.
+  std::string specialize(const task_func* tf, const tf_call* c) {
+    std::map<const any*, const typespec*> binds;
+    bindFormals(tf, c, binds);
+    // The key: the subprogram and the types it is translated for.
+    std::string key = std::to_string(reinterpret_cast<uintptr_t>(tf));
+    std::map<const any*, const typespec*> saved = m_formalTs;
+    for (const auto& [io, ts] : binds) m_formalTs[io] = ts;
+    struct Restore {
+      VhdlToSv::Impl& self;
+      std::map<const any*, const typespec*> saved;
+      SpecRet ret;
+      ~Restore() {
+        self.m_formalTs = saved;
+        self.m_specRet = ret;
+      }
+    } restore{*this, saved, m_specRet};
+    if (tf->Io_decls())
+      for (const io_decl* io : *tf->Io_decls())
+        if (binds.count(io)) key += "|" + svType(binds[io], c);
+    // A value of no range: of the type of what it returns (a function of
+    // several returns: of the first, which the others match or VHDL fails
+    // at run time).
+    m_specRet = SpecRet();
+    if (const function* fn = any_cast<const function*>(tf);
+        fn && fn->Return() && unconstrainedTs(objTs(fn->Return()))) {
+      const any* rv = nullptr;
+      contains(tf->Stmt(), [&](const any* x) {
+        const return_stmt* r = any_cast<const return_stmt*>(x);
+        if (r && r->VpiCondition()) rv = r->VpiCondition();
+        return rv != nullptr;
+      });
+      // Of an object: its type; else of a vector of known width (an
+      // operation of numeric_std: its index is w-1 downto 0).
+      const typespec* rts = nullptr;
+      if (rv && rv->UhdmType() == uhdmref_obj)
+        rts = objTs(any_cast<const ref_obj*>(rv)->Actual_group());
+      if (rts && !unconstrainedTs(rts)) {
+        m_specRet.sv = svType(rts, tf);
+        m_specRet.ty = tyOfTs(rts, tf);
+      } else if (Ty t = tyOrUnknown(rv); rv && t.k == Ty::Vec && t.hasWidth &&
+                                         t.w.isConst() && t.w.c > 0) {
+        m_specRet.sv = std::string(t.sign ? "logic signed" : "logic") + " [" +
+                       std::to_string(t.w.c - 1) + ":0]";
+        m_specRet.ty = t;
+      } else {
+        refuse(tf,
+               "function of an unconstrained value whose width is not "
+               "known");
+      }
+      m_lastSpecRet = m_specRet;
+      key += "->" + m_specRet.sv;
+    }
+    if (auto it = m_specNames.find(key); it != m_specNames.end())
+      return it->second;
+    size_t n = 0;
+    for (const auto& [k, v] : m_specNames)
+      if (k.substr(0, k.find('|')) == key.substr(0, key.find('|'))) n++;
+    // (Of a subprogram of another package, translated in this unit: of
+    // the package's name too, apart from the unit's own.)
+    std::string name = declName(tf) + "__" + std::to_string(n + 1);
+    if (const package* p = any_cast<const package*>(tf->VpiParent());
+        p && lower(unitName(p->VpiName())) != m_unitPackage)
+      name = declName(p) + "__" + name;
+    // (Named first, for a recursive call; unnamed again when refused,
+    // where a caller only asks its type.)
+    m_specNames[key] = name;
+    try {
+      m_specs.push_back(subprogram(tf, name));
+    } catch (const VhdlToSv::Refusal&) {
+      m_specNames.erase(key);
+      throw;
+    }
+    return name;
+  }
+  std::vector<std::string> m_returnLabel;  // of the procedure inlined
+  int m_inlines = 0;
+
+  // A procedure of a signal formal that is the actual itself (out, inout,
+  // or in and the procedure waits): a task takes no signal (a ref argument
+  // takes no nonblocking assignment in Verilator), so each call is the
+  // procedure's body, the formal its actual.
+  bool inlined(const task_func* tf) {
+    if (tf == nullptr || tf->UhdmType() != uhdmtask ||
+        tf->Io_decls() == nullptr)
+      return false;
+    for (const io_decl* io : *tf->Io_decls())
+      if (io->VpiObjectClass() == vpiSignalClass &&
+          (io->VpiDirection() != vpiInput || hasWait(tf->Stmt())))
+        return true;
+    // A wait for of a formal's value: static at each call (the actual's).
+    return contains(tf->Stmt(), [&](const any* x) {
+      const wait_stmt* w = any_cast<const wait_stmt*>(x);
+      if (w == nullptr || w->Timeout() == nullptr) return false;
+      return readsFormal(w->Timeout());
+    });
+  }
+
+  // Whether an expression reads a formal of a subprogram.
+  static bool readsFormal(const any* x) {
+    if (x == nullptr) return false;
+    if (const ref_obj* r = any_cast<const ref_obj*>(x))
+      return r->Actual_group() && r->Actual_group()->UhdmType() == uhdmio_decl;
+    if (const operation* o = any_cast<const operation*>(x)) {
+      if (o->Operands())
+        for (const any* y : *o->Operands())
+          if (readsFormal(y)) return true;
+      return false;
+    }
+    if (const tf_call* f = any_cast<const tf_call*>(x)) {
+      if (f->Tf_call_args())
+        for (const any* y : *f->Tf_call_args())
+          if (readsFormal(y)) return true;
+    }
+    return false;
+  }
+
+  // The name of a subprogram: its own, but of one of several of that name in
+  // its scope (overloaded: SystemVerilog has no overloading), its own and
+  // its position among them, name__2.
+  std::map<const any*, std::string> m_subNames;
+  std::string subName(const any* tf) {
+    if (auto it = m_subNames.find(tf); it != m_subNames.end())
+      return it->second;
+    std::string n(unitName(tf->VpiName()));
+    if (size_t dot = n.rfind('.'); dot != std::string::npos)
+      n = n.substr(dot + 1);
+    std::vector<const any*> same;
+    if (const UHDM::instance* sc =
+            any_cast<const UHDM::instance*>(tf->VpiParent()))
+      if (sc->Task_funcs())
+        for (const task_func* o : *sc->Task_funcs())
+          if (lower(o->VpiName()) == lower(tf->VpiName())) same.push_back(o);
+    std::string r = escaped(n);
+    if (same.size() > 1)
+      for (size_t k = 0; k < same.size(); k++)
+        if (same[k] == tf) r = escaped(n + "__" + std::to_string(k + 1));
+    m_subNames[tf] = r;
+    return r;
+  }
+
+  // A subprogram of the design (not of IEEE or STD, whose calls are
+  // translated by what they compute).
+  static bool userSub(const any* tf) {
+    if (tf == nullptr ||
+        (tf->UhdmType() != uhdmfunction && tf->UhdmType() != uhdmtask))
+      return false;
+    std::string_view full = any_cast<const task_func*>(tf)->VpiFullName();
+    return full.substr(0, 5) != "ieee@" && full.substr(0, 4) != "std@";
   }
 
   // The first word of the source at the object's location.
@@ -861,6 +1098,11 @@ class VhdlToSv::Impl {
       return actualTs(p->Typespec());
     if (const typespec_member* m = any_cast<const typespec_member*>(o))
       return actualTs(m->Typespec());
+    if (const io_decl* io = any_cast<const io_decl*>(o)) {
+      if (auto it = m_formalTs.find(io); it != m_formalTs.end())
+        return it->second;
+      return actualTs(io->Typespec());
+    }
     return nullptr;
   }
 
@@ -890,6 +1132,8 @@ class VhdlToSv::Impl {
           t.sign = true;
           return t;
         }
+        if (auto it = m_substActual.find(a); it != m_substActual.end())
+          return tyOf(it->second);
         if (a && a->UhdmType() == uhdmenum_const) {
           Ty t;
           t.k = Ty::Enum;
@@ -1002,8 +1246,8 @@ class VhdlToSv::Impl {
       }
       case uhdmattribute_name: {
         Ty t;
-        t.k = Ty::Int;
-        t.sign = true;
+        t.k = lower(x->VpiName()) == "ascending" ? Ty::Bool : Ty::Int;
+        t.sign = t.k == Ty::Int;
         return t;
       }
       default:
@@ -1542,6 +1786,16 @@ class VhdlToSv::Impl {
 
   Ty tyOfCall(const func_call* f) {
     if (!supportFunction(f).empty()) return supportTy(f);
+    if (userSub(f->Function())) {
+      const function* fn = f->Function();
+      const typespec* rts = objTs(fn->Return());
+      if (unconstrainedTs(rts)) {
+        // Of the value of the specialization for this call.
+        specialize(fn, f);
+        return m_lastSpecRet.ty;
+      }
+      return tyOfTs(rts, f);
+    }
     const std::string fn = ieeeFunction(f);
     std::vector<const any*> args;
     if (f->Tf_call_args())
@@ -2472,9 +2726,45 @@ class VhdlToSv::Impl {
       return "((" + a + (mm == "maximum" ? ") > (" : ") < (") + b + ") ? (" +
              a + ") : (" + b + "))";
     }
+    if (userSub(f->Function())) {
+      const function* fn = f->Function();
+      const std::string n = specialized(fn) ? specialize(fn, f) : qualName(fn);
+      return n + "(" + callArgs(fn, f) + ")";
+    }
     refuse(f, "call of " + std::string(f->VpiName()) +
                   " (only the clock edge and numeric_std conversions, resize "
                   "and shifts are translated yet)");
+  }
+
+  // The actuals of a call, in the order of the formals: an input as a value
+  // of the formal's type, an output or inout as the variable it writes.
+  std::string callArgs(const task_func* tf, const tf_call* c) {
+    std::vector<const io_decl*> formals;
+    if (tf->Io_decls())
+      for (const io_decl* io : *tf->Io_decls()) formals.push_back(io);
+    std::vector<const any*> args;
+    if (c->Tf_call_args())
+      for (const any* a : *c->Tf_call_args()) args.push_back(a);
+    if (args.size() > formals.size())
+      refuse(c, "call of more actuals than " + declName(tf) + " has formals");
+    std::string r;
+    for (size_t k = 0; k < args.size(); k++) {
+      const io_decl* io = formals[k];
+      if (!r.empty()) r += ", ";
+      if (io->VpiDirection() != vpiInput) {
+        r += lhsText(args[k]);
+        continue;
+      }
+      Ty t = tyOfTs(objTs(io), io);
+      std::string v = t.k == Ty::Int ? intOperand(args[k]) : ex(args[k], &t);
+      r += v;
+    }
+    // Those it omits take their defaults (of the declaration).
+    for (size_t k = args.size(); k < formals.size(); k++)
+      if (formals[k]->Expr() == nullptr)
+        refuse(c, "call that omits formal " + declName(formals[k]) +
+                      ", of no default");
+    return r;
   }
 
   // A slice of a signed vector is signed in VHDL, where a SystemVerilog
@@ -2533,8 +2823,14 @@ class VhdlToSv::Impl {
         p->VpiFile().find("/pkg/ieee/") != std::string_view::npos)
       return n;
     const std::string pn = lower(unitName(p->VpiName()));
-    if (pn == m_unitPackage || m_imported.count(pn) ||
-        m_imported.count(pn + "::" + lower(n)))
+    // A subprogram of another package: by its package's name, as VHDL
+    // resolves an overload of another scope by its signature (a local
+    // function of the name would hide an imported one).
+    const bool sub =
+        decl->UhdmType() == uhdmfunction || decl->UhdmType() == uhdmtask;
+    if (pn == m_unitPackage ||
+        (!sub &&
+         (m_imported.count(pn) || m_imported.count(pn + "::" + lower(n)))))
       return n;
     return declName(p) + "::" + n;
   }
@@ -2615,18 +2911,63 @@ class VhdlToSv::Impl {
         const any* p = an->Prefix();
         if (p == nullptr || any_cast<const ref_typespec*>(p))
           refuse(x, "attribute of a type");
+        if (std::string v; boundAttribute(an, v)) return v;
         const std::string ps = ex(p);
         if (n == "length") return "$size(" + ps + ")";
         if (n == "high") return "$high(" + ps + ")";
         if (n == "low") return "$low(" + ps + ")";
         if (n == "left") return "$left(" + ps + ")";
         if (n == "right") return "$right(" + ps + ")";
+        // (Of one element, either: a loop over it runs once.)
+        if (n == "ascending") return "($left(" + ps + ") < $right(" + ps + "))";
         refuse(x, "attribute '" + n);
       }
       default:
         break;
     }
     refuse(x, "expression of class " + std::string(UhdmName(x->UhdmType())));
+  }
+
+  // An attribute of a formal of a specialization: of the bounds of the
+  // type of its actual, a constant there (a type of the specialization
+  // may name them, where the formal is not in scope).
+  bool boundAttribute(const attribute_name* an, std::string& v) {
+    const any* p = an->Prefix();
+    if (p == nullptr || p->UhdmType() != uhdmref_obj) return false;
+    auto it = m_formalTs.find(any_cast<const ref_obj*>(p)->Actual_group());
+    if (it == m_formalTs.end()) return false;
+    const VectorOfrange* rs = nullptr;
+    if (const logic_typespec* lt = any_cast<const logic_typespec*>(it->second))
+      rs = lt->Ranges();
+    else if (const bit_typespec* bt = any_cast<const bit_typespec*>(it->second))
+      rs = bt->Ranges();
+    else if (const array_typespec* at =
+                 any_cast<const array_typespec*>(it->second))
+      rs = at->Ranges();
+    if (rs == nullptr || rs->size() != 1) return false;
+    const range* rg = rs->front();
+    int64_t l = 0, rt = 0;
+    if (!constInt(rg->Left_expr(), l) || !constInt(rg->Right_expr(), rt))
+      return false;
+    const std::string n = lower(an->VpiName());
+    int64_t x;
+    if (n == "left")
+      x = l;
+    else if (n == "right")
+      x = rt;
+    else if (n == "high")
+      x = std::max(l, rt);
+    else if (n == "low")
+      x = std::min(l, rt);
+    else if (n == "length")
+      x = (l > rt ? l - rt : rt - l) + 1;
+    else if (n == "ascending") {
+      v = l < rt ? "1'b1" : "1'b0";
+      return true;
+    } else
+      return false;
+    v = std::to_string(x);
+    return true;
   }
 
   // --------------------------------------------------------- type printing
@@ -2879,6 +3220,8 @@ class VhdlToSv::Impl {
   void ind(std::string& out, int n) { out.append(2 * n, ' '); }
 
   static bool isVariable(const any* a) {
+    if (const io_decl* io = any_cast<const io_decl*>(a))
+      return io->VpiObjectClass() != vpiSignalClass;
     return a && any_cast<const variables*>(a) != nullptr;
   }
 
@@ -3105,7 +3448,43 @@ class VhdlToSv::Impl {
           out += fn == "std@env.finish" ? "$finish;\n" : "$stop;\n";
           return;
         }
-        refuse(s, "procedure call (subprograms are not translated yet)");
+        if (t->Task() == nullptr)
+          refuse(s, "call of procedure " + std::string(t->VpiName()) +
+                        " that is not resolved");
+        if (!userSub(t->Task()))
+          refuse(s, "call of procedure " + std::string(t->VpiName()) +
+                        " of a library (not translated yet)");
+        if (inlined(t->Task())) {
+          inlineCall(t, depth, out, pc);
+          return;
+        }
+        const std::string n = specialized(t->Task()) ? specialize(t->Task(), t)
+                                                     : qualName(t->Task());
+        ind(out, depth);
+        out += n + "(" + callArgs(t->Task(), t) + ");\n";
+        return;
+      }
+      case uhdmreturn_stmt: {
+        const return_stmt* r = any_cast<const return_stmt*>(s);
+        if (m_subDepth == 0 && m_returnLabel.empty())
+          refuse(s, "return statement outside a subprogram");
+        ind(out, depth);
+        if (r->VpiCondition() == nullptr) {
+          out += m_returnLabel.empty()
+                     ? "return;\n"
+                     : "disable " + m_returnLabel.back() + ";\n";
+          return;
+        }
+        if (m_retTy.k == Ty::Unknown)
+          refuse(s, "return of a value outside a function");
+        Ty rt = m_retTy;
+        std::string v = rt.k == Ty::Int ? intOperand(r->VpiCondition())
+                                        : ex(r->VpiCondition(), &rt);
+        if (rt.rangedInt && tyOf(r->VpiCondition()).k == Ty::Int &&
+            !tyOf(r->VpiCondition()).rangedInt && rt.hasWidth)
+          v = sizeCast(rt.w, v);
+        out += "return " + v + ";\n";
+        return;
       }
       case uhdmnull_stmt:
         ind(out, depth);
@@ -3316,6 +3695,11 @@ class VhdlToSv::Impl {
     switch (x->UhdmType()) {
       case uhdmref_obj: {
         const any* a = any_cast<const ref_obj*>(x)->Actual_group();
+        // A signal formal of an inlined procedure: its actual.
+        if (auto it = m_substActual.find(a); it != m_substActual.end()) {
+          reads(it->second, r);
+          return;
+        }
         if (a && (any_cast<const nets*>(a) || any_cast<const ports*>(a)))
           r.insert(a);
         return;
@@ -3911,6 +4295,10 @@ class VhdlToSv::Impl {
     if (x == nullptr || depth > 32) return false;
     if (const constant* c = any_cast<const constant*>(x)) return timeFs(c, fs);
     if (const ref_obj* r = any_cast<const ref_obj*>(x)) {
+      // A formal of an inlined procedure: its actual at that call.
+      if (auto it = m_formalActual.find(r->Actual_group());
+          it != m_formalActual.end())
+        return timeEval(it->second, fs, env, gens, depth + 1);
       const parameter* p = any_cast<const parameter*>(r->Actual_group());
       if (p == nullptr) return false;
       if (!p->VpiLocalParam()) {
@@ -4225,8 +4613,18 @@ class VhdlToSv::Impl {
 
   // Whether a statement may wait.
   bool hasWait(const any* s) {
-    return contains(
-        s, [](const any* x) { return x->UhdmType() == uhdmwait_stmt; });
+    std::set<const any*> seen;
+    return hasWait(s, seen);
+  }
+  // (Of the procedures it calls too.)
+  bool hasWait(const any* s, std::set<const any*>& seen) {
+    return contains(s, [&](const any* x) {
+      if (x->UhdmType() == uhdmwait_stmt) return true;
+      if (const task_call* t = any_cast<const task_call*>(x))
+        if (userSub(t->Task()) && seen.insert(t->Task()).second)
+          return hasWait(t->Task()->Stmt(), seen);
+      return false;
+    });
   }
 
   // Whether a statement reports: a report, an assertion, a finish.
@@ -4496,7 +4894,9 @@ class VhdlToSv::Impl {
     // initial values (and tools read it as logic).  So does each one of a
     // design whose processes see the values at time 0 (designObserved).
     if (hasReport(body) || designObserved()) {
-      if (hasWait(body))
+      // (A concurrent procedure call may wait: its process is the call,
+      // then a wait on its signal inputs, LRM 11.4.)
+      if (hasWait(body) && body->UhdmType() != uhdmtask_call)
         refuse(p, "wait statement in a process of a sensitivity list");
       std::string ev;
       for (const any* x : inSourceOrder(all ? rd : sens))
@@ -4563,6 +4963,210 @@ class VhdlToSv::Impl {
       stmt(body, 2, out, pc);
     }
     out += "  end\n";
+  }
+
+  // A call of an inlined procedure: a block of its formals and variables,
+  // automatic (elaborated at each call), named for each call; a signal
+  // formal is its actual.  Its body is a block of its own, that a return
+  // leaves, then the outputs are copied to their actuals.
+  void inlineCall(const task_call* c, int depth, std::string& out,
+                  const ProcCtx& pc) {
+    const task_func* tf = c->Task();
+    for (const std::string& l : m_returnLabel)
+      if (l.find("vhd2sv_" + declName(tf) + "_") == 0)
+        refuse(c, "recursive call of procedure " + declName(tf) +
+                      " of a signal formal");
+    const std::string label =
+        "vhd2sv_" + declName(tf) + "_" + std::to_string(++m_inlines);
+    std::vector<const io_decl*> formals;
+    if (tf->Io_decls())
+      for (const io_decl* io : *tf->Io_decls()) formals.push_back(io);
+    std::vector<const any*> args;
+    if (c->Tf_call_args())
+      for (const any* a : *c->Tf_call_args()) args.push_back(a);
+    if (args.size() > formals.size())
+      refuse(c, "call of more actuals than " + declName(tf) + " has formals");
+    // The names and values, in the caller's scope first.
+    std::string decls, copyBack;
+    std::vector<std::pair<const any*, std::string>> names;
+    for (size_t k = 0; k < formals.size(); k++) {
+      const io_decl* io = formals[k];
+      const any* a = k < args.size() ? args[k] : io->Expr();
+      if (a == nullptr)
+        refuse(c, "call that omits formal " + declName(io) + ", of no default");
+      if (io->VpiObjectClass() == vpiSignalClass) {
+        // (A selection of the formal in the body would select the
+        // actual's text: of an element or a slice, a scalar formal only.)
+        const Ty ft = tyOfTs(objTs(io), io);
+        if (a->UhdmType() != uhdmref_obj && a->UhdmType() != uhdmhier_path &&
+            (ft.k == Ty::Vec || ft.k == Ty::Arr || ft.k == Ty::Rec ||
+             ft.k == Ty::Unknown))
+          refuse(a,
+                 "signal actual of a composite formal that is not a "
+                 "name, of an inlined procedure (not translated yet)");
+        names.emplace_back(io,
+                           io->VpiDirection() == vpiInput ? ex(a) : lhsText(a));
+        m_substActual[io] = a;
+        continue;
+      }
+      const std::string n = label + "_" + std::string(io->VpiName());
+      if (io->VpiDirection() == vpiInput) m_formalActual[io] = a;
+      Ty t = tyOfTs(objTs(io), io);
+      std::string d = decl(objTs(io), io, n);
+      if (io->VpiDirection() == vpiOutput) {
+        decls += "automatic " + d + ";\n";
+      } else {
+        decls += "automatic " + d + " = " +
+                 (t.k == Ty::Int ? intOperand(a) : ex(a, &t)) + ";\n";
+      }
+      if (io->VpiDirection() != vpiInput)
+        copyBack += lhsText(a) + " = " + n + ";\n";
+      names.emplace_back(io, n);
+    }
+    if (const scope* sc = any_cast<const scope*>(tf)) {
+      if (sc->Typespecs() && !sc->Typespecs()->empty())
+        refuse(sc->Typespecs()->front(),
+               "type declaration of an inlined procedure");
+      if (sc->Variables())
+        for (const variables* v : *sc->Variables())
+          names.emplace_back(v, label + "_" + std::string(v->VpiName()));
+    }
+    for (const auto& [o, n] : names) m_subst[o] = n;
+    struct Reset {
+      VhdlToSv::Impl& self;
+      const task_func* tf;
+      ~Reset() {
+        if (tf->Io_decls())
+          for (const io_decl* io : *tf->Io_decls()) {
+            self.m_subst.erase(io);
+            self.m_substActual.erase(io);
+            self.m_formalActual.erase(io);
+          }
+        if (const scope* sc = any_cast<const scope*>(tf); sc && sc->Variables())
+          for (const variables* v : *sc->Variables()) self.m_subst.erase(v);
+        self.m_returnLabel.pop_back();
+      }
+    } reset{*this, tf};
+    m_returnLabel.push_back(label + "_body");
+    if (const scope* sc = any_cast<const scope*>(tf); sc && sc->Variables())
+      for (const variables* v : *sc->Variables())
+        decls += "automatic " + decl(objTs(v), v, declName(v)) +
+                 initializer(v, v->Expr()) + ";\n";
+    ind(out, depth);
+    out += "begin : " + label + "\n";
+    for (size_t p = 0, q; p < decls.size(); p = q + 1) {
+      q = decls.find('\n', p);
+      ind(out, depth + 1);
+      out += decls.substr(p, q - p + 1);
+    }
+    ind(out, depth + 1);
+    out += "begin : " + label + "_body\n";
+    const any* body = tf->Stmt();
+    const VectorOfany* stmts = body && body->UhdmType() == uhdmbegin
+                                   ? any_cast<const begin*>(body)->Stmts()
+                                   : nullptr;
+    if (stmts)
+      for (const any* st : *stmts) stmt(st, depth + 2, out, pc);
+    else if (body)
+      stmt(body, depth + 2, out, pc);
+    ind(out, depth + 1);
+    out += "end\n";
+    for (size_t p = 0, q; p < copyBack.size(); p = q + 1) {
+      q = copyBack.find('\n', p);
+      ind(out, depth + 1);
+      out += copyBack.substr(p, q - p + 1);
+    }
+    ind(out, depth);
+    out += "end\n";
+  }
+
+  // A subprogram: a function of automatic variables (VHDL elaborates the
+  // declarations of a subprogram at each call; recursion is then a call),
+  // a procedure a task (of a wait or a signal assignment) or a void
+  // function.  A variable or constant formal is an input, output or inout:
+  // copied in, and out at the return, as VHDL copies a scalar.
+  Ty m_retTy;          // of the function being translated
+  int m_subDepth = 0;  // of the subprograms being translated
+  std::string subprogram(const task_func* tf, const std::string& name = "") {
+    const bool isFunc = tf->UhdmType() == uhdmfunction;
+    const any* body = tf->Stmt();
+    bool assignsSignal = contains(body, [&](const any* x) {
+      const assignment* a = any_cast<const assignment*>(x);
+      return a && !isVariable(target(a->Lhs()));
+    });
+    const bool isTask = !isFunc && (hasWait(body) || assignsSignal);
+    const Ty saved0 = m_retTy;
+    std::string params;
+    if (tf->Io_decls())
+      for (const io_decl* io : *tf->Io_decls()) {
+        const bool sig = io->VpiObjectClass() == vpiSignalClass;
+        if (io->VpiObjectClass() == vpiFileClass) refuse(io, "file parameter");
+        // A signal formal is the actual itself: of a procedure that waits
+        // or drives it, no copy is; a task's ref argument takes no
+        // nonblocking assignment (in Verilator).
+        (void)sig;  // (a procedure of a signal formal so is inlined)
+        if (!params.empty()) params += ", ";
+        params += io->VpiDirection() == vpiInput    ? "input "
+                  : io->VpiDirection() == vpiOutput ? "output "
+                                                    : "inout ";
+        params += decl(objTs(io), io, declName(io));
+        if (io->Expr()) {
+          Ty t = tyOfTs(objTs(io), io);
+          params += " = " + ex(io->Expr(), &t);
+        }
+      }
+    std::string out = "  ";
+    if (isFunc) {
+      const function* fn = any_cast<const function*>(tf);
+      const typespec* rts = objTs(fn->Return());
+      if (rts == nullptr) refuse(tf, "function whose return type is not known");
+      std::string rt = m_specRet.sv.empty() ? svType(rts, tf) : m_specRet.sv;
+      if (rt.find(kUnpacked) != std::string::npos)
+        refuse(tf, "function of an unpacked array type (not translated yet)");
+      out += "function automatic " + rt + " " +
+             (name.empty() ? declName(tf) : name);
+      m_retTy = m_specRet.sv.empty() ? tyOfTs(rts, tf) : m_specRet.ty;
+    } else {
+      out += isTask ? "task automatic " : "function automatic void ";
+      out += name.empty() ? declName(tf) : name;
+      m_retTy = Ty();
+    }
+    m_subDepth++;
+    struct Reset {
+      Ty& r;
+      Ty saved;
+      int& depth;
+      ~Reset() {
+        r = saved;
+        depth--;
+      }
+    } reset{m_retTy, saved0, m_subDepth};
+    out += "(" + params + ");\n";
+    if (const scope* sc = any_cast<const scope*>(tf)) {
+      if (sc->Typespecs())
+        for (const typespec* ts : *sc->Typespecs())
+          if (declaredType(ts)) out += "    " + typedefOf(ts);
+      auto pas = paramAssigns(sc);
+      if (sc->Parameters())
+        for (const any* a : *sc->Parameters())
+          if (const parameter* prm = any_cast<const parameter*>(a))
+            out += "    " + paramDecl(prm, pas[prm], true) + ";\n";
+      if (sc->Variables())
+        for (const variables* v : *sc->Variables())
+          out += "    " + decl(objTs(v), v, declName(v)) +
+                 initializer(v, v->Expr()) + ";\n";
+    }
+    ProcCtx pc;
+    pc.timed = true;
+    const VectorOfany* stmts = body && body->UhdmType() == uhdmbegin
+                                   ? any_cast<const begin*>(body)->Stmts()
+                                   : nullptr;
+    if (stmts)
+      for (const any* c : *stmts) stmt(c, 2, out, pc);
+    else if (body)
+      stmt(body, 2, out, pc);
+    out += isTask ? "  endtask\n" : "  endfunction\n";
+    return out;
   }
 
   // --------------------------------------------------------------- units
@@ -5147,6 +5751,8 @@ class VhdlToSv::Impl {
     m_inPackage = true;
     m_module = nullptr;
     m_upper = false;
+    m_specs.clear();
+    m_specNames.clear();
     struct Reset {
       bool& b;
       ~Reset() { b = false; }
@@ -5179,8 +5785,13 @@ class VhdlToSv::Impl {
           i.text = "  " + typedefOf(ts);
           items.push_back(i);
         }
-    if (p->Task_funcs() && !p->Task_funcs()->empty())
-      refuse(p->Task_funcs()->front(), "subprogram (not supported yet)");
+    if (p->Task_funcs())
+      for (const task_func* tf : *p->Task_funcs()) {
+        if (inlined(tf) || specialized(tf)) continue;
+        Item i = at(tf);
+        i.text = subprogram(tf);
+        items.push_back(i);
+      }
     if (p->Variables() && !p->Variables()->empty())
       refuse(p->Variables()->front(), "shared variable");
     // A signal of a package: a variable of the package (a package has no
@@ -5197,6 +5808,7 @@ class VhdlToSv::Impl {
     sortItems(items);
     if (m_upper) out += kUpperFn;
     for (const Item& i : items) out += i.text;
+    for (const std::string& sp : m_specs) out += sp;
     return out + "endpackage\n";
   }
 
@@ -5205,6 +5817,8 @@ class VhdlToSv::Impl {
     m_enumLiterals.clear();
     m_timedUnit = false;
     m_upper = false;
+    m_specs.clear();
+    m_specNames.clear();
     m_moduleTypes.clear();
     m_tick = false;
     // The names a module item of the unit may not take.
@@ -5394,8 +6008,13 @@ class VhdlToSv::Impl {
       }
     if (m->Variables() && !m->Variables()->empty())
       refuse(m->Variables()->front(), "shared variable");
-    if (m->Task_funcs() && !m->Task_funcs()->empty())
-      refuse(m->Task_funcs()->front(), "subprogram (not supported yet)");
+    if (m->Task_funcs())
+      for (const task_func* tf : *m->Task_funcs()) {
+        if (!userSub(tf) || inlined(tf) || specialized(tf)) continue;
+        Item i = at(tf);
+        i.text = subprogram(tf);
+        items.push_back(i);
+      }
     if (m->Gen_scope_arrays() && !m->Gen_scope_arrays()->empty())
       refuse(m->Gen_scope_arrays()->front(),
              "block or generate statement (not supported yet)");
@@ -5569,6 +6188,7 @@ class VhdlToSv::Impl {
     if (m_tick) out += "  logic vhd2sv_tick = 1'b0;\n";
     if (m_upper) out += kUpperFn;
     for (const Item& i : items) out += i.text;
+    for (const std::string& sp : m_specs) out += sp;
     return out + "endmodule\n";
   }
 
