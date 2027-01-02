@@ -2781,6 +2781,8 @@ class VhdlToSv::Impl {
       m_textio = true;
       return "vhd2sv_endfile(" + fileArg(oneArg(f)) + ")";
     }
+    if (const std::string op = arithRelation(fn); !op.empty())
+      return arithRelationCall(f, op, args);
     if (userSub(f->Function())) {
       const function* fn = f->Function();
       const std::string n = specialized(fn) ? specialize(fn, f) : qualName(fn);
@@ -2820,6 +2822,50 @@ class VhdlToSv::Impl {
         refuse(c, "call that omits formal " + declName(formals[k]) +
                       ", of no default");
     return r;
+  }
+
+  // The SystemVerilog operator of a relational operator of
+  // ieee.std_logic_arith ("std_logic_arith.>="), else "".
+  static std::string arithRelation(const std::string& fn) {
+    static const std::map<std::string, std::string> ops = {
+        {"std_logic_arith.=", "=="}, {"std_logic_arith./=", "!="},
+        {"std_logic_arith.<", "<"},  {"std_logic_arith.<=", "<="},
+        {"std_logic_arith.>", ">"},  {"std_logic_arith.>=", ">="}};
+    const auto it = ops.find(fn);
+    return it == ops.end() ? std::string() : it->second;
+  }
+
+  // A call of a relational operator of std_logic_arith: its body compares
+  // SIGNED values, an UNSIGNED operand extended by a 0 bit, an INTEGER
+  // converted by CONV_SIGNED(R, L'length + 1) against an UNSIGNED L,
+  // CONV_SIGNED(R, L'length) against a SIGNED one: the integer's low bits
+  // (nvc: unsigned("0100") >= 16 holds, 16 reading "10000" = -16).
+  std::string arithRelationCall(const func_call* f, const std::string& op,
+                                const std::vector<const any*>& args) {
+    if (args.size() != 2)
+      refuse(f, "call of " + std::string(f->VpiName()) + " of " +
+                    std::to_string(args.size()) + " arguments");
+    const Ty a = tyOf(args[0]), b = tyOf(args[1]);
+    auto isVec = [](const Ty& t) { return t.k == Ty::Vec && t.numeric; };
+    auto side = [&](const any* x, const Ty& t, const Ty& other) {
+      if (t.k == Ty::Int) {
+        if (!isVec(other) || !other.hasWidth)
+          refuse(f,
+                 "comparison of an integer with a value that is not a sized "
+                 "unsigned / signed under ieee.std_logic_arith");
+        const Lin w = other.sign ? other.w : other.w + Lin::of(1);
+        return "$signed(" + sizeCast(w, intOperand(x)) + ")";
+      }
+      if (!isVec(t))
+        refuse(f,
+               "comparison of a value that is not unsigned / signed under "
+               "ieee.std_logic_arith");
+      if (!t.sign && (other.sign || other.k == Ty::Int))
+        return "$signed({1'b0, " + ex(x) + "})";
+      return ex(x);
+    };
+    return "(" + side(args[0], a, b) + " " + op + " " + side(args[1], b, a) +
+           ")";
   }
 
   // A slice of a signed vector is signed in VHDL, where a SystemVerilog

@@ -26,14 +26,14 @@ case_stmt                                             21
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                            1592
+constant                                            1588
 cont_assign                                            4
 design                                                 1
 enum_const                                            21
 enum_typespec                                          4
 enum_var                                               1
 for_stmt                                              72
-func_call                                            400
+func_call                                            404
 function                                             239
 if_else                                               70
 if_stmt                                               60
@@ -47,7 +47,7 @@ logic_typespec                                       162
 logic_var                                            303
 module_inst                                            2
 null_stmt                                              2
-operation                                            924
+operation                                            912
 package                                                4
 param_assign                                         187
 parameter                                            187
@@ -56,7 +56,7 @@ port                                                   8
 range                                                224
 real_typespec                                          1
 ref_obj                                             2403
-ref_typespec                                        1407
+ref_typespec                                        1403
 return_stmt                                          303
 string_typespec                                       83
 sys_func_call                                         35
@@ -84,14 +84,14 @@ case_stmt                                             42
 class_defn                                             8
 class_typespec                                         3
 class_var                                              3
-constant                                            1592
+constant                                            1588
 cont_assign                                            4
 design                                                 1
 enum_const                                            26
 enum_typespec                                          5
 enum_var                                               1
 for_stmt                                             144
-func_call                                            800
+func_call                                            804
 function                                             477
 if_else                                              140
 if_stmt                                              120
@@ -105,7 +105,7 @@ logic_typespec                                       162
 logic_var                                            445
 module_inst                                            2
 null_stmt                                              4
-operation                                           1737
+operation                                           1725
 package                                                4
 param_assign                                         360
 parameter                                            533
@@ -114,7 +114,7 @@ port                                                   8
 range                                                277
 real_typespec                                          1
 ref_obj                                             4691
-ref_typespec                                        2601
+ref_typespec                                        2597
 return_stmt                                          606
 string_typespec                                       83
 sys_func_call                                         70
@@ -82328,61 +82328,34 @@ design: (cmpx)
     |vpiParent:
     \_module_inst: work@cmpx (work@cmpx), file:${SURELOG_DIR}/tests/VhdlMixedSignCompare/dut.vhd, line:9:1, endln:14:10
     |vpiRhs:
-    \_operation: , line:18:9, endln:18:34
+    \_func_call: (=), line:18:9, endln:18:34
       |vpiParent:
       \_cont_assign: , line:18:3, endln:18:35
-      |vpiOpType:14
-      |vpiOperand:
-      \_operation: , line:18:9, endln:18:34
+      |vpiArgument:
+      \_operation: , line:18:9, endln:18:21
         |vpiParent:
-        \_operation: , line:18:9, endln:18:34
+        \_func_call: (=), line:18:9, endln:18:34
         |vpiTypespec:
-        \_ref_typespec: (work@cmpx.signed)
+        \_ref_typespec: (work@cmpx.unsigned)
           |vpiParent:
-          \_operation: , line:18:9, endln:18:34
-          |vpiName:signed
-          |vpiFullName:work@cmpx.signed
+          \_operation: , line:18:9, endln:18:21
+          |vpiName:unsigned
+          |vpiFullName:work@cmpx.unsigned
           |vpiActual:
-          \_logic_typespec: (signed)
+          \_logic_typespec: (unsigned)
         |vpiOpType:67
         |vpiOperand:
-        \_operation: , line:18:9, endln:18:34
+        \_ref_obj: (work@cmpx.l4), line:18:18, endln:18:20
           |vpiParent:
-          \_operation: , line:18:9, endln:18:34
-          |vpiOpType:33
-          |vpiOperand:
-          \_constant: , line:18:9, endln:18:34
-            |vpiParent:
-            \_operation: , line:18:9, endln:18:34
-            |vpiDecompile:'0'
-            |vpiSize:1
-            |BIN:0
-            |vpiConstType:3
-          |vpiOperand:
           \_operation: , line:18:9, endln:18:21
-            |vpiParent:
-            \_operation: , line:18:9, endln:18:34
-            |vpiTypespec:
-            \_ref_typespec: (work@cmpx.unsigned)
-              |vpiParent:
-              \_operation: , line:18:9, endln:18:21
-              |vpiName:unsigned
-              |vpiFullName:work@cmpx.unsigned
-              |vpiActual:
-              \_logic_typespec: (unsigned)
-            |vpiOpType:67
-            |vpiOperand:
-            \_ref_obj: (work@cmpx.l4), line:18:18, endln:18:20
-              |vpiParent:
-              \_operation: , line:18:9, endln:18:21
-              |vpiName:l4
-              |vpiFullName:work@cmpx.l4
-              |vpiActual:
-              \_logic_net: (work@cmpx.l4), line:10:9, endln:10:11
-      |vpiOperand:
+          |vpiName:l4
+          |vpiFullName:work@cmpx.l4
+          |vpiActual:
+          \_logic_net: (work@cmpx.l4), line:10:9, endln:10:11
+      |vpiArgument:
       \_operation: , line:18:24, endln:18:34
         |vpiParent:
-        \_operation: , line:18:9, endln:18:34
+        \_func_call: (=), line:18:9, endln:18:34
         |vpiTypespec:
         \_ref_typespec: (work@cmpx.signed)
           |vpiParent:
@@ -82400,6 +82373,9 @@ design: (cmpx)
           |vpiFullName:work@cmpx.r3
           |vpiActual:
           \_logic_net: (work@cmpx.r3), line:11:9, endln:11:11
+      |vpiName:=
+      |vpiFunction:
+      \_function: (ieee@std_logic_arith.=), line:1750:5, endln:1756:9
     |vpiLhs:
     \_ref_obj: (work@cmpx.eq), line:18:3, endln:18:5
       |vpiParent:
@@ -82413,61 +82389,34 @@ design: (cmpx)
     |vpiParent:
     \_module_inst: work@cmpx (work@cmpx), file:${SURELOG_DIR}/tests/VhdlMixedSignCompare/dut.vhd, line:9:1, endln:14:10
     |vpiRhs:
-    \_operation: , line:19:9, endln:19:34
+    \_func_call: (<), line:19:9, endln:19:34
       |vpiParent:
       \_cont_assign: , line:19:3, endln:19:35
-      |vpiOpType:20
-      |vpiOperand:
-      \_operation: , line:19:9, endln:19:34
+      |vpiArgument:
+      \_operation: , line:19:9, endln:19:21
         |vpiParent:
-        \_operation: , line:19:9, endln:19:34
+        \_func_call: (<), line:19:9, endln:19:34
         |vpiTypespec:
-        \_ref_typespec: (work@cmpx.signed)
+        \_ref_typespec: (work@cmpx.unsigned)
           |vpiParent:
-          \_operation: , line:19:9, endln:19:34
-          |vpiName:signed
-          |vpiFullName:work@cmpx.signed
+          \_operation: , line:19:9, endln:19:21
+          |vpiName:unsigned
+          |vpiFullName:work@cmpx.unsigned
           |vpiActual:
-          \_logic_typespec: (signed)
+          \_logic_typespec: (unsigned)
         |vpiOpType:67
         |vpiOperand:
-        \_operation: , line:19:9, endln:19:34
+        \_ref_obj: (work@cmpx.l4), line:19:18, endln:19:20
           |vpiParent:
-          \_operation: , line:19:9, endln:19:34
-          |vpiOpType:33
-          |vpiOperand:
-          \_constant: , line:19:9, endln:19:34
-            |vpiParent:
-            \_operation: , line:19:9, endln:19:34
-            |vpiDecompile:'0'
-            |vpiSize:1
-            |BIN:0
-            |vpiConstType:3
-          |vpiOperand:
           \_operation: , line:19:9, endln:19:21
-            |vpiParent:
-            \_operation: , line:19:9, endln:19:34
-            |vpiTypespec:
-            \_ref_typespec: (work@cmpx.unsigned)
-              |vpiParent:
-              \_operation: , line:19:9, endln:19:21
-              |vpiName:unsigned
-              |vpiFullName:work@cmpx.unsigned
-              |vpiActual:
-              \_logic_typespec: (unsigned)
-            |vpiOpType:67
-            |vpiOperand:
-            \_ref_obj: (work@cmpx.l4), line:19:18, endln:19:20
-              |vpiParent:
-              \_operation: , line:19:9, endln:19:21
-              |vpiName:l4
-              |vpiFullName:work@cmpx.l4
-              |vpiActual:
-              \_logic_net: (work@cmpx.l4), line:10:9, endln:10:11
-      |vpiOperand:
+          |vpiName:l4
+          |vpiFullName:work@cmpx.l4
+          |vpiActual:
+          \_logic_net: (work@cmpx.l4), line:10:9, endln:10:11
+      |vpiArgument:
       \_operation: , line:19:24, endln:19:34
         |vpiParent:
-        \_operation: , line:19:9, endln:19:34
+        \_func_call: (<), line:19:9, endln:19:34
         |vpiTypespec:
         \_ref_typespec: (work@cmpx.signed)
           |vpiParent:
@@ -82485,6 +82434,9 @@ design: (cmpx)
           |vpiFullName:work@cmpx.r3
           |vpiActual:
           \_logic_net: (work@cmpx.r3), line:11:9, endln:11:11
+      |vpiName:<
+      |vpiFunction:
+      \_function: (ieee@std_logic_arith.<), line:1397:5, endln:1404:9
     |vpiLhs:
     \_ref_obj: (work@cmpx.lt), line:19:3, endln:19:5
       |vpiParent:
@@ -82923,61 +82875,34 @@ design: (cmpx)
     |vpiParent:
     \_module_inst: work@cmpx (work@cmpx), file:${SURELOG_DIR}/tests/VhdlMixedSignCompare/dut.vhd, line:9:1, endln:14:10
     |vpiRhs:
-    \_operation: , line:18:9, endln:18:34
+    \_func_call: (=), line:18:9, endln:18:34
       |vpiParent:
       \_cont_assign: , line:18:3, endln:18:35
-      |vpiOpType:14
-      |vpiOperand:
-      \_operation: , line:18:9, endln:18:34
+      |vpiArgument:
+      \_operation: , line:18:9, endln:18:21
         |vpiParent:
-        \_operation: , line:18:9, endln:18:34
+        \_func_call: (=), line:18:9, endln:18:34
         |vpiTypespec:
-        \_ref_typespec: (work@cmpx.signed)
+        \_ref_typespec: (work@cmpx.unsigned)
           |vpiParent:
-          \_operation: , line:18:9, endln:18:34
-          |vpiName:signed
-          |vpiFullName:work@cmpx.signed
+          \_operation: , line:18:9, endln:18:21
+          |vpiName:unsigned
+          |vpiFullName:work@cmpx.unsigned
           |vpiActual:
-          \_logic_typespec: (signed)
+          \_logic_typespec: (unsigned)
         |vpiOpType:67
         |vpiOperand:
-        \_operation: , line:18:9, endln:18:34
+        \_ref_obj: (work@cmpx.l4), line:18:18, endln:18:20
           |vpiParent:
-          \_operation: , line:18:9, endln:18:34
-          |vpiOpType:33
-          |vpiOperand:
-          \_constant: , line:18:9, endln:18:34
-            |vpiParent:
-            \_operation: , line:18:9, endln:18:34
-            |vpiDecompile:'0'
-            |vpiSize:1
-            |BIN:0
-            |vpiConstType:3
-          |vpiOperand:
           \_operation: , line:18:9, endln:18:21
-            |vpiParent:
-            \_operation: , line:18:9, endln:18:34
-            |vpiTypespec:
-            \_ref_typespec: (work@cmpx.unsigned)
-              |vpiParent:
-              \_operation: , line:18:9, endln:18:21
-              |vpiName:unsigned
-              |vpiFullName:work@cmpx.unsigned
-              |vpiActual:
-              \_logic_typespec: (unsigned)
-            |vpiOpType:67
-            |vpiOperand:
-            \_ref_obj: (work@cmpx.l4), line:18:18, endln:18:20
-              |vpiParent:
-              \_operation: , line:18:9, endln:18:21
-              |vpiName:l4
-              |vpiFullName:work@cmpx.l4
-              |vpiActual:
-              \_logic_net: (work@cmpx.l4), line:10:9, endln:10:11
-      |vpiOperand:
+          |vpiName:l4
+          |vpiFullName:work@cmpx.l4
+          |vpiActual:
+          \_logic_net: (work@cmpx.l4), line:10:9, endln:10:11
+      |vpiArgument:
       \_operation: , line:18:24, endln:18:34
         |vpiParent:
-        \_operation: , line:18:9, endln:18:34
+        \_func_call: (=), line:18:9, endln:18:34
         |vpiTypespec:
         \_ref_typespec: (work@cmpx.signed)
           |vpiParent:
@@ -82995,6 +82920,9 @@ design: (cmpx)
           |vpiFullName:work@cmpx.r3
           |vpiActual:
           \_logic_net: (work@cmpx.r3), line:11:9, endln:11:11
+      |vpiName:=
+      |vpiFunction:
+      \_function: (ieee@std_logic_arith.=), line:1750:5, endln:1756:9
     |vpiLhs:
     \_ref_obj: (work@cmpx.eq), line:18:3, endln:18:5
       |vpiParent:
@@ -83008,61 +82936,34 @@ design: (cmpx)
     |vpiParent:
     \_module_inst: work@cmpx (work@cmpx), file:${SURELOG_DIR}/tests/VhdlMixedSignCompare/dut.vhd, line:9:1, endln:14:10
     |vpiRhs:
-    \_operation: , line:19:9, endln:19:34
+    \_func_call: (<), line:19:9, endln:19:34
       |vpiParent:
       \_cont_assign: , line:19:3, endln:19:35
-      |vpiOpType:20
-      |vpiOperand:
-      \_operation: , line:19:9, endln:19:34
+      |vpiArgument:
+      \_operation: , line:19:9, endln:19:21
         |vpiParent:
-        \_operation: , line:19:9, endln:19:34
+        \_func_call: (<), line:19:9, endln:19:34
         |vpiTypespec:
-        \_ref_typespec: (work@cmpx.signed)
+        \_ref_typespec: (work@cmpx.unsigned)
           |vpiParent:
-          \_operation: , line:19:9, endln:19:34
-          |vpiName:signed
-          |vpiFullName:work@cmpx.signed
+          \_operation: , line:19:9, endln:19:21
+          |vpiName:unsigned
+          |vpiFullName:work@cmpx.unsigned
           |vpiActual:
-          \_logic_typespec: (signed)
+          \_logic_typespec: (unsigned)
         |vpiOpType:67
         |vpiOperand:
-        \_operation: , line:19:9, endln:19:34
+        \_ref_obj: (work@cmpx.l4), line:19:18, endln:19:20
           |vpiParent:
-          \_operation: , line:19:9, endln:19:34
-          |vpiOpType:33
-          |vpiOperand:
-          \_constant: , line:19:9, endln:19:34
-            |vpiParent:
-            \_operation: , line:19:9, endln:19:34
-            |vpiDecompile:'0'
-            |vpiSize:1
-            |BIN:0
-            |vpiConstType:3
-          |vpiOperand:
           \_operation: , line:19:9, endln:19:21
-            |vpiParent:
-            \_operation: , line:19:9, endln:19:34
-            |vpiTypespec:
-            \_ref_typespec: (work@cmpx.unsigned)
-              |vpiParent:
-              \_operation: , line:19:9, endln:19:21
-              |vpiName:unsigned
-              |vpiFullName:work@cmpx.unsigned
-              |vpiActual:
-              \_logic_typespec: (unsigned)
-            |vpiOpType:67
-            |vpiOperand:
-            \_ref_obj: (work@cmpx.l4), line:19:18, endln:19:20
-              |vpiParent:
-              \_operation: , line:19:9, endln:19:21
-              |vpiName:l4
-              |vpiFullName:work@cmpx.l4
-              |vpiActual:
-              \_logic_net: (work@cmpx.l4), line:10:9, endln:10:11
-      |vpiOperand:
+          |vpiName:l4
+          |vpiFullName:work@cmpx.l4
+          |vpiActual:
+          \_logic_net: (work@cmpx.l4), line:10:9, endln:10:11
+      |vpiArgument:
       \_operation: , line:19:24, endln:19:34
         |vpiParent:
-        \_operation: , line:19:9, endln:19:34
+        \_func_call: (<), line:19:9, endln:19:34
         |vpiTypespec:
         \_ref_typespec: (work@cmpx.signed)
           |vpiParent:
@@ -83080,6 +82981,9 @@ design: (cmpx)
           |vpiFullName:work@cmpx.r3
           |vpiActual:
           \_logic_net: (work@cmpx.r3), line:11:9, endln:11:11
+      |vpiName:<
+      |vpiFunction:
+      \_function: (ieee@std_logic_arith.<), line:1397:5, endln:1404:9
     |vpiLhs:
     \_ref_obj: (work@cmpx.lt), line:19:3, endln:19:5
       |vpiParent:
