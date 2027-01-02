@@ -1,0 +1,86 @@
+[INF:CM0023] Creating log file "${SURELOG_DIR}/build/regression/VhdlProtectedBeforeBody/slpp_all/surelog.log".
+[ERR:CP0393] ${SURELOG_DIR}/tests/VhdlProtectedBeforeBody/dut.vhd:10:19: Object of a protected type is declared before its body is elaborated: counter.
+[ERR:CP0393] ${SURELOG_DIR}/tests/VhdlProtectedBeforeBody/dut.vhd:14:19: Object of a protected type is declared before its body is elaborated: counter.
+[ERR:CP0393] ${SURELOG_DIR}/tests/VhdlProtectedBeforeBody/dut.vhd:42:19: Object of a protected type is declared before its body is elaborated: local_t.
+[ERR:CP0393] ${SURELOG_DIR}/tests/VhdlProtectedBeforeBody/dut.vhd:56:14: Object of a protected type is declared before its body is elaborated: proc_t.
+[INF:CP0300] Compilation...
+[INF:CP0302] Compile class "work@mailbox".
+[INF:CP0302] Compile class "work@process".
+[INF:CP0302] Compile class "work@semaphore".
+[INF:EL0526] Design Elaboration...
+[NTE:EL0503] Top level module "work@dut".
+[NTE:EL0508] Nb Top level modules: 1.
+[NTE:EL0509] Max instance depth: 0.
+[NTE:EL0510] Nb instances: 0.
+[NTE:EL0511] Nb leaf instances: 0.
+[INF:UH0706] Creating UHDM Model...
+=== UHDM Object Stats Begin (Non-Elaborated Model) ===
+assignment                                             5
+begin                                                  8
+class_defn                                            13
+class_typespec                                         8
+class_var                                             15
+constant                                              14
+design                                                 1
+enum_const                                             5
+enum_typespec                                          1
+enum_var                                               1
+function                                              11
+import_typespec                                        1
+initial                                                2
+int_typespec                                          11
+int_var                                               10
+io_decl                                               13
+logic_var                                              1
+method_task_call                                       2
+module_inst                                            2
+operation                                              3
+package                                                4
+ref_obj                                               13
+ref_typespec                                          33
+return_stmt                                            1
+task                                                  13
+=== UHDM Object Stats End ===
+[INF:UH0707] Elaborating UHDM...
+=== UHDM Object Stats Begin (Elaborated Model) ===
+assignment                                             8
+begin                                                 12
+class_defn                                            13
+class_typespec                                         8
+class_var                                             15
+constant                                              14
+design                                                 1
+enum_const                                            10
+enum_typespec                                          2
+enum_var                                               1
+function                                              21
+import_typespec                                        1
+initial                                                2
+int_typespec                                          11
+int_var                                               15
+io_decl                                               19
+logic_var                                              1
+method_task_call                                       2
+module_inst                                            2
+operation                                              6
+package                                                4
+ref_obj                                               20
+ref_typespec                                          41
+return_stmt                                            2
+task                                                  16
+=== UHDM Object Stats End ===
+[INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/VhdlProtectedBeforeBody/slpp_all/surelog.uhdm ...
+[  FATAL] : 0
+[ SYNTAX] : 0
+[  ERROR] : 4
+[WARNING] : 0
+[   NOTE] : 5
+
+============================== Begin Linting Results ==============================
+[LINT]: ${SURELOG_DIR}/tests/VhdlProtectedBeforeBody/dut.vhd:10:19: Non synthesizable construct, shared variable early
+[LINT]: ${SURELOG_DIR}/tests/VhdlProtectedBeforeBody/dut.vhd:14:19: Non synthesizable construct, shared variable before
+[LINT]: ${SURELOG_DIR}/tests/VhdlProtectedBeforeBody/dut.vhd:26:19: Non synthesizable construct, shared variable late
+[LINT]: ${SURELOG_DIR}/tests/VhdlProtectedBeforeBody/dut.vhd:32:19: Non synthesizable construct, shared variable shared_cnt
+[LINT]: ${SURELOG_DIR}/tests/VhdlProtectedBeforeBody/dut.vhd:42:19: Non synthesizable construct, shared variable a1
+[LINT]: ${SURELOG_DIR}/tests/VhdlProtectedBeforeBody/dut.vhd:50:19: Non synthesizable construct, shared variable a2
+============================== End Linting Results ==============================

@@ -47,16 +47,16 @@ return_stmt                                            1
 task                                                  12
 task_call                                             14
 === UHDM Object Stats End ===
-[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd:14:19: Non-synthesizable construct "shared variable store, kept: it drives signal s".
-[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd:35:14: Non-synthesizable construct "file or access object q, kept: it drives signal s".
-[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd:48:14: Non-synthesizable construct "file or access object c".
-[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd:67:14: Non-synthesizable construct "file or access object r, kept: it drives signal z4".
-[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd:75:14: Non-synthesizable construct "file or access object p, kept: it drives variable v".
-[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd:85:14: Non-synthesizable construct "file or access object d".
-[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd:50:5: Non-synthesizable construct "c".
-[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd:51:5: Non-synthesizable construct "c".
-[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd:87:5: Non-synthesizable construct "d".
-[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd:88:5: Non-synthesizable construct "d".
+[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd:34:19: Non-synthesizable construct "shared variable store, kept: it drives signal s".
+[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd:37:14: Non-synthesizable construct "file or access object q, kept: it drives signal s".
+[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd:50:14: Non-synthesizable construct "file or access object c".
+[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd:69:14: Non-synthesizable construct "file or access object r, kept: it drives signal z4".
+[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd:77:14: Non-synthesizable construct "file or access object p, kept: it drives variable v".
+[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd:87:14: Non-synthesizable construct "file or access object d".
+[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd:52:5: Non-synthesizable construct "c".
+[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd:53:5: Non-synthesizable construct "c".
+[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd:89:5: Non-synthesizable construct "d".
+[WRN:UH0720] ${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd:90:5: Non-synthesizable construct "d".
 [INF:UH0708] Writing UHDM DB: ${SURELOG_DIR}/build/regression/VhdlSynthKeepSignalWrite/slpp_all/surelog.uhdm ...
 [INF:UH0709] Writing UHDM Html Coverage: ${SURELOG_DIR}/build/regression/VhdlSynthKeepSignalWrite/slpp_all/checker/surelog.chk.html ...
 [INF:UH0710] Loading UHDM DB: ${SURELOG_DIR}/build/regression/VhdlSynthKeepSignalWrite/slpp_all/surelog.uhdm ...
@@ -72,19 +72,19 @@ design: (top)
   |vpiFullName:builtin::
   |vpiDefName:builtin
 |uhdmallPackages:
-\_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:8:1, endln:18:13
+\_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:8:1, endln:17:13
   |vpiParent:
   \_design: (top)
   |vpiName:p
   |vpiFullName:work@p
   |vpiVariables:
-  \_class_var: (work@p.store), line:14:19, endln:14:24
+  \_class_var: (work@p.store), line:34:19, endln:34:24
     |vpiParent:
-    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:8:1, endln:18:13
+    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:8:1, endln:17:13
     |vpiTypespec:
     \_ref_typespec: (p::store::store_t)
       |vpiParent:
-      \_class_var: (work@p.store), line:14:19, endln:14:24
+      \_class_var: (work@p.store), line:34:19, endln:34:24
       |vpiName:store_t
       |vpiFullName:p::store::store_t
       |vpiActual:
@@ -94,7 +94,7 @@ design: (top)
   |vpiTypedef:
   \_access_typespec: (int_ptr), line:9:3, endln:9:34
     |vpiParent:
-    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:8:1, endln:18:13
+    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:8:1, endln:17:13
     |vpiName:int_ptr
     |vpiElemTypespec:
     \_ref_typespec: (p::int_ptr::integer)
@@ -107,7 +107,7 @@ design: (top)
   |vpiTypedef:
   \_class_typespec: (store_t), line:10:3, endln:13:17
     |vpiParent:
-    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:8:1, endln:18:13
+    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:8:1, endln:17:13
     |vpiName:store_t
     |vpiClassDefn:
     \_class_defn: (work@p.store_t), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:10:3, endln:13:17
@@ -116,17 +116,17 @@ design: (top)
   |vpiClassDefn:
   \_class_defn: (work@p.store_t), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:10:3, endln:13:17
     |vpiParent:
-    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:8:1, endln:18:13
+    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:8:1, endln:17:13
     |vpiName:store_t
     |vpiFullName:work@p.store_t
     |vpiVariables:
-    \_int_var: (work@p.store_t.cnt), line:22:14, endln:22:17
+    \_int_var: (work@p.store_t.cnt), line:21:14, endln:21:17
       |vpiParent:
       \_class_defn: (work@p.store_t), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:10:3, endln:13:17
       |vpiTypespec:
       \_ref_typespec: (p::store_t::cnt::natural)
         |vpiParent:
-        \_int_var: (work@p.store_t.cnt), line:22:14, endln:22:17
+        \_int_var: (work@p.store_t.cnt), line:21:14, endln:21:17
         |vpiName:natural
         |vpiFullName:p::store_t::cnt::natural
         |vpiActual:
@@ -134,27 +134,27 @@ design: (top)
       |vpiName:cnt
       |vpiFullName:work@p.store_t.cnt
       |vpiExpr:
-      \_constant: , line:22:31, endln:22:32
+      \_constant: , line:21:31, endln:21:32
         |vpiParent:
-        \_int_var: (work@p.store_t.cnt), line:22:14, endln:22:17
+        \_int_var: (work@p.store_t.cnt), line:21:14, endln:21:17
         |vpiDecompile:0
         |vpiSize:64
         |UINT:0
         |vpiConstType:9
     |vpiMethod:
-    \_function: (work@p.store_t.next_id), line:23:5, endln:27:18
+    \_function: (work@p.store_t.next_id), line:22:5, endln:26:18
       |vpiParent:
       \_class_defn: (work@p.store_t), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:10:3, endln:13:17
       |vpiName:next_id
       |vpiFullName:work@p.store_t.next_id
       |vpiReturn:
-      \_int_var: (work@p.store_t.next_id.next_id), line:23:5, endln:23:43
+      \_int_var: (work@p.store_t.next_id.next_id), line:22:5, endln:22:43
         |vpiParent:
-        \_function: (work@p.store_t.next_id), line:23:5, endln:27:18
+        \_function: (work@p.store_t.next_id), line:22:5, endln:26:18
         |vpiTypespec:
         \_ref_typespec: (p::store_t::next_id::next_id::natural)
           |vpiParent:
-          \_int_var: (work@p.store_t.next_id.next_id), line:23:5, endln:23:43
+          \_int_var: (work@p.store_t.next_id.next_id), line:22:5, endln:22:43
           |vpiName:natural
           |vpiFullName:p::store_t::next_id::next_id::natural
           |vpiActual:
@@ -162,117 +162,117 @@ design: (top)
         |vpiName:next_id
         |vpiFullName:work@p.store_t.next_id.next_id
       |vpiStmt:
-      \_begin: (work@p.store_t.next_id), line:23:5, endln:27:18
+      \_begin: (work@p.store_t.next_id), line:22:5, endln:26:18
         |vpiParent:
-        \_function: (work@p.store_t.next_id), line:23:5, endln:27:18
+        \_function: (work@p.store_t.next_id), line:22:5, endln:26:18
         |vpiFullName:work@p.store_t.next_id
         |vpiStmt:
-        \_assignment: , line:25:7, endln:25:22
+        \_assignment: , line:24:7, endln:24:22
           |vpiParent:
-          \_begin: (work@p.store_t.next_id), line:23:5, endln:27:18
+          \_begin: (work@p.store_t.next_id), line:22:5, endln:26:18
           |vpiOpType:82
           |vpiBlocking:1
           |vpiRhs:
-          \_operation: , line:25:14, endln:25:21
+          \_operation: , line:24:14, endln:24:21
             |vpiParent:
-            \_assignment: , line:25:7, endln:25:22
+            \_assignment: , line:24:7, endln:24:22
             |vpiOpType:24
             |vpiOperand:
-            \_ref_obj: (work@p.store_t.next_id.cnt), line:25:14, endln:25:17
+            \_ref_obj: (work@p.store_t.next_id.cnt), line:24:14, endln:24:17
               |vpiParent:
-              \_operation: , line:25:14, endln:25:21
+              \_operation: , line:24:14, endln:24:21
               |vpiName:cnt
               |vpiFullName:work@p.store_t.next_id.cnt
               |vpiActual:
-              \_int_var: (work@p.store_t.cnt), line:22:14, endln:22:17
+              \_int_var: (work@p.store_t.cnt), line:21:14, endln:21:17
             |vpiOperand:
-            \_constant: , line:25:20, endln:25:21
+            \_constant: , line:24:20, endln:24:21
               |vpiParent:
-              \_operation: , line:25:14, endln:25:21
+              \_operation: , line:24:14, endln:24:21
               |vpiDecompile:1
               |vpiSize:64
               |UINT:1
               |vpiConstType:9
           |vpiLhs:
-          \_ref_obj: (work@p.store_t.next_id.cnt), line:25:7, endln:25:10
+          \_ref_obj: (work@p.store_t.next_id.cnt), line:24:7, endln:24:10
             |vpiParent:
-            \_assignment: , line:25:7, endln:25:22
+            \_assignment: , line:24:7, endln:24:22
             |vpiName:cnt
             |vpiFullName:work@p.store_t.next_id.cnt
             |vpiActual:
-            \_int_var: (work@p.store_t.cnt), line:22:14, endln:22:17
+            \_int_var: (work@p.store_t.cnt), line:21:14, endln:21:17
         |vpiStmt:
-        \_return_stmt: , line:26:7, endln:26:18
+        \_return_stmt: , line:25:7, endln:25:18
           |vpiParent:
-          \_begin: (work@p.store_t.next_id), line:23:5, endln:27:18
+          \_begin: (work@p.store_t.next_id), line:22:5, endln:26:18
           |vpiCondition:
-          \_ref_obj: (work@p.store_t.next_id.cnt), line:26:14, endln:26:17
+          \_ref_obj: (work@p.store_t.next_id.cnt), line:25:14, endln:25:17
             |vpiParent:
-            \_return_stmt: , line:26:7, endln:26:18
+            \_return_stmt: , line:25:7, endln:25:18
             |vpiName:cnt
             |vpiFullName:work@p.store_t.next_id.cnt
             |vpiActual:
-            \_int_var: (work@p.store_t.cnt), line:22:14, endln:22:17
+            \_int_var: (work@p.store_t.cnt), line:21:14, endln:21:17
     |vpiMethod:
-    \_task: (work@p.store_t.bump), line:28:5, endln:31:19
+    \_task: (work@p.store_t.bump), line:27:5, endln:30:19
       |vpiParent:
       \_class_defn: (work@p.store_t), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:10:3, endln:13:17
       |vpiName:bump
       |vpiFullName:work@p.store_t.bump
       |vpiStmt:
-      \_begin: (work@p.store_t.bump), line:28:5, endln:31:19
+      \_begin: (work@p.store_t.bump), line:27:5, endln:30:19
         |vpiParent:
-        \_task: (work@p.store_t.bump), line:28:5, endln:31:19
+        \_task: (work@p.store_t.bump), line:27:5, endln:30:19
         |vpiFullName:work@p.store_t.bump
         |vpiStmt:
-        \_assignment: , line:30:7, endln:30:22
+        \_assignment: , line:29:7, endln:29:22
           |vpiParent:
-          \_begin: (work@p.store_t.bump), line:28:5, endln:31:19
+          \_begin: (work@p.store_t.bump), line:27:5, endln:30:19
           |vpiOpType:82
           |vpiBlocking:1
           |vpiRhs:
-          \_operation: , line:30:14, endln:30:21
+          \_operation: , line:29:14, endln:29:21
             |vpiParent:
-            \_assignment: , line:30:7, endln:30:22
+            \_assignment: , line:29:7, endln:29:22
             |vpiOpType:24
             |vpiOperand:
-            \_ref_obj: (work@p.store_t.bump.cnt), line:30:14, endln:30:17
+            \_ref_obj: (work@p.store_t.bump.cnt), line:29:14, endln:29:17
               |vpiParent:
-              \_operation: , line:30:14, endln:30:21
+              \_operation: , line:29:14, endln:29:21
               |vpiName:cnt
               |vpiFullName:work@p.store_t.bump.cnt
               |vpiActual:
-              \_int_var: (work@p.store_t.cnt), line:22:14, endln:22:17
+              \_int_var: (work@p.store_t.cnt), line:21:14, endln:21:17
             |vpiOperand:
-            \_constant: , line:30:20, endln:30:21
+            \_constant: , line:29:20, endln:29:21
               |vpiParent:
-              \_operation: , line:30:14, endln:30:21
+              \_operation: , line:29:14, endln:29:21
               |vpiDecompile:1
               |vpiSize:64
               |UINT:1
               |vpiConstType:9
           |vpiLhs:
-          \_ref_obj: (work@p.store_t.bump.cnt), line:30:7, endln:30:10
+          \_ref_obj: (work@p.store_t.bump.cnt), line:29:7, endln:29:10
             |vpiParent:
-            \_assignment: , line:30:7, endln:30:22
+            \_assignment: , line:29:7, endln:29:22
             |vpiName:cnt
             |vpiFullName:work@p.store_t.bump.cnt
             |vpiActual:
-            \_int_var: (work@p.store_t.cnt), line:22:14, endln:22:17
+            \_int_var: (work@p.store_t.cnt), line:21:14, endln:21:17
   |vpiTaskFunc:
-  \_task: (work@p.take_new), line:34:3, endln:40:17
+  \_task: (work@p.take_new), line:36:3, endln:42:17
     |vpiParent:
-    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:8:1, endln:18:13
+    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:8:1, endln:17:13
     |vpiName:take_new
     |vpiFullName:work@p.take_new
     |vpiVariables:
-    \_chandle_var: (work@p.take_new.q), line:35:14, endln:35:15
+    \_chandle_var: (work@p.take_new.q), line:37:14, endln:37:15
       |vpiParent:
-      \_task: (work@p.take_new), line:34:3, endln:40:17
+      \_task: (work@p.take_new), line:36:3, endln:42:17
       |vpiTypespec:
       \_ref_typespec: (p::take_new::q::int_ptr)
         |vpiParent:
-        \_chandle_var: (work@p.take_new.q), line:35:14, endln:35:15
+        \_chandle_var: (work@p.take_new.q), line:37:14, endln:37:15
         |vpiName:int_ptr
         |vpiFullName:p::take_new::q::int_ptr
         |vpiActual:
@@ -280,250 +280,250 @@ design: (top)
       |vpiName:q
       |vpiFullName:work@p.take_new.q
     |vpiIODecl:
-    \_io_decl: (s), line:34:29, endln:34:30
+    \_io_decl: (s), line:36:29, endln:36:30
       |vpiParent:
-      \_task: (work@p.take_new), line:34:3, endln:40:17
+      \_task: (work@p.take_new), line:36:3, endln:42:17
       |vpiDirection:2
       |vpiName:s
       |vpiTypedef:
       \_ref_typespec: (p::take_new::s::natural)
         |vpiParent:
-        \_io_decl: (s), line:34:29, endln:34:30
+        \_io_decl: (s), line:36:29, endln:36:30
         |vpiName:natural
         |vpiFullName:p::take_new::s::natural
         |vpiActual:
         \_int_typespec: (natural)
       |vpiObjectClass:2
     |vpiIODecl:
-    \_io_decl: (n), line:34:46, endln:34:47
+    \_io_decl: (n), line:36:46, endln:36:47
       |vpiParent:
-      \_task: (work@p.take_new), line:34:3, endln:40:17
+      \_task: (work@p.take_new), line:36:3, endln:42:17
       |vpiDirection:1
       |vpiName:n
       |vpiTypedef:
       \_ref_typespec: (p::take_new::n::natural)
         |vpiParent:
-        \_io_decl: (n), line:34:46, endln:34:47
+        \_io_decl: (n), line:36:46, endln:36:47
         |vpiName:natural
         |vpiFullName:p::take_new::n::natural
         |vpiActual:
         \_int_typespec: (natural)
       |vpiObjectClass:1
     |vpiStmt:
-    \_begin: (work@p.take_new), line:34:3, endln:40:17
+    \_begin: (work@p.take_new), line:36:3, endln:42:17
       |vpiParent:
-      \_task: (work@p.take_new), line:34:3, endln:40:17
+      \_task: (work@p.take_new), line:36:3, endln:42:17
       |vpiFullName:work@p.take_new
       |vpiStmt:
-      \_assignment: , line:37:5, endln:37:26
+      \_assignment: , line:39:5, endln:39:26
         |vpiParent:
-        \_begin: (work@p.take_new), line:34:3, endln:40:17
+        \_begin: (work@p.take_new), line:36:3, endln:42:17
         |vpiOpType:82
         |vpiBlocking:1
         |vpiRhs:
-        \_operation: , line:37:10, endln:37:25
+        \_operation: , line:39:10, endln:39:25
           |vpiParent:
-          \_assignment: , line:37:5, endln:37:26
+          \_assignment: , line:39:5, endln:39:26
           |vpiTypespec:
           \_ref_typespec: (p::take_new::integer)
             |vpiParent:
-            \_operation: , line:37:10, endln:37:25
+            \_operation: , line:39:10, endln:39:25
             |vpiName:integer
             |vpiFullName:p::take_new::integer
             |vpiActual:
             \_int_typespec: (integer)
           |vpiOpType:6215
           |vpiOperand:
-          \_operation: , line:37:14, endln:37:25
+          \_operation: , line:39:14, endln:39:25
             |vpiParent:
-            \_operation: , line:37:10, endln:37:25
+            \_operation: , line:39:10, endln:39:25
             |vpiTypespec:
             \_ref_typespec: (p::take_new::integer)
               |vpiParent:
-              \_operation: , line:37:14, endln:37:25
+              \_operation: , line:39:14, endln:39:25
               |vpiName:integer
               |vpiFullName:p::take_new::integer
               |vpiActual:
               \_int_typespec: (integer)
             |vpiOpType:67
             |vpiOperand:
-            \_ref_obj: (work@p.take_new.n), line:37:23, endln:37:24
+            \_ref_obj: (work@p.take_new.n), line:39:23, endln:39:24
               |vpiParent:
-              \_operation: , line:37:14, endln:37:25
+              \_operation: , line:39:14, endln:39:25
               |vpiName:n
               |vpiFullName:work@p.take_new.n
               |vpiActual:
-              \_io_decl: (n), line:34:46, endln:34:47
+              \_io_decl: (n), line:36:46, endln:36:47
         |vpiLhs:
-        \_ref_obj: (work@p.take_new.q), line:37:5, endln:37:6
+        \_ref_obj: (work@p.take_new.q), line:39:5, endln:39:6
           |vpiParent:
-          \_assignment: , line:37:5, endln:37:26
+          \_assignment: , line:39:5, endln:39:26
           |vpiName:q
           |vpiFullName:work@p.take_new.q
           |vpiActual:
-          \_chandle_var: (work@p.take_new.q), line:35:14, endln:35:15
+          \_chandle_var: (work@p.take_new.q), line:37:14, endln:37:15
       |vpiStmt:
-      \_assignment: , line:38:5, endln:38:16
+      \_assignment: , line:40:5, endln:40:16
         |vpiParent:
-        \_begin: (work@p.take_new), line:34:3, endln:40:17
+        \_begin: (work@p.take_new), line:36:3, endln:42:17
         |vpiOpType:82
         |vpiRhs:
-        \_operation: , line:38:10, endln:38:15
+        \_operation: , line:40:10, endln:40:15
           |vpiParent:
-          \_assignment: , line:38:5, endln:38:16
+          \_assignment: , line:40:5, endln:40:16
           |vpiOpType:6216
           |vpiOperand:
-          \_ref_obj: (work@p.take_new.q), line:38:10, endln:38:11
+          \_ref_obj: (work@p.take_new.q), line:40:10, endln:40:11
             |vpiParent:
-            \_operation: , line:38:10, endln:38:15
+            \_operation: , line:40:10, endln:40:15
             |vpiName:q
             |vpiFullName:work@p.take_new.q
             |vpiActual:
-            \_chandle_var: (work@p.take_new.q), line:35:14, endln:35:15
+            \_chandle_var: (work@p.take_new.q), line:37:14, endln:37:15
         |vpiLhs:
-        \_ref_obj: (work@p.take_new.s), line:38:5, endln:38:6
+        \_ref_obj: (work@p.take_new.s), line:40:5, endln:40:6
           |vpiParent:
-          \_assignment: , line:38:5, endln:38:16
+          \_assignment: , line:40:5, endln:40:16
           |vpiName:s
           |vpiFullName:work@p.take_new.s
           |vpiActual:
-          \_io_decl: (s), line:34:29, endln:34:30
+          \_io_decl: (s), line:36:29, endln:36:30
       |vpiStmt:
-      \_task_call: (deallocate), line:39:5, endln:39:19
+      \_task_call: (deallocate), line:41:5, endln:41:19
         |vpiParent:
-        \_begin: (work@p.take_new), line:34:3, endln:40:17
+        \_begin: (work@p.take_new), line:36:3, endln:42:17
         |vpiArgument:
-        \_ref_obj: (work@p.take_new.q), line:39:16, endln:39:17
+        \_ref_obj: (work@p.take_new.q), line:41:16, endln:41:17
           |vpiParent:
-          \_task_call: (deallocate), line:39:5, endln:39:19
+          \_task_call: (deallocate), line:41:5, endln:41:19
           |vpiName:q
           |vpiFullName:work@p.take_new.q
           |vpiActual:
-          \_chandle_var: (work@p.take_new.q), line:35:14, endln:35:15
+          \_chandle_var: (work@p.take_new.q), line:37:14, endln:37:15
         |vpiName:deallocate
   |vpiTaskFunc:
-  \_task: (work@p.take_shared), line:42:3, endln:45:17
+  \_task: (work@p.take_shared), line:44:3, endln:47:17
     |vpiParent:
-    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:8:1, endln:18:13
+    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:8:1, endln:17:13
     |vpiName:take_shared
     |vpiFullName:work@p.take_shared
     |vpiIODecl:
-    \_io_decl: (s), line:42:32, endln:42:33
+    \_io_decl: (s), line:44:32, endln:44:33
       |vpiParent:
-      \_task: (work@p.take_shared), line:42:3, endln:45:17
+      \_task: (work@p.take_shared), line:44:3, endln:47:17
       |vpiDirection:2
       |vpiName:s
       |vpiTypedef:
       \_ref_typespec: (p::take_shared::s::natural)
         |vpiParent:
-        \_io_decl: (s), line:42:32, endln:42:33
+        \_io_decl: (s), line:44:32, endln:44:33
         |vpiName:natural
         |vpiFullName:p::take_shared::s::natural
         |vpiActual:
         \_int_typespec: (natural)
       |vpiObjectClass:2
     |vpiIODecl:
-    \_io_decl: (n), line:42:49, endln:42:50
+    \_io_decl: (n), line:44:49, endln:44:50
       |vpiParent:
-      \_task: (work@p.take_shared), line:42:3, endln:45:17
+      \_task: (work@p.take_shared), line:44:3, endln:47:17
       |vpiDirection:1
       |vpiName:n
       |vpiTypedef:
       \_ref_typespec: (p::take_shared::n::natural)
         |vpiParent:
-        \_io_decl: (n), line:42:49, endln:42:50
+        \_io_decl: (n), line:44:49, endln:44:50
         |vpiName:natural
         |vpiFullName:p::take_shared::n::natural
         |vpiActual:
         \_int_typespec: (natural)
       |vpiObjectClass:1
     |vpiStmt:
-    \_begin: (work@p.take_shared), line:42:3, endln:45:17
+    \_begin: (work@p.take_shared), line:44:3, endln:47:17
       |vpiParent:
-      \_task: (work@p.take_shared), line:42:3, endln:45:17
+      \_task: (work@p.take_shared), line:44:3, endln:47:17
       |vpiFullName:work@p.take_shared
       |vpiStmt:
-      \_assignment: , line:44:5, endln:44:28
+      \_assignment: , line:46:5, endln:46:28
         |vpiParent:
-        \_begin: (work@p.take_shared), line:42:3, endln:45:17
+        \_begin: (work@p.take_shared), line:44:3, endln:47:17
         |vpiOpType:82
         |vpiRhs:
-        \_operation: , line:44:10, endln:44:27
+        \_operation: , line:46:10, endln:46:27
           |vpiParent:
-          \_assignment: , line:44:5, endln:44:28
+          \_assignment: , line:46:5, endln:46:28
           |vpiOpType:24
           |vpiOperand:
-          \_ref_obj: (work@p.take_shared.n), line:44:10, endln:44:11
+          \_ref_obj: (work@p.take_shared.n), line:46:10, endln:46:11
             |vpiParent:
-            \_operation: , line:44:10, endln:44:27
+            \_operation: , line:46:10, endln:46:27
             |vpiName:n
             |vpiFullName:work@p.take_shared.n
             |vpiActual:
-            \_io_decl: (n), line:42:49, endln:42:50
+            \_io_decl: (n), line:44:49, endln:44:50
           |vpiOperand:
-          \_method_func_call: (next_id), line:44:14, endln:44:27
+          \_method_func_call: (next_id), line:46:14, endln:46:27
             |vpiParent:
-            \_operation: , line:44:10, endln:44:27
+            \_operation: , line:46:10, endln:46:27
             |vpiName:next_id
             |vpiPrefix:
-            \_ref_obj: (work@p.take_shared.store), line:44:14, endln:44:19
+            \_ref_obj: (work@p.take_shared.store), line:46:14, endln:46:19
               |vpiParent:
-              \_method_func_call: (next_id), line:44:14, endln:44:27
+              \_method_func_call: (next_id), line:46:14, endln:46:27
               |vpiName:store
               |vpiFullName:work@p.take_shared.store
               |vpiActual:
-              \_class_var: (work@p.store), line:14:19, endln:14:24
+              \_class_var: (work@p.store), line:34:19, endln:34:24
             |vpiFunction:
-            \_function: (work@p.store_t.next_id), line:23:5, endln:27:18
+            \_function: (work@p.store_t.next_id), line:22:5, endln:26:18
         |vpiLhs:
-        \_ref_obj: (work@p.take_shared.s), line:44:5, endln:44:6
+        \_ref_obj: (work@p.take_shared.s), line:46:5, endln:46:6
           |vpiParent:
-          \_assignment: , line:44:5, endln:44:28
+          \_assignment: , line:46:5, endln:46:28
           |vpiName:s
           |vpiFullName:work@p.take_shared.s
           |vpiActual:
-          \_io_decl: (s), line:42:32, endln:42:33
+          \_io_decl: (s), line:44:32, endln:44:33
   |vpiTaskFunc:
-  \_task: (work@p.count), line:47:3, endln:53:17
+  \_task: (work@p.count), line:49:3, endln:55:17
     |vpiParent:
-    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:8:1, endln:18:13
+    \_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:8:1, endln:17:13
     |vpiName:count
     |vpiFullName:work@p.count
     |vpiIODecl:
-    \_io_decl: (n), line:47:19, endln:47:20
+    \_io_decl: (n), line:49:19, endln:49:20
       |vpiParent:
-      \_task: (work@p.count), line:47:3, endln:53:17
+      \_task: (work@p.count), line:49:3, endln:55:17
       |vpiDirection:1
       |vpiName:n
       |vpiTypedef:
       \_ref_typespec: (p::count::n::natural)
         |vpiParent:
-        \_io_decl: (n), line:47:19, endln:47:20
+        \_io_decl: (n), line:49:19, endln:49:20
         |vpiName:natural
         |vpiFullName:p::count::n::natural
         |vpiActual:
         \_int_typespec: (natural)
       |vpiObjectClass:1
     |vpiStmt:
-    \_begin: (work@p.count), line:47:3, endln:53:17
+    \_begin: (work@p.count), line:49:3, endln:55:17
       |vpiParent:
-      \_task: (work@p.count), line:47:3, endln:53:17
+      \_task: (work@p.count), line:49:3, endln:55:17
       |vpiFullName:work@p.count
       |vpiStmt:
-      \_method_task_call: (bump), line:52:5, endln:52:16
+      \_method_task_call: (bump), line:54:5, endln:54:16
         |vpiParent:
-        \_begin: (work@p.count), line:47:3, endln:53:17
+        \_begin: (work@p.count), line:49:3, endln:55:17
         |vpiName:bump
         |vpiPrefix:
-        \_ref_obj: (work@p.count.store), line:52:5, endln:52:10
+        \_ref_obj: (work@p.count.store), line:54:5, endln:54:10
           |vpiParent:
-          \_method_task_call: (bump), line:52:5, endln:52:16
+          \_method_task_call: (bump), line:54:5, endln:54:16
           |vpiName:store
           |vpiFullName:work@p.count.store
           |vpiActual:
-          \_class_var: (work@p.store), line:14:19, endln:14:24
+          \_class_var: (work@p.store), line:34:19, endln:34:24
         |vpiTask:
-        \_task: (work@p.store_t.bump), line:28:5, endln:31:19
+        \_task: (work@p.store_t.bump), line:27:5, endln:30:19
   |vpiLanguage:1
   |vhpiLibLogicalNameP:work
 |uhdmtopPackages:
@@ -565,7 +565,7 @@ design: (top)
     |vpiName:system
     |vpiFullName:builtin::system
 |uhdmtopPackages:
-\_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:8:1, endln:18:13
+\_package: work@p (work@p), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:8:1, endln:17:13
 |uhdmallClasses:
 \_class_defn: (work@mailbox), file:${SURELOG_DIR}/build/regression/VhdlSynthKeepSignalWrite/slpp_all/builtin.sv, line:1:3, endln:27:11
   |vpiParent:
@@ -1005,35 +1005,35 @@ design: (top)
         |vpiActual:
         \_int_typespec: , line:66:26, endln:66:29
 |uhdmallModules:
-\_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+\_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
   |vpiParent:
   \_design: (top)
   |vpiName:work@top
   |vpiTypedef:
-  \_import_typespec: (work.p), line:56:5, endln:56:15
+  \_import_typespec: (work.p), line:58:5, endln:58:15
   |vpiTypedef:
-  \_int_typespec: (natural), line:58:16, endln:58:37
+  \_int_typespec: (natural), line:60:16, endln:60:37
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiName:natural
     |vpiSigned:1
     |vpiRange:
-    \_range: , line:58:30, endln:58:37
+    \_range: , line:60:30, endln:60:37
       |vpiParent:
-      \_int_typespec: (natural), line:58:16, endln:58:37
+      \_int_typespec: (natural), line:60:16, endln:60:37
       |vpiSize:16
       |vpiLeftRange:
-      \_constant: , line:58:30, endln:58:31
+      \_constant: , line:60:30, endln:60:31
         |vpiParent:
-        \_range: , line:58:30, endln:58:37
+        \_range: , line:60:30, endln:60:37
         |vpiDecompile:0
         |vpiSize:64
         |UINT:0
         |vpiConstType:9
       |vpiRightRange:
-      \_constant: , line:58:35, endln:58:37
+      \_constant: , line:60:35, endln:60:37
         |vpiParent:
-        \_range: , line:58:30, endln:58:37
+        \_range: , line:60:30, endln:60:37
         |vpiDecompile:15
         |vpiSize:64
         |UINT:15
@@ -1042,28 +1042,28 @@ design: (top)
   |vpiDefName:work@top
   |vpiLibrary:work
   |vpiNet:
-  \_logic_net: (work@top.a), line:58:9, endln:58:10
+  \_logic_net: (work@top.a), line:60:9, endln:60:10
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiTypespec:
     \_ref_typespec: (work@top.a.natural)
       |vpiParent:
-      \_logic_net: (work@top.a), line:58:9, endln:58:10
+      \_logic_net: (work@top.a), line:60:9, endln:60:10
       |vpiName:natural
       |vpiFullName:work@top.a.natural
       |vpiActual:
-      \_logic_typespec: (natural), line:58:16, endln:58:37
+      \_logic_typespec: (natural), line:60:16, endln:60:37
     |vpiName:a
     |vpiFullName:work@top.a
     |vpiNetType:36
   |vpiNet:
-  \_integer_net: (work@top.z1), line:59:9, endln:59:11
+  \_integer_net: (work@top.z1), line:61:9, endln:61:11
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiTypespec:
     \_ref_typespec: (work@top.z1.natural)
       |vpiParent:
-      \_integer_net: (work@top.z1), line:59:9, endln:59:11
+      \_integer_net: (work@top.z1), line:61:9, endln:61:11
       |vpiName:natural
       |vpiFullName:work@top.z1.natural
       |vpiActual:
@@ -1071,13 +1071,13 @@ design: (top)
     |vpiName:z1
     |vpiFullName:work@top.z1
   |vpiNet:
-  \_integer_net: (work@top.z2), line:59:13, endln:59:15
+  \_integer_net: (work@top.z2), line:61:13, endln:61:15
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiTypespec:
     \_ref_typespec: (work@top.z2.natural)
       |vpiParent:
-      \_integer_net: (work@top.z2), line:59:13, endln:59:15
+      \_integer_net: (work@top.z2), line:61:13, endln:61:15
       |vpiName:natural
       |vpiFullName:work@top.z2.natural
       |vpiActual:
@@ -1085,13 +1085,13 @@ design: (top)
     |vpiName:z2
     |vpiFullName:work@top.z2
   |vpiNet:
-  \_integer_net: (work@top.z3), line:59:17, endln:59:19
+  \_integer_net: (work@top.z3), line:61:17, endln:61:19
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiTypespec:
     \_ref_typespec: (work@top.z3.natural)
       |vpiParent:
-      \_integer_net: (work@top.z3), line:59:17, endln:59:19
+      \_integer_net: (work@top.z3), line:61:17, endln:61:19
       |vpiName:natural
       |vpiFullName:work@top.z3.natural
       |vpiActual:
@@ -1099,13 +1099,13 @@ design: (top)
     |vpiName:z3
     |vpiFullName:work@top.z3
   |vpiNet:
-  \_integer_net: (work@top.z4), line:59:21, endln:59:23
+  \_integer_net: (work@top.z4), line:61:21, endln:61:23
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiTypespec:
     \_ref_typespec: (work@top.z4.natural)
       |vpiParent:
-      \_integer_net: (work@top.z4), line:59:21, endln:59:23
+      \_integer_net: (work@top.z4), line:61:21, endln:61:23
       |vpiName:natural
       |vpiFullName:work@top.z4.natural
       |vpiActual:
@@ -1113,13 +1113,13 @@ design: (top)
     |vpiName:z4
     |vpiFullName:work@top.z4
   |vpiNet:
-  \_integer_net: (work@top.z5), line:59:25, endln:59:27
+  \_integer_net: (work@top.z5), line:61:25, endln:61:27
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiTypespec:
     \_ref_typespec: (work@top.z5.natural)
       |vpiParent:
-      \_integer_net: (work@top.z5), line:59:25, endln:59:27
+      \_integer_net: (work@top.z5), line:61:25, endln:61:27
       |vpiName:natural
       |vpiFullName:work@top.z5.natural
       |vpiActual:
@@ -1129,241 +1129,196 @@ design: (top)
   |vpiLanguage:1
   |vhpiLibLogicalNameP:work
   |vpiPort:
-  \_port: (a), line:58:9, endln:58:10
+  \_port: (a), line:60:9, endln:60:10
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiName:a
     |vpiDirection:1
     |vpiLowConn:
-    \_ref_obj: (work@top.a), line:58:9, endln:58:10
+    \_ref_obj: (work@top.a), line:60:9, endln:60:10
       |vpiParent:
-      \_port: (a), line:58:9, endln:58:10
+      \_port: (a), line:60:9, endln:60:10
       |vpiName:a
       |vpiFullName:work@top.a
       |vpiActual:
-      \_logic_net: (work@top.a), line:58:9, endln:58:10
+      \_logic_net: (work@top.a), line:60:9, endln:60:10
     |vpiTypedef:
     \_ref_typespec: (work@top.a.natural)
       |vpiParent:
-      \_port: (a), line:58:9, endln:58:10
+      \_port: (a), line:60:9, endln:60:10
       |vpiName:natural
       |vpiFullName:work@top.a.natural
       |vpiActual:
-      \_logic_typespec: (natural), line:58:16, endln:58:37
+      \_logic_typespec: (natural), line:60:16, endln:60:37
     |vhpiModeP:1001
   |vpiPort:
-  \_port: (z1), line:59:9, endln:59:11
+  \_port: (z1), line:61:9, endln:61:11
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiName:z1
     |vpiDirection:2
     |vpiLowConn:
-    \_ref_obj: (work@top.z1), line:59:9, endln:59:11
+    \_ref_obj: (work@top.z1), line:61:9, endln:61:11
       |vpiParent:
-      \_port: (z1), line:59:9, endln:59:11
+      \_port: (z1), line:61:9, endln:61:11
       |vpiName:z1
       |vpiFullName:work@top.z1
       |vpiActual:
-      \_integer_net: (work@top.z1), line:59:9, endln:59:11
+      \_integer_net: (work@top.z1), line:61:9, endln:61:11
     |vpiTypedef:
     \_ref_typespec: (work@top.z1.natural)
       |vpiParent:
-      \_port: (z1), line:59:9, endln:59:11
+      \_port: (z1), line:61:9, endln:61:11
       |vpiName:natural
       |vpiFullName:work@top.z1.natural
       |vpiActual:
       \_int_typespec: (natural)
     |vhpiModeP:1002
   |vpiPort:
-  \_port: (z2), line:59:13, endln:59:15
+  \_port: (z2), line:61:13, endln:61:15
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiName:z2
     |vpiDirection:2
     |vpiLowConn:
-    \_ref_obj: (work@top.z2), line:59:13, endln:59:15
+    \_ref_obj: (work@top.z2), line:61:13, endln:61:15
       |vpiParent:
-      \_port: (z2), line:59:13, endln:59:15
+      \_port: (z2), line:61:13, endln:61:15
       |vpiName:z2
       |vpiFullName:work@top.z2
       |vpiActual:
-      \_integer_net: (work@top.z2), line:59:13, endln:59:15
+      \_integer_net: (work@top.z2), line:61:13, endln:61:15
     |vpiTypedef:
     \_ref_typespec: (work@top.z2.natural)
       |vpiParent:
-      \_port: (z2), line:59:13, endln:59:15
+      \_port: (z2), line:61:13, endln:61:15
       |vpiName:natural
       |vpiFullName:work@top.z2.natural
       |vpiActual:
       \_int_typespec: (natural)
     |vhpiModeP:1002
   |vpiPort:
-  \_port: (z3), line:59:17, endln:59:19
+  \_port: (z3), line:61:17, endln:61:19
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiName:z3
     |vpiDirection:2
     |vpiLowConn:
-    \_ref_obj: (work@top.z3), line:59:17, endln:59:19
+    \_ref_obj: (work@top.z3), line:61:17, endln:61:19
       |vpiParent:
-      \_port: (z3), line:59:17, endln:59:19
+      \_port: (z3), line:61:17, endln:61:19
       |vpiName:z3
       |vpiFullName:work@top.z3
       |vpiActual:
-      \_integer_net: (work@top.z3), line:59:17, endln:59:19
+      \_integer_net: (work@top.z3), line:61:17, endln:61:19
     |vpiTypedef:
     \_ref_typespec: (work@top.z3.natural)
       |vpiParent:
-      \_port: (z3), line:59:17, endln:59:19
+      \_port: (z3), line:61:17, endln:61:19
       |vpiName:natural
       |vpiFullName:work@top.z3.natural
       |vpiActual:
       \_int_typespec: (natural)
     |vhpiModeP:1002
   |vpiPort:
-  \_port: (z4), line:59:21, endln:59:23
+  \_port: (z4), line:61:21, endln:61:23
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiName:z4
     |vpiDirection:2
     |vpiLowConn:
-    \_ref_obj: (work@top.z4), line:59:21, endln:59:23
+    \_ref_obj: (work@top.z4), line:61:21, endln:61:23
       |vpiParent:
-      \_port: (z4), line:59:21, endln:59:23
+      \_port: (z4), line:61:21, endln:61:23
       |vpiName:z4
       |vpiFullName:work@top.z4
       |vpiActual:
-      \_integer_net: (work@top.z4), line:59:21, endln:59:23
+      \_integer_net: (work@top.z4), line:61:21, endln:61:23
     |vpiTypedef:
     \_ref_typespec: (work@top.z4.natural)
       |vpiParent:
-      \_port: (z4), line:59:21, endln:59:23
+      \_port: (z4), line:61:21, endln:61:23
       |vpiName:natural
       |vpiFullName:work@top.z4.natural
       |vpiActual:
       \_int_typespec: (natural)
     |vhpiModeP:1002
   |vpiPort:
-  \_port: (z5), line:59:25, endln:59:27
+  \_port: (z5), line:61:25, endln:61:27
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiName:z5
     |vpiDirection:2
     |vpiLowConn:
-    \_ref_obj: (work@top.z5), line:59:25, endln:59:27
+    \_ref_obj: (work@top.z5), line:61:25, endln:61:27
       |vpiParent:
-      \_port: (z5), line:59:25, endln:59:27
+      \_port: (z5), line:61:25, endln:61:27
       |vpiName:z5
       |vpiFullName:work@top.z5
       |vpiActual:
-      \_integer_net: (work@top.z5), line:59:25, endln:59:27
+      \_integer_net: (work@top.z5), line:61:25, endln:61:27
     |vpiTypedef:
     \_ref_typespec: (work@top.z5.natural)
       |vpiParent:
-      \_port: (z5), line:59:25, endln:59:27
+      \_port: (z5), line:61:25, endln:61:27
       |vpiName:natural
       |vpiFullName:work@top.z5.natural
       |vpiActual:
       \_int_typespec: (natural)
     |vhpiModeP:1002
   |vpiProcess:
-  \_always: , line:63:3, endln:63:50
+  \_always: , line:65:3, endln:65:50
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiStmt:
-    \_event_control: , line:63:12, endln:63:13
+    \_event_control: , line:65:12, endln:65:13
       |vpiParent:
-      \_always: , line:63:3, endln:63:50
+      \_always: , line:65:3, endln:65:50
       |vpiCondition:
-      \_ref_obj: (work@top.a), line:63:12, endln:63:13
+      \_ref_obj: (work@top.a), line:65:12, endln:65:13
         |vpiParent:
-        \_event_control: , line:63:12, endln:63:13
+        \_event_control: , line:65:12, endln:65:13
         |vpiName:a
         |vpiFullName:work@top.a
         |vpiActual:
-        \_logic_net: (work@top.a), line:58:9, endln:58:10
+        \_logic_net: (work@top.a), line:60:9, endln:60:10
       |vpiStmt:
-      \_begin: (work@top), line:63:3, endln:63:50
+      \_begin: (work@top), line:65:3, endln:65:50
         |vpiParent:
-        \_event_control: , line:63:12, endln:63:13
+        \_event_control: , line:65:12, endln:65:13
         |vpiFullName:work@top
         |vpiStmt:
-        \_task_call: (take_new), line:63:21, endln:63:37
+        \_task_call: (take_new), line:65:21, endln:65:37
           |vpiParent:
-          \_begin: (work@top), line:63:3, endln:63:50
+          \_begin: (work@top), line:65:3, endln:65:50
           |vpiArgument:
-          \_ref_obj: (work@top.z1), line:63:30, endln:63:32
+          \_ref_obj: (work@top.z1), line:65:30, endln:65:32
             |vpiParent:
-            \_task_call: (take_new), line:63:21, endln:63:37
+            \_task_call: (take_new), line:65:21, endln:65:37
             |vpiName:z1
             |vpiFullName:work@top.z1
             |vpiActual:
-            \_integer_net: (work@top.z1), line:59:9, endln:59:11
+            \_integer_net: (work@top.z1), line:61:9, endln:61:11
           |vpiArgument:
-          \_ref_obj: (work@top.a), line:63:34, endln:63:35
+          \_ref_obj: (work@top.a), line:65:34, endln:65:35
             |vpiParent:
-            \_task_call: (take_new), line:63:21, endln:63:37
+            \_task_call: (take_new), line:65:21, endln:65:37
             |vpiName:a
             |vpiFullName:work@top.a
             |vpiActual:
-            \_logic_net: (work@top.a), line:58:9, endln:58:10
+            \_logic_net: (work@top.a), line:60:9, endln:60:10
           |vpiName:take_new
           |vpiTask:
-          \_task: (work@p.take_new), line:34:3, endln:40:17
+          \_task: (work@p.take_new), line:36:3, endln:42:17
     |vpiAlwaysType:1
   |vpiProcess:
-  \_always: , line:64:3, endln:64:53
+  \_always: , line:66:3, endln:66:53
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
-    |vpiStmt:
-    \_event_control: , line:64:12, endln:64:13
-      |vpiParent:
-      \_always: , line:64:3, endln:64:53
-      |vpiCondition:
-      \_ref_obj: (work@top.a), line:64:12, endln:64:13
-        |vpiParent:
-        \_event_control: , line:64:12, endln:64:13
-        |vpiName:a
-        |vpiFullName:work@top.a
-        |vpiActual:
-        \_logic_net: (work@top.a), line:58:9, endln:58:10
-      |vpiStmt:
-      \_begin: (work@top), line:64:3, endln:64:53
-        |vpiParent:
-        \_event_control: , line:64:12, endln:64:13
-        |vpiFullName:work@top
-        |vpiStmt:
-        \_task_call: (take_shared), line:64:21, endln:64:40
-          |vpiParent:
-          \_begin: (work@top), line:64:3, endln:64:53
-          |vpiArgument:
-          \_ref_obj: (work@top.z2), line:64:33, endln:64:35
-            |vpiParent:
-            \_task_call: (take_shared), line:64:21, endln:64:40
-            |vpiName:z2
-            |vpiFullName:work@top.z2
-            |vpiActual:
-            \_integer_net: (work@top.z2), line:59:13, endln:59:15
-          |vpiArgument:
-          \_ref_obj: (work@top.a), line:64:37, endln:64:38
-            |vpiParent:
-            \_task_call: (take_shared), line:64:21, endln:64:40
-            |vpiName:a
-            |vpiFullName:work@top.a
-            |vpiActual:
-            \_logic_net: (work@top.a), line:58:9, endln:58:10
-          |vpiName:take_shared
-          |vpiTask:
-          \_task: (work@p.take_shared), line:42:3, endln:45:17
-    |vpiAlwaysType:1
-  |vpiProcess:
-  \_always: , line:66:3, endln:72:15
-    |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiStmt:
     \_event_control: , line:66:12, endln:66:13
       |vpiParent:
-      \_always: , line:66:3, endln:72:15
+      \_always: , line:66:3, endln:66:53
       |vpiCondition:
       \_ref_obj: (work@top.a), line:66:12, endln:66:13
         |vpiParent:
@@ -1371,20 +1326,65 @@ design: (top)
         |vpiName:a
         |vpiFullName:work@top.a
         |vpiActual:
-        \_logic_net: (work@top.a), line:58:9, endln:58:10
+        \_logic_net: (work@top.a), line:60:9, endln:60:10
       |vpiStmt:
-      \_begin: (work@top), line:66:3, endln:72:15
+      \_begin: (work@top), line:66:3, endln:66:53
         |vpiParent:
         \_event_control: , line:66:12, endln:66:13
         |vpiFullName:work@top
-        |vpiVariables:
-        \_chandle_var: (work@top.r), line:67:14, endln:67:15
+        |vpiStmt:
+        \_task_call: (take_shared), line:66:21, endln:66:40
           |vpiParent:
-          \_begin: (work@top), line:66:3, endln:72:15
+          \_begin: (work@top), line:66:3, endln:66:53
+          |vpiArgument:
+          \_ref_obj: (work@top.z2), line:66:33, endln:66:35
+            |vpiParent:
+            \_task_call: (take_shared), line:66:21, endln:66:40
+            |vpiName:z2
+            |vpiFullName:work@top.z2
+            |vpiActual:
+            \_integer_net: (work@top.z2), line:61:13, endln:61:15
+          |vpiArgument:
+          \_ref_obj: (work@top.a), line:66:37, endln:66:38
+            |vpiParent:
+            \_task_call: (take_shared), line:66:21, endln:66:40
+            |vpiName:a
+            |vpiFullName:work@top.a
+            |vpiActual:
+            \_logic_net: (work@top.a), line:60:9, endln:60:10
+          |vpiName:take_shared
+          |vpiTask:
+          \_task: (work@p.take_shared), line:44:3, endln:47:17
+    |vpiAlwaysType:1
+  |vpiProcess:
+  \_always: , line:68:3, endln:74:15
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
+    |vpiStmt:
+    \_event_control: , line:68:12, endln:68:13
+      |vpiParent:
+      \_always: , line:68:3, endln:74:15
+      |vpiCondition:
+      \_ref_obj: (work@top.a), line:68:12, endln:68:13
+        |vpiParent:
+        \_event_control: , line:68:12, endln:68:13
+        |vpiName:a
+        |vpiFullName:work@top.a
+        |vpiActual:
+        \_logic_net: (work@top.a), line:60:9, endln:60:10
+      |vpiStmt:
+      \_begin: (work@top), line:68:3, endln:74:15
+        |vpiParent:
+        \_event_control: , line:68:12, endln:68:13
+        |vpiFullName:work@top
+        |vpiVariables:
+        \_chandle_var: (work@top.r), line:69:14, endln:69:15
+          |vpiParent:
+          \_begin: (work@top), line:68:3, endln:74:15
           |vpiTypespec:
           \_ref_typespec: (work@top.r.int_ptr)
             |vpiParent:
-            \_chandle_var: (work@top.r), line:67:14, endln:67:15
+            \_chandle_var: (work@top.r), line:69:14, endln:69:15
             |vpiName:int_ptr
             |vpiFullName:work@top.r.int_ptr
             |vpiActual:
@@ -1392,122 +1392,122 @@ design: (top)
           |vpiName:r
           |vpiFullName:work@top.r
         |vpiStmt:
-        \_assignment: , line:69:5, endln:69:26
+        \_assignment: , line:71:5, endln:71:26
           |vpiParent:
-          \_begin: (work@top), line:66:3, endln:72:15
+          \_begin: (work@top), line:68:3, endln:74:15
           |vpiOpType:82
           |vpiBlocking:1
           |vpiRhs:
-          \_operation: , line:69:10, endln:69:25
+          \_operation: , line:71:10, endln:71:25
             |vpiParent:
-            \_assignment: , line:69:5, endln:69:26
+            \_assignment: , line:71:5, endln:71:26
             |vpiTypespec:
             \_ref_typespec: (work@top.integer)
               |vpiParent:
-              \_operation: , line:69:10, endln:69:25
+              \_operation: , line:71:10, endln:71:25
               |vpiName:integer
               |vpiFullName:work@top.integer
               |vpiActual:
               \_int_typespec: (integer)
             |vpiOpType:6215
             |vpiOperand:
-            \_operation: , line:69:14, endln:69:25
+            \_operation: , line:71:14, endln:71:25
               |vpiParent:
-              \_operation: , line:69:10, endln:69:25
+              \_operation: , line:71:10, endln:71:25
               |vpiTypespec:
               \_ref_typespec: (work@top.integer)
                 |vpiParent:
-                \_operation: , line:69:14, endln:69:25
+                \_operation: , line:71:14, endln:71:25
                 |vpiName:integer
                 |vpiFullName:work@top.integer
                 |vpiActual:
                 \_int_typespec: (integer)
               |vpiOpType:67
               |vpiOperand:
-              \_ref_obj: (work@top.a), line:69:23, endln:69:24
+              \_ref_obj: (work@top.a), line:71:23, endln:71:24
                 |vpiParent:
-                \_operation: , line:69:14, endln:69:25
+                \_operation: , line:71:14, endln:71:25
                 |vpiName:a
                 |vpiFullName:work@top.a
                 |vpiActual:
-                \_logic_net: (work@top.a), line:58:9, endln:58:10
+                \_logic_net: (work@top.a), line:60:9, endln:60:10
           |vpiLhs:
-          \_ref_obj: (work@top.r), line:69:5, endln:69:6
+          \_ref_obj: (work@top.r), line:71:5, endln:71:6
             |vpiParent:
-            \_assignment: , line:69:5, endln:69:26
+            \_assignment: , line:71:5, endln:71:26
             |vpiName:r
             |vpiFullName:work@top.r
             |vpiActual:
-            \_chandle_var: (work@top.r), line:67:14, endln:67:15
+            \_chandle_var: (work@top.r), line:69:14, endln:69:15
         |vpiStmt:
-        \_assignment: , line:70:5, endln:70:17
+        \_assignment: , line:72:5, endln:72:17
           |vpiParent:
-          \_begin: (work@top), line:66:3, endln:72:15
+          \_begin: (work@top), line:68:3, endln:74:15
           |vpiOpType:82
           |vpiRhs:
-          \_operation: , line:70:11, endln:70:16
+          \_operation: , line:72:11, endln:72:16
             |vpiParent:
-            \_assignment: , line:70:5, endln:70:17
+            \_assignment: , line:72:5, endln:72:17
             |vpiOpType:6216
             |vpiOperand:
-            \_ref_obj: (work@top.r), line:70:11, endln:70:12
+            \_ref_obj: (work@top.r), line:72:11, endln:72:12
               |vpiParent:
-              \_operation: , line:70:11, endln:70:16
+              \_operation: , line:72:11, endln:72:16
               |vpiName:r
               |vpiFullName:work@top.r
               |vpiActual:
-              \_chandle_var: (work@top.r), line:67:14, endln:67:15
+              \_chandle_var: (work@top.r), line:69:14, endln:69:15
           |vpiLhs:
-          \_ref_obj: (work@top.z4), line:70:5, endln:70:7
+          \_ref_obj: (work@top.z4), line:72:5, endln:72:7
             |vpiParent:
-            \_assignment: , line:70:5, endln:70:17
+            \_assignment: , line:72:5, endln:72:17
             |vpiName:z4
             |vpiFullName:work@top.z4
             |vpiActual:
-            \_integer_net: (work@top.z4), line:59:21, endln:59:23
+            \_integer_net: (work@top.z4), line:61:21, endln:61:23
         |vpiStmt:
-        \_task_call: (deallocate), line:71:5, endln:71:19
+        \_task_call: (deallocate), line:73:5, endln:73:19
           |vpiParent:
-          \_begin: (work@top), line:66:3, endln:72:15
+          \_begin: (work@top), line:68:3, endln:74:15
           |vpiArgument:
-          \_ref_obj: (work@top.r), line:71:16, endln:71:17
+          \_ref_obj: (work@top.r), line:73:16, endln:73:17
             |vpiParent:
-            \_task_call: (deallocate), line:71:5, endln:71:19
+            \_task_call: (deallocate), line:73:5, endln:73:19
             |vpiName:r
             |vpiFullName:work@top.r
             |vpiActual:
-            \_chandle_var: (work@top.r), line:67:14, endln:67:15
+            \_chandle_var: (work@top.r), line:69:14, endln:69:15
           |vpiName:deallocate
     |vpiAlwaysType:1
   |vpiProcess:
-  \_always: , line:74:3, endln:82:15
+  \_always: , line:76:3, endln:84:15
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiStmt:
-    \_event_control: , line:74:12, endln:74:13
+    \_event_control: , line:76:12, endln:76:13
       |vpiParent:
-      \_always: , line:74:3, endln:82:15
+      \_always: , line:76:3, endln:84:15
       |vpiCondition:
-      \_ref_obj: (work@top.a), line:74:12, endln:74:13
+      \_ref_obj: (work@top.a), line:76:12, endln:76:13
         |vpiParent:
-        \_event_control: , line:74:12, endln:74:13
+        \_event_control: , line:76:12, endln:76:13
         |vpiName:a
         |vpiFullName:work@top.a
         |vpiActual:
-        \_logic_net: (work@top.a), line:58:9, endln:58:10
+        \_logic_net: (work@top.a), line:60:9, endln:60:10
       |vpiStmt:
-      \_begin: (work@top), line:74:3, endln:82:15
+      \_begin: (work@top), line:76:3, endln:84:15
         |vpiParent:
-        \_event_control: , line:74:12, endln:74:13
+        \_event_control: , line:76:12, endln:76:13
         |vpiFullName:work@top
         |vpiVariables:
-        \_chandle_var: (work@top.p), line:75:14, endln:75:15
+        \_chandle_var: (work@top.p), line:77:14, endln:77:15
           |vpiParent:
-          \_begin: (work@top), line:74:3, endln:82:15
+          \_begin: (work@top), line:76:3, endln:84:15
           |vpiTypespec:
           \_ref_typespec: (work@top.p.int_ptr)
             |vpiParent:
-            \_chandle_var: (work@top.p), line:75:14, endln:75:15
+            \_chandle_var: (work@top.p), line:77:14, endln:77:15
             |vpiName:int_ptr
             |vpiFullName:work@top.p.int_ptr
             |vpiActual:
@@ -1515,13 +1515,13 @@ design: (top)
           |vpiName:p
           |vpiFullName:work@top.p
         |vpiVariables:
-        \_int_var: (work@top.v), line:76:14, endln:76:15
+        \_int_var: (work@top.v), line:78:14, endln:78:15
           |vpiParent:
-          \_begin: (work@top), line:74:3, endln:82:15
+          \_begin: (work@top), line:76:3, endln:84:15
           |vpiTypespec:
           \_ref_typespec: (work@top.v.natural)
             |vpiParent:
-            \_int_var: (work@top.v), line:76:14, endln:76:15
+            \_int_var: (work@top.v), line:78:14, endln:78:15
             |vpiName:natural
             |vpiFullName:work@top.v.natural
             |vpiActual:
@@ -1529,180 +1529,180 @@ design: (top)
           |vpiName:v
           |vpiFullName:work@top.v
           |vpiExpr:
-          \_constant: , line:76:14, endln:76:15
+          \_constant: , line:78:14, endln:78:15
             |vpiParent:
-            \_int_var: (work@top.v), line:76:14, endln:76:15
+            \_int_var: (work@top.v), line:78:14, endln:78:15
             |vpiDecompile:0
             |vpiSize:64
             |UINT:0
             |vpiConstType:9
         |vpiStmt:
-        \_assignment: , line:78:5, endln:78:26
+        \_assignment: , line:80:5, endln:80:26
           |vpiParent:
-          \_begin: (work@top), line:74:3, endln:82:15
+          \_begin: (work@top), line:76:3, endln:84:15
           |vpiOpType:82
           |vpiBlocking:1
           |vpiRhs:
-          \_operation: , line:78:10, endln:78:25
+          \_operation: , line:80:10, endln:80:25
             |vpiParent:
-            \_assignment: , line:78:5, endln:78:26
+            \_assignment: , line:80:5, endln:80:26
             |vpiTypespec:
             \_ref_typespec: (work@top.integer)
               |vpiParent:
-              \_operation: , line:78:10, endln:78:25
+              \_operation: , line:80:10, endln:80:25
               |vpiName:integer
               |vpiFullName:work@top.integer
               |vpiActual:
               \_int_typespec: (integer)
             |vpiOpType:6215
             |vpiOperand:
-            \_operation: , line:78:14, endln:78:25
+            \_operation: , line:80:14, endln:80:25
               |vpiParent:
-              \_operation: , line:78:10, endln:78:25
+              \_operation: , line:80:10, endln:80:25
               |vpiTypespec:
               \_ref_typespec: (work@top.integer)
                 |vpiParent:
-                \_operation: , line:78:14, endln:78:25
+                \_operation: , line:80:14, endln:80:25
                 |vpiName:integer
                 |vpiFullName:work@top.integer
                 |vpiActual:
                 \_int_typespec: (integer)
               |vpiOpType:67
               |vpiOperand:
-              \_ref_obj: (work@top.a), line:78:23, endln:78:24
+              \_ref_obj: (work@top.a), line:80:23, endln:80:24
                 |vpiParent:
-                \_operation: , line:78:14, endln:78:25
+                \_operation: , line:80:14, endln:80:25
                 |vpiName:a
                 |vpiFullName:work@top.a
                 |vpiActual:
-                \_logic_net: (work@top.a), line:58:9, endln:58:10
+                \_logic_net: (work@top.a), line:60:9, endln:60:10
           |vpiLhs:
-          \_ref_obj: (work@top.p), line:78:5, endln:78:6
+          \_ref_obj: (work@top.p), line:80:5, endln:80:6
             |vpiParent:
-            \_assignment: , line:78:5, endln:78:26
+            \_assignment: , line:80:5, endln:80:26
             |vpiName:p
             |vpiFullName:work@top.p
             |vpiActual:
-            \_chandle_var: (work@top.p), line:75:14, endln:75:15
+            \_chandle_var: (work@top.p), line:77:14, endln:77:15
         |vpiStmt:
-        \_assignment: , line:79:5, endln:79:16
+        \_assignment: , line:81:5, endln:81:16
           |vpiParent:
-          \_begin: (work@top), line:74:3, endln:82:15
+          \_begin: (work@top), line:76:3, endln:84:15
           |vpiOpType:82
           |vpiBlocking:1
           |vpiRhs:
-          \_operation: , line:79:10, endln:79:15
+          \_operation: , line:81:10, endln:81:15
             |vpiParent:
-            \_assignment: , line:79:5, endln:79:16
+            \_assignment: , line:81:5, endln:81:16
             |vpiOpType:6216
             |vpiOperand:
-            \_ref_obj: (work@top.p), line:79:10, endln:79:11
+            \_ref_obj: (work@top.p), line:81:10, endln:81:11
               |vpiParent:
-              \_operation: , line:79:10, endln:79:15
+              \_operation: , line:81:10, endln:81:15
               |vpiName:p
               |vpiFullName:work@top.p
               |vpiActual:
-              \_chandle_var: (work@top.p), line:75:14, endln:75:15
+              \_chandle_var: (work@top.p), line:77:14, endln:77:15
           |vpiLhs:
-          \_ref_obj: (work@top.v), line:79:5, endln:79:6
+          \_ref_obj: (work@top.v), line:81:5, endln:81:6
             |vpiParent:
-            \_assignment: , line:79:5, endln:79:16
+            \_assignment: , line:81:5, endln:81:16
             |vpiName:v
             |vpiFullName:work@top.v
             |vpiActual:
-            \_int_var: (work@top.v), line:76:14, endln:76:15
+            \_int_var: (work@top.v), line:78:14, endln:78:15
         |vpiStmt:
-        \_task_call: (deallocate), line:80:5, endln:80:19
+        \_task_call: (deallocate), line:82:5, endln:82:19
           |vpiParent:
-          \_begin: (work@top), line:74:3, endln:82:15
+          \_begin: (work@top), line:76:3, endln:84:15
           |vpiArgument:
-          \_ref_obj: (work@top.p), line:80:16, endln:80:17
+          \_ref_obj: (work@top.p), line:82:16, endln:82:17
             |vpiParent:
-            \_task_call: (deallocate), line:80:5, endln:80:19
+            \_task_call: (deallocate), line:82:5, endln:82:19
             |vpiName:p
             |vpiFullName:work@top.p
             |vpiActual:
-            \_chandle_var: (work@top.p), line:75:14, endln:75:15
+            \_chandle_var: (work@top.p), line:77:14, endln:77:15
           |vpiName:deallocate
         |vpiStmt:
-        \_assignment: , line:81:5, endln:81:13
+        \_assignment: , line:83:5, endln:83:13
           |vpiParent:
-          \_begin: (work@top), line:74:3, endln:82:15
+          \_begin: (work@top), line:76:3, endln:84:15
           |vpiOpType:82
           |vpiRhs:
-          \_ref_obj: (work@top.v), line:81:11, endln:81:12
+          \_ref_obj: (work@top.v), line:83:11, endln:83:12
             |vpiParent:
-            \_assignment: , line:81:5, endln:81:13
+            \_assignment: , line:83:5, endln:83:13
             |vpiName:v
             |vpiFullName:work@top.v
             |vpiActual:
-            \_int_var: (work@top.v), line:76:14, endln:76:15
+            \_int_var: (work@top.v), line:78:14, endln:78:15
           |vpiLhs:
-          \_ref_obj: (work@top.z5), line:81:5, endln:81:7
+          \_ref_obj: (work@top.z5), line:83:5, endln:83:7
             |vpiParent:
-            \_assignment: , line:81:5, endln:81:13
+            \_assignment: , line:83:5, endln:83:13
             |vpiName:z5
             |vpiFullName:work@top.z5
             |vpiActual:
-            \_integer_net: (work@top.z5), line:59:25, endln:59:27
+            \_integer_net: (work@top.z5), line:61:25, endln:61:27
     |vpiAlwaysType:1
   |vpiProcess:
-  \_always: , line:84:3, endln:91:15
+  \_always: , line:86:3, endln:93:15
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiStmt:
-    \_event_control: , line:84:12, endln:84:13
+    \_event_control: , line:86:12, endln:86:13
       |vpiParent:
-      \_always: , line:84:3, endln:91:15
+      \_always: , line:86:3, endln:93:15
       |vpiCondition:
-      \_ref_obj: (work@top.a), line:84:12, endln:84:13
+      \_ref_obj: (work@top.a), line:86:12, endln:86:13
         |vpiParent:
-        \_event_control: , line:84:12, endln:84:13
+        \_event_control: , line:86:12, endln:86:13
         |vpiName:a
         |vpiFullName:work@top.a
         |vpiActual:
-        \_logic_net: (work@top.a), line:58:9, endln:58:10
+        \_logic_net: (work@top.a), line:60:9, endln:60:10
       |vpiStmt:
-      \_begin: (work@top), line:84:3, endln:91:15
+      \_begin: (work@top), line:86:3, endln:93:15
         |vpiParent:
-        \_event_control: , line:84:12, endln:84:13
+        \_event_control: , line:86:12, endln:86:13
         |vpiFullName:work@top
         |vpiStmt:
-        \_task_call: (count), line:89:5, endln:89:14
+        \_task_call: (count), line:91:5, endln:91:14
           |vpiParent:
-          \_begin: (work@top), line:84:3, endln:91:15
+          \_begin: (work@top), line:86:3, endln:93:15
           |vpiArgument:
-          \_ref_obj: (work@top.a), line:89:11, endln:89:12
+          \_ref_obj: (work@top.a), line:91:11, endln:91:12
             |vpiParent:
-            \_task_call: (count), line:89:5, endln:89:14
+            \_task_call: (count), line:91:5, endln:91:14
             |vpiName:a
             |vpiFullName:work@top.a
             |vpiActual:
-            \_logic_net: (work@top.a), line:58:9, endln:58:10
+            \_logic_net: (work@top.a), line:60:9, endln:60:10
           |vpiName:count
           |vpiTask:
-          \_task: (work@p.count), line:47:3, endln:53:17
+          \_task: (work@p.count), line:49:3, endln:55:17
         |vpiStmt:
-        \_assignment: , line:90:5, endln:90:13
+        \_assignment: , line:92:5, endln:92:13
           |vpiParent:
-          \_begin: (work@top), line:84:3, endln:91:15
+          \_begin: (work@top), line:86:3, endln:93:15
           |vpiOpType:82
           |vpiRhs:
-          \_ref_obj: (work@top.a), line:90:11, endln:90:12
+          \_ref_obj: (work@top.a), line:92:11, endln:92:12
             |vpiParent:
-            \_assignment: , line:90:5, endln:90:13
+            \_assignment: , line:92:5, endln:92:13
             |vpiName:a
             |vpiFullName:work@top.a
             |vpiActual:
-            \_logic_net: (work@top.a), line:58:9, endln:58:10
+            \_logic_net: (work@top.a), line:60:9, endln:60:10
           |vpiLhs:
-          \_ref_obj: (work@top.z3), line:90:5, endln:90:7
+          \_ref_obj: (work@top.z3), line:92:5, endln:92:7
             |vpiParent:
-            \_assignment: , line:90:5, endln:90:13
+            \_assignment: , line:92:5, endln:92:13
             |vpiName:z3
             |vpiFullName:work@top.z3
             |vpiActual:
-            \_integer_net: (work@top.z3), line:59:17, endln:59:19
+            \_integer_net: (work@top.z3), line:61:17, endln:61:19
     |vpiAlwaysType:1
   |vpiArchitectureName:rtl
 |vpiTypedef:
@@ -1718,35 +1718,35 @@ design: (top)
   |vpiName:natural
   |vpiSigned:1
 |uhdmtopModules:
-\_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+\_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
   |vpiParent:
   \_design: (top)
   |vpiName:work@top
   |vpiTypedef:
-  \_import_typespec: (work.p), line:56:5, endln:56:15
+  \_import_typespec: (work.p), line:58:5, endln:58:15
   |vpiTypedef:
-  \_int_typespec: (natural), line:58:16, endln:58:37
+  \_int_typespec: (natural), line:60:16, endln:60:37
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiName:natural
     |vpiSigned:1
     |vpiRange:
-    \_range: , line:58:30, endln:58:37
+    \_range: , line:60:30, endln:60:37
       |vpiParent:
-      \_int_typespec: (natural), line:58:16, endln:58:37
+      \_int_typespec: (natural), line:60:16, endln:60:37
       |vpiSize:16
       |vpiLeftRange:
-      \_constant: , line:58:30, endln:58:31
+      \_constant: , line:60:30, endln:60:31
         |vpiParent:
-        \_range: , line:58:30, endln:58:37
+        \_range: , line:60:30, endln:60:37
         |vpiDecompile:0
         |vpiSize:64
         |UINT:0
         |vpiConstType:9
       |vpiRightRange:
-      \_constant: , line:58:35, endln:58:37
+      \_constant: , line:60:35, endln:60:37
         |vpiParent:
-        \_range: , line:58:30, endln:58:37
+        \_range: , line:60:30, endln:60:37
         |vpiDecompile:15
         |vpiSize:64
         |UINT:15
@@ -1756,28 +1756,28 @@ design: (top)
   |vpiLibrary:work
   |vpiTop:1
   |vpiNet:
-  \_logic_net: (work@top.a), line:58:9, endln:58:10
+  \_logic_net: (work@top.a), line:60:9, endln:60:10
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiTypespec:
     \_ref_typespec: (work@top.a.natural)
       |vpiParent:
-      \_logic_net: (work@top.a), line:58:9, endln:58:10
+      \_logic_net: (work@top.a), line:60:9, endln:60:10
       |vpiName:natural
       |vpiFullName:work@top.a.natural
       |vpiActual:
-      \_logic_typespec: (natural), line:58:16, endln:58:37
+      \_logic_typespec: (natural), line:60:16, endln:60:37
     |vpiName:a
     |vpiFullName:work@top.a
     |vpiNetType:36
   |vpiNet:
-  \_integer_net: (work@top.z1), line:59:9, endln:59:11
+  \_integer_net: (work@top.z1), line:61:9, endln:61:11
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiTypespec:
     \_ref_typespec: (work@top.z1.natural)
       |vpiParent:
-      \_integer_net: (work@top.z1), line:59:9, endln:59:11
+      \_integer_net: (work@top.z1), line:61:9, endln:61:11
       |vpiName:natural
       |vpiFullName:work@top.z1.natural
       |vpiActual:
@@ -1785,13 +1785,13 @@ design: (top)
     |vpiName:z1
     |vpiFullName:work@top.z1
   |vpiNet:
-  \_integer_net: (work@top.z2), line:59:13, endln:59:15
+  \_integer_net: (work@top.z2), line:61:13, endln:61:15
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiTypespec:
     \_ref_typespec: (work@top.z2.natural)
       |vpiParent:
-      \_integer_net: (work@top.z2), line:59:13, endln:59:15
+      \_integer_net: (work@top.z2), line:61:13, endln:61:15
       |vpiName:natural
       |vpiFullName:work@top.z2.natural
       |vpiActual:
@@ -1799,13 +1799,13 @@ design: (top)
     |vpiName:z2
     |vpiFullName:work@top.z2
   |vpiNet:
-  \_integer_net: (work@top.z3), line:59:17, endln:59:19
+  \_integer_net: (work@top.z3), line:61:17, endln:61:19
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiTypespec:
     \_ref_typespec: (work@top.z3.natural)
       |vpiParent:
-      \_integer_net: (work@top.z3), line:59:17, endln:59:19
+      \_integer_net: (work@top.z3), line:61:17, endln:61:19
       |vpiName:natural
       |vpiFullName:work@top.z3.natural
       |vpiActual:
@@ -1813,13 +1813,13 @@ design: (top)
     |vpiName:z3
     |vpiFullName:work@top.z3
   |vpiNet:
-  \_integer_net: (work@top.z4), line:59:21, endln:59:23
+  \_integer_net: (work@top.z4), line:61:21, endln:61:23
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiTypespec:
     \_ref_typespec: (work@top.z4.natural)
       |vpiParent:
-      \_integer_net: (work@top.z4), line:59:21, endln:59:23
+      \_integer_net: (work@top.z4), line:61:21, endln:61:23
       |vpiName:natural
       |vpiFullName:work@top.z4.natural
       |vpiActual:
@@ -1827,13 +1827,13 @@ design: (top)
     |vpiName:z4
     |vpiFullName:work@top.z4
   |vpiNet:
-  \_integer_net: (work@top.z5), line:59:25, endln:59:27
+  \_integer_net: (work@top.z5), line:61:25, endln:61:27
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiTypespec:
     \_ref_typespec: (work@top.z5.natural)
       |vpiParent:
-      \_integer_net: (work@top.z5), line:59:25, endln:59:27
+      \_integer_net: (work@top.z5), line:61:25, endln:61:27
       |vpiName:natural
       |vpiFullName:work@top.z5.natural
       |vpiActual:
@@ -1844,241 +1844,196 @@ design: (top)
   |vhpiLibLogicalNameP:work
   |vpiTopModule:1
   |vpiPort:
-  \_port: (a), line:58:9, endln:58:10
+  \_port: (a), line:60:9, endln:60:10
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiName:a
     |vpiDirection:1
     |vpiLowConn:
-    \_ref_obj: (work@top.a), line:58:9, endln:58:10
+    \_ref_obj: (work@top.a), line:60:9, endln:60:10
       |vpiParent:
-      \_port: (a), line:58:9, endln:58:10
+      \_port: (a), line:60:9, endln:60:10
       |vpiName:a
       |vpiFullName:work@top.a
       |vpiActual:
-      \_logic_net: (work@top.a), line:58:9, endln:58:10
+      \_logic_net: (work@top.a), line:60:9, endln:60:10
     |vpiTypedef:
     \_ref_typespec: (work@top.a.natural)
       |vpiParent:
-      \_port: (a), line:58:9, endln:58:10
+      \_port: (a), line:60:9, endln:60:10
       |vpiName:natural
       |vpiFullName:work@top.a.natural
       |vpiActual:
-      \_logic_typespec: (natural), line:58:16, endln:58:37
+      \_logic_typespec: (natural), line:60:16, endln:60:37
     |vhpiModeP:1001
   |vpiPort:
-  \_port: (z1), line:59:9, endln:59:11
+  \_port: (z1), line:61:9, endln:61:11
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiName:z1
     |vpiDirection:2
     |vpiLowConn:
-    \_ref_obj: (work@top.z1), line:59:9, endln:59:11
+    \_ref_obj: (work@top.z1), line:61:9, endln:61:11
       |vpiParent:
-      \_port: (z1), line:59:9, endln:59:11
+      \_port: (z1), line:61:9, endln:61:11
       |vpiName:z1
       |vpiFullName:work@top.z1
       |vpiActual:
-      \_integer_net: (work@top.z1), line:59:9, endln:59:11
+      \_integer_net: (work@top.z1), line:61:9, endln:61:11
     |vpiTypedef:
     \_ref_typespec: (work@top.z1.natural)
       |vpiParent:
-      \_port: (z1), line:59:9, endln:59:11
+      \_port: (z1), line:61:9, endln:61:11
       |vpiName:natural
       |vpiFullName:work@top.z1.natural
       |vpiActual:
       \_int_typespec: (natural)
     |vhpiModeP:1002
   |vpiPort:
-  \_port: (z2), line:59:13, endln:59:15
+  \_port: (z2), line:61:13, endln:61:15
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiName:z2
     |vpiDirection:2
     |vpiLowConn:
-    \_ref_obj: (work@top.z2), line:59:13, endln:59:15
+    \_ref_obj: (work@top.z2), line:61:13, endln:61:15
       |vpiParent:
-      \_port: (z2), line:59:13, endln:59:15
+      \_port: (z2), line:61:13, endln:61:15
       |vpiName:z2
       |vpiFullName:work@top.z2
       |vpiActual:
-      \_integer_net: (work@top.z2), line:59:13, endln:59:15
+      \_integer_net: (work@top.z2), line:61:13, endln:61:15
     |vpiTypedef:
     \_ref_typespec: (work@top.z2.natural)
       |vpiParent:
-      \_port: (z2), line:59:13, endln:59:15
+      \_port: (z2), line:61:13, endln:61:15
       |vpiName:natural
       |vpiFullName:work@top.z2.natural
       |vpiActual:
       \_int_typespec: (natural)
     |vhpiModeP:1002
   |vpiPort:
-  \_port: (z3), line:59:17, endln:59:19
+  \_port: (z3), line:61:17, endln:61:19
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiName:z3
     |vpiDirection:2
     |vpiLowConn:
-    \_ref_obj: (work@top.z3), line:59:17, endln:59:19
+    \_ref_obj: (work@top.z3), line:61:17, endln:61:19
       |vpiParent:
-      \_port: (z3), line:59:17, endln:59:19
+      \_port: (z3), line:61:17, endln:61:19
       |vpiName:z3
       |vpiFullName:work@top.z3
       |vpiActual:
-      \_integer_net: (work@top.z3), line:59:17, endln:59:19
+      \_integer_net: (work@top.z3), line:61:17, endln:61:19
     |vpiTypedef:
     \_ref_typespec: (work@top.z3.natural)
       |vpiParent:
-      \_port: (z3), line:59:17, endln:59:19
+      \_port: (z3), line:61:17, endln:61:19
       |vpiName:natural
       |vpiFullName:work@top.z3.natural
       |vpiActual:
       \_int_typespec: (natural)
     |vhpiModeP:1002
   |vpiPort:
-  \_port: (z4), line:59:21, endln:59:23
+  \_port: (z4), line:61:21, endln:61:23
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiName:z4
     |vpiDirection:2
     |vpiLowConn:
-    \_ref_obj: (work@top.z4), line:59:21, endln:59:23
+    \_ref_obj: (work@top.z4), line:61:21, endln:61:23
       |vpiParent:
-      \_port: (z4), line:59:21, endln:59:23
+      \_port: (z4), line:61:21, endln:61:23
       |vpiName:z4
       |vpiFullName:work@top.z4
       |vpiActual:
-      \_integer_net: (work@top.z4), line:59:21, endln:59:23
+      \_integer_net: (work@top.z4), line:61:21, endln:61:23
     |vpiTypedef:
     \_ref_typespec: (work@top.z4.natural)
       |vpiParent:
-      \_port: (z4), line:59:21, endln:59:23
+      \_port: (z4), line:61:21, endln:61:23
       |vpiName:natural
       |vpiFullName:work@top.z4.natural
       |vpiActual:
       \_int_typespec: (natural)
     |vhpiModeP:1002
   |vpiPort:
-  \_port: (z5), line:59:25, endln:59:27
+  \_port: (z5), line:61:25, endln:61:27
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiName:z5
     |vpiDirection:2
     |vpiLowConn:
-    \_ref_obj: (work@top.z5), line:59:25, endln:59:27
+    \_ref_obj: (work@top.z5), line:61:25, endln:61:27
       |vpiParent:
-      \_port: (z5), line:59:25, endln:59:27
+      \_port: (z5), line:61:25, endln:61:27
       |vpiName:z5
       |vpiFullName:work@top.z5
       |vpiActual:
-      \_integer_net: (work@top.z5), line:59:25, endln:59:27
+      \_integer_net: (work@top.z5), line:61:25, endln:61:27
     |vpiTypedef:
     \_ref_typespec: (work@top.z5.natural)
       |vpiParent:
-      \_port: (z5), line:59:25, endln:59:27
+      \_port: (z5), line:61:25, endln:61:27
       |vpiName:natural
       |vpiFullName:work@top.z5.natural
       |vpiActual:
       \_int_typespec: (natural)
     |vhpiModeP:1002
   |vpiProcess:
-  \_always: , line:63:3, endln:63:50
+  \_always: , line:65:3, endln:65:50
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiStmt:
-    \_event_control: , line:63:12, endln:63:13
+    \_event_control: , line:65:12, endln:65:13
       |vpiParent:
-      \_always: , line:63:3, endln:63:50
+      \_always: , line:65:3, endln:65:50
       |vpiCondition:
-      \_ref_obj: (work@top.a), line:63:12, endln:63:13
+      \_ref_obj: (work@top.a), line:65:12, endln:65:13
         |vpiParent:
-        \_event_control: , line:63:12, endln:63:13
+        \_event_control: , line:65:12, endln:65:13
         |vpiName:a
         |vpiFullName:work@top.a
         |vpiActual:
-        \_logic_net: (work@top.a), line:58:9, endln:58:10
+        \_logic_net: (work@top.a), line:60:9, endln:60:10
       |vpiStmt:
-      \_begin: (work@top), line:63:3, endln:63:50
+      \_begin: (work@top), line:65:3, endln:65:50
         |vpiParent:
-        \_event_control: , line:63:12, endln:63:13
+        \_event_control: , line:65:12, endln:65:13
         |vpiFullName:work@top
         |vpiStmt:
-        \_task_call: (take_new), line:63:21, endln:63:37
+        \_task_call: (take_new), line:65:21, endln:65:37
           |vpiParent:
-          \_begin: (work@top), line:63:3, endln:63:50
+          \_begin: (work@top), line:65:3, endln:65:50
           |vpiArgument:
-          \_ref_obj: (work@top.z1), line:63:30, endln:63:32
+          \_ref_obj: (work@top.z1), line:65:30, endln:65:32
             |vpiParent:
-            \_task_call: (take_new), line:63:21, endln:63:37
+            \_task_call: (take_new), line:65:21, endln:65:37
             |vpiName:z1
             |vpiFullName:work@top.z1
             |vpiActual:
-            \_integer_net: (work@top.z1), line:59:9, endln:59:11
+            \_integer_net: (work@top.z1), line:61:9, endln:61:11
           |vpiArgument:
-          \_ref_obj: (work@top.a), line:63:34, endln:63:35
+          \_ref_obj: (work@top.a), line:65:34, endln:65:35
             |vpiParent:
-            \_task_call: (take_new), line:63:21, endln:63:37
+            \_task_call: (take_new), line:65:21, endln:65:37
             |vpiName:a
             |vpiFullName:work@top.a
             |vpiActual:
-            \_logic_net: (work@top.a), line:58:9, endln:58:10
+            \_logic_net: (work@top.a), line:60:9, endln:60:10
           |vpiName:take_new
           |vpiTask:
-          \_task: (work@p.take_new), line:34:3, endln:40:17
+          \_task: (work@p.take_new), line:36:3, endln:42:17
     |vpiAlwaysType:1
   |vpiProcess:
-  \_always: , line:64:3, endln:64:53
+  \_always: , line:66:3, endln:66:53
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
-    |vpiStmt:
-    \_event_control: , line:64:12, endln:64:13
-      |vpiParent:
-      \_always: , line:64:3, endln:64:53
-      |vpiCondition:
-      \_ref_obj: (work@top.a), line:64:12, endln:64:13
-        |vpiParent:
-        \_event_control: , line:64:12, endln:64:13
-        |vpiName:a
-        |vpiFullName:work@top.a
-        |vpiActual:
-        \_logic_net: (work@top.a), line:58:9, endln:58:10
-      |vpiStmt:
-      \_begin: (work@top), line:64:3, endln:64:53
-        |vpiParent:
-        \_event_control: , line:64:12, endln:64:13
-        |vpiFullName:work@top
-        |vpiStmt:
-        \_task_call: (take_shared), line:64:21, endln:64:40
-          |vpiParent:
-          \_begin: (work@top), line:64:3, endln:64:53
-          |vpiArgument:
-          \_ref_obj: (work@top.z2), line:64:33, endln:64:35
-            |vpiParent:
-            \_task_call: (take_shared), line:64:21, endln:64:40
-            |vpiName:z2
-            |vpiFullName:work@top.z2
-            |vpiActual:
-            \_integer_net: (work@top.z2), line:59:13, endln:59:15
-          |vpiArgument:
-          \_ref_obj: (work@top.a), line:64:37, endln:64:38
-            |vpiParent:
-            \_task_call: (take_shared), line:64:21, endln:64:40
-            |vpiName:a
-            |vpiFullName:work@top.a
-            |vpiActual:
-            \_logic_net: (work@top.a), line:58:9, endln:58:10
-          |vpiName:take_shared
-          |vpiTask:
-          \_task: (work@p.take_shared), line:42:3, endln:45:17
-    |vpiAlwaysType:1
-  |vpiProcess:
-  \_always: , line:66:3, endln:72:15
-    |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiStmt:
     \_event_control: , line:66:12, endln:66:13
       |vpiParent:
-      \_always: , line:66:3, endln:72:15
+      \_always: , line:66:3, endln:66:53
       |vpiCondition:
       \_ref_obj: (work@top.a), line:66:12, endln:66:13
         |vpiParent:
@@ -2086,20 +2041,65 @@ design: (top)
         |vpiName:a
         |vpiFullName:work@top.a
         |vpiActual:
-        \_logic_net: (work@top.a), line:58:9, endln:58:10
+        \_logic_net: (work@top.a), line:60:9, endln:60:10
       |vpiStmt:
-      \_begin: (work@top), line:66:3, endln:72:15
+      \_begin: (work@top), line:66:3, endln:66:53
         |vpiParent:
         \_event_control: , line:66:12, endln:66:13
         |vpiFullName:work@top
-        |vpiVariables:
-        \_chandle_var: (work@top.r), line:67:14, endln:67:15
+        |vpiStmt:
+        \_task_call: (take_shared), line:66:21, endln:66:40
           |vpiParent:
-          \_begin: (work@top), line:66:3, endln:72:15
+          \_begin: (work@top), line:66:3, endln:66:53
+          |vpiArgument:
+          \_ref_obj: (work@top.z2), line:66:33, endln:66:35
+            |vpiParent:
+            \_task_call: (take_shared), line:66:21, endln:66:40
+            |vpiName:z2
+            |vpiFullName:work@top.z2
+            |vpiActual:
+            \_integer_net: (work@top.z2), line:61:13, endln:61:15
+          |vpiArgument:
+          \_ref_obj: (work@top.a), line:66:37, endln:66:38
+            |vpiParent:
+            \_task_call: (take_shared), line:66:21, endln:66:40
+            |vpiName:a
+            |vpiFullName:work@top.a
+            |vpiActual:
+            \_logic_net: (work@top.a), line:60:9, endln:60:10
+          |vpiName:take_shared
+          |vpiTask:
+          \_task: (work@p.take_shared), line:44:3, endln:47:17
+    |vpiAlwaysType:1
+  |vpiProcess:
+  \_always: , line:68:3, endln:74:15
+    |vpiParent:
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
+    |vpiStmt:
+    \_event_control: , line:68:12, endln:68:13
+      |vpiParent:
+      \_always: , line:68:3, endln:74:15
+      |vpiCondition:
+      \_ref_obj: (work@top.a), line:68:12, endln:68:13
+        |vpiParent:
+        \_event_control: , line:68:12, endln:68:13
+        |vpiName:a
+        |vpiFullName:work@top.a
+        |vpiActual:
+        \_logic_net: (work@top.a), line:60:9, endln:60:10
+      |vpiStmt:
+      \_begin: (work@top), line:68:3, endln:74:15
+        |vpiParent:
+        \_event_control: , line:68:12, endln:68:13
+        |vpiFullName:work@top
+        |vpiVariables:
+        \_chandle_var: (work@top.r), line:69:14, endln:69:15
+          |vpiParent:
+          \_begin: (work@top), line:68:3, endln:74:15
           |vpiTypespec:
           \_ref_typespec: (work@top.r.int_ptr)
             |vpiParent:
-            \_chandle_var: (work@top.r), line:67:14, endln:67:15
+            \_chandle_var: (work@top.r), line:69:14, endln:69:15
             |vpiName:int_ptr
             |vpiFullName:work@top.r.int_ptr
             |vpiActual:
@@ -2107,122 +2107,122 @@ design: (top)
           |vpiName:r
           |vpiFullName:work@top.r
         |vpiStmt:
-        \_assignment: , line:69:5, endln:69:26
+        \_assignment: , line:71:5, endln:71:26
           |vpiParent:
-          \_begin: (work@top), line:66:3, endln:72:15
+          \_begin: (work@top), line:68:3, endln:74:15
           |vpiOpType:82
           |vpiBlocking:1
           |vpiRhs:
-          \_operation: , line:69:10, endln:69:25
+          \_operation: , line:71:10, endln:71:25
             |vpiParent:
-            \_assignment: , line:69:5, endln:69:26
+            \_assignment: , line:71:5, endln:71:26
             |vpiTypespec:
             \_ref_typespec: (work@top.integer)
               |vpiParent:
-              \_operation: , line:69:10, endln:69:25
+              \_operation: , line:71:10, endln:71:25
               |vpiName:integer
               |vpiFullName:work@top.integer
               |vpiActual:
               \_int_typespec: (integer)
             |vpiOpType:6215
             |vpiOperand:
-            \_operation: , line:69:14, endln:69:25
+            \_operation: , line:71:14, endln:71:25
               |vpiParent:
-              \_operation: , line:69:10, endln:69:25
+              \_operation: , line:71:10, endln:71:25
               |vpiTypespec:
               \_ref_typespec: (work@top.integer)
                 |vpiParent:
-                \_operation: , line:69:14, endln:69:25
+                \_operation: , line:71:14, endln:71:25
                 |vpiName:integer
                 |vpiFullName:work@top.integer
                 |vpiActual:
                 \_int_typespec: (integer)
               |vpiOpType:67
               |vpiOperand:
-              \_ref_obj: (work@top.a), line:69:23, endln:69:24
+              \_ref_obj: (work@top.a), line:71:23, endln:71:24
                 |vpiParent:
-                \_operation: , line:69:14, endln:69:25
+                \_operation: , line:71:14, endln:71:25
                 |vpiName:a
                 |vpiFullName:work@top.a
                 |vpiActual:
-                \_logic_net: (work@top.a), line:58:9, endln:58:10
+                \_logic_net: (work@top.a), line:60:9, endln:60:10
           |vpiLhs:
-          \_ref_obj: (work@top.r), line:69:5, endln:69:6
+          \_ref_obj: (work@top.r), line:71:5, endln:71:6
             |vpiParent:
-            \_assignment: , line:69:5, endln:69:26
+            \_assignment: , line:71:5, endln:71:26
             |vpiName:r
             |vpiFullName:work@top.r
             |vpiActual:
-            \_chandle_var: (work@top.r), line:67:14, endln:67:15
+            \_chandle_var: (work@top.r), line:69:14, endln:69:15
         |vpiStmt:
-        \_assignment: , line:70:5, endln:70:17
+        \_assignment: , line:72:5, endln:72:17
           |vpiParent:
-          \_begin: (work@top), line:66:3, endln:72:15
+          \_begin: (work@top), line:68:3, endln:74:15
           |vpiOpType:82
           |vpiRhs:
-          \_operation: , line:70:11, endln:70:16
+          \_operation: , line:72:11, endln:72:16
             |vpiParent:
-            \_assignment: , line:70:5, endln:70:17
+            \_assignment: , line:72:5, endln:72:17
             |vpiOpType:6216
             |vpiOperand:
-            \_ref_obj: (work@top.r), line:70:11, endln:70:12
+            \_ref_obj: (work@top.r), line:72:11, endln:72:12
               |vpiParent:
-              \_operation: , line:70:11, endln:70:16
+              \_operation: , line:72:11, endln:72:16
               |vpiName:r
               |vpiFullName:work@top.r
               |vpiActual:
-              \_chandle_var: (work@top.r), line:67:14, endln:67:15
+              \_chandle_var: (work@top.r), line:69:14, endln:69:15
           |vpiLhs:
-          \_ref_obj: (work@top.z4), line:70:5, endln:70:7
+          \_ref_obj: (work@top.z4), line:72:5, endln:72:7
             |vpiParent:
-            \_assignment: , line:70:5, endln:70:17
+            \_assignment: , line:72:5, endln:72:17
             |vpiName:z4
             |vpiFullName:work@top.z4
             |vpiActual:
-            \_integer_net: (work@top.z4), line:59:21, endln:59:23
+            \_integer_net: (work@top.z4), line:61:21, endln:61:23
         |vpiStmt:
-        \_task_call: (deallocate), line:71:5, endln:71:19
+        \_task_call: (deallocate), line:73:5, endln:73:19
           |vpiParent:
-          \_begin: (work@top), line:66:3, endln:72:15
+          \_begin: (work@top), line:68:3, endln:74:15
           |vpiArgument:
-          \_ref_obj: (work@top.r), line:71:16, endln:71:17
+          \_ref_obj: (work@top.r), line:73:16, endln:73:17
             |vpiParent:
-            \_task_call: (deallocate), line:71:5, endln:71:19
+            \_task_call: (deallocate), line:73:5, endln:73:19
             |vpiName:r
             |vpiFullName:work@top.r
             |vpiActual:
-            \_chandle_var: (work@top.r), line:67:14, endln:67:15
+            \_chandle_var: (work@top.r), line:69:14, endln:69:15
           |vpiName:deallocate
     |vpiAlwaysType:1
   |vpiProcess:
-  \_always: , line:74:3, endln:82:15
+  \_always: , line:76:3, endln:84:15
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiStmt:
-    \_event_control: , line:74:12, endln:74:13
+    \_event_control: , line:76:12, endln:76:13
       |vpiParent:
-      \_always: , line:74:3, endln:82:15
+      \_always: , line:76:3, endln:84:15
       |vpiCondition:
-      \_ref_obj: (work@top.a), line:74:12, endln:74:13
+      \_ref_obj: (work@top.a), line:76:12, endln:76:13
         |vpiParent:
-        \_event_control: , line:74:12, endln:74:13
+        \_event_control: , line:76:12, endln:76:13
         |vpiName:a
         |vpiFullName:work@top.a
         |vpiActual:
-        \_logic_net: (work@top.a), line:58:9, endln:58:10
+        \_logic_net: (work@top.a), line:60:9, endln:60:10
       |vpiStmt:
-      \_begin: (work@top), line:74:3, endln:82:15
+      \_begin: (work@top), line:76:3, endln:84:15
         |vpiParent:
-        \_event_control: , line:74:12, endln:74:13
+        \_event_control: , line:76:12, endln:76:13
         |vpiFullName:work@top
         |vpiVariables:
-        \_chandle_var: (work@top.p), line:75:14, endln:75:15
+        \_chandle_var: (work@top.p), line:77:14, endln:77:15
           |vpiParent:
-          \_begin: (work@top), line:74:3, endln:82:15
+          \_begin: (work@top), line:76:3, endln:84:15
           |vpiTypespec:
           \_ref_typespec: (work@top.p.int_ptr)
             |vpiParent:
-            \_chandle_var: (work@top.p), line:75:14, endln:75:15
+            \_chandle_var: (work@top.p), line:77:14, endln:77:15
             |vpiName:int_ptr
             |vpiFullName:work@top.p.int_ptr
             |vpiActual:
@@ -2230,13 +2230,13 @@ design: (top)
           |vpiName:p
           |vpiFullName:work@top.p
         |vpiVariables:
-        \_int_var: (work@top.v), line:76:14, endln:76:15
+        \_int_var: (work@top.v), line:78:14, endln:78:15
           |vpiParent:
-          \_begin: (work@top), line:74:3, endln:82:15
+          \_begin: (work@top), line:76:3, endln:84:15
           |vpiTypespec:
           \_ref_typespec: (work@top.v.natural)
             |vpiParent:
-            \_int_var: (work@top.v), line:76:14, endln:76:15
+            \_int_var: (work@top.v), line:78:14, endln:78:15
             |vpiName:natural
             |vpiFullName:work@top.v.natural
             |vpiActual:
@@ -2244,180 +2244,180 @@ design: (top)
           |vpiName:v
           |vpiFullName:work@top.v
           |vpiExpr:
-          \_constant: , line:76:14, endln:76:15
+          \_constant: , line:78:14, endln:78:15
             |vpiParent:
-            \_int_var: (work@top.v), line:76:14, endln:76:15
+            \_int_var: (work@top.v), line:78:14, endln:78:15
             |vpiDecompile:0
             |vpiSize:64
             |UINT:0
             |vpiConstType:9
         |vpiStmt:
-        \_assignment: , line:78:5, endln:78:26
+        \_assignment: , line:80:5, endln:80:26
           |vpiParent:
-          \_begin: (work@top), line:74:3, endln:82:15
+          \_begin: (work@top), line:76:3, endln:84:15
           |vpiOpType:82
           |vpiBlocking:1
           |vpiRhs:
-          \_operation: , line:78:10, endln:78:25
+          \_operation: , line:80:10, endln:80:25
             |vpiParent:
-            \_assignment: , line:78:5, endln:78:26
+            \_assignment: , line:80:5, endln:80:26
             |vpiTypespec:
             \_ref_typespec: (work@top.integer)
               |vpiParent:
-              \_operation: , line:78:10, endln:78:25
+              \_operation: , line:80:10, endln:80:25
               |vpiName:integer
               |vpiFullName:work@top.integer
               |vpiActual:
               \_int_typespec: (integer)
             |vpiOpType:6215
             |vpiOperand:
-            \_operation: , line:78:14, endln:78:25
+            \_operation: , line:80:14, endln:80:25
               |vpiParent:
-              \_operation: , line:78:10, endln:78:25
+              \_operation: , line:80:10, endln:80:25
               |vpiTypespec:
               \_ref_typespec: (work@top.integer)
                 |vpiParent:
-                \_operation: , line:78:14, endln:78:25
+                \_operation: , line:80:14, endln:80:25
                 |vpiName:integer
                 |vpiFullName:work@top.integer
                 |vpiActual:
                 \_int_typespec: (integer)
               |vpiOpType:67
               |vpiOperand:
-              \_ref_obj: (work@top.a), line:78:23, endln:78:24
+              \_ref_obj: (work@top.a), line:80:23, endln:80:24
                 |vpiParent:
-                \_operation: , line:78:14, endln:78:25
+                \_operation: , line:80:14, endln:80:25
                 |vpiName:a
                 |vpiFullName:work@top.a
                 |vpiActual:
-                \_logic_net: (work@top.a), line:58:9, endln:58:10
+                \_logic_net: (work@top.a), line:60:9, endln:60:10
           |vpiLhs:
-          \_ref_obj: (work@top.p), line:78:5, endln:78:6
+          \_ref_obj: (work@top.p), line:80:5, endln:80:6
             |vpiParent:
-            \_assignment: , line:78:5, endln:78:26
+            \_assignment: , line:80:5, endln:80:26
             |vpiName:p
             |vpiFullName:work@top.p
             |vpiActual:
-            \_chandle_var: (work@top.p), line:75:14, endln:75:15
+            \_chandle_var: (work@top.p), line:77:14, endln:77:15
         |vpiStmt:
-        \_assignment: , line:79:5, endln:79:16
+        \_assignment: , line:81:5, endln:81:16
           |vpiParent:
-          \_begin: (work@top), line:74:3, endln:82:15
+          \_begin: (work@top), line:76:3, endln:84:15
           |vpiOpType:82
           |vpiBlocking:1
           |vpiRhs:
-          \_operation: , line:79:10, endln:79:15
+          \_operation: , line:81:10, endln:81:15
             |vpiParent:
-            \_assignment: , line:79:5, endln:79:16
+            \_assignment: , line:81:5, endln:81:16
             |vpiOpType:6216
             |vpiOperand:
-            \_ref_obj: (work@top.p), line:79:10, endln:79:11
+            \_ref_obj: (work@top.p), line:81:10, endln:81:11
               |vpiParent:
-              \_operation: , line:79:10, endln:79:15
+              \_operation: , line:81:10, endln:81:15
               |vpiName:p
               |vpiFullName:work@top.p
               |vpiActual:
-              \_chandle_var: (work@top.p), line:75:14, endln:75:15
+              \_chandle_var: (work@top.p), line:77:14, endln:77:15
           |vpiLhs:
-          \_ref_obj: (work@top.v), line:79:5, endln:79:6
+          \_ref_obj: (work@top.v), line:81:5, endln:81:6
             |vpiParent:
-            \_assignment: , line:79:5, endln:79:16
+            \_assignment: , line:81:5, endln:81:16
             |vpiName:v
             |vpiFullName:work@top.v
             |vpiActual:
-            \_int_var: (work@top.v), line:76:14, endln:76:15
+            \_int_var: (work@top.v), line:78:14, endln:78:15
         |vpiStmt:
-        \_task_call: (deallocate), line:80:5, endln:80:19
+        \_task_call: (deallocate), line:82:5, endln:82:19
           |vpiParent:
-          \_begin: (work@top), line:74:3, endln:82:15
+          \_begin: (work@top), line:76:3, endln:84:15
           |vpiArgument:
-          \_ref_obj: (work@top.p), line:80:16, endln:80:17
+          \_ref_obj: (work@top.p), line:82:16, endln:82:17
             |vpiParent:
-            \_task_call: (deallocate), line:80:5, endln:80:19
+            \_task_call: (deallocate), line:82:5, endln:82:19
             |vpiName:p
             |vpiFullName:work@top.p
             |vpiActual:
-            \_chandle_var: (work@top.p), line:75:14, endln:75:15
+            \_chandle_var: (work@top.p), line:77:14, endln:77:15
           |vpiName:deallocate
         |vpiStmt:
-        \_assignment: , line:81:5, endln:81:13
+        \_assignment: , line:83:5, endln:83:13
           |vpiParent:
-          \_begin: (work@top), line:74:3, endln:82:15
+          \_begin: (work@top), line:76:3, endln:84:15
           |vpiOpType:82
           |vpiRhs:
-          \_ref_obj: (work@top.v), line:81:11, endln:81:12
+          \_ref_obj: (work@top.v), line:83:11, endln:83:12
             |vpiParent:
-            \_assignment: , line:81:5, endln:81:13
+            \_assignment: , line:83:5, endln:83:13
             |vpiName:v
             |vpiFullName:work@top.v
             |vpiActual:
-            \_int_var: (work@top.v), line:76:14, endln:76:15
+            \_int_var: (work@top.v), line:78:14, endln:78:15
           |vpiLhs:
-          \_ref_obj: (work@top.z5), line:81:5, endln:81:7
+          \_ref_obj: (work@top.z5), line:83:5, endln:83:7
             |vpiParent:
-            \_assignment: , line:81:5, endln:81:13
+            \_assignment: , line:83:5, endln:83:13
             |vpiName:z5
             |vpiFullName:work@top.z5
             |vpiActual:
-            \_integer_net: (work@top.z5), line:59:25, endln:59:27
+            \_integer_net: (work@top.z5), line:61:25, endln:61:27
     |vpiAlwaysType:1
   |vpiProcess:
-  \_always: , line:84:3, endln:91:15
+  \_always: , line:86:3, endln:93:15
     |vpiParent:
-    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:57:1, endln:60:12
+    \_module_inst: work@top (work@top), file:${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd, line:59:1, endln:62:12
     |vpiStmt:
-    \_event_control: , line:84:12, endln:84:13
+    \_event_control: , line:86:12, endln:86:13
       |vpiParent:
-      \_always: , line:84:3, endln:91:15
+      \_always: , line:86:3, endln:93:15
       |vpiCondition:
-      \_ref_obj: (work@top.a), line:84:12, endln:84:13
+      \_ref_obj: (work@top.a), line:86:12, endln:86:13
         |vpiParent:
-        \_event_control: , line:84:12, endln:84:13
+        \_event_control: , line:86:12, endln:86:13
         |vpiName:a
         |vpiFullName:work@top.a
         |vpiActual:
-        \_logic_net: (work@top.a), line:58:9, endln:58:10
+        \_logic_net: (work@top.a), line:60:9, endln:60:10
       |vpiStmt:
-      \_begin: (work@top), line:84:3, endln:91:15
+      \_begin: (work@top), line:86:3, endln:93:15
         |vpiParent:
-        \_event_control: , line:84:12, endln:84:13
+        \_event_control: , line:86:12, endln:86:13
         |vpiFullName:work@top
         |vpiStmt:
-        \_task_call: (count), line:89:5, endln:89:14
+        \_task_call: (count), line:91:5, endln:91:14
           |vpiParent:
-          \_begin: (work@top), line:84:3, endln:91:15
+          \_begin: (work@top), line:86:3, endln:93:15
           |vpiArgument:
-          \_ref_obj: (work@top.a), line:89:11, endln:89:12
+          \_ref_obj: (work@top.a), line:91:11, endln:91:12
             |vpiParent:
-            \_task_call: (count), line:89:5, endln:89:14
+            \_task_call: (count), line:91:5, endln:91:14
             |vpiName:a
             |vpiFullName:work@top.a
             |vpiActual:
-            \_logic_net: (work@top.a), line:58:9, endln:58:10
+            \_logic_net: (work@top.a), line:60:9, endln:60:10
           |vpiName:count
           |vpiTask:
-          \_task: (work@p.count), line:47:3, endln:53:17
+          \_task: (work@p.count), line:49:3, endln:55:17
         |vpiStmt:
-        \_assignment: , line:90:5, endln:90:13
+        \_assignment: , line:92:5, endln:92:13
           |vpiParent:
-          \_begin: (work@top), line:84:3, endln:91:15
+          \_begin: (work@top), line:86:3, endln:93:15
           |vpiOpType:82
           |vpiRhs:
-          \_ref_obj: (work@top.a), line:90:11, endln:90:12
+          \_ref_obj: (work@top.a), line:92:11, endln:92:12
             |vpiParent:
-            \_assignment: , line:90:5, endln:90:13
+            \_assignment: , line:92:5, endln:92:13
             |vpiName:a
             |vpiFullName:work@top.a
             |vpiActual:
-            \_logic_net: (work@top.a), line:58:9, endln:58:10
+            \_logic_net: (work@top.a), line:60:9, endln:60:10
           |vpiLhs:
-          \_ref_obj: (work@top.z3), line:90:5, endln:90:7
+          \_ref_obj: (work@top.z3), line:92:5, endln:92:7
             |vpiParent:
-            \_assignment: , line:90:5, endln:90:13
+            \_assignment: , line:92:5, endln:92:13
             |vpiName:z3
             |vpiFullName:work@top.z3
             |vpiActual:
-            \_integer_net: (work@top.z3), line:59:17, endln:59:19
+            \_integer_net: (work@top.z3), line:61:17, endln:61:19
     |vpiAlwaysType:1
   |vpiArchitectureName:rtl
 \_weaklyReferenced:
@@ -2448,66 +2448,66 @@ design: (top)
   |vpiSigned:1
 \_int_typespec: , line:66:26, endln:66:29
   |vpiSigned:1
-\_logic_typespec: (natural), line:58:16, endln:58:37
+\_logic_typespec: (natural), line:60:16, endln:60:37
   |vpiName:natural
   |vpiTypedefAlias:
   \_ref_typespec: (natural.natural)
     |vpiParent:
-    \_logic_typespec: (natural), line:58:16, endln:58:37
+    \_logic_typespec: (natural), line:60:16, endln:60:37
     |vpiName:natural
     |vpiFullName:natural.natural
     |vpiActual:
-    \_int_typespec: (natural), line:58:16, endln:58:37
+    \_int_typespec: (natural), line:60:16, endln:60:37
   |vpiVector:1
   |vpiRange:
-  \_range: , line:58:16, endln:58:37
+  \_range: , line:60:16, endln:60:37
     |vpiParent:
-    \_logic_typespec: (natural), line:58:16, endln:58:37
+    \_logic_typespec: (natural), line:60:16, endln:60:37
     |vpiSize:4
     |vpiLeftRange:
-    \_constant: , line:58:16, endln:58:37
+    \_constant: , line:60:16, endln:60:37
       |vpiParent:
-      \_range: , line:58:16, endln:58:37
+      \_range: , line:60:16, endln:60:37
       |vpiDecompile:3
       |vpiSize:64
       |UINT:3
       |vpiConstType:9
     |vpiRightRange:
-    \_constant: , line:58:16, endln:58:37
+    \_constant: , line:60:16, endln:60:37
       |vpiParent:
-      \_range: , line:58:16, endln:58:37
+      \_range: , line:60:16, endln:60:37
       |vpiDecompile:0
       |vpiSize:64
       |UINT:0
       |vpiConstType:9
-\_logic_typespec: (natural), line:58:16, endln:58:37
+\_logic_typespec: (natural), line:60:16, endln:60:37
   |vpiName:natural
   |vpiTypedefAlias:
   \_ref_typespec: (natural.natural)
     |vpiParent:
-    \_logic_typespec: (natural), line:58:16, endln:58:37
+    \_logic_typespec: (natural), line:60:16, endln:60:37
     |vpiName:natural
     |vpiFullName:natural.natural
     |vpiActual:
-    \_int_typespec: (natural), line:58:16, endln:58:37
+    \_int_typespec: (natural), line:60:16, endln:60:37
   |vpiVector:1
   |vpiRange:
-  \_range: , line:58:16, endln:58:37
+  \_range: , line:60:16, endln:60:37
     |vpiParent:
-    \_logic_typespec: (natural), line:58:16, endln:58:37
+    \_logic_typespec: (natural), line:60:16, endln:60:37
     |vpiSize:4
     |vpiLeftRange:
-    \_constant: , line:58:16, endln:58:37
+    \_constant: , line:60:16, endln:60:37
       |vpiParent:
-      \_range: , line:58:16, endln:58:37
+      \_range: , line:60:16, endln:60:37
       |vpiDecompile:3
       |vpiSize:64
       |UINT:3
       |vpiConstType:9
     |vpiRightRange:
-    \_constant: , line:58:16, endln:58:37
+    \_constant: , line:60:16, endln:60:37
       |vpiParent:
-      \_range: , line:58:16, endln:58:37
+      \_range: , line:60:16, endln:60:37
       |vpiDecompile:0
       |vpiSize:64
       |UINT:0
@@ -2520,8 +2520,8 @@ design: (top)
 [   NOTE] : 5
 
 ============================== Begin Linting Results ==============================
-[LINT]: ${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd:14:19: Non synthesizable construct, shared variable store, kept: it drives signal s
-[LINT]: ${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd:35:14: Non synthesizable construct, file or access object q, kept: it drives signal s
-[LINT]: ${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd:67:14: Non synthesizable construct, file or access object r, kept: it drives signal z4
-[LINT]: ${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd:75:14: Non synthesizable construct, file or access object p, kept: it drives variable v
+[LINT]: ${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd:34:19: Non synthesizable construct, shared variable store, kept: it drives signal s
+[LINT]: ${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd:37:14: Non synthesizable construct, file or access object q, kept: it drives signal s
+[LINT]: ${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd:69:14: Non synthesizable construct, file or access object r, kept: it drives signal z4
+[LINT]: ${SURELOG_DIR}/tests/VhdlSynthKeepSignalWrite/dut.vhd:77:14: Non synthesizable construct, file or access object p, kept: it drives variable v
 ============================== End Linting Results ==============================

@@ -11,7 +11,6 @@ package p is
     impure function next_id return natural;
     procedure bump;
   end protected;
-  shared variable store : store_t;
   procedure take_new(signal s : out natural; n : natural);
   procedure take_shared(signal s : out natural; n : natural);
   procedure count(n : natural);
@@ -30,6 +29,9 @@ package body p is
       cnt := cnt + 1;
     end procedure;
   end protected body;
+  -- After the body: a shared variable of the package declaration would be
+  -- elaborated before it (LRM 14.4.2).
+  shared variable store : store_t;
 
   procedure take_new(signal s : out natural; n : natural) is
     variable q : int_ptr;

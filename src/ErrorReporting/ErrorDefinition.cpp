@@ -451,6 +451,12 @@ bool ErrorDefinition::init() {
   // package.
   rec(COMP_VHDL_CALL_BEFORE_BODY, ERROR, COMP,
       "Subprogram is called before its body is elaborated: %s");
+  // An object of a protected type declared before the type's protected
+  // body is elaborated (LRM 2008 14.4.2): a shared variable in the
+  // package declaration of its type, or before the body in its region.
+  rec(COMP_VHDL_PROTECTED_BEFORE_BODY, ERROR, COMP,
+      "Object of a protected type is declared before its body is "
+      "elaborated: %s");
   // VHDL-2000 on (LRM 2008 6.4.2.4); VHDL-93 allows any type.  An error
   // under an explicit --std=00/02/08/19 (nvc: "shared variable X must have
   // protected type"); a warning under the default standard, which designs
