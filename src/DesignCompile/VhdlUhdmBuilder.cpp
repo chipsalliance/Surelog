@@ -5430,7 +5430,8 @@ class VhdlUhdmBuilder::Impl {
         if ((f->VpiFullName().rfind("ieee@", 0) == 0 ||
              f->VpiFullName().rfind("std@", 0) == 0) &&
             !recordFormal(f) && !fixedFloatOperator(f) &&
-            !vendorOperator(f, symbol) && !noPredefined(symbol, types)) {
+            !(vendorOperator(f, symbol) && !vendorIntegerForm(f, sy)) &&
+            !noPredefined(symbol, types)) {
           if (fits) fitCount++;
           continue;
         }
@@ -5548,6 +5549,38 @@ class VhdlUhdmBuilder::Impl {
         [n](std::string_view p) { return n.substr(0, p.size()) == p; });
   }
 
+  // std_logic_signed's and std_logic_unsigned's relational operators of a
+  // std_logic_vector and an INTEGER are SIGNED(L) op R, resp. UNSIGNED(L)
+  // op R, of std_logic_arith: they are emitted as that operation
+  // (vendorInteger()), which truncates R as the package does.  Bound, the
+  // body's SIGNED(L) has the length of an unconstrained formal, known per
+  // call only (GhdlSynth snsuns01).  Their operators of two vectors stay
+  // the calls (#5037).
+  bool vendorIntegerForm(const function* f, const Sym& sy) const {
+    const std::string_view n = f->VpiFullName();
+    if (n.rfind("ieee@std_logic_unsigned.", 0) != 0 &&
+        n.rfind("ieee@std_logic_signed.", 0) != 0)
+      return false;
+    return std::any_of(
+        sy.formalTypes.begin(), sy.formalTypes.end(),
+        [this](const std::string& t) { return family(t) == "integer"; });
+  }
+
+  // The package whose (std_logic_vector, INTEGER) relational operators are
+  // visible: "signed" (std_logic_signed), "unsigned" (std_logic_unsigned),
+  // else "" (neither, or both: ambiguous).
+  static std::string vendorInteger(const VScope& sc) {
+    bool sgn = false, uns = false;
+    for (const VScope* p = &sc; p; p = p->parent)
+      for (const PackageInfo* u : p->used) {
+        if (u->library != "ieee") continue;
+        if (u->name == "std_logic_signed") sgn = true;
+        if (u->name == "std_logic_unsigned") uns = true;
+      }
+    if (sgn == uns) return "";
+    return sgn ? "signed" : "unsigned";
+  }
+
   // Whether a formal of `f` is a record.  The operators libraries ieee and
   // std declare on other types (numeric_std's "+", std_logic_1164's "and")
   // are emitted as the operations; those on a record (math_complex's "+"
@@ -5649,6 +5682,9 @@ class VhdlUhdmBuilder::Impl {
           return fc;
         }
     }
+    // The operands' families as written: a std_logic_vector stays one for
+    // vendorInteger() below, after std_logic_signed made it SIGNED.
+    const std::string fa0 = exprFamily(a), fb0 = b ? exprFamily(b) : "";
     if (synopsysSigned(symbol, sc)) {
       a = asSigned(a, c);
       if (b) b = asSigned(b, c);
@@ -5684,7 +5720,24 @@ class VhdlUhdmBuilder::Impl {
       // zero bit and compared signed.  A plain relation of the two would
       // be unsigned, as SystemVerilog reads a mixed one.
       std::string fa = exprFamily(a), fb = exprFamily(b);
-      if (arithRelational(sc)) {
+      bool arith = arithRelational(sc);
+      if (const std::string v = vendorInteger(sc); !v.empty()) {
+        // SIGNED(L) op R, UNSIGNED(L) op R, L a std_logic_vector (under
+        // std_logic_signed, SIGNED already: synopsysSigned()).  A
+        // numeric_std SIGNED or UNSIGNED L is numeric_std's comparison.
+        auto isInt = [](const std::string& f) {
+          return f == "integer" || f == "#int";
+        };
+        const std::string slv = "std_ulogic_vector";
+        if ((fa0 == slv && isInt(fb)) || (isInt(fa) && fb0 == slv)) {
+          if (fa == "std_ulogic_vector") a = asVector(a, v, c);
+          if (fb == "std_ulogic_vector") b = asVector(b, v, c);
+          fa = exprFamily(a);
+          fb = exprFamily(b);
+          arith = true;
+        }
+      }
+      if (arith) {
         a = arithInteger(a, fa, b, fb, c);
         b = arithInteger(b, fb, a, fa, c);
         fa = exprFamily(a);
@@ -5799,6 +5852,15 @@ class VhdlUhdmBuilder::Impl {
         if (u->name == "std_logic_signed") found = true;
       }
     return found;
+  }
+
+  // A std_logic_vector operand as SIGNED or UNSIGNED (`type`): a
+  // conversion, which keeps its width.
+  expr* asVector(expr* x, const std::string& type, Ctx* c) {
+    operation* op = makeOp(vpiCastOp, c);
+    op->Typespec(refTs(builtinType(type), op));
+    addOperand(op, x);
+    return op;
   }
 
   // A std_logic_vector operand as std_logic_signed reads it: a conversion
@@ -21823,6 +21885,78 @@ class VhdlUhdmBuilder::Impl {
     }
   }
 
+  // The process of LRM 11.6 of the concurrent signal assignment `ca` whose
+  // sequential statement is `stmt`: as `process (the signals it reads)`
+  // is built, an always of that event control, or with no signal read an
+  // initial, as `process begin stmt; wait; end process` is.  The target
+  // is not read, the expressions of its indices are.
+  process_stmt* equivalentProcess(any* stmt, antlr4::ParserRuleContext* ca,
+                                  VP::TargetContext* t, VScope& sc) {
+    std::vector<VP::NameContext*> sigs;
+    for (antlr4::tree::ParseTree* c : ca->children)
+      if (c != t) signalsRead(c, sc, sigs);
+    if (t && t->name()) {
+      std::vector<VP::NameContext*> chain, idx;
+      nameChain(t->name(), chain);
+      signalsRead(t->name(), sc, idx);
+      for (VP::NameContext* n : idx)
+        if (std::find(chain.begin(), chain.end(), n) == chain.end() &&
+            std::none_of(sigs.begin(), sigs.end(), [&](VP::NameContext* o) {
+              return lower(o->getText()) == lower(n->getText());
+            }))
+          sigs.push_back(n);
+    }
+    if (sigs.empty()) {
+      initial* in = loc(s.MakeInitial(), ca);
+      stmt->VpiParent(in);
+      in->Stmt(stmt);
+      return in;
+    }
+    always* a = makeAlways(vpiAlways, ca);
+    event_control* ec = loc(s.MakeEvent_control(), ca);
+    if (sigs.size() == 1) {
+      expr* x = buildName(sigs[0], sc);
+      if (x) x->VpiParent(ec);
+      ec->VpiCondition(x);
+    } else {
+      operation* op = makeOp(vpiEventOrOp, ca);
+      for (VP::NameContext* n : sigs) addOperand(op, buildName(n, sc));
+      op->VpiParent(ec);
+      ec->VpiCondition(op);
+    }
+    stmt->VpiParent(ec);
+    ec->Stmt(stmt);
+    ec->VpiParent(a);
+    a->Stmt(ec);
+    return a;
+  }
+
+  // Whether a concurrent assignment of these waveforms is its process of
+  // LRM 11.6 (equivalentProcess) rather than a
+  // cont_assign, which keeps the value and delay of a first element only:
+  // a delay mechanism that is `transport` or has a `reject`, a waveform of
+  // more elements than one, or waveforms of different delays (#5059).
+  static bool waveformNeedsProcess(const std::vector<VP::WaveformContext*>& ws,
+                                   VP::Delay_mechanismContext* dm) {
+    if (dm &&
+        (dm->KW_REJECT() || lower(dm->getStart()->getText()) == "transport"))
+      return true;
+    std::optional<std::string> delay;
+    for (VP::WaveformContext* w : ws) {
+      if (w->waveform_element().size() > 1) return true;
+      std::string d;
+      if (!w->waveform_element().empty()) {
+        VP::Waveform_elementContext* el = w->waveform_element(0);
+        const size_t nv = el->KW_NULL() ? 0 : 1;
+        if (el->KW_AFTER() && el->expression().size() > nv)
+          d = lower(el->expression(nv)->getText());
+      }
+      if (delay && *delay != d) return true;
+      delay = d;
+    }
+    return false;
+  }
+
   template <class C>
   void buildConcurrentSignalAssign(
       VP::Concurrent_signal_assignment_statementContext* cs, VScope& sc,
@@ -21955,6 +22089,13 @@ class VhdlUhdmBuilder::Impl {
     }
     if (VP::WaveformContext* w = ca->waveform()) {
       if (waveformIsNull(w)) return;
+      if (waveformNeedsProcess({w}, ca->delay_mechanism())) {
+        addProcess(cont, equivalentProcess(
+                             waveformAssign(ca->target(), w,
+                                            ca->delay_mechanism(), w, sc),
+                             ca, ca->target(), sc));
+        return;
+      }
       expr* lhs = buildTarget(ca->target(), sc);
       expr* rhs = waveformValue(w, sc, exprFamily(lhs));
       if (rhs == nullptr) return;
@@ -21981,7 +22122,9 @@ class VhdlUhdmBuilder::Impl {
         break;
       }
     }
-    if (hasElse) {
+    const bool lossy =
+        waveformNeedsProcess(cw->waveform(), ca->delay_mechanism());
+    if (hasElse && !lossy) {
       // a <= x when c0 else y when c1 else z: a conditional operator chain.
       for (VP::WaveformContext* w : cw->waveform())
         values.push_back(waveformValue(w, sc));
@@ -22003,7 +22146,8 @@ class VhdlUhdmBuilder::Impl {
       addContAssign(cont, a);
       return;
     }
-    // No final else, or an unaffected arm: a process that may hold a value.
+    // No final else, an unaffected arm, or waveforms a cont_assign does not
+    // hold: a process.
     std::vector<expr*> conds;
     std::vector<any*> bodies;
     for (size_t k = 0; k < nc; k++) {
@@ -22016,7 +22160,9 @@ class VhdlUhdmBuilder::Impl {
     if (cw->waveform().size() > nc)
       els = waveformAssign(ca->target(), cw->waveform().back(),
                            ca->delay_mechanism(), cw->waveform().back(), sc);
-    addProcess(cont, combProcess(ifChain(conds, bodies, els, ca), ca));
+    any* body = ifChain(conds, bodies, els, ca);
+    addProcess(cont, lossy ? equivalentProcess(body, ca, ca->target(), sc)
+                           : combProcess(body, ca));
   }
 
   // --------------------------------------------------------- declarations

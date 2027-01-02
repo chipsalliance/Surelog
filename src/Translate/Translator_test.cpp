@@ -387,12 +387,13 @@ TEST(Translator, Vhd2SvNamedRefusals) {
        "end entity;\narchitecture rtl of ns is\nbegin\n"
        "  s <= x(5 to 2)'length;\nend architecture;\n",
        "ns.vhd:6:8: Cannot translate into the target language: null slice"},
-      // A waveform of more elements than one.
+      // A waveform of more elements than one (a process of the model,
+      // which keeps its elements).
       {"wf.vhd",
        "entity wf is\n  port (a : out bit);\nend entity;\n"
        "architecture rtl of wf is\nbegin\n"
        "  a <= '0', '1' after 1 ns;\nend architecture;\n",
-       "wf.vhd:6:3: Cannot translate into the target language: signal "
+       "wf.vhd:6:8: Cannot translate into the target language: signal "
        "assignment with a delay or a waveform"},
       // The declarations of a VHDL-2019 sequential block.
       {"sb.vhd",

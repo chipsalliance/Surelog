@@ -1,0 +1,1 @@
+-parse -elabuhdm --std=08 -top dut dut.vhd
