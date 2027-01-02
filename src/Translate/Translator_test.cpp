@@ -4503,3 +4503,24 @@ TEST(Translator, ConcurrentAssignmentAfterTimeZero) {
     EXPECT_NE(sv.find(want), std::string::npos) << want << "\n" << sv << log;
   EXPECT_EQ(sv.find("assign "), std::string::npos) << sv;
 }
+
+// A type a process declares is a module item before the process, once: the
+// module's own declarations hold it (VESTS ch_05_22: a subtype of a
+// process of a design of waits, declared twice, which tools refuse).
+TEST(Translator, ProcessTypeDeclaredOnce) {
+  const fs::path d = scratch();
+  std::string sv;
+  std::string log =
+      vhd2sv(d, "pt.vhd",
+             "entity pt is\n  port (a, b : in bit; z : out bit);\nend;\n"
+             "architecture t of pt is\nbegin\n  process (a, b) is\n"
+             "    subtype bits_2 is bit_vector(1 downto 0);\n  begin\n"
+             "    case bits_2'(a, b) is\n      when \"00\" => z <= '0';\n"
+             "      when others => z <= '1';\n    end case;\n"
+             "    report \"run\";\n  end process;\nend;\n",
+             sv);
+  const std::string t = "  typedef logic [1:0] bits_2;\n";
+  const size_t first = sv.find(t);
+  ASSERT_NE(first, std::string::npos) << sv << log;
+  EXPECT_EQ(sv.find(t, first + 1), std::string::npos) << sv;
+}
