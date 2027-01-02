@@ -61,6 +61,7 @@
 #include <filesystem>
 #include <fstream>
 #include <functional>
+#include <iterator>
 #include <map>
 #include <memory>
 #include <optional>
@@ -1490,6 +1491,89 @@ class SvToVhdl::Impl {
     return true;
   }
 
+  // A literal as a 32-bit two-state integer holds it, `int` (signed) or
+  // `int unsigned` (IEEE 1800-2023 6.11, 6.24.1): an X or Z bit is 0, the
+  // bits beyond 32 are dropped, and a signed literal of fewer bits extends
+  // its sign.
+  static bool twoStateInt(const constant* k, bool sgn, int64_t& v) {
+    // '0, '1, 'x, 'z fill the 32 bits (IEEE 1800-2023 5.7.1).
+    if (const std::string_view f = k->VpiDecompile();
+        f.size() == 2 && f[0] == '\'') {
+      if (f[1] == '1') {
+        v = sgn ? -1 : int64_t{0xFFFFFFFF};
+        return true;
+      }
+      if (f[1] == '0' || f[1] == 'x' || f[1] == 'X' || f[1] == 'z' ||
+          f[1] == 'Z') {
+        v = 0;
+        return true;
+      }
+    }
+    const std::string_view s = k->VpiValue();
+    const size_t colon = s.find(':');
+    if (colon == std::string_view::npos) return false;
+    const std::string_view kind = s.substr(0, colon), d = s.substr(colon + 1);
+    const bool xz = d.find_first_of("xXzZ?") != std::string_view::npos;
+    std::string bits;
+    if (kind == "BIN" || kind == "OCT" || kind == "HEX") {
+      int per = 4;
+      if (kind == "BIN")
+        per = 1;
+      else if (kind == "OCT")
+        per = 3;
+      for (const char c : d) {
+        int x = 0;
+        if (c == 'x' || c == 'X' || c == 'z' || c == 'Z' || c == '?')
+          x = 0;
+        else if (c >= '0' && c <= '9')
+          x = c - '0';
+        else if (c >= 'a' && c <= 'f')
+          x = c - 'a' + 10;
+        else if (c >= 'A' && c <= 'F')
+          x = c - 'A' + 10;
+        else
+          return false;
+        if (x >= (1 << per)) return false;
+        for (int i = per - 1; i >= 0; i--) bits += ((x >> i) & 1) ? '1' : '0';
+      }
+    } else if (kind == "DEC" || kind == "INT" || kind == "UINT") {
+      uint64_t u = 0;
+      if (!(kind == "DEC" && xz)) {
+        try {
+          u = kind == "UINT"
+                  ? std::stoull(std::string(d))
+                  : static_cast<uint64_t>(std::stoll(std::string(d)));
+        } catch (...) {
+          return false;
+        }
+      }
+      for (int i = 63; i >= 0; i--) bits += ((u >> i) & 1) ? '1' : '0';
+    } else {
+      return false;
+    }
+    if (bits.empty()) return false;
+    // The digits fill the literal's size with 0 (or are cut to it); only
+    // then does a signed one extend from its size: 32'so7 is 7, 4'sb1111
+    // is -1 (IEEE 1800-2023 5.7.1).
+    if (const int w = k->VpiSize(); w > 0 && w <= 64) {
+      const size_t n = static_cast<size_t>(w);
+      if (bits.size() > n)
+        bits = bits.substr(bits.size() - n);
+      else if (bits.size() < n)
+        bits = std::string(n - bits.size(), '0') + bits;
+    }
+    if (bits.size() < 32) {
+      const char fill =
+          constSigned(k) && !xz && bits.front() == '1' ? '1' : '0';
+      bits = std::string(32 - bits.size(), fill) + bits;
+    }
+    const uint32_t u = static_cast<uint32_t>(
+        std::stoull(bits.substr(bits.size() - 32), nullptr, 2));
+    v = sgn ? static_cast<int64_t>(static_cast<int32_t>(u))
+            : static_cast<int64_t>(u);
+    return true;
+  }
+
   // The bits of a based literal of X or Z digits, MSB first ('X', 'Z'):
   // a leftmost X or Z extends it to its width (IEEE 1800-2017 5.7.1).
   static bool xzBits(const constant* k, int64_t n, std::string& bits) {
@@ -1974,11 +2058,30 @@ class SvToVhdl::Impl {
     return vn + " : " + t + " := " + bitsLiteral(bits, sh.k == Shape::Bit);
   }
 
+  // An integer parameter in an expression: its name, or the value of a
+  // `$unit` one, which no declaration of the entity could name in its
+  // ports.
+  std::string paramText(const parameter* p) const {
+    if (m_unitInts.count(p)) {
+      const int64_t v = m_paramValues.at(p);
+      return v < 0 ? "(" + std::to_string(v) + ")" : std::to_string(v);
+    }
+    return vname(p->VpiName());
+  }
+
   const parameter* paramOf(const any* e) const {
     if (const ref_obj* r = any_cast<const ref_obj*>(e))
       if (e->UhdmType() == uhdmref_obj) {
-        if (const parameter* p = any_cast<const parameter*>(r->Actual_group()))
+        if (const parameter* p =
+                any_cast<const parameter*>(r->Actual_group())) {
+          // The definition may bind a parameter of the module to the
+          // `$unit` parameter of its name, which the module's hides.
+          if (p->VpiParent() == m_design)
+            if (const auto it = m_paramByName.find(std::string(p->VpiName()));
+                it != m_paramByName.end() && it->second != p)
+              return it->second;
           return pkgVecParam(p) ? nullptr : p;
+        }
         // The definition's reference may be unbound: by name.  Of a
         // package, a reference to its parameter is bound to its value.
         if (r->Actual_group() == nullptr ||
@@ -2109,7 +2212,7 @@ class SvToVhdl::Impl {
         rangedInt(ts))
       return "";
     if (param) *param = p;
-    return vname(p->VpiName());
+    return paramText(p);
   }
 
   // Whether an expression reads an unsigned loop variable.
@@ -2281,7 +2384,7 @@ class SvToVhdl::Impl {
       if (!m_vecParams.count(p) && !m_paramValues.count(p))
         refuse(e, "parameter that the translation does not declare: " +
                       std::string(p->VpiName()));
-      if (!m_vecParams.count(p)) return vname(p->VpiName());
+      if (!m_vecParams.count(p)) return paramText(p);
       // A vector parameter as an integer: its unsigned value, which a VHDL
       // integer holds up to 31 bits.
       const std::string vn = vname(p->VpiName());
@@ -5644,6 +5747,7 @@ class SvToVhdl::Impl {
   void initials(const module_inst* m) {
     m_inits.clear();
     m_initDone.clear();
+    m_initProcs.clear();
     if (m->Process() == nullptr) return;
     bool anyInitial = false;
     for (const process_stmt* p : *m->Process())
@@ -5659,8 +5763,19 @@ class SvToVhdl::Impl {
       const initial* in = any_cast<const initial*>(p);
       if (in == nullptr) continue;
       int budget = 1 << 16;
-      initStmt(p, in->Stmt(), budget);
-      m_initDone.insert(p);
+      try {
+        initStmt(p, in->Stmt(), budget);
+        m_initDone.insert(p);
+      } catch (const Refusal& r) {
+        // What a process does but the declarations' values cannot hold: a
+        // process run once (initialText).
+        if (r.what != "initial value that reads a signal" &&
+            r.what != "initial process that declares a variable")
+          throw;
+        for (auto it = m_inits.begin(); it != m_inits.end();)
+          it = it->second.by == p ? m_inits.erase(it) : std::next(it);
+        m_initProcs.insert(p);
+      }
     }
     if (m_inits.empty()) return;
     std::set<std::string> others;
@@ -5976,6 +6091,7 @@ class SvToVhdl::Impl {
         b = ec->Stmt();
       written(b, w);
     }
+    if (const initial* in = any_cast<const initial*>(p)) written(in->Stmt(), w);
     for (const any* x : w)
       if (drivers[x]++ && !m_shared.count(x)) {
         if (const auto u = m_unshared.find(x); u != m_unshared.end())
@@ -7197,7 +7313,7 @@ class SvToVhdl::Impl {
   // initializer, of constants, is its initial value.  An automatic one is
   // set at each entry of its block: to its initializer, else to X (0 of a
   // 2-state type).
-  std::string declareLocals(const any* body) {
+  std::string declareLocals(const any* body, bool once = false) {
     std::vector<const scope*> blocks;
     blocksOf(body, blocks);
     std::string decls;
@@ -7257,11 +7373,22 @@ class SvToVhdl::Impl {
         } else if (init) {
           std::set<std::string> rd;
           reads(init, rd);
-          if (!rd.empty())
+          if (rd.empty()) {
+            iv = " := " + value(tg, init);
+          } else if (once && sc == body) {
+            // Of the block of a process run once: set at its entry, where
+            // the signals still have their initial values (the process
+            // sets them at its end).
+            std::string& e = m_localEntry[sc];
+            e += n;
+            e += " := ";
+            e += value(tg, init);
+            e += ";\n";
+          } else {
             refuse(init,
                    "initializer of a static variable of a block that reads "
                    "a signal");
-          iv = " := " + value(tg, init);
+          }
         } else if (twoState(ts)) {
           iv = " := " + unset;
         }
@@ -7299,7 +7426,61 @@ class SvToVhdl::Impl {
     return processText(p);
   }
 
+  // An initial process the declarations' values cannot hold (it reads a
+  // signal, or declares a variable): a process that runs once, from time 0,
+  // and then waits forever.  As in a combinational process, its blocking
+  // assignments are to variables, which start from their signals and set
+  // them at its end.
+  std::string initialText(const process_stmt* p) {
+    const any* body = any_cast<const initial*>(p)->Stmt();
+    std::string decls = declareLocals(body, true), init, fin;
+    std::set<const any*> w;
+    written(body, w);
+    for (const any* x : m_locals) w.erase(x);
+    std::set<std::string> byName;
+    for (const any* x : w) {
+      const Obj* o = objOf(x);
+      if (o == nullptr || pkgVarOf(x))
+        refuse(p,
+               "initial process that writes an object that is not a "
+               "signal of its module: " +
+                   std::string(x->VpiName()));
+      if (m_shared.count(x))
+        refuse(p, "initial process that writes a part of a signal: " +
+                      std::string(x->VpiName()));
+      if (m_inits.count(std::string(x->VpiName())))
+        refuse(p, "object that two initial processes write");
+      byName.insert(o->name);
+    }
+    m_procVars.clear();
+    for (const std::string& name : byName) {
+      m_procVars.insert(name);
+      const std::string v = varName(name);
+      decls += "    variable " + v + " : " + m_types.at(name) + ";\n";
+      init.append("    ").append(v).append(" := ").append(name).append(";\n");
+      fin.append("    ").append(name).append(" <= ").append(v).append(";\n");
+    }
+    struct Reset {
+      Impl* i;
+      ~Reset() {
+        for (auto& [k, o] : i->m_objs) o.variable = false;
+        i->m_procVars.clear();
+        i->m_postponed.clear();
+      }
+    } reset{this};
+    for (auto& [k, o] : m_objs) o.variable = m_procVars.count(o.name) != 0;
+    std::string b;
+    m_guards.clear();
+    m_postponed.clear();
+    stmt(body, 2, b, true);
+    if (!m_postponed.empty())
+      refuse(p, "initial process with an immediate assertion");
+    return "  process\n" + decls + "  begin\n" + init + b + fin +
+           "    wait;\n  end process;\n";
+  }
+
   std::string processText(const process_stmt* p) {
+    if (m_initProcs.count(p)) return initialText(p);
     const always* al = any_cast<const always*>(p);
     if (al == nullptr) refuse(p, "initial or final process");
     const int type = al->VpiAlwaysType();
@@ -9307,6 +9488,7 @@ class SvToVhdl::Impl {
     m_paramValues.clear();
     m_paramByName.clear();
     m_vecParams.clear();
+    m_unitInts.clear();
     m_objByName.clear();
     m_keyByName.clear();
     m_fns.clear();
@@ -9329,6 +9511,82 @@ class SvToVhdl::Impl {
     m_elabInits.clear();
     m_elabSigned.clear();
     m_pkgConsts.clear();
+  }
+
+  // The objects an expression's references are bound to: of its operands,
+  // not of the objects they name.
+  static void exprReads(const any* e, std::set<const any*>& out) {
+    if (e == nullptr) return;
+    if (const ref_obj* r = any_cast<const ref_obj*>(e)) {
+      if (r->Actual_group()) out.insert(r->Actual_group());
+    } else if (const operation* o = any_cast<const operation*>(e)) {
+      if (o->Operands())
+        for (const any* x : *o->Operands()) exprReads(x, out);
+    }
+  }
+
+  // The `$unit` parameters a module reads (and those their values read),
+  // in the order of their declarations.
+  std::vector<const param_assign*> unitParams(
+      const module_inst* m, std::set<const any*>& portReads) const {
+    std::vector<const param_assign*> v;
+    if (m_design->Param_assigns() == nullptr) return v;
+    // One of the name of a parameter of the module is the module's.
+    std::set<std::string_view> own;
+    if (m->Param_assigns())
+      for (const param_assign* pa : *m->Param_assigns())
+        if (pa->Lhs()) own.insert(pa->Lhs()->VpiName());
+    std::map<const any*, const param_assign*> unit;
+    for (const param_assign* pa : *m_design->Param_assigns())
+      if (pa->Lhs() && !own.count(pa->Lhs()->VpiName())) unit[pa->Lhs()] = pa;
+    if (unit.empty()) return v;
+    struct Scan : public UhdmListener {
+      std::set<const any*> read;
+      void enterRef_obj(const ref_obj* r) final {
+        if (r->Actual_group()) read.insert(r->Actual_group());
+      }
+    };
+    Scan scan;
+    scan.listenAny(m);
+    // Of the ports' types, the bounds (a typespec's listener would reach
+    // its module).
+    std::function<void(const typespec*)> bounds = [&](const typespec* ts) {
+      const VectorOfrange* rs = nullptr;
+      if (const logic_typespec* t = any_cast<const logic_typespec*>(ts))
+        rs = t->Ranges();
+      else if (const bit_typespec* t = any_cast<const bit_typespec*>(ts))
+        rs = t->Ranges();
+      else if (const int_typespec* t = any_cast<const int_typespec*>(ts))
+        rs = t->Ranges();
+      else if (const array_typespec* t = any_cast<const array_typespec*>(ts)) {
+        rs = t->Ranges();
+        if (const typespec* et = actualTs(t->Elem_typespec())) bounds(et);
+      }
+      if (rs)
+        for (const range* rg : *rs) {
+          exprReads(rg->Left_expr(), portReads);
+          exprReads(rg->Right_expr(), portReads);
+        }
+    };
+    if (m->Ports())
+      for (const port* pt : *m->Ports())
+        if (const typespec* ts = actualTs(pt->Typespec())) bounds(ts);
+    std::set<const any*> used;
+    std::vector<const any*> todo;
+    for (const any* x : scan.read)
+      if (unit.count(x)) todo.push_back(x);
+    while (!todo.empty()) {
+      const any* x = todo.back();
+      todo.pop_back();
+      if (!used.insert(x).second) continue;
+      std::set<const any*> rd;
+      exprReads(unit[x]->Rhs(), rd);
+      for (const any* y : rd)
+        if (unit.count(y) && !used.count(y)) todo.push_back(y);
+    }
+    for (const param_assign* pa : *m_design->Param_assigns())
+      if (used.count(pa->Lhs())) v.push_back(pa);
+    return v;
   }
 
   std::string module_(const module_inst* m) {
@@ -9366,45 +9624,63 @@ class SvToVhdl::Impl {
                "twice: " +
                    n);
     };
-    // Parameters: generics; local parameters: constants.
+    // Parameters: generics; local parameters and the `$unit` parameters
+    // the module reads: constants.
     std::string gens, consts;
+    std::set<const any*> portReads;
+    std::vector<const param_assign*> pas = unitParams(m, portReads);
+    const size_t nUnit = pas.size();
     if (m->Param_assigns())
-      for (const param_assign* pa : *m->Param_assigns()) {
-        const parameter* p = any_cast<const parameter*>(pa->Lhs());
-        if (p == nullptr) refuse(pa, "parameter that is not a value");
-        const typespec* ts = actualTs(p->Typespec());
-        int64_t un = 0;
-        if (vecParamType(p, ts) || untypedVec(p, pa->Rhs(), un)) {
-          const std::string text =
-              vecParam(pa, p, un ? nullptr : ts, un, declare);
-          if (p->VpiLocalParam())
-            consts += "  constant " + text + ";\n";
-          else
-            gens += std::string(gens.empty() ? "" : ";\n") + "    " + text;
-          continue;
-        }
-        if (ts && !any_cast<const int_typespec*>(ts) &&
-            !any_cast<const integer_typespec*>(ts))
-          refuse(p, "parameter that is not an integer");
-        // A parameter with no type has the type of its value: a sized
-        // value is not a 32-bit integer.
-        if (untypedParam(p) && !intOnly(pa->Rhs()))
-          refuse(p, "parameter with no type and a sized value");
-        int64_t v;
-        if (!constEval(pa->Rhs(), v))
-          refuse(p, "parameter whose value is not an integer");
-        if (v < INT32_MIN || v > INT32_MAX)
-          refuse(p, "parameter beyond 32 bits");
-        m_paramValues[p] = v;
-        m_paramByName[std::string(p->VpiName())] = p;
-        declare(p, std::string(p->VpiName()));
+      pas.insert(pas.end(), m->Param_assigns()->begin(),
+                 m->Param_assigns()->end());
+    for (size_t i = 0; i < pas.size(); i++) {
+      const param_assign* pa = pas[i];
+      const bool local = i < nUnit;
+      const parameter* p = any_cast<const parameter*>(pa->Lhs());
+      if (p == nullptr) refuse(pa, "parameter that is not a value");
+      const typespec* ts = actualTs(p->Typespec());
+      int64_t un = 0;
+      if (vecParamType(p, ts) || untypedVec(p, pa->Rhs(), un)) {
+        if (local && portReads.count(p))
+          refuse(p, "`$unit` parameter of a vector type in a port declaration");
         const std::string text =
-            vname(p->VpiName()) + " : integer := " + intex(pa->Rhs());
-        if (p->VpiLocalParam())
+            vecParam(pa, p, un ? nullptr : ts, un, declare);
+        if (local || p->VpiLocalParam())
           consts += "  constant " + text + ";\n";
         else
           gens += std::string(gens.empty() ? "" : ";\n") + "    " + text;
+        continue;
       }
+      if (ts && !any_cast<const int_typespec*>(ts) &&
+          !any_cast<const integer_typespec*>(ts))
+        refuse(p, "parameter that is not an integer");
+      // A parameter with no type has the type of its value: a sized
+      // value is not a 32-bit integer.
+      if (untypedParam(p) && !intOnly(pa->Rhs()))
+        refuse(p, "parameter with no type and a sized value");
+      int64_t v;
+      // Of a literal, an `int` holds its two-state value in 32 bits.
+      const constant* lit = any_cast<const constant*>(pa->Rhs());
+      const bool twoState = lit && any_cast<const int_typespec*>(ts);
+      if (twoState ? !twoStateInt(lit, tsSigned(ts), v)
+                   : !constEval(pa->Rhs(), v))
+        refuse(p, "parameter whose value is not an integer");
+      if (v < INT32_MIN || v > INT32_MAX) refuse(p, "parameter beyond 32 bits");
+      m_paramValues[p] = v;
+      m_paramByName[std::string(p->VpiName())] = p;
+      if (local) {
+        m_unitInts.insert(p);
+        continue;
+      }
+      declare(p, std::string(p->VpiName()));
+      const std::string text =
+          vname(p->VpiName()) +
+          " : integer := " + (twoState ? std::to_string(v) : intex(pa->Rhs()));
+      if (local || p->VpiLocalParam())
+        consts += "  constant " + text + ";\n";
+      else
+        gens += std::string(gens.empty() ? "" : ";\n") + "    " + text;
+    }
     // An unpacked array of one dimension of constant bounds: its element
     // subtype and array type declared in `decls`; returns the type's name
     // and marks the object an array.
@@ -9859,6 +10135,7 @@ class SvToVhdl::Impl {
   std::set<std::string> m_elabInits;
   std::map<std::string, Init> m_inits;
   std::set<const process_stmt*> m_initDone;
+  std::set<const process_stmt*> m_initProcs;  // run once (initialText)
   std::set<std::string> m_elabSigned;
   std::map<const any*, Obj> m_objs;
   std::map<std::string, std::string> m_types;
@@ -9882,6 +10159,7 @@ class SvToVhdl::Impl {
   // The parameters of a bit or vector type: VHDL generics (constants) of
   // std_logic or std_logic_vector, read as the objects of that type.
   std::set<const parameter*> m_vecParams;
+  std::set<const parameter*> m_unitInts;  // `$unit` integers, by value
   std::map<std::string, Obj> m_objByName;
   std::map<std::string, const any*> m_keyByName;
   std::set<std::string> m_procVars;

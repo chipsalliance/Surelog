@@ -485,7 +485,20 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
 - **Types.** A bit (`logic`, `reg`, `wire`, `bit`) is `std_logic`, a packed
   one-dimensional vector `std_logic_vector` of the same range. A parameter
   of type `int` / `integer` (or none, of an unsized value) is an `integer`
-  generic, a localparam a constant.
+  generic, a localparam a constant. A literal value of an `int` parameter
+  is the two-state 32-bit value the parameter holds (IEEE 1800-2023 6.11,
+  5.7.1): an X or Z bit is 0, the bits beyond 32 are dropped
+  (`32'hdeadbeef` is -559038737), `'1` is all ones (-1 of `int`), and an
+  `int unsigned` stays unsigned (refused beyond 2**31 - 1, which a VHDL
+  `integer` does not hold). An `integer` is 4-state: a value of X or Z bits
+  is refused there.
+- **`$unit` parameters.** A parameter declared outside any module that a
+  module reads (and one whose value such a parameter reads) is translated
+  in the module: an integer one is its value where it is read, the ports
+  too, which no declaration of the architecture can reach; one of a
+  vector type is a constant of the architecture, refused when a port
+  declaration reads it. One the module does not read is left out, and a
+  parameter of the module hides the `$unit` one of its name (23.9).
 - **Vector parameters.** A parameter of a bit or vector type,
   `parameter logic [7:0] K = 8'hA5`, is a generic of that type,
   `K : std_logic_vector(7 downto 0) := "10100101"`, read as an object of
@@ -565,14 +578,32 @@ also gets `sv2vhd_pkg.vhd`, the functions the translations call, first in
   sequence of assignments (blocking or not) of constants, parameters and
   loop variables to signals and elements of arrays, `if` of constant
   conditions and `for` loops of constant bounds. A parameter is read at
-  its value here only when no instance overrides it. Refused, each by its
-  name: a delay or an event control, a system task (`$display`,
-  `$readmemh`), a value that reads a signal, a part of a vector, a
-  variable of the process, a statement it does not run (`case`, `repeat`,
-  a call), an object two initial processes set, an input port, and an
-  object that a process that is not clocked or a continuous assignment
-  also writes (an `always @(...)` does not run at time 0, a VHDL process
-  does). `read_uhdm` keeps such a value in the VHDL but not of every SV
+  its value here only when no instance overrides it.
+
+  One whose values are not constants, one that reads a signal or declares
+  a variable, is a VHDL process that runs once and then waits forever
+  (`process ... begin ... wait; end process;`). As in a combinational
+  process, each signal it writes is a variable of the process, which
+  starts from the signal and sets it at the end, so its blocking
+  assignments read what they wrote. A static variable of its block may
+  take an initializer that reads a signal: it is set at the block's entry,
+  where the signals still have their initial values. Its statements are
+  the ones a process translates (so a `$display` or a delay is refused, as
+  in a process).
+
+  Refused, each by its name: of the constant form, a delay or an event
+  control, a system task (`$display`, `$readmemh`), a part of a vector, a
+  statement it does not run (`case`, `repeat`, a call), an object two
+  initial processes set, an input port, and an object that a process that
+  is not clocked or a continuous assignment also writes (an `always
+  @(...)` does not run at time 0, a VHDL process does). Of the process
+  form, a signal another process or a continuous assignment also writes,
+  a clocked one too: two VHDL processes are two drivers, which a
+  `std_logic` resolves to `'X'` where they differ. One process could run
+  the initial statements and then loop on the other process's body
+  (exact for an edge or `@*` sensitivity), but no design of the corpora
+  needs it yet (sv-tests `sv_initial_undriven_value` would need one of
+  three processes), so it is refused. `read_uhdm` keeps such a value in the VHDL but not of every SV
   initial process (uhdm2rtlil #2520), so `translate_check.py`'s formal
   check can fail where the values at time 0 differ only on the SV side;
   cosim checks them.
