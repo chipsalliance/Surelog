@@ -5336,7 +5336,7 @@ class VhdlToSv::Impl {
       refuse(init, "file of an initial value that is not an open");
     const VectorOfany& a = *c->Tf_call_args();
     m_textio = true;
-    return "$fopen(" + strExpr(a[0]) + ", " +
+    return "vhd2sv_fopen(" + strExpr(a[0]) + ", " +
            openMode(a.size() > 1 ? a[1] : nullptr) + ")";
   }
 
@@ -5552,8 +5552,8 @@ class VhdlToSv::Impl {
       if (a.size() < 2 || a.size() > 4 ||
           (a.size() == 4 || tyOf(a[0]).k != Ty::File))
         refuse(c, "file_open with a status (not translated yet)");
-      out += ex(a[0]) + " = $fopen(" + strExpr(a[1]) + ", " + openMode(arg(2)) +
-             ");\n";
+      out += ex(a[0]) + " = vhd2sv_fopen(" + strExpr(a[1]) + ", " +
+             openMode(arg(2)) + ");\n";
       return true;
     }
     if (n == "file_close" || n == "flush") {
@@ -5647,7 +5647,14 @@ class VhdlToSv::Impl {
     return true;
   }
 
+  // (An open of no status that fails is an error of the simulation, LRM
+  // 5.5.2: $fopen's 0 a $fatal.)
   static constexpr const char* kTextioFns = R"(  bit vhd2sv_ok;
+  function automatic int vhd2sv_fopen(input string name, input string mode);
+    int fd = $fopen(name, mode);
+    if (fd == 0) $fatal(1, "cannot open file %s", name);
+    return fd;
+  endfunction
   function automatic void vhd2sv_readline(input int fd, inout string l);
     l = "";
     void'($fgets(l, fd));

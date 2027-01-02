@@ -274,7 +274,9 @@ refusal of that unit ("internal error of the translator"), not a crash.
   `new string'(v)` is `v`. A file of type `text` is the `int` descriptor of
   `$fopen`. A declaration with `open ... is "name"` opens it with
   `$fopen(name, "r" | "w" | "a")`. `file_open`, `file_close` and `flush`
-  are `$fopen`, `$fclose` and `$fflush`. `output` is the standard output,
+  are `$fopen`, `$fclose` and `$fflush`. An open that fails (`$fopen`'s
+  0) is a `$fatal`, as an open of no status is an error in VHDL (LRM
+  5.5.2). `output` is the standard output,
   written with `$write`, and `input` is the standard input.
   - `write(l, v, justified, field, digits | unit)` appends the image of
     `v` to the line, as nvc writes it. An integer is in decimal. A `bit`,

@@ -8,6 +8,11 @@ module tb (
     return s.toupper();
   endfunction
   bit vhd2sv_ok;
+  function automatic int vhd2sv_fopen(input string name, input string mode);
+    int fd = $fopen(name, mode);
+    if (fd == 0) $fatal(1, "cannot open file %s", name);
+    return fd;
+  endfunction
   function automatic void vhd2sv_readline(input int fd, inout string l);
     l = "";
     void'($fgets(l, fd));
@@ -127,7 +132,7 @@ module tb (
     l = l.substr(n, l.len() - 1);
   endfunction
   typedef enum logic {Idle, Run} state;
-  int fo = $fopen(string'("tb_out.txt"), "w");
+  int fo = vhd2sv_fopen(string'("tb_out.txt"), "w");
   int fi;
   string l;
   int i = -2147483648;
@@ -185,7 +190,7 @@ module tb (
     $display("new %s %0d", l, int'(l.len()));
     l = "";
     $display("null %s", ((l == string'("")) ? string'("true") : string'("false")));
-    fi = $fopen(string'("data.txt"), "r");
+    fi = vhd2sv_fopen(string'("data.txt"), "r");
     vhd2sv_readline(fi, l);
     vhd2sv_read_int(l, i, vhd2sv_ok);
     if (!vhd2sv_ok) $error("read failed");

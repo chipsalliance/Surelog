@@ -4898,7 +4898,7 @@ TEST(Translator, TextioWrite) {
       "    file_close(f);\n    wait;\n  end process;\nend;\n",
       sv);
   for (const char* want :
-       {"  int f = $fopen(string'(\"o.txt\"), \"w\");\n", "  string l;\n",
+       {"  int f = vhd2sv_fopen(string'(\"o.txt\"), \"w\");\n", "  string l;\n",
         "    l = {l, vhd2sv_justify($sformatf(\"%0d\", 42), 1'b1, 5)};\n",
         "    l = {l, (1'b1 ? string'(\"true\") : string'(\"false\"))};\n",
         "    l = {l, $sformatf(\"%.2f\", 3.5)};\n",
@@ -4924,7 +4924,8 @@ TEST(Translator, TextioRead) {
       "    wait;\n  end process;\nend;\n",
       sv);
   for (const char* want :
-       {"  int f = $fopen(string'(\"i.txt\"), \"r\");\n",
+       {"  int f = vhd2sv_fopen(string'(\"i.txt\"), \"r\");\n",
+        "    if (fd == 0) $fatal(1, \"cannot open file %s\", name);\n",
         "    while ((!vhd2sv_endfile(f)))\n", "vhd2sv_readline(f, l);\n",
         "vhd2sv_read_int(l, i, ok);\n", "vhd2sv_read_int(l, i, vhd2sv_ok);\n",
         "if (!vhd2sv_ok) $error(\"read failed\");\n"})
