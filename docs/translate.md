@@ -269,6 +269,52 @@ refusal of that unit ("internal error of the translator"), not a crash.
   - a composite signal formal of an inline procedure whose actual is not
     a name (a slice or an element): a selection of the formal in the body
     would have to be mapped onto the actual's indices.
+- **std.textio** (Surelog #5056). A `line` is a `string`, and `null` is
+  the empty string. `l.all` is the string itself, and
+  `new string'(v)` is `v`. A file of type `text` is the `int` descriptor of
+  `$fopen`. A declaration with `open ... is "name"` opens it with
+  `$fopen(name, "r" | "w" | "a")`. `file_open`, `file_close` and `flush`
+  are `$fopen`, `$fclose` and `$fflush`. `output` is the standard output,
+  written with `$write`, and `input` is the standard input.
+  - `write(l, v, justified, field, digits | unit)` appends the image of
+    `v` to the line, as nvc writes it. An integer is in decimal. A `bit`,
+    a `bit_vector`, a `std_logic` or a `std_logic_vector` is in bits: a
+    `std_logic` has SystemVerilog's four values, written in upper case
+    as in a report. A boolean is `true` or `false`. A real is `%e`, or
+    `%.Nf` of `digits` N. A time is in its unit, `ns` by default, with the
+    digits of a fraction (`1.5 ns`). A string, a character or an image is
+    its characters. `field` pads the image with spaces, on the left or
+    the right. `swrite` appends a string, and `hwrite` and `owrite`
+    append the digits of a vector in upper case.
+  - `writeline(f, l)` writes the line and a new line, and empties the
+    line. `readline(f, l)` reads a line without its new line.
+    `endfile(f)` reads no further than one character ahead.
+  - `read(l, v[, good])` takes a value from the front of the line. An
+    integer, a boolean, a real, a bit, a `std_logic` or a vector skips
+    leading white space. A string takes exactly its length in
+    characters. `sread(l, s, n)` takes the next word. Without `good`, a
+    read that fails is an `$error`. The helpers of these calls
+    (`vhd2sv_readline`, `vhd2sv_read_int`...) are functions of each unit
+    that uses std.textio.
+  - `std_logic_1164`'s `write`, `read`, `hwrite`... of `std_ulogic`
+    values are translated as std.textio's. Their defaults (`justified =>
+    right`, `field => 0`) come from the package's declaration.
+  - A string is a SystemVerilog `string`: a record of a string element is
+    an unpacked struct, as one of a real element is.
+  - Named association of the textio procedures (`digits => 2`,
+    `unit => ps`) is in the order of the procedures' formals (LRM 16.4):
+    the model holds no declaration of them, so the VHDL front end orders
+    the actuals itself.
+
+  Not yet (SystemVerilog has an equivalent; a later family):
+  - objects of type `character` (`read(l, c)` among them);
+  - `file_open` with a status, files of a type other than `string`, and
+    `read` and `write` of a time or of a value of a user type;
+  - a line with an initial value, and an index or an attribute of a line
+    other than `'length`;
+  - an assignment to a slice of a string (`s(1 to 3) := "abc"`):
+    `substr()` is no target, and the slice would need its characters
+    assigned one at a time.
 - **Variables of a combinational process.** A VHDL variable keeps its value
   from one run of its process to the next; tools read an `always_comb` as
   logic, and the initializer of a variable declared in it runs once. So a

@@ -372,6 +372,29 @@ TEST(Translator, Vhd2SvNamedRefusals) {
     const char* error;
   };
   const Case cases[] = {
+      // A file of integers: SystemVerilog reads and writes no typed file.
+      {"fi.vhd",
+       "entity fi is\nend;\narchitecture t of fi is\n"
+       "  type ifile is file of integer;\nbegin\n  process\n"
+       "    file f : ifile;\n  begin\n    wait;\n  end process;\nend;\n",
+       "fi.vhd:4:3: Cannot translate into the target language: type "
+       "declaration of class file_typespec"},
+      // A slice of a string as a target: substr() is no lvalue.
+      {"sx.vhd",
+       "entity sx is\nend;\narchitecture t of sx is\nbegin\n  process\n"
+       "    variable s : string(1 to 6) := \"abcdef\";\n  begin\n"
+       "    s(1 to 3) := \"foo\";\n    wait;\n  end process;\nend;\n",
+       "sx.vhd:8:5: Cannot translate into the target language: assignment "
+       "to a slice of a string (not translated yet)"},
+      // FILE_OPEN's status of the open.
+      {"fs.vhd",
+       "use std.textio.all;\nentity fs is\nend;\narchitecture t of fs is\n"
+       "begin\n  process\n    file f : text;\n"
+       "    variable st : file_open_status;\n  begin\n"
+       "    file_open(st, f, \"x.txt\", read_mode);\n    wait;\n"
+       "  end process;\nend;\n",
+       "fs.vhd:8:14: Cannot translate into the target language: object of "
+       "type file_open_status"},
       // The range of a for loop is evaluated once, on entry.
       {"fr.vhd",
        "entity fr is\n  port (y : out integer);\nend entity;\n"
@@ -4845,6 +4868,79 @@ TEST(Translator, Vhd2SvSubprogTestbench) {
   const fs::path out = d / "out";
   const fs::path src =
       fs::path(SURELOG_SOURCE_DIR) / "tests" / "TranslateVhd2SvSubprog";
+  std::string log;
+  run(d,
+      "-parse -vhd2sv -o \"" + out.string() + "\" \"" +
+          (src / "tb.vhd").string() + "\"",
+      log);
+  for (const char* f : {"tb.sv", "translated.f"}) {
+    SCOPED_TRACE(f);
+    ASSERT_TRUE(fs::exists(out / f)) << log;
+    EXPECT_EQ(readFile(out / f), readFile(src / "expected" / f));
+  }
+}
+
+// std.textio (Surelog #5056): a LINE a string, WRITE appends the image of
+// its value (justified in a field), WRITELINE to OUTPUT a $write of the
+// line and a new line, to a file a $fwrite; a TEXT file an int descriptor
+// of $fopen.
+TEST(Translator, TextioWrite) {
+  const fs::path d = scratch();
+  std::string sv;
+  std::string log = vhd2sv(
+      d, "tw.vhd",
+      "use std.textio.all;\nentity tw is\nend;\narchitecture t of tw is\n"
+      "begin\n  process\n    file f : text open write_mode is \"o.txt\";\n"
+      "    variable l : line;\n  begin\n"
+      "    write(l, 42, right, 5);\n    write(l, true);\n"
+      "    write(l, 3.5, digits => 2);\n    writeline(output, l);\n"
+      "    write(l, string'(\"x\"));\n    writeline(f, l);\n"
+      "    file_close(f);\n    wait;\n  end process;\nend;\n",
+      sv);
+  for (const char* want :
+       {"  int f = $fopen(string'(\"o.txt\"), \"w\");\n", "  string l;\n",
+        "    l = {l, vhd2sv_justify($sformatf(\"%0d\", 42), 1'b1, 5)};\n",
+        "    l = {l, (1'b1 ? string'(\"true\") : string'(\"false\"))};\n",
+        "    l = {l, $sformatf(\"%.2f\", 3.5)};\n",
+        "    $write(\"%s\\n\", l);\n    l = \"\";\n",
+        "    $fwrite(f, \"%s\\n\", l);\n", "    $fclose(f);\n"})
+    EXPECT_NE(sv.find(want), std::string::npos) << want << "\n" << sv << log;
+}
+
+// READLINE a $fgets of the line without its new line; READ of an integer
+// takes it off the front of the line, its GOOD whether it did; ENDFILE
+// whether a character is left; a READ of no GOOD is an error if it fails.
+TEST(Translator, TextioRead) {
+  const fs::path d = scratch();
+  std::string sv;
+  std::string log = vhd2sv(
+      d, "tr.vhd",
+      "use std.textio.all;\nentity tr is\nend;\narchitecture t of tr is\n"
+      "begin\n  process\n    file f : text open read_mode is \"i.txt\";\n"
+      "    variable l : line;\n    variable i : integer;\n"
+      "    variable ok : boolean;\n  begin\n"
+      "    while not endfile(f) loop\n      readline(f, l);\n"
+      "      read(l, i, ok);\n      read(l, i);\n    end loop;\n"
+      "    wait;\n  end process;\nend;\n",
+      sv);
+  for (const char* want :
+       {"  int f = $fopen(string'(\"i.txt\"), \"r\");\n",
+        "    while ((!vhd2sv_endfile(f)))\n", "vhd2sv_readline(f, l);\n",
+        "vhd2sv_read_int(l, i, ok);\n", "vhd2sv_read_int(l, i, vhd2sv_ok);\n",
+        "if (!vhd2sv_ok) $error(\"read failed\");\n"})
+    EXPECT_NE(sv.find(want), std::string::npos) << want << "\n" << sv << log;
+}
+
+// tests/TranslateVhd2SvTextio: a testbench of std.textio (Surelog #5056).
+// Its expected/ files were written by the translator and checked by
+// simulation: nvc 1.23.1 on tb.vhd and Verilator 5.054 --timing on
+// expected/tb.sv, each run by the test's data.txt, print the same messages
+// at the same times and write the same tb_out.txt.
+TEST(Translator, Vhd2SvTextioTestbench) {
+  const fs::path d = scratch();
+  const fs::path out = d / "out";
+  const fs::path src =
+      fs::path(SURELOG_SOURCE_DIR) / "tests" / "TranslateVhd2SvTextio";
   std::string log;
   run(d,
       "-parse -vhd2sv -o \"" + out.string() + "\" \"" +
