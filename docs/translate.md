@@ -309,7 +309,7 @@ refusal of that unit ("internal error of the translator"), not a crash.
     the actuals itself.
 
   Not yet (SystemVerilog has an equivalent; a later family):
-  - objects of type `character` (`read(l, c)` among them);
+  - `read(l, c)` of a character;
   - `file_open` with a status, files of a type other than `string`, and
     `read` and `write` of a time or of a value of a user type;
   - a line with an initial value, and an index or an attribute of a line
@@ -345,6 +345,42 @@ refusal of that unit ("internal error of the translator"), not a crash.
     each value;
   - an access type declared in a subprogram: a class cannot be declared in
     a function, so the class would have to move to the module.
+- **Characters and scalar attributes** (Surelog #5056).
+  - A `character` is a `byte unsigned`: its position in ISO 8859-1. A
+    character literal is its position (`8'd97`). An array of characters
+    is an unpacked array.
+  - An element of a string is its byte counted from the string's left
+    bound, `s[(i) - 1]`, as a value or as a target.
+  - In a report, a character is itself, and `character'image(c)` is
+    quoted (`'a'`).
+  - Characters compare by position.
+  - An enumeration with character literals (`type t is ('0', '1', X)`)
+    becomes an enumeration whose literals are the escaped identifiers
+    `\'0' `. Its image is the literal, quoted as VHDL writes it.
+  - Values of an enumeration compare by position: SystemVerilog encodes
+    them from 0 in the order of the literals.
+  - `T'pos(x)`, `T'val(n)`, `T'succ(x)`, `T'pred(x)`, `T'leftof(x)` and
+    `T'rightof(x)` work on integer types, enumerations, characters, `boolean`
+    and `bit`:
+    - `'pos` of an enumeration, a character or a boolean is a cast to
+      `int`. Of a literal, or of a value the model folded, it is the
+      position.
+    - `'val` is a cast of the position to the type.
+    - `'succ` and `'pred` are the position plus or minus 1. `'leftof` and
+      `'rightof` are the same for an ascending type, and the reverse for
+      a descending integer subtype.
+    - Each value `'val`, `'succ`, `'pred`, `'leftof` and `'rightof` return
+      is checked against the range of `T` by `vhd2sv_in_range`, a `$fatal`
+      out of the range (LRM 16.2.2). The values of `integer` itself are
+      not checked.
+  - A real operation with a universal integer operand (`real(c'pos) *
+    0.5`, `2.0 * t'pos(x)`) converts the integer with `real'()`.
+    Verilator cannot convert an `int'()` cast in real arithmetic.
+  - Refused by name: a process variable with the name of a type of the
+    unit. SystemVerilog has one name space for a module's types and
+    objects, while in VHDL the variable hides the type.
+  - Not yet: range checks of assignments to a subtype (VHDL's error when
+    a value leaves the subtype's range), which apply beyond characters.
 - **Variables of a combinational process.** A VHDL variable keeps its value
   from one run of its process to the next; tools read an `always_comb` as
   logic, and the initializer of a variable declared in it runs once. So a
@@ -383,9 +419,11 @@ refusal of that unit ("internal error of the translator"), not a crash.
   - generate statements;
   - calls of IEEE subprograms other than the `numeric_std` ones above,
     and the subprograms the **Subprograms** section refuses;
-  - attributes with a parameter (`'pos`, `'val`), and `'image` other
-    than in a report (above, **Time and real values**);
-  - physical types other than `time`, files and access types;
+  - attributes with a parameter other than those of **Characters and
+    scalar attributes** (`'value`, `'image` other than in a report:
+    above, **Time and real values**);
+  - physical types other than `time`, and files of a type other than
+    `text`;
   - string objects other than generics;
   - mode views; `inout` ports;
   - signal assignments with `after` or waveforms other than those
